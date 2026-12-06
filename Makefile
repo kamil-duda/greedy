@@ -188,13 +188,15 @@ legacy-test: legacy-mongo ## Unit + integration tests and the coverage check (ab
 legacy-test-one: legacy-mongo ## One test: make legacy-test-one T=HeuristicsMTest#shouldReturnValidRules (comma-separate classes)
 	$(LEGACY_MVN) test -Dtest='$(T)' -DfailIfNoTests=false
 
-legacy-golden: legacy-mongo ## Regenerate golden/outputs: legacy-default run, a local[1] run, determinism report (1-2 h)
-	$(LEGACY_MVN) test -Dtest=GoldenGenerator -DfailIfNoTests=false \
+# Writes to legacy/target/golden-legacy, never to golden/outputs: since the first registry change, golden/outputs holds
+# legacy outputs plus registry changes, and a legacy run would undo them
+legacy-golden: legacy-mongo ## Legacy outputs of every golden case into legacy/target/golden-legacy: two runs, determinism report (1-2 h)
+	$(LEGACY_MVN) test -Dtest=GoldenGenerator -DfailIfNoTests=false -Dgolden.out=target/golden-legacy \
 		-Dlegacy.spark.master='local[4]' -Dlegacy.spark.shufflePartitions=200
 	$(LEGACY_MVN) test -Dtest=GoldenGenerator -DfailIfNoTests=false -Dgolden.out=target/golden-run-b \
 		-Dlegacy.spark.master='local[1]' -Dlegacy.spark.shufflePartitions=1
-	$(LEGACY_MVN) test -Dtest=GoldenCompare -DfailIfNoTests=false -Dgolden.b=target/golden-run-b
-	python3 -I golden/scripts/find_mcd_ties.py --inputs golden/inputs --out golden/outputs/mcd-ties.json
+	$(LEGACY_MVN) test -Dtest=GoldenCompare -DfailIfNoTests=false -Dgolden.a=target/golden-legacy -Dgolden.b=target/golden-run-b
+	python3 -I golden/scripts/find_mcd_ties.py --inputs golden/inputs --out legacy/target/golden-legacy/mcd-ties.json
 
 legacy-coverage: legacy-test ## Tests + JaCoCo report (legacy/target/site/jacoco/index.html) and a per-package summary
 	@awk -F, 'NR > 1 { bm[$$2] += $$6; bc[$$2] += $$7; lm[$$2] += $$8; lc[$$2] += $$9 } \
