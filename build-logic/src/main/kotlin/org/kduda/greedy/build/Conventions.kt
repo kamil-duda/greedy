@@ -43,6 +43,29 @@ fun Test.applyGreedyTestDefaults(project: Project) {
 	}
 }
 
+/**
+ * JVM flags of a test JVM that runs a classic in-process local Spark session (`test` and `golden` in spark-rules): the
+ * JDK module opens needed in Phase 1, not Spark 4.3.0's own JavaModuleOptions list, which differs.
+ */
+val SPARK_CLASSIC_JVM_ARGS: List<String> =
+	listOf(
+		"java.lang",
+		"java.lang.invoke",
+		"java.lang.reflect",
+		"java.io",
+		"java.net",
+		"java.nio",
+		"java.util",
+		"java.util.concurrent",
+		"java.util.concurrent.atomic",
+		"jdk.internal.ref",
+		"sun.nio.ch",
+		"sun.nio.cs",
+		"sun.security.action",
+		"sun.util.calendar",
+	).map { "--add-opens=java.base/$it=ALL-UNNAMED" } +
+		listOf("-Djdk.reflect.useDirectMethodHandle=false", "-Dio.netty.tryReflectionSetAccessible=true")
+
 /** JVM flag the Spark Connect client needs on JDK 21: Arrow allocates direct buffers through `java.nio` internals. */
 const val SPARK_CONNECT_JVM_ARG = "--add-opens=java.base/java.nio=ALL-UNNAMED"
 

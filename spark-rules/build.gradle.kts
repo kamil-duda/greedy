@@ -1,7 +1,10 @@
 // The rule-induction engine. It compiles against Spark's public API only (spark-sql-api), so it runs unchanged on a
 // classic session or over Spark Connect. The same specs run twice: `test` on an in-process classic session,
-// `integrationTest` over Spark Connect against a server in a Testcontainers container.
+// `integrationTest` over Spark Connect against a server in a Testcontainers container. The golden corpus runner
+// (package org.kduda.greedy.rules.golden) runs only in `golden`, on a classic session, outside `check`.
 
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.kduda.greedy.build.SPARK_CLASSIC_JVM_ARGS
 import org.kduda.greedy.build.applyGreedyIntegrationTestDefaults
 
 plugins {
@@ -43,8 +46,11 @@ tasks.withType<Test>().configureEach {
 	systemProperty("java.util.logging.config.file", julConfig.absolutePath)
 }
 
+val goldenSpecs = "org/kduda/greedy/rules/golden/**"
+
 tasks.test {
 	systemProperty("greedy.spark.session", "classic")
+	exclude(goldenSpecs)
 }
 
 tasks.register<Test>("integrationTest") {
@@ -53,5 +59,25 @@ tasks.register<Test>("integrationTest") {
 	testClassesDirs = testOutput.classesDirs
 	classpath = sourceSets.main.get().output + testOutput + connectTestRuntimeClasspath.get()
 	systemProperty("greedy.spark.session", "connect")
+	exclude(goldenSpecs)
 	applyGreedyIntegrationTestDefaults(project)
+}
+
+tasks.register<Test>("golden") {
+	description = "Runs the golden corpus (golden/) against RuleInduction.induce on a classic session: one test per case."
+	group = "verification"
+	testClassesDirs =
+		sourceSets.test
+			.get()
+			.output.classesDirs
+	classpath = sourceSets.test.get().runtimeClasspath
+	include(goldenSpecs)
+	systemProperty("greedy.spark.session", "classic")
+	jvmArgs(SPARK_CLASSIC_JVM_ARGS)
+	shouldRunAfter(tasks.test)
+	// One line per failure: the messages list the differing rule lines; stack traces stay in the reports
+	testLogging {
+		exceptionFormat = TestExceptionFormat.FULL
+		showStackTraces = false
+	}
 }
