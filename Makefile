@@ -70,11 +70,10 @@ coverage: ## Coverage reports and thresholds of the unit tests: scoverage (spark
 	@echo "spark-rules: spark-rules/build/reports/scoverage/index.html"
 	@echo "app:         app/build/reports/kover/html/index.html"
 
-# --continue runs the format check even though the engine's fails; --rerun because neither task declares golden/ as
-# an input, so Gradle would call a repeated run up to date
+# --continue runs the format check even though the engine's fails. Every test task declares golden/ as an input, so a
+# repeated run is up to date only when neither the code nor the corpus changed.
 golden: ## Golden corpus: the engine (one test per case; fails until Phase 3) and the legacy formats (pending)
-	$(GRADLE) --continue :spark-rules:golden --rerun \
-		:app:test --rerun --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
+	$(GRADLE) --continue :spark-rules:golden :app:test --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
 
 audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Docker); fails on findings
 	docker run --rm -v "$(CURDIR)":/src:ro -w /src $(OSV_SCANNER_IMAGE) scan source \
