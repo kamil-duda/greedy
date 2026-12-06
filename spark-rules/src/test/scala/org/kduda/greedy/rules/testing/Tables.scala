@@ -15,18 +15,17 @@ import scala.jdk.CollectionConverters._
   */
 object Tables {
 
-  /** A table from comma-separated fields, e.g. `table("A,B,D", "0,1,y", ",1,n")`. An empty field is `""`; values
-    * containing commas cannot be expressed here.
+  /** A table from comma-separated fields, e.g. `table("A,B,D", "0,1,y", ",1,n")`: shorthand for
+    * `dataFrame(InMemoryTable.literal(...))`.
     */
-  def table(header: String, rows: String*): DataFrame =
-    create(header.split(",", -1).toSeq, rows.map(_.split(",", -1).toSeq))
+  def table(header: String, rows: String*): DataFrame = dataFrame(InMemoryTable.literal(header, rows: _*))
 
   /** A golden input file as read by `InputTables.read`. */
-  def fromInput(input: InputTable): DataFrame =
-    create(input.getColumns.asScala.toSeq, input.getRows.asScala.toSeq.map(_.asScala.toSeq))
+  def fromInput(input: InputTable): DataFrame = dataFrame(InMemoryTable.fromInput(input))
 
-  private def create(columns: Seq[String], rows: Seq[Seq[String]]): DataFrame = {
-    val schema = StructType(columns.map(StructField(_, StringType, nullable = true)))
-    TestSpark.session.createDataFrame(rows.map(Row.fromSeq).asJava, schema)
+  /** The DataFrame of an in-memory table. */
+  def dataFrame(table: InMemoryTable): DataFrame = {
+    val schema = StructType(table.columns.map(StructField(_, StringType, nullable = true)))
+    TestSpark.session.createDataFrame(table.rows.map(Row.fromSeq).asJava, schema)
   }
 }

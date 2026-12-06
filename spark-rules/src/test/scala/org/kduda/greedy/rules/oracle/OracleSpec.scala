@@ -1,0 +1,132 @@
+package org.kduda.greedy.rules.oracle
+
+import org.kduda.greedy.rules.Heuristic
+import org.kduda.greedy.rules.Mode
+import org.kduda.greedy.rules.testing.InMemoryTable
+import org.kduda.greedy.rules.testing.InMemoryTable.literal
+import org.kduda.greedy.rules.testing.Rules
+import org.kduda.greedy.testing.golden.GoldenCorpus
+import org.kduda.greedy.testing.golden.InputMode
+import org.kduda.greedy.testing.golden.InputTables
+import org.scalatest.LoneElement
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+
+import java.nio.file.Files
+import scala.jdk.CollectionConverters._
+
+/** The semantics switches of the reference implementation; the behaviours it shares with the engine are in
+  * `OracleBehavioursSpec`.
+  */
+class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
+
+  private val everySemantics = Seq(
+    Semantics.Target,
+    Semantics.legacy(Map.empty),
+    Semantics.LegacyWithAscendingTies,
+    Semantics.afterRegistry(10)
+  )
+
+  private def rules(table: InMemoryTable, semantics: Semantics, heuristic: Heuristic = Heuristic.M): Seq[String] =
+    Rules.render(Oracle.induce(table, Mode.DECISION_TABLE, heuristic, semantics))
+
+  test("the semantics presets follow the registry chain #2, #10, #12") {
+    Semantics.afterRegistry(2) shouldBe Semantics.LegacyWithAscendingTies
+    Semantics.afterRegistry(10) shouldBe
+      Semantics(Arithmetic.Legacy, McdTies.ValueAscending, EmptyConditionsInMcd.Resolved)
+    Semantics.afterRegistry(12) shouldBe Semantics.Target
+    Semantics.Target shouldBe Semantics(Arithmetic.Exact, McdTies.ValueAscending, EmptyConditionsInMcd.Resolved)
+    Semantics.legacy(Map("D" -> Seq("y"))) shouldBe
+      Semantics(Arithmetic.Legacy, McdTies.Ranked(Map("D" -> Seq("y"))), EmptyConditionsInMcd.Legacy)
+    an[IllegalArgumentException] should be thrownBy Semantics.afterRegistry(1)
+  }
+
+  test("an MCD tie follows the given ranking, or the smallest value") {
+    val tied = literal("A,D", "0,y", "0,n", "1,y", "2,n")
+
+    rules(tied, Semantics.legacy(Map("D" -> Seq("y", "n")))) shouldBe
+      Seq("A=0 => D=y [1]", "A=1 => D=y [1]", "A=2 => D=n [1]")
+    rules(tied, Semantics.legacy(Map("D" -> Seq("n", "y")))) shouldBe
+      Seq("A=0 => D=n [1]", "A=1 => D=y [1]", "A=2 => D=n [1]")
+    rules(tied, Semantics.LegacyWithAscendingTies) shouldBe Seq("A=0 => D=n [1]", "A=1 => D=y [1]", "A=2 => D=n [1]")
+  }
+
+  test("a ranking only orders decisions with equal counts") {
+    // n=2 beats y=1 whatever the ranking says
+    rules(literal("A,D", "0,y", "0,n", "1,n"), Semantics.legacy(Map("D" -> Seq("y", "n")))) shouldBe empty
+  }
+
+  test("ascending ties compare by code point, not by UTF-16 unit") {
+    // U+FF5E is one UTF-16 unit above the surrogates of U+1F600, but below its code point
+    val tied = literal("A,D", "0,～", "0,😀", "1,～", "2,😀")
+    rules(tied, Semantics.Target) should contain("A=0 => D=～ [1]")
+  }
+
+  test("under legacy semantics, an empty condition in an inconsistent group makes every heuristic fail") {
+    Heuristic.values.foreach { heuristic =>
+      withClue(s"$heuristic: ") {
+        a[NoSuchElementException] should be thrownBy
+          rules(literal("A,D", ",y", ",n", "1,n"), Semantics.LegacyWithAscendingTies, heuristic)
+      }
+    }
+  }
+
+  test("an empty decision never wins an inconsistent group, under every semantics") {
+    // decision counts: "" = 3, y = 1, n = 1
+    val table = literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n")
+    everySemantics.foreach { semantics =>
+      withClue(s"$semantics: ") {
+        val prepared = Oracle.prepare(table, Mode.DECISION_TABLE, semantics).loneElement
+        prepared.rows.filter(_._1 == Vector("0", "0")) shouldBe Vector(Vector("0", "0") -> "y")
+      }
+    }
+  }
+
+  test("tables without a second decision yield no rules") {
+    Seq(literal("D", "y", "n"), literal("A,D", "1,y"), literal("A,D", "1,y", "1,y"), literal("A,D")).foreach { table =>
+      withClue(s"$table: ") {
+        Oracle.prepare(table, Mode.DECISION_TABLE, Semantics.Target) shouldBe empty
+        rules(table, Semantics.Target) shouldBe empty
+      }
+    }
+  }
+
+  test("a table without columns yields no rules in either mode") {
+    Mode.values.foreach(mode =>
+      Oracle.induce(InMemoryTable(Vector.empty, Vector.empty), mode, Heuristic.M, Semantics.Target) shouldBe empty
+    )
+  }
+
+  test("an information system gives one prepared table per column, that column last, the others in input order") {
+    val prepared = Oracle.prepare(literal("B,A,C", "0,0,x", "1,1,y"), Mode.INFORMATION_SYSTEM, Semantics.Target)
+    prepared.map(p => (p.decisionAttribute, p.conditionAttributes)) shouldBe
+      Vector("B" -> Vector("A", "C"), "A" -> Vector("B", "C"), "C" -> Vector("B", "A"))
+    prepared.head.rows.toSet shouldBe Set(Vector("0", "x") -> "0", Vector("1", "y") -> "1")
+  }
+
+  test("duplicate rows count once") {
+    // y appears in 1 distinct row, n in 2: with duplicates y would win the group
+    val prepared =
+      Oracle.prepare(literal("A,D", "0,y", "0,n", "1,y", "1,y", "1,y", "2,n"), Mode.DECISION_TABLE, Semantics.Target)
+    prepared.loneElement.rows.toSet shouldBe Set(Vector("0") -> "n", Vector("1") -> "y", Vector("2") -> "n")
+  }
+
+  test("hasMcdTie finds exactly the input-modes of mcd-ties.json") {
+    val corpus = GoldenCorpus.Companion.fromSystemProperties()
+    val expected = corpus.mcdTies().asScala.toSet
+    // edge/empty-file has no header to read and no tables
+    val inputs =
+      corpus.cases().asScala.map(c => c.getInput).distinct.filterNot(i => Files.readString(corpus.input(i)).isBlank)
+    val found = for {
+      input <- inputs
+      table = InMemoryTable.fromInput(InputTables.INSTANCE.read(corpus.input(input)))
+      mode <- Mode.values.toSeq
+      if Oracle.hasMcdTie(table, mode)
+    } yield new InputMode(input, mode.code)
+
+    found.toSet shouldBe expected
+    expected should contain(new InputMode("edge/mcd-tie", "dt"))
+    // paper-sample has a tie only in mode is
+    expected should not contain new InputMode("fixtures/paper-sample", "dt")
+  }
+}
