@@ -141,7 +141,7 @@ Required by the owner; mechanisms **(proposed)**:
 - Actuator: only `/actuator/health`, without details for anonymous callers; everything else off. Error pages never show stack traces.
 - Infrastructure: PostgreSQL with password authentication and a least-privilege role for the app (no superuser, no DDL at runtime); PostgreSQL, Spark Connect (no authentication of its own) and the Spark UIs bound to `127.0.0.1` / the internal Docker network only. The Spark UIs are tools for whoever runs the machine and are never linked from the app. Secrets come from environment variables.
 - `make audit`: dependency vulnerability scan (OSV-Scanner against Gradle lockfiles).
-- `make trivy`: Trivy scans of the repository (dependencies, secrets, misconfigurations in the Dockerfiles and `compose.yaml`) and of the project's images (`greedy-app:dev`, `greedy-spark:4.3.0`), run in Docker. Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**.
+- `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:18.6`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
 - Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Before the app is reachable from other machines or runs on a cluster, the "Beyond one machine" item under Later must be done.
 
 ### The algorithm as it works today (the behavior to preserve)
@@ -269,7 +269,7 @@ New registry entries are proposed by the builder and approved by the owner befor
 | `coverage` | Coverage reports for both languages, fail under thresholds. |
 | `lint` / `format` | scalafmt, scalafix, ktlint, detekt (check / apply). |
 | `audit` | Dependency vulnerability scan. |
-| `trivy` | Trivy scans of the repository and the project images; a report, not a gate. |
+| `trivy` | Trivy scans of the repository and the stack's images (Trivy on the host); a report, not a gate. |
 | `spark-up` / `spark-down` | Local Spark services (master, worker, Connect server, History Server). |
 | `spark-ui` | Print the Spark UI URLs. |
 | `db-up` / `db-down` | Local PostgreSQL container. |
@@ -347,7 +347,7 @@ Detailed task plan: [docs/plans/phase-1.md](docs/plans/phase-1.md).
 - [x] Linters, coverage plugins and thresholds, collect guard, `make audit`
 - [x] Golden corpus runner (order-insensitive) and ported characterization tests, failing
 - [x] Remove unused legacy-only files from the new build (worksheets, `git.txt`, `logging-levels.txt`, Lombok, Spring Data REST, commons-*)
-- [ ] `make trivy`: Trivy scans of the repository and the images, report only (added by the owner on 2026-12-06)
+- [x] `make trivy`: Trivy scans of the repository and the images, report only (added by the owner on 2026-12-06)
 
 ### Phase 3: Spark algorithm rewrite
 - [ ] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests

@@ -55,7 +55,7 @@ The ported tests are `HeuristicChoiceSpec` and `PreparationSpec` (engine, pendin
 
 ## Audit findings
 
-`make audit` (OSV-Scanner 2.7.0, 2026-12-06) over the six Gradle lockfiles: 85 known vulnerabilities in 21 package versions (2 Critical, 32 High, 50 Medium, 1 Low), each with a fixed version. None is suppressed; whether to upgrade, override or accept them is the owner's call. The app's production runtime (`app` `productionRuntimeClasspath`) has none: Spring Boot manages Jackson 2.21.7 and Log4j 2.25.5 there. The findings sit on test and tool classpaths:
+`make audit` (OSV-Scanner 2.7.0, 2026-12-06) over the six Gradle lockfiles: 85 known vulnerabilities in 21 package versions (2 Critical, 32 High, 50 Medium, 1 Low), each with a fixed version. None is suppressed; whether to upgrade, override or accept them is the owner's call. OSV-Scanner reports none on the app's production runtime (`app` `productionRuntimeClasspath`), where Spring Boot manages Jackson 2.21.7 and Log4j 2.25.5, but that runtime is not clean: a lockfile scan sees the Spark Connect client as one artifact and cannot see the Netty and Guava shaded into it, and it sees `org.jline:jline` but not the `jline-builtins` and `jline-remote-telnet` bundled in that jar. `make trivy` finds them in the app image (next section). The OSV findings sit on test and tool classpaths:
 
 | Package | Version | Findings (max CVSS) | Fixed in | Where |
 |---|---|---|---|---|
@@ -72,6 +72,20 @@ The ported tests are `HeuristicChoiceSpec` and `PreparationSpec` (engine, pendin
 | `org.apache.commons:commons-lang3` | 3.16.0 | 1 (6.5) | 3.18.0 | build-logic runtime |
 
 `make deps-updates` (the same day, stable releases only) offers patch updates for most of the pins (Gradle 9.9.3, Spring Boot 4.1.3, Spotless 8.12.0, scalafix 0.3.1 / 0.14.10, ScalaTest 3.2.20, Kotest 6.2.7, FastCSV 4.4.1, pgjdbc 42.7.15) and minor or major ones that Spring Boot 4.1 or Scala 2.13 rule out (Kotlin 2.5, Boot 4.2, JUnit 6.1, scala-library 3.x).
+
+## Trivy findings
+
+`make trivy` (Trivy 0.77.0 on the host, 2026-12-06, the default `HIGH,CRITICAL`; 73 s with its database cached) is a report, not a gate: it exits 0 with findings. None is suppressed; acting on them is the owner's call.
+
+| Target | Findings (High / Critical) | What |
+|---|---|---|
+| Repository lockfiles | 18 (17 / 1) | build-logic 1 (FreeMarker 2.3.32, critical), spark-rules 9, test-support 8, app 0: the audit's packages above, at High and up |
+| Repository secrets, `docker/spark/Dockerfile` | 0 / 0 misconfigurations | `.env` is skipped, so its password is never printed; Trivy has no scanner for `compose.yaml` |
+| `greedy-app:dev` | 28 (26 / 2) | Netty 4.2.13 (`netty-handler` critical, fixed in 4.2.17) and Guava 33.6.0 shaded into `spark-connect-client-jvm_2.13-4.3.0.jar`; jline 3.29.0 (`jline-builtins`, `jline-remote-telnet`, fixed in 3.30.15); Ubuntu 24.04 packages 0 |
+| `greedy-spark:4.3.0` | 66 (63 / 3) | Ubuntu 22.04 packages 2; Spark's own jars 64: Netty, Guava, Jackson, jline, Jetty, Thrift, snappy-java, lz4-java, Derby (critical) |
+| `postgres:18.6` | 155 (153 / 2), 1 secret | Debian 13.7 packages 129 (libxml2 critical), `gosu` 26 (Go standard library, 1 critical); the secret is the Debian `ssl-cert` package's self-signed key `/etc/ssl/private/ssl-cert-snakeoil.key` that ships in the stock image |
+
+In the app image, Netty and Guava are shaded into the Spark Connect client, so only a Spark release that updates them removes them; jline is an ordinary dependency, which the app's build could pin to a fixed version. The Spark and PostgreSQL images' findings go with newer upstream images.
 
 ## Timings
 
@@ -95,7 +109,6 @@ Measured 2026-12-06 in the final verification, Gradle daemon running, dependenci
 - The coverage thresholds are met trivially by the stubs now; real engine code must keep line >= 95% and branch >= 90% on the unit tests alone (integration tests do not count).
 - The collect guard's allowlist is empty; any driver-side collection needs an entry with its reason.
 - Spark Connect gaps left by Phase 1 (many local checkpoints per run, joins at scale, concurrent sessions under FAIR, Scala UDFs) are still untested.
-- The audit findings above wait for the owner's decision.
+- The audit and Trivy findings above wait for the owner's decision.
 - `RuleColumns` documents conditions "in chosen order"; PLAN's decision for registry #1 (conditions as a set) stores them in original column order. Decide with #1 and update the contract.
 - Add one direct assertion on raw `induce` output that an empty cell is `""`, neither null nor the string `"null"`: the legacy notation the ported tests use prints both as `null` (final review).
-- `make trivy` (owner, 2026-12-06): Trivy scans of the repository and the images, report only; open under Phase 2 in `PLAN.md`.
