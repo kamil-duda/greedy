@@ -96,3 +96,6 @@ Measured 2026-12-06 in the final verification, Gradle daemon running, dependenci
 - The collect guard's allowlist is empty; any driver-side collection needs an entry with its reason.
 - Spark Connect gaps left by Phase 1 (many local checkpoints per run, joins at scale, concurrent sessions under FAIR, Scala UDFs) are still untested.
 - The audit findings above wait for the owner's decision.
+- `RuleColumns` documents conditions "in chosen order"; PLAN's decision for registry #1 (conditions as a set) stores them in original column order. Decide with #1 and update the contract.
+- Add one direct assertion on raw `induce` output that an empty cell is `""`, neither null nor the string `"null"`: the legacy notation the ported tests use prints both as `null` (final review).
+- `make trivy` (owner, 2026-12-06): Trivy scans of the repository and the images, report only; open under Phase 2 in `PLAN.md`.
