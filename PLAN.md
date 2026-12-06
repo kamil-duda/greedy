@@ -169,7 +169,11 @@ Builders must reproduce this exactly unless the registry says otherwise. Referen
 ### Target algorithm design (Spark)
 - Rules are induced for **all rows in parallel, one round per added condition**, in the style of level-wise decision-tree growth in Spark MLlib. The number of Spark jobs grows with rule length (bounded by the number of attributes), not with row count.
 - State per unfinished rule: source row id, decision, chosen conditions, and the previous round's `N(T)`, `N(T,d)`. Each round: for every unfinished rule and every unused attribute, compute `N(T(a))` and `N(T(a),d)` with group-by/join; compute the heuristic score as a Spark `Column` expression; pick the best attribute per rule with a window function ordered by score then original column index (matches today's tie-break); rules whose new `T` has a single decision are finished.
-- Exact math (registry #12) **(owner)**: M and maxCov compare integers; RM and poly compare fractions exactly by cross-multiplying 64-bit integer counts; log involves logarithms, so ties are detected exactly (with integer arithmetic) and non-tied scores are ordered with high-precision arithmetic. Mechanism left to the builder, preferring built-in Spark functions over UDFs.
+- Exact math (registry #12) **(owner)**, with built-in Spark functions only:
+  - M and maxCov compare integers.
+  - RM and poly compare fractions through a `decimal` quotient, which is exact while a decision table has fewer than 10^9 distinct rows **(owner, 2026-12-06)**.
+  - log detects ties exactly, by integer arithmetic on the powers behind `log₂(α+2)`, and orders untied scores in `double` precision. When two untied scores of one rule are closer than double precision can tell (roughly 10^7 rows behind one rule), the pick follows double arithmetic, rather than stopping with an error or using a UDF **(owner, 2026-12-06)**.
+  - Mechanism: `docs/plans/phase-3.md`, Task 10.
 - One engine, five score expressions. MCD and `is` mode are also pure Spark (window functions / aggregations).
 - Cache and `localCheckpoint()` per round to keep lineage short (Phase 1: works over Connect with no setup; a reliable `checkpoint()` would need shared checkpoint storage on the Spark side). Adaptive Query Execution on and shuffle partitions sized to the data, so small inputs do not spawn hundreds of tasks.
 - Allowed driver-side reads: schema/metadata, single-row aggregates (stats). Everything else is a guard violation.
@@ -253,7 +257,8 @@ New registry entries are proposed by the builder and approved by the owner befor
 
 ### Decisions from the plan review **(proposed)**
 - Empty CSV cells, until #9 lands: an ordinary value, as legacy treats them everywhere except MCD. Stored as an empty string; legacy-compatible formats print it as `null`, as legacy does; grouping and joins are null-safe.
-- Condition order inside a rule once conditions are a set (#1): original column order.
+- Empty decisions in MCD, until #9 lands: they never compete, as in legacy (`collect_set` dropped nulls), so a conflicting group takes its best non-empty decision even when empty is more common **(owner, 2026-12-06)**. #10 changes only empty conditions.
+- Condition order inside a rule once conditions are a set (#1): the order in which they were chosen **(owner, 2026-12-06)**. #1 never merges two rules: rows that reach the same condition set with the same decision pick its conditions in the same order (0 such duplicates in the golden corpus), so column order would only have reordered 66,208 golden rule lines (`docs/plans/phase-3.md`).
 - Ordering of decision values in outputs: string order.
 - CSV-with-metadata numbers keep legacy formatting.
 
@@ -352,7 +357,7 @@ Detailed task plan: [docs/plans/phase-2.md](docs/plans/phase-2.md).
 - [x] `make trivy`: Trivy scans of the repository and the images, report only (added by the owner on 2026-12-06)
 
 ### Phase 3: Spark algorithm rewrite
-Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (three owner decisions at its top: condition order for #1, #10's wording for empty decisions, the exact-math mechanism for #12).
+Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisions at its top, all decided on 2026-12-06: condition order for #1, empty decisions in MCD, the exact-math mechanism for #12).
 
 - [ ] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests
 - [ ] Oracle's legacy mode matches the golden corpus
