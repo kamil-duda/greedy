@@ -1,3 +1,5 @@
+import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+
 // Convention plugins for the modules (src/main/kotlin/greedy.*.gradle.kts). Every third-party Gradle plugin the
 // modules use is a dependency here, with its version from the catalog.
 
@@ -39,4 +41,9 @@ tasks.register("resolveAndLockAll") {
 	doLast {
 		configurations.filter { it.isCanBeResolved }.forEach { it.resolve() }
 	}
+}
+
+// `make deps-updates`: stable releases only, as in the root build
+tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
+	rejectPreReleases = true
 }
