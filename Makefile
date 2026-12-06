@@ -61,8 +61,11 @@ test-one: ## Tests (unit and integration) matching a Gradle --tests pattern: mak
 	@[ -n "$$(find */build/test-results -name 'TEST-*.xml' ! -name 'TEST-Gradle-Test-Run-*' -newer $(TEST_ONE_STAMP) \
 		2>/dev/null | head -n 1)" ] || { echo "no test matched $(T)" >&2; exit 1; }
 
-golden: ## Golden corpus against the new engine on a classic session, one test per case (fails until Phase 3)
-	$(GRADLE) :spark-rules:golden
+# --continue runs the format check even though the engine's fails; --rerun because neither task declares golden/ as
+# an input, so Gradle would call a repeated run up to date
+golden: ## Golden corpus: the engine (one test per case; fails until Phase 3) and the legacy formats (pending)
+	$(GRADLE) --continue :spark-rules:golden --rerun \
+		:app:test --rerun --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
 
 # .env is sourced in the recipe's shell, so bootRun (through the Gradle daemon) gets GREEDY_DB_PASSWORD
 run: db-up spark-up ## Run the app on http://127.0.0.1:8081 against the local stack (started first)
