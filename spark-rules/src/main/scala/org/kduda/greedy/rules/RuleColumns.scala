@@ -1,0 +1,44 @@
+package org.kduda.greedy.rules
+
+import org.apache.spark.sql.types.ArrayType
+import org.apache.spark.sql.types.LongType
+import org.apache.spark.sql.types.StringType
+import org.apache.spark.sql.types.StructField
+import org.apache.spark.sql.types.StructType
+
+/** The output contract of [[RuleInduction.induce]]: one row per rule, every column and field non-null. Phase 3 may add
+  * columns; these keep their names and types.
+  *
+  *   - `decision_attribute string`: the attribute the rule decides (in mode `is`, each column in turn)
+  *   - `conditions array<struct<attribute string, value string>>`: the conditions in the order they were chosen
+  *   - `decision string`: the decision value
+  *   - `support long`: the number of distinct rows matching every condition and the decision
+  *
+  * An empty cell is the value `""`, never null.
+  */
+object RuleColumns {
+  val DecisionAttribute = "decision_attribute"
+  val Conditions = "conditions"
+  val Attribute = "attribute"
+  val Value = "value"
+  val Decision = "decision"
+  val Support = "support"
+
+  val schema: StructType = StructType(
+    Seq(
+      StructField(DecisionAttribute, StringType, nullable = false),
+      StructField(
+        Conditions,
+        ArrayType(
+          StructType(
+            Seq(StructField(Attribute, StringType, nullable = false), StructField(Value, StringType, nullable = false))
+          ),
+          containsNull = false
+        ),
+        nullable = false
+      ),
+      StructField(Decision, StringType, nullable = false),
+      StructField(Support, LongType, nullable = false)
+    )
+  )
+}

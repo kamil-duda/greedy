@@ -28,7 +28,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one run run-dev lock clean
+.PHONY: help build lint format test test-unit test-it test-one golden run run-dev lock clean
 .PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
@@ -60,6 +60,9 @@ test-one: ## Tests (unit and integration) matching a Gradle --tests pattern: mak
 	$(GRADLE) test --tests '$(T)' integrationTest --tests '$(T)' -PtestOne
 	@[ -n "$$(find */build/test-results -name 'TEST-*.xml' ! -name 'TEST-Gradle-Test-Run-*' -newer $(TEST_ONE_STAMP) \
 		2>/dev/null | head -n 1)" ] || { echo "no test matched $(T)" >&2; exit 1; }
+
+golden: ## Golden corpus against the new engine on a classic session, one test per case (fails until Phase 3)
+	$(GRADLE) :spark-rules:golden
 
 # .env is sourced in the recipe's shell, so bootRun (through the Gradle daemon) gets GREEDY_DB_PASSWORD
 run: db-up spark-up ## Run the app on http://127.0.0.1:8081 against the local stack (started first)
