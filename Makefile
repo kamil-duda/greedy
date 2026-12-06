@@ -28,7 +28,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one golden run run-dev lock clean
+.PHONY: help build lint format test test-unit test-it test-one coverage golden run run-dev lock clean
 .PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
@@ -60,6 +60,11 @@ test-one: ## Tests (unit and integration) matching a Gradle --tests pattern: mak
 	$(GRADLE) test --tests '$(T)' integrationTest --tests '$(T)' -PtestOne
 	@[ -n "$$(find */build/test-results -name 'TEST-*.xml' ! -name 'TEST-Gradle-Test-Run-*' -newer $(TEST_ONE_STAMP) \
 		2>/dev/null | head -n 1)" ] || { echo "no test matched $(T)" >&2; exit 1; }
+
+coverage: ## Coverage reports and thresholds of the unit tests: scoverage (spark-rules), Kover (app); part of build
+	$(GRADLE) :spark-rules:checkScoverage :app:koverHtmlReport :app:koverVerify
+	@echo "spark-rules: spark-rules/build/reports/scoverage/index.html"
+	@echo "app:         app/build/reports/kover/html/index.html"
 
 # --continue runs the format check even though the engine's fails; --rerun because neither task declares golden/ as
 # an input, so Gradle would call a repeated run up to date

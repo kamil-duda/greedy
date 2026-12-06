@@ -12,6 +12,8 @@ dependencies {
 	implementation(libs.spotless.gradle.plugin)
 	implementation(libs.scalafix.gradle.plugin)
 	implementation(libs.detekt.gradle.plugin)
+	implementation(libs.scoverage.gradle.plugin)
+	implementation(libs.kover.gradle.plugin)
 	implementation(libs.asm.tree)
 
 	testImplementation(platform(libs.junit.bom))
