@@ -1,4 +1,5 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
+import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 
 // The rewrite's build (PLAN.md): spark-rules (Scala), test-support and app (Kotlin), conventions in build-logic.
 // The legacy Maven project in legacy/ is not part of it; it runs through `make legacy-*`.
@@ -38,4 +39,10 @@ configure<SpotlessExtension> {
 // The tests of the convention plugins and of the collect guard live in build-logic, an included build
 tasks.named("check") {
 	dependsOn(gradle.includedBuild("build-logic").task(":test"))
+}
+
+// `make deps-updates`: stable releases only (no alpha, beta, RC, milestone, snapshot or preview); every project of this
+// build inherits the setting
+tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
+	rejectPreReleases = true
 }

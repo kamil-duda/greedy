@@ -14,6 +14,10 @@ SPARK_SERVICES := spark-volumes spark-master spark-worker spark-connect spark-hi
 # file per test class; TEST-Gradle-Test-Run-*.xml is the run's own suite, where the ScalaTest engine reports each suite
 # whose tests a pattern starting with * filtered out as one test, so it does not count.
 TEST_ONE_STAMP := build/test-one.stamp
+OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
+# The lockfiles of the Gradle build (legacy/ has none), evaluated when a recipe uses it. make audit names their type:
+# OSV-Scanner recognizes gradle.lockfile and buildscript-gradle.lockfile by name, not settings-gradle.lockfile.
+LOCKFILES = $(shell git ls-files '*gradle.lockfile' ':!legacy/')
 
 LEGACY_MVN_IMAGE   := maven:3.8.8-eclipse-temurin-8
 LEGACY_JRE_IMAGE   := eclipse-temurin:8-jre
@@ -28,7 +32,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one coverage golden run run-dev lock clean
+.PHONY: help build lint format test test-unit test-it test-one coverage golden audit deps-updates run run-dev lock clean
 .PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
@@ -71,6 +75,14 @@ coverage: ## Coverage reports and thresholds of the unit tests: scoverage (spark
 golden: ## Golden corpus: the engine (one test per case; fails until Phase 3) and the legacy formats (pending)
 	$(GRADLE) --continue :spark-rules:golden --rerun \
 		:app:test --rerun --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
+
+audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Docker); fails on findings
+	docker run --rm -v "$(CURDIR)":/src:ro -w /src $(OSV_SCANNER_IMAGE) scan source \
+		$(addprefix -L gradle.lockfile:,$(LOCKFILES))
+
+deps-updates: ## Report newer stable versions of the dependencies and plugins (the build, then build-logic)
+	$(GRADLE) dependencyUpdates
+	$(GRADLE) -p build-logic dependencyUpdates
 
 # .env is sourced in the recipe's shell, so bootRun (through the Gradle daemon) gets GREEDY_DB_PASSWORD
 run: db-up spark-up ## Run the app on http://127.0.0.1:8081 against the local stack (started first)
