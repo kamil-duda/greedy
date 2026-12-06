@@ -2,6 +2,7 @@ package org.kduda.greedy.build
 
 import org.gradle.api.Project
 import org.gradle.api.artifacts.dsl.LockMode
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
@@ -25,13 +26,19 @@ fun Project.lockAllDependencies() {
 }
 
 /**
- * What every test task shares: the repository root as system property `greedy.repo.root`, test logging, and the
- * `-PtestOne` mode of `make test-one`. With `--tests <pattern>` over all modules, a module without a match must pass;
+ * What every test task shares: the repository root as system property `greedy.repo.root`, the golden corpus as an
+ * input, test logging, and the `-PtestOne` mode of `make test-one`. Tests read `golden/` through that property, so the
+ * corpus is declared as an input: a change to `golden/` alone (a registry change's updated goldens) reruns them instead
+ * of leaving them up to date. With `--tests <pattern>` over all modules, a module without a match must pass;
  * the recipe then checks that some module wrote a result. Up-to-date checks are off in that mode, so a repeated
  * `make test-one` runs the test again instead of finding nothing new.
  */
 fun Test.applyGreedyTestDefaults(project: Project) {
 	systemProperty("greedy.repo.root", project.rootDir.absolutePath)
+	inputs
+		.files(project.fileTree(project.rootDir.resolve("golden")))
+		.withPropertyName("goldenCorpus")
+		.withPathSensitivity(PathSensitivity.RELATIVE)
 	testLogging {
 		events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
 		exceptionFormat = TestExceptionFormat.FULL
