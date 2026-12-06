@@ -7,6 +7,8 @@ scala = "2.13.18"
 spark = "4.3.0"
 scalatest = "3.2.19"
 scalatestplus-junit5 = "3.2.19.0"
+scalacheck = "1.19.0"
+scalatestplus-scalacheck = "3.2.19.0"
 junit = "6.0.3"
 kotest = "6.2.6"
 jackson = "2.21.2"
@@ -44,6 +46,8 @@ spark-sql = { module = "org.apache.spark:spark-sql_2.13", version.ref = "spark" 
 spark-connect-client = { module = "org.apache.spark:spark-connect-client-jvm_2.13", version.ref = "spark" }
 scalatest = { module = "org.scalatest:scalatest_2.13", version.ref = "scalatest" }
 scalatestplus-junit5 = { module = "org.scalatestplus:junit-5-13_2.13", version.ref = "scalatestplus-junit5" }
+scalacheck = { module = "org.scalacheck:scalacheck_2.13", version.ref = "scalacheck" }
+scalatestplus-scalacheck = { module = "org.scalatestplus:scalacheck-1-19_2.13", version.ref = "scalatestplus-scalacheck" }
 
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }

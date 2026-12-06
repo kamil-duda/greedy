@@ -35,6 +35,8 @@ dependencies {
 	testImplementation(project(":test-support"))
 	testImplementation(libs.scalatest)
 	testImplementation(libs.scalatestplus.junit5)
+	testImplementation(libs.scalacheck)
+	testImplementation(libs.scalatestplus.scalacheck)
 	testRuntimeOnly(libs.spark.sql)
 	add(connectTestRuntimeOnly.name, libs.spark.connect.client)
 }
@@ -59,6 +61,8 @@ tasks.register<Test>("integrationTest") {
 	testClassesDirs = testOutput.classesDirs
 	classpath = sourceSets.main.get().output + testOutput + connectTestRuntimeClasspath.get()
 	systemProperty("greedy.spark.session", "connect")
+	// Every generated table is a round trip to the Connect server; the classic `test` run takes the default 25
+	systemProperty("greedy.scalacheck.tests", "5")
 	exclude(goldenSpecs)
 	applyGreedyIntegrationTestDefaults(project)
 }
