@@ -111,6 +111,27 @@ class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
     prepared.loneElement.rows.toSet shouldBe Set(Vector("0") -> "n", Vector("1") -> "y", Vector("2") -> "n")
   }
 
+  test("mcdTieClasses groups the tied decisions whose order decides a merged group") {
+    // groups (0) and (1) tie y/n and x/w at count 2; z is in no group; the group with an empty condition is skipped
+    val table =
+      literal("A,D", "0,y", "0,n", "1,x", "1,w", "2,y", "3,n", "5,x", "6,w", "7,z", "8,z", ",a", ",b", "9,a", "10,b")
+    Oracle.mcdTieClasses(table, Mode.DECISION_TABLE) shouldBe Map("D" -> Seq(Seq("n", "y"), Seq("w", "x")))
+    Oracle.mcdTieClasses(literal("A,D", "0,y", "0,n", "1,n"), Mode.DECISION_TABLE) shouldBe empty
+  }
+
+  test("mcdTieClasses joins tie sets that share a decision") {
+    // groups tie {a, b} and {b, c}: one ranking must order all three
+    val table = literal("A,D", "0,a", "0,b", "1,b", "1,c", "2,a", "3,c")
+    Oracle.mcdTieClasses(table, Mode.DECISION_TABLE) shouldBe Map("D" -> Seq(Seq("a", "b", "c")))
+  }
+
+  test("induceTable gives the rules of one prepared table") {
+    val table = literal("B,A,C", "0,0,x", "1,1,y")
+    val prepared = Oracle.prepare(table, Mode.INFORMATION_SYSTEM, Semantics.Target)
+    prepared.flatMap(Oracle.induceTable(_, Heuristic.M, Arithmetic.Exact)) shouldBe
+      Oracle.induce(table, Mode.INFORMATION_SYSTEM, Heuristic.M, Semantics.Target)
+  }
+
   test("hasMcdTie finds exactly the input-modes of mcd-ties.json") {
     val corpus = GoldenCorpus.Companion.fromSystemProperties()
     val expected = corpus.mcdTies().asScala.toSet

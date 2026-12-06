@@ -27,11 +27,15 @@ class GoldenRulesSpec extends AnyFunSuite {
   private val corpus = GoldenCorpus.Companion.fromSystemProperties()
   private val mcdTies = corpus.mcdTies().asScala
 
-  corpus.cases().asScala.foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
+  corpus
+    .cases()
+    .asScala
+    .filter(GoldenSelection.included)
+    .foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
 
   private def check(goldenCase: GoldenCase): Unit = {
     Option(goldenCase.getError).foreach(error => cancel(s"legacy failed: $error"))
-    KnownDifferences
+    GoldenSelection.KnownDifferences
       .get(goldenCase.getInput)
       .foreach(registry => cancel(s"registry #$registry changes how this input is read"))
 
@@ -50,18 +54,12 @@ class GoldenRulesSpec extends AnyFunSuite {
 
 object GoldenRulesSpec {
 
-  /** Inputs whose goldens reflect legacy CSV reading (`GoldenCorpus.KNOWN_DIFFERENCES`), by registry number. */
-  val KnownDifferences: Map[String, Int] =
-    GoldenCorpus.Companion.getKNOWN_DIFFERENCES.asScala.map { case (input, registry) =>
-      input -> registry.intValue
-    }.toMap
-
   private val ShownLines = 10
 
   private def normalize(rul: String): Seq[String] = GoldenFiles.INSTANCE.normalize("x.rul", rul).asScala.toSeq
 
   /** Up to [[ShownLines]] missing and extra lines (compared as multisets), and the MCD-tie note when it applies. */
-  private def mismatch(expected: Seq[String], actual: Seq[String], mcdTie: Boolean): String = {
+  private[golden] def mismatch(expected: Seq[String], actual: Seq[String], mcdTie: Boolean): String = {
     def listed(label: String, lines: Seq[String]): Seq[String] =
       if (lines.isEmpty) Seq.empty
       else {

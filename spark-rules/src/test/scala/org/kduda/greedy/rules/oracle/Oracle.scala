@@ -34,22 +34,38 @@ object Oracle {
     *   groups `EmptyConditionsInMcd.Legacy` leaves)
     */
   def induce(table: InMemoryTable, mode: Mode, heuristic: Heuristic, semantics: Semantics): Seq[RuleRow] =
-    prepare(table, mode, semantics).flatMap(rules(_, heuristic, semantics.arithmetic))
+    prepare(table, mode, semantics).flatMap(induceTable(_, heuristic, semantics.arithmetic))
 
   /** Whether legacy's output for `table` in `mode` depends on an MCD tie: some group it merges has two candidate
     * decisions sharing the group's highest count.
     */
-  def hasMcdTie(table: InMemoryTable, mode: Mode): Boolean =
-    decisionTables(table, mode).exists { t =>
+  def hasMcdTie(table: InMemoryTable, mode: Mode): Boolean = mcdTieClasses(table, mode).nonEmpty
+
+  /** Per decision attribute with an MCD tie, the decisions whose relative order legacy left undefined: groups of
+    * decisions with one count, joined when a merged group ties them, each sorted by code point and the groups by their
+    * first decision. Every order within each group is a possible legacy ranking; orders across groups do not matter.
+    * Groups with an empty condition are skipped, as legacy never merged them.
+    */
+  def mcdTieClasses(table: InMemoryTable, mode: Mode): Map[String, Seq[Seq[String]]] =
+    decisionTables(table, mode).flatMap { t =>
       val counts = decisionCounts(t.rows)
-      inconsistentGroups(t.rows).exists { case (conditions, decisions) =>
-        val candidates = decisions.filter(_.nonEmpty)
-        !conditions.contains("") && {
-          val top = candidates.map(counts).max
-          candidates.count(counts(_) == top) > 1
+      val tied = inconsistentGroups(t.rows)
+        .collect {
+          case (conditions, decisions) if !conditions.contains("") =>
+            val candidates = decisions.filter(_.nonEmpty)
+            val top = candidates.map(counts).max
+            candidates.filter(counts(_) == top).toSet
         }
+        .filter(_.size > 1)
+      // connected components of the tie sets
+      val classes = tied.foldLeft(Vector.empty[Set[String]]) { (classes, set) =>
+        val (joined, apart) = classes.partition(_.exists(set))
+        apart :+ joined.foldLeft(set)(_ ++ _)
       }
-    }
+      Option.when(classes.nonEmpty) {
+        t.decisionAttribute -> classes.map(_.toSeq.sortBy(CodePoints(_))).sortBy(c => CodePoints(c.head))
+      }
+    }.toMap
 
   /** Mode `dt`: the last column is the decision. Mode `is`: one table per column, that column last, rows distinct. */
   private def decisionTables(table: InMemoryTable, mode: Mode): Vector[PreparedTable] = {
@@ -95,8 +111,10 @@ object Oracle {
     }.distinct)
   }
 
-  /** Legacy's loop: for each row, add the best eligible condition until the subtable has one decision. */
-  private def rules(t: PreparedTable, heuristic: Heuristic, arithmetic: Arithmetic): Seq[RuleRow] = {
+  /** The rules of one prepared table: legacy's loop adds, for each row, the best eligible condition until the subtable
+    * has one decision (see [[induce]]).
+    */
+  def induceTable(t: PreparedTable, heuristic: Heuristic, arithmetic: Arithmetic): Seq[RuleRow] = {
     val compare = OracleScores.compare(heuristic, arithmetic) _
     val subtables = mutable.Map.empty[Vector[(Int, String)], Subtable]
     def subtable(conditions: Vector[(Int, String)]): Subtable =
