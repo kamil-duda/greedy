@@ -38,7 +38,7 @@ The project is a 2017 Spring Boot app that induces decision rules with five gree
 
 ## Target stack
 
-Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07); pin exact patch versions in the version catalog when Phase 2 starts. The README has the full legacy-vs-current version table.
+Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned the exact versions in `gradle/libs.versions.toml` (Gradle 9.9.0 in the wrapper, PostgreSQL 18.6 in `compose.yaml`); the README has the full legacy-vs-current version table.
 
 | Component | Version | Notes |
 |---|---|---|
@@ -50,7 +50,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07); pin exact patch 
 | Spring Boot | 4.1.x (4.1.2 current) | Includes Spring Security. |
 | Kotlin | 2.3.x | Version Spring Boot 4.1 targets. |
 | Gradle | 9.x, Kotlin DSL, wrapper, version catalog | **(owner)** |
-| PostgreSQL | 18.x (18.6 current; 19 is in release candidates, general availability planned for 2026-11-19), pinned image tag, password authentication | **(owner)** replaces MongoDB. Use the major that is current when Phase 2 starts. |
+| PostgreSQL | 18.6 (`postgres:18.6`, pinned in Phase 2), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
 | PostgreSQL JDBC driver | 42.7.x (42.7.14 current) | In the app, and on the Spark Connect server's classpath for Spark's built-in JDBC data source; no separate Spark connector. |
 | Schema migrations | Flyway, version managed by Spring Boot | **(proposed)** |
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |
@@ -62,7 +62,9 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07); pin exact patch 
 
 ### Modules
 - `spark-rules` (Scala 2.13): data preparation, the rule-induction engine, the five heuristics, run statistics. No Spring. Uses only Spark's shared DataFrame / Column API (no RDDs, no `SparkContext`, no Scala UDFs unless unavoidable) so the same code runs over Spark Connect in the app and on an in-process session in tests. The database is read and written through Spark's built-in JDBC data source, so `spark-rules` has no database driver as a compile dependency. Public API is Java-friendly: takes a `SparkSession` and parameters, returns DataFrames; no Scala collections in signatures. **(proposed)**
-- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself.
+- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081` (8080 stays with the legacy app until Phase 8; the container profile binds `0.0.0.0` inside its container).
+- `test-support` (Kotlin, test code only): what both test suites share: golden corpus access, the legacy rule-line parser, the order-insensitive comparison, the Spark Connect test container and the JUnit `@Pending` extension. Declares JUnit `compileOnly`, so it never puts JUnit 6 on the `spark-rules` test classpath. (Phase 2)
+- `build-logic` (Gradle included build): the convention plugins `greedy.kotlin`, `greedy.scala` and `greedy.collect-guard`, and the collect guard itself. Every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version. (Phase 2)
 - `legacy/`: the current Maven project, moved here in Phase 2 and kept runnable (JDK 8 in Docker) to regenerate golden outputs. Deleted in Phase 8. **(proposed)**
 
 ### Spark runtime
@@ -209,14 +211,15 @@ Phase 0 work:
 
 ### During and after migration
 - Tests move before code: each phase ports its tests first (they fail), then the code, and the phase is done only when its ported tests and the golden corpus pass.
+- Pending tests (Phase 2): a ported test whose code arrives in a later phase runs and is reported as pending while it fails, and fails once it passes, so the change that makes it pass also removes the marker. Scala: ScalaTest `pendingUntilFixed`, with a test-only override (`PendingUntilImplemented`) that also counts the stubs' `NotImplementedError` as still failing; Kotlin: `@Pending("<reason>")` from `test-support`. Gradle reports pending tests as skipped.
 - Differential testing: a deliberately simple in-memory reference implementation of the algorithm, written from the definitions above, lives in **test code only** and serves as the oracle. It has two arithmetic modes: legacy-compatible (`Float` for RM/poly, `log10` ratios for log) and exact. The golden corpus validates the oracle's legacy mode against real legacy output; the Spark engine must match the oracle's exact mode; so every golden difference is automatically attributed to registry #12 or flagged. ScalaCheck generates random decision tables for the engine-vs-oracle comparison, which covers what the fixed corpus cannot.
 - Property tests: every rule is true on its table, covers its source row, has correct support and length; finished rules have a single decision.
 - Spark execution: fast `spark-rules` tests run on an in-process local session; an integration suite runs the same code through Spark Connect against the Spark services started with Testcontainers.
 - Security tests: an authorization matrix (a second user, and an admin, get 404 on every route, download and delete for the first user's data; non-admins cannot reach admin pages), forced password change, disabled users cannot log in, login throttling, CSRF, security headers, Actuator exposure, upload limits.
 - Tools: ScalaTest + ScalaCheck (Scala), JUnit 5 + Kotest assertions + MockK + Spring MockMvc + Spring Security test (Kotlin), Testcontainers for PostgreSQL and Spark.
-- Coverage: scoverage (Scala) and Kover (Kotlin), thresholds enforced by `make coverage` on `spark-rules` and the app's domain / service / security / export packages: ≥95% lines, ≥90% branches **(proposed)**. Verify both plugins work on Gradle 9; JaCoCo is the fallback.
-- Linters: scalafmt + scalafix, ktlint + detekt.
-- Collect guard: a build check that fails on driver-side collection (`collect`, `collectAsList`, `toLocalIterator`, `take`, `first`, `head` on Datasets, etc.) in `spark-rules`, with an explicit allowlist. Mechanism left to the builder.
+- Coverage: scoverage (Scala) and Kover (Kotlin), thresholds enforced by `make coverage` on `spark-rules` and the app's domain / service / security / export packages: ≥95% lines, ≥90% branches **(proposed)**. Both work on Gradle 9.9 (Phase 2: scoverage 2.5.2 with Gradle plugin 9.1, Kover 0.9.11); both checks run in `check` on the unit tests.
+- Linters: scalafmt + scalafix, ktlint + detekt. Kotlin and `*.gradle.kts` are indented with tabs (as the repo's Java was), Scala with scalafmt's two spaces; line length 120.
+- Collect guard: a build check that fails on driver-side collection (`collect`, `collectAsList`, `toLocalIterator`, `take`, `first`, `head` on Datasets, etc.) in `spark-rules`, with an explicit allowlist. Mechanism (Phase 2): `:spark-rules:collectGuard`, part of `check`, scans the compiled classes with ASM for calls of the forbidden `Dataset` methods (and the one-argument `pivot`); the allowlist `spark-rules/collect-guard.txt` allows a method in one class, each entry with a reason, and reports stale entries.
 
 ## Behavior-change registry
 
@@ -335,13 +338,13 @@ Detailed task plan: [docs/plans/phase-1.md](docs/plans/phase-1.md).
 - [x] Spike code deleted
 
 ### Phase 2: Skeleton
-- [ ] Move the Maven project to `legacy/`; legacy targets still work
-- [ ] Gradle 9 multi-module build (`spark-rules`, `app`), wrapper, version catalog, dependency locking, JDK 21 toolchain
-- [ ] Compose file for PostgreSQL and the Spark services; `spark-up` / `spark-down` / `spark-ui`, `db-up` / `db-down`
-- [ ] Makefile with all targets above
-- [ ] Linters, coverage plugins and thresholds, collect guard, `make audit`
-- [ ] Golden corpus runner (order-insensitive) and ported characterization tests, failing
-- [ ] Remove unused legacy-only files from the new build (worksheets, `git.txt`, `logging-levels.txt`, Lombok, Spring Data REST, commons-*)
+- [x] Move the Maven project to `legacy/`; legacy targets still work
+- [x] Gradle 9 multi-module build (`spark-rules`, `app`), wrapper, version catalog, dependency locking, JDK 21 toolchain
+- [x] Compose file for PostgreSQL and the Spark services; `spark-up` / `spark-down` / `spark-ui`, `db-up` / `db-down`
+- [x] Makefile with all targets above
+- [x] Linters, coverage plugins and thresholds, collect guard, `make audit`
+- [x] Golden corpus runner (order-insensitive) and ported characterization tests, failing
+- [x] Remove unused legacy-only files from the new build (worksheets, `git.txt`, `logging-levels.txt`, Lombok, Spring Data REST, commons-*)
 
 ### Phase 3: Spark algorithm rewrite
 - [ ] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests
@@ -428,6 +431,6 @@ None. Answered on 2026-10-27 **(owner)**: several users with isolated data; acco
 ## Left to the builder
 - Join/grouping strategy of the induction engine and the exact-math mechanism, within the design above.
 - Column types for `rules.conditions` (array or JSON) and the statistics layout; `dataset_rows.vals` is `text[]` (decided in Phase 1).
-- Exact Gradle plugin versions, Docker image tags and the collect-guard mechanism.
+- Exact Gradle plugin versions, Docker image tags and the collect-guard mechanism (all decided in Phase 2: `gradle/libs.versions.toml`, `compose.yaml`, `docs/plans/phase-2-notes.md`).
 - Seeds, sizes and shapes of the random corpus tables.
 - Page layouts and styling details.
