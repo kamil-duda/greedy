@@ -2,8 +2,10 @@ package org.kduda.greedy.testing.golden
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.nio.file.Files
@@ -67,6 +69,30 @@ class GoldenCorpusTest {
 			val content = file.readText()
 			withClue(file.relativeTo(outputs)) { LegacyRul.render(LegacyRul.parse(content)) shouldBe content }
 		}
+	}
+
+	@Test
+	fun `every attribute of a golden rul file is a column of its input`() {
+		// inputs whose goldens reflect legacy CSV reading, which renamed or split their columns
+		val readDifferently = GoldenCorpus.KNOWN_DIFFERENCES.keys
+		var checked = 0
+		for (case in cases.filter { it.error == null && it.input !in readDifferently }) {
+			val header = InputTables.read(corpus.input(case.input)).columns.toSet()
+			for (rule in LegacyRul.parse(corpus.output(case, "rses")!!.readText())) {
+				withClue("${case.id}: $rule") {
+					header shouldContain rule.decisionAttribute
+					header shouldContainAll rule.conditions.map { it.attribute }
+				}
+				checked++
+			}
+		}
+		checked shouldBeGreaterThan 0
+	}
+
+	@Test
+	fun `the inputs read differently by legacy are listed with their registry numbers`() {
+		GoldenCorpus.KNOWN_DIFFERENCES shouldBe
+			mapOf("edge/bom-crlf" to 13, "edge/quoted-values" to 14, "edge/duplicate-names" to 11)
 	}
 
 	@Test

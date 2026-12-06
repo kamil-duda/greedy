@@ -50,11 +50,11 @@ class GoldenRulesSpec extends AnyFunSuite {
 
 object GoldenRulesSpec {
 
-  /** Inputs whose goldens reflect legacy CSV reading, which the new upload path replaces, by registry number. Phase 4
-    * updates their goldens and removes the entries.
-    */
+  /** Inputs whose goldens reflect legacy CSV reading (`GoldenCorpus.KNOWN_DIFFERENCES`), by registry number. */
   val KnownDifferences: Map[String, Int] =
-    Map("edge/bom-crlf" -> 13, "edge/quoted-values" -> 14, "edge/duplicate-names" -> 11)
+    GoldenCorpus.Companion.getKNOWN_DIFFERENCES.asScala.map { case (input, registry) =>
+      input -> registry.intValue
+    }.toMap
 
   private val ShownLines = 10
 
