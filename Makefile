@@ -1,7 +1,8 @@
 # Developer commands. `make` lists them.
 # build, lint, format, test*, coverage, golden, deps-updates, run*, lock and clean drive the Gradle build of the rewrite
 # through the wrapper (JDK 21); test, test-it and test-one (when an integration test matches) need Docker for
-# Testcontainers; audit runs OSV-Scanner in Docker; run, run-dev and up start the Compose stack.
+# Testcontainers; audit runs OSV-Scanner in Docker; trivy needs Trivy on the host; run, run-dev and up start the Compose
+# stack.
 # legacy-* targets build, test and run the 2017 code in Docker (JDK 8 + MongoDB 4.4); no local JDK needed.
 # Pass extra Maven arguments with ARGS, e.g. make legacy-test ARGS='-Dlegacy.spark.master=local[1]'.
 
@@ -15,6 +16,10 @@ SPARK_SERVICES := spark-volumes spark-master spark-worker spark-connect spark-hi
 # whose tests a pattern starting with * filtered out as one test, so it does not count.
 TEST_ONE_STAMP := build/test-one.stamp
 OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
+# Trivy is installed on the host (e.g. brew install trivy); it reaches the local images through DOCKER_HOST
+TRIVY := trivy
+# The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=LOW,MEDIUM,HIGH,CRITICAL
+TRIVY_SEVERITY ?= HIGH,CRITICAL
 # The lockfiles of the Gradle build (legacy/ has none), evaluated when a recipe uses it. make audit names their type:
 # OSV-Scanner recognizes gradle.lockfile and buildscript-gradle.lockfile by name, not settings-gradle.lockfile.
 LOCKFILES = $(shell git ls-files '*gradle.lockfile' ':!legacy/')
@@ -32,7 +37,8 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one coverage golden audit deps-updates run run-dev lock clean
+.PHONY: help build lint format test test-unit test-it test-one coverage golden audit trivy deps-updates run run-dev
+.PHONY: lock clean
 .PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
@@ -78,6 +84,22 @@ golden: ## Golden corpus: the engine (one test per case; fails until Phase 3) an
 audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Docker); fails on findings
 	docker run --rm -v "$(CURDIR)":/src:ro -w /src $(OSV_SCANNER_IMAGE) scan source \
 		$(addprefix -L gradle.lockfile:,$(LOCKFILES))
+
+# A report, never a gate: Trivy exits 0 whatever it finds (only a failure of the scan itself fails the target). The
+# repository scan leaves out legacy/ (deleted in Phase 8), golden/ (data), build outputs and the generated .env (its
+# password would be printed); the images come from compose.yaml and are skipped until they exist locally.
+trivy: .env ## Trivy scans (local trivy): repository dependencies, secrets and misconfigurations, then the stack's images
+	@command -v $(TRIVY) >/dev/null || { echo "trivy is not installed (brew install trivy)" >&2; exit 1; }
+	$(TRIVY) fs --scanners vuln,secret,misconfig --severity $(TRIVY_SEVERITY) \
+		--skip-dirs legacy --skip-dirs golden --skip-dirs '**/build' --skip-dirs '**/.gradle' --skip-dirs .superpowers \
+		--skip-files .env .
+	@for image in $$($(COMPOSE) --profile app config --images | sort -u); do \
+		if docker image inspect "$$image" >/dev/null 2>&1; then \
+			echo "== $$image"; $(TRIVY) image --scanners vuln,secret --severity $(TRIVY_SEVERITY) "$$image" || exit 1; \
+		else \
+			echo "skip $$image: not present locally (make db-up, make spark-up, make image)"; \
+		fi; \
+	done
 
 deps-updates: ## Report newer stable versions of the dependencies and plugins (the build, then build-logic)
 	$(GRADLE) dependencyUpdates

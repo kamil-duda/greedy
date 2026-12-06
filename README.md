@@ -86,6 +86,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build)
 | scalafmt / scalafix | Code quality (Scala) | — | 3.11.5 / plugin 0.3.0 (SemanticDB 4.17.4) |
 | ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 (run by Spotless 8.11.0) / 1.23.8 |
 | OSV-Scanner | Dependency audit | — | 2.7.0 (Docker image, `make audit`) |
+| Trivy | Security scan (repository and images) | — | installed on the host, 0.77.0 when added (`make trivy`, report only) |
 | Gradle Versions Plugin | Build plugin | — | 0.67.0 (`make deps-updates`) |
 | Docker base image | Infrastructure | openjdk:8-jre-alpine | Paketo buildpacks via `bootBuildImage` |
 | Docker Compose file | Infrastructure | format version 2 | Compose Specification |

@@ -40,7 +40,7 @@ Orphaned `caffeinate` processes have kept the Mac awake with no Claude session r
 
 ## Environment
 
-Docker runs in Colima profile **`docker`** (4 CPUs, 8 GB), which is where `DOCKER_HOST` points. After a reboot start it with `colima start docker`; plain `colima start` starts the small `default` profile instead. The Maven cache lives in the `greedy-legacy-m2` volume. The host has only JDK 21, so the legacy code builds only in Docker. Not every container on this Docker host is this project's: `elasticsearch` is stopped to save memory, and its `on-failure` restart policy can bring it back after a Colima restart (`docker stop elasticsearch` stops it again).
+Docker runs in Colima profile **`docker`** (4 CPUs, 8 GB), which is where `DOCKER_HOST` points. After a reboot start it with `colima start docker`; plain `colima start` starts the small `default` profile instead. The Maven cache lives in the `greedy-legacy-m2` volume. The host has only JDK 21, so the legacy code builds only in Docker. Trivy (`make trivy`) runs on the host (Homebrew, `/opt/homebrew/bin/trivy`), not in Docker; it reads the local images through `DOCKER_HOST` and skips the stack's images that have not been built or pulled yet. Not every container on this Docker host is this project's: `elasticsearch` is stopped to save memory, and its `on-failure` restart policy can bring it back after a Colima restart (`docker stop elasticsearch` stops it again).
 
 Testcontainers (the `integrationTest` tasks: `make test-it`, `make test`, a matching `make test-one`) uses the same Docker. With `DOCKER_HOST` at Colima's host socket, its Ryuk container would mount that host path and fails (`mkdir /Users/…/.colima/docker/docker.sock: operation not supported`); the integration test tasks therefore set `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` (the socket inside the VM) when `DOCKER_HOST` contains `/.colima/` and the variable is unset (`applyGreedyIntegrationTestDefaults` in `build-logic`), so plain `./gradlew integrationTest` works as well. The Spark Connect test image `greedy-spark:4.3.0-test` is built from `docker/spark/Dockerfile` and kept between runs; Ryuk removes the containers when the test JVM exits. Run the integration tests with the Compose stack down, to leave the VM's memory to them.
 
@@ -67,6 +67,7 @@ make lint                     # check only; make format applies scalafmt, scalaf
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
 make lock                     # rewrite the lockfiles after a dependency or plugin change
 make audit                    # OSV-Scanner over the lockfiles (Docker); fails on findings
+make trivy                    # Trivy on the host: repository, then the stack's images; a report, exits 0 with findings
 make deps-updates             # newer stable versions, for the build and for build-logic
 make db-up spark-up           # local stack; make stack-check checks it, make spark-down db-down stops it
 make run                      # the app from Gradle against the local stack (started first); make run-dev: profile dev
