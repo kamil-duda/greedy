@@ -1,6 +1,48 @@
 # Phase 2 notes
 
-Findings of the [Phase 2 skeleton](phase-2.md). The rest of these notes is written when the phase ends (Task 13).
+Findings of the [Phase 2 skeleton](phase-2.md), built 2026-11-08 to 2026-12-06 on the owner's MacBook (Colima VM: 4 CPUs, 8 GB, aarch64). Every ruling and deferred finding is in [phase-2-ledger.md](phase-2-ledger.md).
+
+## What was built
+
+The Gradle build of the rewrite stands next to the legacy Maven project, which moved to `legacy/` and still runs through `make legacy-*`. `make build` compiles, lints, runs the collect guard, the unit tests and the coverage checks; every target in `PLAN.md` exists. No algorithm, storage, export or security logic: the engine (`RuleInduction.induce`) and the legacy export API (`LegacyFormats`, `LegacyFormat.fileName`) are stubs, and their ported tests are pending.
+
+| Task | Commits | What |
+|---|---|---|
+| 1 | `50ee383` | Maven project moved to `legacy/`; the golden tests find the corpus through `golden.root` |
+| 2 | `63d9754`, `b0a2c7d` | Gradle 9.9.0 build: `spark-rules`, `test-support`, `app`, `build-logic`; version catalog, strict dependency locking, `@Pending`, `make build/test*/lock/clean` |
+| 3 | `2c32c4a`, `6532b39` | scalafmt, scalafix, ktlint (Spotless), detekt; `make lint/format` |
+| 4 | `652370c`, `0dbac21` | Collect guard: ASM scan of the `spark-rules` classes, allowlist `spark-rules/collect-guard.txt` |
+| 5 | `1737aa4` | `compose.yaml`: PostgreSQL 18.6 and the Spark services; `.env`; `make db-*/spark-*/stack-check` |
+| 6 | `c1fab95` | `test-support` golden helpers: corpus access, `GoldenFiles.normalize` port, legacy `.rul` parser, CSV reader |
+| 7 | `37c1c54`, `2a7a380` | Integration suites over Spark Connect and PostgreSQL in Testcontainers; health only, without probe groups |
+| 8 | `fa6ecb5`, `a1f05c6` | App image (`bootBuildImage`), whole stack with `make up/down`, app capped at 1 GB |
+| 9 | `177e0b2` | Engine tests ported as pending (`HeuristicChoiceSpec`, `PreparationSpec`), `RuleColumns` output contract, `GoldenRulesSpec`, `make golden` |
+| 10 | `3865a30` | Export tests ported as pending (`LegacyFormatsTest`, `LegacyFileNamesTest`, `GoldenFormatsTest`), export API stubs |
+| 11 | `0238987` | scoverage and Kover thresholds in `check`, `make coverage` |
+| 12 | `314abf1` | `make audit` (OSV-Scanner), `make deps-updates` (versions plugin) |
+| 13 | this commit | Docs, these notes, the ledger |
+
+## Pinned versions
+
+As in the plan's Tech Stack (checked 2026-11-08), all in `gradle/libs.versions.toml` except where noted: Gradle 9.9.0 (wrapper, with `distributionSha256Sum`), JDK 21 toolchain, Scala 2.13.18, Spark 4.3.0, Kotlin 2.3.21, Spring Boot 4.1.2, PostgreSQL 18.6 (`compose.yaml`), pgjdbc 42.7.14, `apache/spark:4.3.0-scala2.13-java21-ubuntu` (`docker/spark/Dockerfile`), ScalaTest 3.2.19 with scalatestplus `junit-5-13` 3.2.19.0, JUnit Jupiter 6.0.3 (Boot's), Kotest assertions 6.2.6, Testcontainers 2.0.5, FastCSV 4.4.0, Jackson 2.21.2 (test-support), Spotless 8.11.0 (scalafmt 3.11.5, ktlint 1.8.0), scalafix plugin 0.3.0 (SemanticDB 4.17.4), detekt 1.23.8, scoverage 2.5.2 (Gradle plugin 9.1), Kover 0.9.11, ASM 9.11.1. Added in the phase: the versions plugin 0.67.0 (settings scripts, see below) and OSV-Scanner 2.7.0 (`Makefile`).
+
+## Plugin compatibility on Gradle 9.9
+
+- detekt 1.23.8 runs, with the `org.jetbrains.kotlin` dependencies of its own configuration pinned to 2.0.21 (it refuses any other Kotlin); the `dev.detekt` 2.0 alpha was not needed. It checks module sources only, not `*.gradle.kts` or `build-logic`. Its plugin causes the two Gradle deprecation warnings ("incompatible with Gradle 10") that every run prints.
+- Spotless: the root project applies it with `apply(plugin = …)`, because the root build script's `plugins` block does not search `build-logic`'s classpath.
+- The scalafix plugin is published on the Gradle plugin portal only; `build-logic` reaches the portal for its group alone. `checkScalafix` compiles Scala (SemanticDB).
+- scoverage (plugin 9.1, scalac plugin 2.5.2) works after three fixes in `greedy.scala.gradle.kts`: `reportScoverage` depends on every Test task (so `check` would start the Docker-based `integrationTest` and the failing `golden`) and is limited to `reportTestScoverage`; it declares the measurement directory by path only, so it stayed up to date after new test runs and `checkScoverage` read a stale report, and it now takes the directory as an input; measurements were never removed, so a deleted test kept counting, and `test` now clears them first. It must be applied before scalafix, which ignores its instrumented `scoverage` source set (no SemanticDB there). Its README says it is not compatible with composite builds; that concerns its aggregation across builds, and the included `build-logic` is unaffected.
+- Kover 0.9.11 works as documented: `koverVerify` runs in `check`; `integrationTest` is excluded from instrumentation so `check` needs no Docker. It brings FreeMarker 2.3.32 onto `build-logic`'s runtime (see the audit).
+- The versions plugin 0.67.0 is a settings plugin now (`io.github.ben-manes.versions`, one report over every project); a settings `plugins` block cannot read the version catalog, so the version is written in both settings scripts. It runs alongside strict dependency locking without conflict; `rejectPreReleases` keeps the report to stable releases.
+- `make lock` is idempotent (checked 2026-12-06: a second run changes no lockfile); the header rewrite seen in Task 6 did not recur.
+
+## Testcontainers on Colima
+
+- Ryuk mounts the Docker socket; with `DOCKER_HOST` at Colima's host socket that mount fails (`operation not supported`). The integration test tasks set `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` when `DOCKER_HOST` contains `/.colima/` and the variable is unset, so `make test-it` and plain `./gradlew integrationTest` work.
+- Testcontainers builds `docker/spark/Dockerfile` with Docker's classic builder, so the Dockerfile uses no BuildKit-only syntax: the JDBC jar is downloaded with `ADD` and its checksum verified in a `RUN` step. The test image `greedy-spark:4.3.0-test` is kept between runs; the Connect server starts in about 4 s.
+- `ApplicationIT` declares its PostgreSQL container as a Spring bean with `@ServiceConnection`: as a JUnit-managed container it stopped before the cached context closed, and Hikari's shutdown hung for 3.3 s.
+- Run the integration tests with the Compose stack down: both together exceed the 8 GB VM.
+
 
 ## Legacy tests not ported
 
@@ -30,3 +72,27 @@ The ported tests are `HeuristicChoiceSpec` and `PreparationSpec` (engine, pendin
 | `org.apache.commons:commons-lang3` | 3.16.0 | 1 (6.5) | 3.18.0 | build-logic runtime |
 
 `make deps-updates` (the same day, stable releases only) offers patch updates for most of the pins (Gradle 9.9.3, Spring Boot 4.1.3, Spotless 8.12.0, scalafix 0.3.1 / 0.14.10, ScalaTest 3.2.20, Kotest 6.2.7, FastCSV 4.4.1, pgjdbc 42.7.15) and minor or major ones that Spring Boot 4.1 or Scala 2.13 rule out (Kotlin 2.5, Boot 4.2, JUnit 6.1, scala-library 3.x).
+
+## Timings
+
+Measured 2026-12-06 in the final verification, Gradle daemon running, dependencies and images cached:
+
+| Step | Time |
+|---|---|
+| `make clean build` | 23 s (a warm `make build`: 7–16 s) |
+| `make test-it` | 20 s; the Connect server container starts in about 4 s |
+| `make golden` | 8 s (1,260 tests, all failing fast on the stub) |
+| `make lint` / `make coverage` | 8 s / 10 s |
+| `make db-up spark-up` / `make stack-check` | 66 s (image rebuild from cache, health waits) / 2 s, every check OK |
+| `make legacy-test` | 5:45 min: 106 unit and 17 integration tests (1 skipped), coverage checks met |
+| first `make image` | not recorded (Task 8); a warm `make image` takes 10 s, a warm `make up` 1:06 min |
+
+## Open points for Phase 3
+
+- Implement `RuleInduction.induce` against `HeuristicChoiceSpec`, `PreparationSpec` and `GoldenRulesSpec`; remove each `pendingUntilFixed` in the change that makes its test pass, and `PendingUntilImplemented` once none is left. Every golden difference must be attributed to a registry entry (#1, #2, #10, #12; `MCD tie` in a mismatch message points at #2).
+- `RuleColumns` is the output contract (`decision_attribute`, `conditions` in chosen order, `decision`, `support`, all non-null, `""` for an empty cell); Phase 3 may add columns.
+- The oracle (reference implementation in test code) and ScalaCheck are not in the build yet; add ScalaCheck to the catalog with the oracle.
+- The coverage thresholds are met trivially by the stubs now; real engine code must keep line >= 95% and branch >= 90% on the unit tests alone (integration tests do not count).
+- The collect guard's allowlist is empty; any driver-side collection needs an entry with its reason.
+- Spark Connect gaps left by Phase 1 (many local checkpoints per run, joins at scale, concurrent sessions under FAIR, Scala UDFs) are still untested.
+- The audit findings above wait for the owner's decision.

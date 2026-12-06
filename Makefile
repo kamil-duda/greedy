@@ -1,7 +1,7 @@
 # Developer commands. `make` lists them.
-# build, lint, format, test*, run*, lock and clean drive the Gradle build of the rewrite through the wrapper (JDK 21);
-# test, test-it and test-one (when an integration test matches) need Docker for Testcontainers; run and run-dev start
-# the Compose stack.
+# build, lint, format, test*, coverage, golden, deps-updates, run*, lock and clean drive the Gradle build of the rewrite
+# through the wrapper (JDK 21); test, test-it and test-one (when an integration test matches) need Docker for
+# Testcontainers; audit runs OSV-Scanner in Docker; run, run-dev and up start the Compose stack.
 # legacy-* targets build, test and run the 2017 code in Docker (JDK 8 + MongoDB 4.4); no local JDK needed.
 # Pass extra Maven arguments with ARGS, e.g. make legacy-test ARGS='-Dlegacy.spark.master=local[1]'.
 
@@ -39,7 +39,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
 
-build: ## Gradle build: compile and test every module
+build: ## Gradle build: compile, lint, collect guard, unit tests and coverage thresholds of every module (no Docker)
 	$(GRADLE) build
 
 lint: ## Check formatting (Spotless: scalafmt, ktlint), scalafix, detekt and the collect guard; part of build

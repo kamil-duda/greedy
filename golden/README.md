@@ -90,3 +90,12 @@ Generated 2026-11-07 by `make legacy-golden` from the legacy code (Spark 2.1.0, 
 Every nondeterministic case comes from a most-common-decision tie (registry #2). That list is a lower bound: `outputs/mcd-ties.json` lists all 110 input-modes that contain such a tie; only 42 resolved differently in these two runs. A mismatch on a case listed in `mcd-ties.json` may be a tie resolved the other way rather than a regression; check the tied group before concluding either.
 
 Partial runs, e.g. to check one input: `make legacy-test-one T=GoldenGenerator ARGS="-o '-Dgolden.include=^public/lenses$' -Dgolden.out=target/golden-check"` (output goes to `legacy/target/golden-check`; the regex is matched against input ids; quote it inside `ARGS`).
+
+## Runners in the new build
+
+`make golden` checks the new code against this corpus (it reads `golden/` through the `greedy.repo.root` system property that every Gradle test task gets):
+
+- `GoldenRulesSpec` (`spark-rules/src/test/scala/org/kduda/greedy/rules/golden`, Gradle task `:spark-rules:golden`, classic in-process Spark session): one ScalaTest test per manifest case, named by its id (`<input> <mode> <heuristic>`). It reads the input with `InputTables.read`, runs `RuleInduction.induce`, writes the rules as legacy `.rul` lines (an empty value printed as `null`) and compares them with the golden `.rul` through `GoldenFiles.normalize` (the Kotlin port in `test-support`). A mismatch lists up to 10 missing and 10 extra lines and says when the input-mode has a most-common-decision tie (registry #2). Cases legacy failed on are cancelled, and so are the inputs whose reading the new upload path changes (`KnownDifferences`: `edge/bom-crlf` #13, `edge/quoted-values` #14, `edge/duplicate-names` #11); Phase 4 updates their goldens and removes the entries. Until Phase 3 every compared case fails with `NotImplementedError`: 1,260 tests, 1,200 failed, 60 cancelled (Gradle prints cancelled tests as `SKIPPED`).
+- `GoldenFormatsTest` (`app/src/test/kotlin/org/kduda/greedy/app/export`, part of `:app:test` and `make build` too): parses every golden `.rul`, writes the rules again in each format the manifest lists for the case and compares with the golden files the same way; a format legacy failed on (`formatErrors`) must fail. Pending (`@Pending("Phase 4")`) until Phase 4 writes the formats.
+
+`make golden` runs both (Gradle `--continue`, `--rerun`), so it exits non-zero until Phase 3.

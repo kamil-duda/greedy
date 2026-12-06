@@ -8,7 +8,7 @@
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
 * `config/` – linter configuration: `detekt.yml` (overrides of detekt's defaults); scalafmt, scalafix and ktlint settings are the dotfiles in the repo root (`.scalafmt.conf`, `.scalafix.conf`, `.editorconfig`).
 * `gradle/` – Gradle version catalog (`libs.versions.toml`) and wrapper.
-* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` adds the app image): `spark/Dockerfile` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified) and `stack/` (`make-env.sh` writes `.env`, `check.sh` is `make stack-check`).
+* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/Dockerfile` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified) and `stack/` (`make-env.sh` writes `.env`, `check.sh` is `make stack-check`).
 * `golden/` – the golden corpus: what the 2017 code produces, which every new implementation is checked against (see `golden/README.md`).
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
 * `golden/outputs/` – legacy rule files for every input, mode, heuristic and format, with the manifest and the nondeterminism reports.
@@ -50,7 +50,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build)
 | Apache ECharts | Frontend library | — | TBD |
 | WebJars locator | Library | webjars-locator 0.32 | webjars-locator-lite 1.1.5 |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
-| PostgreSQL | Database | — | 18.x, or 19 once released (TBD, pinned) |
+| PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |
 | PostgreSQL JDBC driver | Database driver | — | 42.7.14 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |
@@ -81,10 +81,12 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build)
 | AssertJ | Test library | 2.5.0 | — (replaced by Kotest assertions) |
 | Kotest assertions | Test library | — | 6.2.6 |
 | Testcontainers | Test library | — | 2.0.5 |
-| scoverage | Coverage (Scala) | — | TBD |
-| Kover | Coverage (Kotlin) | — | TBD |
+| scoverage | Coverage (Scala) | — | 2.5.2 (Gradle plugin 9.1) |
+| Kover | Coverage (Kotlin) | — | 0.9.11 |
 | scalafmt / scalafix | Code quality (Scala) | — | 3.11.5 / plugin 0.3.0 (SemanticDB 4.17.4) |
-| ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 / 1.23.8 (via Spotless 8.11.0) |
+| ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 (run by Spotless 8.11.0) / 1.23.8 |
+| OSV-Scanner | Dependency audit | — | 2.7.0 (Docker image, `make audit`) |
+| Gradle Versions Plugin | Build plugin | — | 0.67.0 (`make deps-updates`) |
 | Docker base image | Infrastructure | openjdk:8-jre-alpine | Paketo buildpacks via `bootBuildImage` |
 | Docker Compose file | Infrastructure | format version 2 | Compose Specification |
 
