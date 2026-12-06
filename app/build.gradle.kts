@@ -2,6 +2,7 @@
 // Spark Connect client on the classpath. `test` runs without Docker; `integrationTest` runs the classes named *IT
 // against PostgreSQL and Spark Connect in Testcontainers containers.
 
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.kduda.greedy.build.SPARK_CONNECT_JVM_ARG
 import org.kduda.greedy.build.applyGreedyIntegrationTestDefaults
 
@@ -9,6 +10,7 @@ plugins {
 	id("greedy.kotlin")
 	id("org.jetbrains.kotlin.plugin.spring")
 	id("org.springframework.boot")
+	id("org.jetbrains.kotlinx.kover")
 }
 
 dependencies {
@@ -52,6 +54,34 @@ tasks.register<Test>("integrationTest") {
 	classpath = testSourceSet.runtimeClasspath
 	include("**/*IT.class")
 	applyGreedyIntegrationTestDefaults(project)
+}
+
+// Coverage of the unit tests (`test`) over the packages that hold the app's logic; koverVerify is part of `check`.
+// integrationTest is left out because `check` runs without Docker.
+kover {
+	currentProject {
+		instrumentation {
+			disabledForTestTasks.add("integrationTest")
+		}
+	}
+	reports {
+		filters {
+			includes {
+				packages(
+					"org.kduda.greedy.app.domain",
+					"org.kduda.greedy.app.service",
+					"org.kduda.greedy.app.security",
+					"org.kduda.greedy.app.export",
+				)
+			}
+		}
+		verify {
+			rule("app logic") {
+				minBound(95, CoverageUnit.LINE)
+				minBound(90, CoverageUnit.BRANCH)
+			}
+		}
+	}
 }
 
 tasks.bootRun {
