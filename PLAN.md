@@ -340,6 +340,8 @@ Detailed task plan: [docs/plans/phase-1.md](docs/plans/phase-1.md).
 - [x] Spike code deleted
 
 ### Phase 2: Skeleton
+Detailed task plan: [docs/plans/phase-2.md](docs/plans/phase-2.md).
+
 - [x] Move the Maven project to `legacy/`; legacy targets still work
 - [x] Gradle 9 multi-module build (`spark-rules`, `app`), wrapper, version catalog, dependency locking, JDK 21 toolchain
 - [x] Compose file for PostgreSQL and the Spark services; `spark-up` / `spark-down` / `spark-ui`, `db-up` / `db-down`
@@ -350,6 +352,8 @@ Detailed task plan: [docs/plans/phase-1.md](docs/plans/phase-1.md).
 - [x] `make trivy`: Trivy scans of the repository and the images, report only (added by the owner on 2026-12-06)
 
 ### Phase 3: Spark algorithm rewrite
+Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (three owner decisions at its top: condition order for #1, #10's wording for empty decisions, the exact-math mechanism for #12).
+
 - [ ] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests
 - [ ] Oracle's legacy mode matches the golden corpus
 - [ ] Property tests
