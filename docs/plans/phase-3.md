@@ -13,19 +13,19 @@
 
 **Spec:** `PLAN.md`: "Phase 3: Spark algorithm rewrite", "The algorithm as it works today", "Target algorithm design (Spark)", "Testing strategy", "Behavior-change registry", "Decisions from the plan review", Risks. Also `docs/plans/phase-2-notes.md` (Open points for Phase 3), the deferred minors at the end of `docs/plans/phase-2-ledger.md`, and `golden/README.md`. For the legacy semantics the oracle must model: `legacy/src/main/scala/org/kduda/greedy/algorithm/**` and the docstring of `golden/scripts/find_mcd_ties.py`.
 
-## Owner decisions (please answer in the plan review)
+## Owner decisions (decided 2026-12-06)
 
 Measured on 2026-12-06 over the 1,200 comparable golden `.rul` files (78,767 rule lines; `edge/bom-crlf`, `edge/quoted-values`, `edge/duplicate-names` and the 30 legacy errors left out).
 
 1. **Condition order and registry #1.** Registry #1 can never merge two rules: two rows that reach the same condition set with the same decision choose the same attribute at every step, because the scores of those attributes depend only on the shared values and the tie-break is deterministic. The corpus agrees: 0 permutation duplicates. So #1 decides only the order in which conditions are stored and printed.
-   - **A (recommended):** keep the order in which they were chosen (as `RuleColumns` documents now and legacy prints). #1 is delivered as a property test (no two rules share decision attribute, condition set and decision) and docs; no golden file changes. The "Decisions from the plan review" line in `PLAN.md` changes to "chosen order".
-   - **B:** original column order (the current `PLAN.md` line). Sorting the conditions rewrites 66,208 lines in 616 `.rul` files (84 % of the lines), plus the matching csv/csvm files, and loses the order in which the greedy picked the conditions.
-2. **Registry #10 wording.** Legacy also never lets an empty decision win most-common-decision (`collect_set` drops nulls). Treating an empty cell as an ordinary value lets it win when it is the group's most common decision. Proposed #10: "Empty cells take part in MCD like any other value: an inconsistent group with an empty condition is resolved (legacy: crash), and an empty decision can be chosen (legacy: never)". No golden case changes from the second half: the only inconsistent groups with an empty decision hold it once, never as the most common (`random-006`, `-030`, `-062`, `-083`, `-090`, `-097`). Alternative: keep legacy's rule for empty decisions as specified behaviour; then Task 9 flips only the condition half.
-3. **Exact-math mechanism for #12** (`PLAN.md` leaves it to the builder):
+   - **A (decided by the owner, 2026-12-06):** keep the order in which they were chosen (as `RuleColumns` documents now and legacy prints). #1 is delivered as a property test (no two rules share decision attribute, condition set and decision) and docs; no golden file changes. `PLAN.md`'s "Decisions from the plan review" records it.
+   - **B (not chosen):** original column order. Sorting the conditions would have rewritten 66,208 lines in 616 `.rul` files (84 % of the lines), plus the matching csv/csvm files, and lost the order in which the greedy picked the conditions.
+2. **Empty decisions in MCD: legacy's rule stays (decided by the owner, 2026-12-06).** An empty decision never competes in most-common-decision: legacy's `collect_set` drops nulls, so a group's empty-decision row gives way to the group's best non-empty decision, even when empty is the more common one. Registry #10 keeps its wording and changes only the empty-condition half (an inconsistent group with an empty condition is resolved instead of crashing). Missing values as a whole are #9's business in Phase 7. Extending #10 would have changed no golden case either: the only inconsistent groups with an empty decision hold it once, never as the most common (`random-006`, `-030`, `-062`, `-083`, `-090`, `-097`).
+3. **Exact-math mechanism for #12 (decided by the owner, 2026-12-06):**
    - M and maxCov compare integers.
-   - RM and poly use a `decimal` quotient key, exact (equal fractions give equal keys; distinct fractions keep their order) while counts stay below 10^9 rows per decision table.
-   - log detects ties exactly: `β₁/log₂x₁ = β₂/log₂x₂` exactly when `x₁ = c^k₁`, `x₂ = c^k₂` and `β₁k₂ = β₂k₁`. It orders other scores in `double`, and raises an error rather than guess when two untied scores of one rule are within 2⁻⁵⁰ of each other. That needs roughly 10^7 rows behind one rule.
-   - Built-in Spark functions only, no UDF; a UDF would need artifact upload over Connect, which Phase 1 never tested. Please confirm the error-instead-of-guess behaviour and the 10^9 bound.
+   - RM and poly use a `decimal` quotient key, exact (equal fractions give equal keys; distinct fractions keep their order) while counts stay below 10^9 rows per decision table. The owner accepted the bound: the 4 GB upload limit is about 40 million rows.
+   - log detects ties exactly: `β₁/log₂x₁ = β₂/log₂x₂` exactly when `x₁ = c^k₁`, `x₂ = c^k₂` and `β₁k₂ = β₂k₁`. It orders untied scores in `double` precision. When two untied scores of one rule are closer than double precision can tell (roughly 10^7 rows behind one rule), the pick follows double arithmetic: the owner chose this over stopping with an error and over a UDF.
+   - Built-in Spark functions only, no UDF (a UDF would need artifact upload over Connect, which Phase 1 never tested).
 
 Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs/plans/phase-2-notes.md`) and these deferred Phase 2 minors: the `make spark-up`/`run`/`up` `--build` network need, `rg -q` in `make up`, the ledger's `tests:` field, `PendingExtension` lifecycle methods, and `Mode`/`Heuristic` being Java and so outside scoverage (fully covered by `ModeAndHeuristicSpec`).
 
@@ -66,13 +66,13 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
   - `Semantics`:
 
     ```scala
-    final case class Semantics(arithmetic: Arithmetic, mcdTies: McdTies, emptyCellsInMcd: EmptyCellsInMcd)
+    final case class Semantics(arithmetic: Arithmetic, mcdTies: McdTies, emptyConditionsInMcd: EmptyConditionsInMcd)
     // Arithmetic: Legacy | Exact
     // McdTies: Ranked(rankings: Map[String, Seq[String]]) | ValueAscending
-    // EmptyCellsInMcd: Legacy | Ordinary
+    // EmptyConditionsInMcd: Legacy | Resolved
     ```
 
-    `Ranked` gives, per decision attribute, legacy's whole count-descending decision order with its ties resolved one way. Presets: `Semantics.Target = Semantics(Exact, ValueAscending, Ordinary)`; `Semantics.legacy(rankings) = Semantics(Legacy, Ranked(rankings), Legacy)`; `Semantics.LegacyWithAscendingTies = Semantics(Legacy, ValueAscending, Legacy)`, the reference for the interim engine on tie-free tables (equal to `afterRegistry(2)`); and the chain `Semantics.afterRegistry(n: Int)` in the order #2 → #10 → #12. So `afterRegistry(2) = (Legacy, ValueAscending, Legacy)`, `afterRegistry(10) = (Legacy, ValueAscending, Ordinary)`, `afterRegistry(12) = Target`.
+    `Ranked` gives, per decision attribute, legacy's whole count-descending decision order with its ties resolved one way. Presets: `Semantics.Target = Semantics(Exact, ValueAscending, Resolved)`; `Semantics.legacy(rankings) = Semantics(Legacy, Ranked(rankings), Legacy)`; `Semantics.LegacyWithAscendingTies = Semantics(Legacy, ValueAscending, Legacy)`, the reference for the interim engine on tie-free tables (equal to `afterRegistry(2)`); and the chain `Semantics.afterRegistry(n: Int)` in the order #2 → #10 → #12. So `afterRegistry(2) = (Legacy, ValueAscending, Legacy)`, `afterRegistry(10) = (Legacy, ValueAscending, Resolved)`, `afterRegistry(12) = Target`.
   - `final case class Counts(nT: Long, nTd: Long, nTa: Long, nTad: Long)`. These are N(T), N(T,d), N(T(a)) and N(T(a),d), with `m = nTa − nTad`, `beta = (nT − nTd) − m` and `alpha = nTd − nTad`.
   - `object OracleScores { def eligible(h: Heuristic, c: Counts): Boolean; def compare(h: Heuristic, a: Arithmetic)(x: Counts, y: Counts): Int }`. `compare` is negative when `x` scores strictly better and 0 for a tie under that arithmetic.
   - `final case class PreparedTable(decisionAttribute: String, conditionAttributes: Vector[String], rows: Vector[(Vector[String], String)])`.
@@ -83,7 +83,7 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
     - Counts: consistent values, i.e. `1 ≤ nTad ≤ min(nTa, nTd)`, `nTa − nTad ≤ nT − nTd`, `nTa ≤ nT`.
   - `Generators.minSuccessful: Int`, read from system property `greedy.scalacheck.tests` (default 25; `integrationTest` sets 5), which every ScalaCheck spec uses.
 - The oracle's semantics, from the legacy code:
-  - **Preparation.** Rows are de-duplicated first. Mode `is` builds one table per column (that column last, the others in input order). Decision counts are taken over the distinct rows. An inconsistent group is a set of distinct rows with equal conditions; it becomes one row whose decision is the first candidate in count-descending order. Ties: `Ranked` order, or `ValueAscending` by code point. Under `EmptyCellsInMcd.Legacy`, a group with an empty condition is left as it is and `""` is dropped from a group's candidates.
+  - **Preparation.** Rows are de-duplicated first. Mode `is` builds one table per column (that column last, the others in input order). Decision counts are taken over the distinct rows. An inconsistent group is a set of distinct rows with equal conditions; it becomes one row whose decision is the first candidate in count-descending order. Ties: `Ranked` order, or `ValueAscending` by code point. `""` is never a candidate (legacy's rule, owner decision 2). Under `EmptyConditionsInMcd.Legacy`, a group with an empty condition is left as it is.
   - **Greedy loop.** For every row: start with T = the table, add the best eligible attribute (by `compare`, earliest column on a tie), narrow T, and stop when T has one decision. A row that runs out of attributes throws `NoSuchElementException` naming the decision attribute (the legacy crash).
   - **Output.** Rules are de-duplicated as ordered lists; support = N(T(a),d) of the last step.
   - **Arithmetic.** `Legacy`: Float for RM, poly and the maxCov counts, and `β / (log10(α+2) / log10(2))` in double for log, using `StrictMath.log10`; on this JDK (21.0.13, aarch64) it equals `Math.log10` for every x up to 2·10^6. `Exact`: cross-multiplication in `BigInt` for RM and poly, and `x₂^β₁` against `x₁^β₂` in `BigInt` for log. A double pre-check may decide first, but only when the doubles differ by more than 10⁻⁹ relative.
@@ -98,8 +98,8 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
     - log `(1, 2)` against `(2, 4)` is a tie in both modes (the `HeuristicChoiceSpec` log case).
   - `OracleSpec`:
     - `Ranked(Map("D" -> Seq("y", "n")))` against `ValueAscending` on `literal("A,D", "0,y", "0,n", "1,y", "2,n")` gives `A=0 => D=y [1]` against `A=0 => D=n [1]`.
-    - Under `EmptyCellsInMcd.Legacy`, `literal("A,D", ",y", ",n", "1,n")` throws `NoSuchElementException` for every heuristic.
-    - Under `EmptyCellsInMcd.Legacy`, `literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n")` (decision counts `""`=3, y=1, n=1) gives the group `(0,0)` decision `y`. Under `Ordinary` it gets `""`.
+    - Under `EmptyConditionsInMcd.Legacy`, `literal("A,D", ",y", ",n", "1,n")` throws `NoSuchElementException` for every heuristic.
+    - Under every semantics, `literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n")` (decision counts `""`=3, y=1, n=1) gives the group `(0,0)` decision `y`: an empty decision never competes.
     - Under `Target`, a table with no condition column (`literal("D", "y", "n")`), a one-row table and an all-identical table yield no rules.
     - `hasMcdTie` is true on `edge/mcd-tie`'s rows and false on `paper-sample`'s.
   - `GeneratorsSpec`: 200 samples include tables with duplicates, with MCD ties, with empty cells and with zero rows; every row has `columns.size` values; generated `Counts` satisfy the stated inequalities.
@@ -193,7 +193,7 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
   - Rename the columns by position (`c0…`) and coalesce nulls to `""`.
   - De-duplicate once on the whole row.
   - Expand to (table, condition values, decision) with `explode` over the table indices; the conditions are the values array minus position `t` (`filter` with index).
-  - MCD per table: decision counts over the distinct rows; inconsistent groups are condition arrays with more than one row. The winner is interim (until Task 8) `max_by(decision, count)`, which leaves ties unspecified as legacy did. Interim (until Task 9), groups with an empty condition are left as they are and `""` is not a candidate.
+  - MCD per table: decision counts over the distinct rows; inconsistent groups are condition arrays with more than one row. The winner is interim (until Task 8) `max_by(decision, count)`, which leaves ties unspecified as legacy did. Interim (until Task 9), groups with an empty condition are left as they are. `""` is never a candidate (owner decision 2).
 
 - [ ] **Step 1: Write `DecisionTablesSpec`.**
   - **Differential.** For generated tables without an MCD tie (`Oracle.hasMcdTie` false) and both modes, the multiset of (decision attribute, condition values in attribute order, decision) from `prepare` equals `Oracle.prepare(·, ·, Semantics.LegacyWithAscendingTies)`, read back through a test-only helper that collects `rows` and `cells`.
@@ -316,21 +316,21 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
 - [ ] **Step 4: Run.** `make build` PASS. `make test-it` PASS. `make golden`: 0 failures; cancelled only the legacy errors and `KnownDifferences`. `git diff --stat golden/` lists only the updated cases' files and `manifest.json`. `golden/README.md` records the counts (cases, input-modes).
 - [ ] **Step 5: Commit:** `feat(rules): break most-common-decision ties by decision value`. Body: "Registry #2", the counts, and that the goldens were regenerated by `make golden-update R=2`.
 
-### Task 9: Registry #10 — empty cells in MCD
+### Task 9: Registry #10 — empty conditions in MCD
 
 **Files:**
-- Modify: `DecisionTables.scala` (no empty-condition exclusion; `""` is a candidate, if owner decision 2 is accepted), `testing/Inducer.scala` (pending none), the engine specs' reference semantics (`afterRegistry(10)`), `golden/outputs/**` (generated), `golden/README.md`, `PLAN.md` (the #10 wording, if decision 2 is accepted)
+- Modify: `DecisionTables.scala` (no empty-condition exclusion; `""` stays out of the candidates), `testing/Inducer.scala` (pending none), the engine specs' reference semantics (`afterRegistry(10)`), `golden/outputs/**` (generated), `golden/README.md`
 
-- [ ] **Step 1: Write the tests.** `registry #10: an empty condition in an inconsistent group no longer crashes` is no longer pending. In `DecisionTablesSpec`, the `OracleSpec` empty-decision table prepares group `(0,0)` with decision `""`. With decision 2 declined, assert `y` and keep `""` out of the candidates.
+- [ ] **Step 1: Write the tests.** `registry #10: an empty condition in an inconsistent group no longer crashes` is no longer pending. In `DecisionTablesSpec`, the `OracleSpec` empty-decision table still prepares group `(0,0)` with decision `y` (owner decision 2), and `literal("A,B,D", ",1,y", ",1,n", "2,2,n")` (`edge/empty-cells`) prepares group `("",1)` with `n`.
 - [ ] **Step 2: Run `make test-one T='*PreparationSpec'`.** Expected: FAIL (the engine throws `IllegalStateException`).
 - [ ] **Step 3: Implement,** then `make golden-update R=10`. Expected: only `edge/empty-cells` (10 cases) moves from `error` to outputs, each case with `"registry": [10]`; csvm becomes a format error where the rule set is empty.
 - [ ] **Step 4: Run.** `make build`, `make test-it` PASS; `make golden` 0 failures; `GoldenSelection` now compares `edge/empty-cells`.
-- [ ] **Step 5: Commit:** `fix(rules): resolve inconsistent groups that contain empty cells`. Body: "Registry #10".
+- [ ] **Step 5: Commit:** `fix(rules): resolve inconsistent groups that have an empty condition`. Body: "Registry #10".
 
 ### Task 10: Registry #12 — exact score comparison
 
 **Files:**
-- Modify: `Scores.scala`, `Rounds.scala` (the log guard), `ScoresSpec.scala`, the engine specs' reference semantics (`Semantics.Target`), `golden/outputs/**` (generated), `golden/README.md`
+- Modify: `Scores.scala`, `ScoresSpec.scala`, the engine specs' reference semantics (`Semantics.Target`), `golden/outputs/**` (generated), `golden/README.md`
 - Test: `ScoresSpec.scala`
 
 **Interfaces:**
@@ -346,31 +346,28 @@ Left for the owner, outside Phase 3: the Phase 2 audit and Trivy findings (`docs
 
   - **RM and poly.** Spark types the quotient as at least `decimal(38,18)` under both settings of `spark.sql.decimalOperations.allowPrecisionLoss`, and `ScoresSpec` asserts that. Distinct fractions with denominators below 10^9 differ by more than 10⁻¹⁸, so the key is exact below that bound.
   - **log.** `(c, k)` decomposes `x = alpha + 2` as `x = c^k` with `c` not a perfect power. It is a `when` chain from k = 62 down to 2, testing `pow(round(pow(x, 1.0/k)), k) == x`, which is exact for x < 2^53. Exact ties (`c` equal and `beta·k` equal across) give bitwise-equal keys, because both divisions are correctly rounded.
-  - **log guard.** `Scores.checkLogTies(candidates: DataFrame): DataFrame`, which `Rounds` applies to log candidates. It takes the columns `table, rule, key, beta, c, k`. If a candidate whose key is within 2⁻⁵⁰ (relative) of its rule's best is not exactly tied with the best (`beta = 0` for both, or `c` equal and `beta·k_best = beta_best·k`), it calls `raise_error`. The message names the decision attribute and says the scores cannot be ordered exactly.
+  - **Untied log scores** are ordered by the `double` key alone (owner decision 3). Two untied scores closer than double precision, which takes roughly 10^7 rows behind one rule, are picked as double arithmetic orders them, so the engine may differ there from the oracle's `BigInt` comparison. `Scores`' Scaladoc and `phase-3-notes.md` say so.
 
 - [ ] **Step 1: Write the tests.**
   - `ScoresSpec`: key order equals `OracleScores.compare(h, Exact)` on generated `Counts`.
   - RM: the Farey neighbours `499999998/999999997 < 499999999/999999999` (they differ by just over 10⁻¹⁸) keep their order, and `1/2` equals `499999999/999999998`.
   - log: `(1, 5)` and `(2, 25)` tie; `(3, 8)` and `(1, 2)` tie; `(2, 9)` and `(3, 27)` tie. `(1, 6)` and `(1, 7)` do not tie, and keep the exact order.
-  - `checkLogTies` fails on synthetic candidate rows with two untied keys 1 ulp apart, and passes rows whose near-equal keys are exact ties.
   - The behaviours keep passing (their counts are small).
 - [ ] **Step 2: Run `make test-one T='*ScoresSpec'`.** Expected: FAIL on the exact cases.
 - [ ] **Step 3: Implement,** then `make golden-update R=12`. Expected: every changed case is one where `Oracle(Legacy…)` reproduces the golden and `Oracle(Target)` differs. Record the count per heuristic (likely log with power-of-two `alpha + 2`, and poly on large tables).
 - [ ] **Step 4: Run.** `make build`, `make test-it` PASS; `make golden` 0 failures; `EngineOracleSpec` against `Semantics.Target`.
-- [ ] **Step 5: Commit:** `feat(rules): compare heuristic scores exactly`. Body: "Registry #12", per-heuristic counts, the 10^9 bound and the log guard.
+- [ ] **Step 5: Commit:** `feat(rules): compare heuristic scores exactly`. Body: "Registry #12", per-heuristic counts, the 10^9 bound for RM and poly, and that untied log scores are ordered in double precision.
 
 ### Task 11: Registry #1 — conditions as a set
 
-Variant per owner decision 1.
+Conditions keep the order in which they were chosen (owner decision 1, variant A). No code or golden file changes.
 
-**Files (A, recommended):** `RulePropertiesBehaviour` (already asserts it; add a Scaladoc paragraph with the proof), a new `RuleSetSpec.scala` (an explicit case per heuristic over a generated table: the rule set does not change when de-duplicated by condition set), `RuleColumns.scala` Scaladoc ("chosen order; no two rules share a condition set, by construction"), `PLAN.md` (registry #1 note "holds by construction; no golden changes", and the plan-review decision changed to chosen order).
-**Files (B):** `Rounds.scala` (output conditions sorted by attribute index), `RuleColumns.scala` ("original column order"), `Semantics` (a `conditionOrder` switch for the oracle; `GoldenUpdate` accepts `R=1`, attributing any case whose condition sets are equal as multisets), the behaviours' expected lists (`B=0 & A=0` → `A=0 & B=0`), `golden/outputs/**` (616 `.rul` files plus their csv and csvm files), `golden/README.md`.
+**Files:** `RulePropertiesBehaviour` (already asserts it; add a Scaladoc paragraph with the proof), a new `RuleSetSpec.scala` (an explicit case per heuristic over a generated table: the rule set does not change when de-duplicated by condition set), `RuleColumns.scala` Scaladoc ("chosen order; no two rules share a condition set, by construction"), `PLAN.md` (registry #1 note: "holds by construction; no golden changes").
 
-- [ ] **Step 1: Write the tests** (A: `RuleSetSpec`; B: the reordered expectations and an oracle-against-engine check with the switch).
-- [ ] **Step 2: Run them.** Expected: A passes at once (that is the point; record it). B fails.
-- [ ] **Step 3: B only: implement, then `make golden-update R=1`.** Expected: 616 files change, each a pure reordering (the updater checks that).
-- [ ] **Step 4: Run** `make build`, `make test-it`, `make golden`: PASS, 0 failures.
-- [ ] **Step 5: Commit.** A: `test(rules): pin that rules with equal condition sets cannot arise`. B: `feat(rules)!: store rule conditions in column order`. Body: "Registry #1".
+- [ ] **Step 1: Write `RuleSetSpec`.**
+- [ ] **Step 2: Run it.** Expected: it passes at once; that is the point, so record it.
+- [ ] **Step 3: Run** `make build`, `make test-it`, `make golden`: PASS, 0 failures.
+- [ ] **Step 4: Commit:** `test(rules): pin that rules with equal condition sets cannot arise`. Body: "Registry #1".
 
 ### Task 12: Acceptance on the local Spark services
 
@@ -406,7 +403,7 @@ Variant per owner decision 1.
   - The Spark Connect gaps Phase 1 left: local checkpoints per run and their release, joins at nursery scale, concurrent sessions, UDFs not used.
   - Open points for Phase 4: partition sizing for the app, rule-write throughput, the `KnownDifferences` goldens.
 - [ ] **Step 2: Update the docs.**
-  - `PLAN.md`: tick the eleven Phase 3 boxes. Update "The algorithm as it works today" (fix the stale `src/main/scala/...` path, a deferred minor, and the Phase 0 command block's `-w /src`/`target/` paths). Record the round design and exact-math mechanism under "Target algorithm design" and the registry wording decided for #1 and #10. Add `golden-update` and `acceptance` to the Makefile targets table.
+  - `PLAN.md`: tick the eleven Phase 3 boxes. Update "The algorithm as it works today" (fix the stale `src/main/scala/...` path, a deferred minor, and the Phase 0 command block's `-w /src`/`target/` paths). Record the round design under "Target algorithm design" (the owner's exact-math decisions are already there). Add `golden-update` and `acceptance` to the Makefile targets table.
   - `README.md`: the Directories line for `datasets/`, and ScalaCheck in the versions table.
   - `AGENTS.md`: `make golden G=…`, `make golden-update`, `make acceptance` and their durations; `legacy-golden` no longer writes `golden/outputs`; the oracle and behaviours under Tests.
   - `golden/README.md`: the outputs are now legacy plus registry changes, with the per-registry counts, the `registry` manifest key, and `OracleGoldenSpec`.
