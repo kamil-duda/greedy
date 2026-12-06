@@ -77,6 +77,8 @@ tasks.register<Test>("golden") {
 	classpath = sourceSets.test.get().runtimeClasspath
 	include(goldenSpecs)
 	systemProperty("greedy.spark.session", "classic")
+	// make golden G=<regex>: only the cases whose input id matches
+	providers.gradleProperty("golden.include").orNull?.let { systemProperty("golden.include", it) }
 	jvmArgs(SPARK_CLASSIC_JVM_ARGS)
 	shouldRunAfter(tasks.test)
 	// One line per failure: the messages list the differing rule lines; stack traces stay in the reports
@@ -84,4 +86,20 @@ tasks.register<Test>("golden") {
 		exceptionFormat = TestExceptionFormat.FULL
 		showStackTraces = false
 	}
+}
+
+tasks.register<JavaExec>("goldenUpdate") {
+	description =
+		"Rewrites the golden outputs that registry change -Pgolden.registry=<n> changes, as the reference implementation " +
+		"computes them (-Pgolden.dryRun=true: report only)."
+	group = "verification"
+	classpath = sourceSets.test.get().runtimeClasspath
+	mainClass = "org.kduda.greedy.rules.golden.GoldenUpdate"
+	systemProperty("greedy.repo.root", rootDir.absolutePath)
+	args(
+		listOfNotNull(
+			providers.gradleProperty("golden.registry").orNull ?: "",
+			"--dry-run".takeIf { providers.gradleProperty("golden.dryRun").orNull == "true" },
+		),
+	)
 }

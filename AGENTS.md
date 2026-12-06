@@ -62,7 +62,8 @@ New build (timings warm, Gradle daemon running):
 make build                    # compile, lint, collect guard, unit tests, coverage thresholds; no Docker; 10-20 s
 make test-it                  # spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); about 20 s
 make test-one T='*RulesSpec'  # matching tests, unit and integration, in every module (ScalaTest: by class); no match fails
-make golden                   # golden corpus against the new code; fails until Phase 3 (1,200 NotImplementedError)
+make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids
+make golden-update R=2 DRY=1  # rewrite the goldens a registry change (2, 10, 12) changes, from the reference implementation; DRY=1 reports only
 make lint                     # check only; make format applies scalafmt, scalafix and ktlint
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
 make lock                     # rewrite the lockfiles after a dependency or plugin change
