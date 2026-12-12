@@ -107,9 +107,11 @@ private[rules] object Rounds {
       val transitions = growing
         .select(col(Table), col(Node), col(s"$Best.$Attr").as(Attr), col(s"$Best.$Value").as(Value), col(NewNode))
         .distinct()
+      // cells first: at most members × attributes rows, then at most one transition each; a row may reach one new node
+      // from two nodes, hence the distinct
       val nextMembers = members
-        .join(transitions, Seq(Table, Node))
-        .join(prepared.cells, Seq(Table, RowId, Attr, Value))
+        .join(prepared.cells, Seq(Table, RowId))
+        .join(transitions, Seq(Table, Node, Attr, Value))
         .select(col(Table), col(NewNode).as(Node), col(RowId))
         .distinct()
         .localCheckpoint()
