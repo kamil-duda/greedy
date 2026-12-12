@@ -1,0 +1,172 @@
+package org.kduda.greedy.rules
+
+import org.apache.spark.sql.DataFrame
+import org.apache.spark.sql.Row
+import org.apache.spark.sql.types.IntegerType
+import org.apache.spark.sql.types.LongType
+import org.apache.spark.sql.types.StringType
+import org.apache.spark.sql.types.StructField
+import org.apache.spark.sql.types.StructType
+import org.kduda.greedy.rules.oracle.Oracle
+import org.kduda.greedy.rules.oracle.Semantics
+import org.kduda.greedy.rules.testing.Generators
+import org.kduda.greedy.rules.testing.InMemoryTable
+import org.kduda.greedy.rules.testing.InMemoryTable.literal
+import org.kduda.greedy.rules.testing.ScalaCheckDefaults
+import org.kduda.greedy.rules.testing.Tables
+import org.kduda.greedy.rules.testing.TestSpark
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+
+import scala.jdk.CollectionConverters._
+
+class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaults {
+
+  /** A prepared row: decision attribute, condition values in attribute order, decision. */
+  private type PreparedRow = (String, Vector[String], String)
+
+  /** The prepared rows of `rows` and `cells`, read back on the driver (test code only). */
+  private def collected(prepared: DecisionTables.Prepared): Seq[PreparedRow] = {
+    val attributes = prepared.tables.map(t => t.index -> t.decisionAttribute).toMap
+    val decisions = prepared.rows.collect().map(r => (r.getInt(0), r.getLong(1)) -> r.getString(2)).toMap
+    val values = prepared.cells
+      .collect()
+      .toSeq
+      .groupBy(r => (r.getInt(0), r.getLong(1)))
+      .map { case (key, cells) => key -> cells.sortBy(_.getInt(2)).map(_.getString(3)).toVector }
+    decisions.toSeq.map { case (key @ (table, _), decision) =>
+      (attributes(table), values.getOrElse(key, Vector.empty), decision)
+    }
+  }
+
+  private def prepared(table: InMemoryTable, mode: Mode = Mode.DECISION_TABLE): Seq[PreparedRow] =
+    collected(DecisionTables.prepare(Tables.dataFrame(table), mode))
+
+  private def reference(table: InMemoryTable, mode: Mode): Seq[PreparedRow] =
+    Oracle
+      .prepare(table, mode, Semantics.LegacyWithAscendingTies)
+      .flatMap(t => t.rows.map { case (conditions, decision) => (t.decisionAttribute, conditions, decision) })
+
+  test("generated tables without an MCD tie prepare as the reference does") {
+    forAll(Generators.tables, Generators.modes) { (table, mode) =>
+      whenever(!Oracle.hasMcdTie(table, mode)) {
+        prepared(table, mode) should contain theSameElementsAs reference(table, mode)
+      }
+    }
+  }
+
+  test("the most common decision is counted after removing duplicate rows") {
+    prepared(literal("A,D", "0,y", "0,n", "1,n", "1,n", "1,n", "2,y", "3,y")) should contain theSameElementsAs Seq(
+      ("D", Vector("0"), "y"),
+      ("D", Vector("1"), "n"),
+      ("D", Vector("2"), "y"),
+      ("D", Vector("3"), "y")
+    )
+  }
+
+  test("an inconsistent group takes the globally most frequent decision") {
+    prepared(literal("A,D", "0,y", "0,n", "1,n", "2,n", "3,y")) should contain theSameElementsAs Seq(
+      ("D", Vector("0"), "n"),
+      ("D", Vector("1"), "n"),
+      ("D", Vector("2"), "n"),
+      ("D", Vector("3"), "y")
+    )
+  }
+
+  test("a tied group takes one of its tied decisions (the order is unspecified until registry #2)") {
+    val rows = prepared(literal("A,D", "0,y", "0,n", "1,y", "2,n"))
+    rows.filter(_._2 == Vector("0")).map(_._3) should (equal(Seq("y")) or equal(Seq("n")))
+    rows.filter(_._2 != Vector("0")) should contain theSameElementsAs Seq(
+      ("D", Vector("1"), "y"),
+      ("D", Vector("2"), "n")
+    )
+  }
+
+  test("an empty decision never wins a group, and a group with an empty condition is left as it is") {
+    prepared(
+      literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n", ",4,y", ",4,n")
+    ) should contain theSameElementsAs
+      Seq(
+        ("D", Vector("0", "0"), "y"),
+        ("D", Vector("1", "1"), ""),
+        ("D", Vector("2", "2"), ""),
+        ("D", Vector("3", "3"), "n"),
+        ("D", Vector("", "4"), "y"),
+        ("D", Vector("", "4"), "n")
+      )
+  }
+
+  test("an information system gives one table per column, that column last, the others in input order") {
+    val result = DecisionTables.prepare(Tables.table("B,A,C", "0,0,x", "1,1,y"), Mode.INFORMATION_SYSTEM)
+    result.tables shouldBe Vector(
+      DecisionTables.TableSpec(0, "B", Vector(1 -> "A", 2 -> "C")),
+      DecisionTables.TableSpec(1, "A", Vector(0 -> "B", 2 -> "C")),
+      DecisionTables.TableSpec(2, "C", Vector(0 -> "B", 1 -> "A"))
+    )
+    collected(result) should contain theSameElementsAs Seq(
+      ("B", Vector("0", "x"), "0"),
+      ("B", Vector("1", "y"), "1"),
+      ("A", Vector("0", "x"), "0"),
+      ("A", Vector("1", "y"), "1"),
+      ("C", Vector("0", "0"), "x"),
+      ("C", Vector("1", "1"), "y")
+    )
+  }
+
+  test("a decision table has the last column as decision") {
+    DecisionTables.prepare(Tables.table("B,A,C", "0,0,x"), Mode.DECISION_TABLE).tables shouldBe
+      Vector(DecisionTables.TableSpec(2, "C", Vector(0 -> "B", 1 -> "A")))
+  }
+
+  test("tables with fewer than two decisions keep no rows, the others keep theirs") {
+    prepared(literal("A,D", "0,y", "1,y")) shouldBe empty
+    prepared(literal("A,B,D")) shouldBe empty
+    // in mode is, the constant column C is a decision table with one decision; A and B keep their rows
+    prepared(literal("A,B,C", "0,0,k", "1,1,k"), Mode.INFORMATION_SYSTEM).map(_._1).distinct should
+      contain theSameElementsAs Seq("A", "B")
+  }
+
+  test("a table without columns has no decision tables") {
+    val none = TestSpark.session.createDataFrame(java.util.List.of[Row](), StructType(Seq.empty))
+    Mode.values.foreach { mode =>
+      val result = DecisionTables.prepare(none, mode)
+      result.tables shouldBe empty
+      result.rows.count() shouldBe 0
+      result.cells.columns shouldBe Array("table", "row", "attr", "value")
+    }
+  }
+
+  test("rows and cells have the documented columns") {
+    val result = DecisionTables.prepare(Tables.table("A,D", "0,y", "1,n"), Mode.DECISION_TABLE)
+    result.rows.schema.map(f => f.name -> f.dataType) shouldBe
+      Seq("table" -> IntegerType, "row" -> LongType, "decision" -> StringType)
+    result.cells.schema.map(f => f.name -> f.dataType) shouldBe
+      Seq("table" -> IntegerType, "row" -> LongType, "attr" -> IntegerType, "value" -> StringType)
+  }
+
+  test("row ids stay the same between reads") {
+    val result = DecisionTables.prepare(Tables.table("A,B,D", "0,0,y", "0,1,n", "1,0,n", "1,1,y"), Mode.DECISION_TABLE)
+    collected(result) shouldBe collected(result)
+    result.rows.collect().toSeq shouldBe result.rows.collect().toSeq
+  }
+
+  test("a null cell prepares exactly like an empty one (Review Focus 1)") {
+    val schema = StructType(Seq("A", "B", "D").map(StructField(_, StringType, nullable = true)))
+    val withNull: DataFrame = TestSpark.session.createDataFrame(
+      Seq(Row(null, "0", "y"), Row("1", null, "n"), Row("1", "1", null), Row(null, "0", "n")).asJava,
+      schema
+    )
+    val withEmpty = literal("A,B,D", ",0,y", "1,,n", "1,1,", ",0,n")
+    collected(DecisionTables.prepare(withNull, Mode.INFORMATION_SYSTEM)) should contain theSameElementsAs
+      prepared(withEmpty, Mode.INFORMATION_SYSTEM)
+  }
+
+  test("attribute names come back verbatim, never parsed (Review Focus 2)") {
+    val names = Vector("a.b", "`x`", "c d", " padded ", "łzawienie")
+    val table = InMemoryTable(names, Vector(Vector("0", "0", "0", "0", "y"), Vector("1", "0", "0", "0", "n")))
+    val result = DecisionTables.prepare(Tables.dataFrame(table), Mode.INFORMATION_SYSTEM)
+    result.tables.map(_.decisionAttribute) shouldBe names
+    result.tables.head.conditionAttributes.map(_._2) shouldBe names.tail
+    collected(result).map(_._1).distinct should contain theSameElementsAs Seq("a.b", "łzawienie")
+  }
+}
