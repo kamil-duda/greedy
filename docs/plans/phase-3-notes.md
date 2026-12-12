@@ -191,3 +191,29 @@ The seven deferred minors, done at the owner's request:
 The new release check found what the old one could not: with Spark Connect's plan cache on (the default), the same run held 25 RDDs / 107 MB for as long as its session stayed open. The cache keeps the resolved plans of the session's last 16 queries, and those reference their checkpoints. With `spark.connect.session.planCache.enabled=false` (a session setting) only the 8 checkpoints of the finished rules remain, so `Rounds` itself holds nothing; the check turns the cache off for its session. For the app, `PLAN.md` (Architecture) now says why each run's session is closed once its rules are read.
 
 The job-count margin went from 5 to 8: the first round of a larger table plans 5–6 more jobs than the 3-row table's only round (27–28 against 32–33). In Task 12 the full nursery's first round sat exactly at the old bound, and one job less in the 3-row round made the bound fail; no round grew.
+
+## A faster `make golden` (2026-12-12)
+
+At the owner's request, without dropping a case: `make golden` went from 970 s to 470 s (`GoldenRulesSpec` 760 s → 355 s, `WideTablesSpec` 190 s → 89 s, `OracleGoldenSpec` 5 s).
+
+Where the time went: the corpus's tables are tiny, so the work per Spark query dominates, not the data. A Java Flight Recorder profile of the runner showed it: Spark's `ClosureCleaner` reading class files out of jars (ASM `ClassReader`, zip lookups), compiling generated code (Janino, `stripMargin`), and Catalyst's tree work. The run is CPU-bound, with a large kernel share (39 % system time with three JVMs).
+
+Measured on 190 cases (20 random inputs), one JVM unless stated:
+
+| Setting | Time of the cases |
+|---|---|
+| 4 threads, Spark defaults (adaptive execution, 4 partitions), prepared once per input and mode | 102 s |
+| 3 JVMs × 4 threads, the same cases split by input | 124 s wall (each JVM 108–118 s) |
+| 8 threads | 82 s |
+| 8 threads, one partition and parallelism 1 | 81 s |
+| 8 threads, adaptive execution off, 4 partitions | 116 s |
+| 8 threads, one partition, parallelism 1, adaptive execution off | 65 s |
+| 10 threads, the same | 61 s |
+
+Kept:
+- `GoldenRulesSpec` prepares each input once per mode and runs the five heuristics on it.
+- It runs 8 cases at a time on `local[8]` (`-Pgolden.threads`).
+- While it runs, the session uses one partition per stage and no adaptive execution (`CorpusSettings`, restored afterwards). Unit and integration tests, acceptance and `WideTablesSpec` keep Spark's defaults, so adaptive execution and several partitions stay covered on generated, wide and nursery tables.
+- `WideTablesSpec` checks 4 tables at a time (ScalaCheck workers).
+
+Dropped after measuring: parallel test JVMs with the corpus split between them. They did not help, because one JVM already uses the CPU. `-Pgolden.jvmArgs` passes JVM arguments, e.g. `-XX:StartFlightRecording=...`, for the next profile.

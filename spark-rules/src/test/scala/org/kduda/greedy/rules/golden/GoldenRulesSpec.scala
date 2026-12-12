@@ -1,13 +1,16 @@
 package org.kduda.greedy.rules.golden
 
 import org.apache.spark.sql.DataFrame
+import org.kduda.greedy.rules.DecisionTables
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
-import org.kduda.greedy.rules.RuleInduction
+import org.kduda.greedy.rules.RoundListener
+import org.kduda.greedy.rules.Rounds
 import org.kduda.greedy.rules.RuleStatistics
 import org.kduda.greedy.rules.StatisticsColumns
 import org.kduda.greedy.rules.testing.Rules
 import org.kduda.greedy.rules.testing.Tables
+import org.kduda.greedy.rules.testing.TestSpark
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.kduda.greedy.testing.golden.GoldenFiles
@@ -17,16 +20,23 @@ import org.scalatest.BeforeAndAfterAll
 import org.scalatest.funsuite.AnyFunSuite
 
 import java.nio.file.Files
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import scala.jdk.CollectionConverters._
 
-/** The golden corpus (`golden/`) against [[RuleInduction.induce]]: one test per manifest case, named by its id
-  * (`<input> <mode> <heuristic>`). A case passes when its rules, in legacy rule lines, equal the case's golden `.rul`
-  * file order-insensitively (`GoldenFiles.normalize`). Run by the Gradle task `golden` (`make golden`) only, on a
-  * classic session; `test` and `integrationTest` exclude this package. The cases are induced [[Threads]] at a time,
-  * started in `beforeAll`; each test awaits its own result.
+/** The golden corpus (`golden/`) against the engine: one test per manifest case, named by its id (`<input> <mode>
+  * <heuristic>`). A case passes when its rules, in legacy rule lines, equal the case's golden `.rul` file
+  * order-insensitively (`GoldenFiles.normalize`). Run by the Gradle task `golden` (`make golden`) only, on a classic
+  * session; `test` and `integrationTest` exclude this package.
+  *
+  * Each input is prepared once per mode ([[DecisionTables.prepare]]) and the five heuristics run on it
+  * ([[Rounds.run]]), what [[org.kduda.greedy.rules.RuleInduction.induce]] does per case; [[Threads]] runs at a time,
+  * started in `beforeAll`, and each test awaits its own result. The corpus's tables are tiny, so Spark's work per query
+  * dominates: while this suite runs, the session uses one partition per stage and no adaptive execution
+  * ([[CorpusSettings]]), which cuts that work by a third. The other suites keep Spark's defaults, adaptive execution
+  * included.
   */
 class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   import GoldenRulesSpec._
@@ -35,23 +45,45 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   private val cases = corpus.cases().asScala.toSeq.filter(GoldenSelection.included)
   private val pool = Executors.newFixedThreadPool(Threads)
   private var results = Map.empty[String, Future[Induced]]
+  private var previousSettings = Map.empty[String, Option[String]]
 
   cases.foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
 
-  override def beforeAll(): Unit =
-    results = cases.filter(runs).map(c => c.getId -> pool.submit(() => induced(c))).toMap
+  override def beforeAll(): Unit = {
+    val conf = TestSpark.session.conf
+    previousSettings = CorpusSettings.map { case (key, _) => key -> conf.getOption(key) }.toMap
+    CorpusSettings.foreach { case (key, value) => conf.set(key, value) }
+    results = cases
+      .filter(runs)
+      .groupBy(c => (c.getInput, c.getMode))
+      .toSeq
+      .sortBy(_._1)
+      .flatMap { case ((input, mode), group) =>
+        val prepared = CompletableFuture.supplyAsync(() => prepare(input, Mode.fromCode(mode)), pool)
+        group.map(c => c.getId -> prepared.thenApplyAsync(p => induced(p, Heuristic.fromCode(c.getHeuristic)), pool))
+      }
+      .toMap
+  }
 
-  override def afterAll(): Unit = pool.shutdownNow()
+  override def afterAll(): Unit = {
+    pool.shutdownNow()
+    val conf = TestSpark.session.conf
+    previousSettings.foreach {
+      case (key, Some(value)) => conf.set(key, value)
+      case (key, None)        => conf.unset(key)
+    }
+  }
 
   /** Cases legacy failed on, and inputs whose reading changes, are cancelled instead. */
   private def runs(goldenCase: GoldenCase): Boolean =
     goldenCase.getError == null && !GoldenSelection.KnownDifferences.contains(goldenCase.getInput)
 
+  private def prepare(input: String, mode: Mode): DecisionTables.Prepared =
+    DecisionTables.prepare(Tables.fromInput(InputTables.INSTANCE.read(corpus.input(input))), mode)
+
   /** The rules of a case as normalized legacy rule lines, and their statistics summed over decision attributes. */
-  private def induced(goldenCase: GoldenCase): Induced = {
-    val input = Tables.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
-    val rules =
-      RuleInduction.induce(input, Mode.fromCode(goldenCase.getMode), Heuristic.fromCode(goldenCase.getHeuristic))
+  private def induced(prepared: DecisionTables.Prepared, heuristic: Heuristic): Induced = {
+    val rules = Rounds.run(prepared, heuristic, RoundListener.Silent)
     Induced(normalize(LegacyRul.INSTANCE.render(Rules.toLegacy(rules).asJava)), statistics(rules))
   }
 
@@ -106,8 +138,19 @@ object GoldenRulesSpec {
     )
   }
 
-  /** Cases induced at the same time; the `golden` task's session runs `local[4]`. */
-  val Threads = 4
+  /** Runs at a time: system property `greedy.golden.threads`, which the `golden` task also gives the session as
+    * `local[n]`.
+    */
+  val Threads: Int = sys.props.get("greedy.golden.threads").map(_.toInt).getOrElse(8)
+
+  /** The session's settings while the suite runs: one partition per stage, no adaptive execution. On the corpus's tiny
+    * tables this does a third less work than Spark's defaults; adaptive execution off without one partition does more.
+    */
+  val CorpusSettings: Seq[(String, String)] = Seq(
+    "spark.sql.adaptive.enabled" -> "false",
+    "spark.sql.shuffle.partitions" -> "1",
+    "spark.sql.leafNodeDefaultParallelism" -> "1"
+  )
 
   private val ShownLines = 10
 

@@ -25,7 +25,7 @@ Commit messages on `master-ai` follow [Conventional Commits 1.0.0](https://www.c
 
 ## Long-running work: check on it
 
-Anything that runs for minutes (full suite, golden generation, Docker builds) runs in the background with output redirected to a log file, and the agent checks on it periodically instead of waiting for the end. Every few minutes: is the log still growing (`ls -la <log>`, `tail`), is the container using CPU (`docker stats --no-stream`)? If nothing has been written for about 5 minutes and the step is not known to be that slow, treat it as stuck: take a thread dump (see Gotchas), find the cause, and say so. Never sit on a silent job. Expected durations: `make build` about 3 min, `make test-it` 2–3 min, `make golden` about 16 min, `make acceptance` about 6–7 min (Spark services started first); `make legacy-test` about 5–6 min; `LegacyPipelineMatchesServiceTest` about 2.5 min; golden generation about 1 h 45 min (run A 1.5 h, run B 13 min), logging one line per case (some share a line with Spark output, so count them with an unanchored `rg -o 'golden [a-z]*/'`).
+Anything that runs for minutes (full suite, golden generation, Docker builds) runs in the background with output redirected to a log file, and the agent checks on it periodically instead of waiting for the end. Every few minutes: is the log still growing (`ls -la <log>`, `tail`), is the container using CPU (`docker stats --no-stream`)? If nothing has been written for about 5 minutes and the step is not known to be that slow, treat it as stuck: take a thread dump (see Gotchas), find the cause, and say so. Never sit on a silent job. Expected durations: `make build` about 3 min, `make test-it` 2–3 min, `make golden` about 8 min, `make acceptance` about 6–7 min (Spark services started first); `make legacy-test` about 5–6 min; `LegacyPipelineMatchesServiceTest` about 2.5 min; golden generation about 1 h 45 min (run A 1.5 h, run B 13 min), logging one line per case (some share a line with Spark output, so count them with an unanchored `rg -o 'golden [a-z]*/'`).
 
 ### Keep the Mac awake, and leave nothing behind
 
@@ -65,7 +65,7 @@ New build (timings warm, Gradle daemon running):
 make build                    # compile, lint, collect guard, unit tests, coverage thresholds; no Docker; about 3 min
 make test-it                  # spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); 2-3 min
 make test-one T='*RulesSpec'  # matching tests, unit and integration, in every module (ScalaTest: by class); no match fails
-make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids; about 16 min
+make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids; about 8 min
 make golden-update R=2 DRY=1  # rewrite the goldens a registry change (2, 10, 12) changes, from the reference implementation; DRY=1 reports only
 make acceptance               # spark-up, then AcceptanceSpec over Spark Connect: job counts, speed, nursery, checkpoint release; about 6-7 min
 make lint                     # check only; make format applies scalafmt, scalafix and ktlint

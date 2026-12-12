@@ -7,7 +7,7 @@ import org.kduda.greedy.testing.containers.SparkConnectContainer
   * (also the default, e.g. when run from an IDE) is an in-process local session, `connect` a Spark Connect session on
   * the server in `SparkConnectContainer.shared`, `remote` a Spark Connect session on the server at the `sc://` URL in
   * `greedy.spark.remote` (the `acceptance` task: the local Spark services). The classic session runs on `local[2]`, or
-  * on the master in system property `greedy.spark.master` (the `golden` task: `local[4]`). The tests compile against
+  * on the master in system property `greedy.spark.master` (the `golden` task sets it). The tests compile against
   * `spark-sql-api` only, so the same code runs on either session; the build puts the matching runtime on the classpath
   * (`test`: classic, `integrationTest`: Connect).
   */

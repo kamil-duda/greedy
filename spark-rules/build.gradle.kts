@@ -105,11 +105,18 @@ tasks.register<Test>("golden") {
 	classpath = sourceSets.test.get().runtimeClasspath
 	include(goldenSpecs, differentialSpecs)
 	systemProperty("greedy.spark.session", "classic")
-	// WideTablesSpec: the engine against the reference implementation on wide generated tables
+	// WideTablesSpec: the engine against the reference implementation on wide generated tables, 4 at a time
 	systemProperty("greedy.scalacheck.tests", providers.gradleProperty("scalacheck.tests").getOrElse("100"))
-	// GoldenRulesSpec induces 4 cases at a time; with 2 GB a run hit "Not enough memory to build and broadcast" once
-	systemProperty("greedy.spark.master", "local[4]")
+	systemProperty("greedy.scalacheck.workers", "4")
+	// GoldenRulesSpec induces -Pgolden.threads cases at a time (default 8) on as many Spark cores. One JVM: the work is
+	// CPU-bound, and parallel test JVMs measured slower (docs/plans/phase-3-notes.md). With 2 GB a JVM inducing 4 cases
+	// at a time hit "Not enough memory to build and broadcast" once
+	val goldenThreads = providers.gradleProperty("golden.threads").getOrElse("8")
+	systemProperty("greedy.golden.threads", goldenThreads)
+	systemProperty("greedy.spark.master", "local[$goldenThreads]")
 	maxHeapSize = "4g"
+	// -Pgolden.jvmArgs="...": further JVM arguments, e.g. -XX:StartFlightRecording=... for a profile
+	providers.gradleProperty("golden.jvmArgs").orNull?.let { jvmArgs(it.split(" ")) }
 	// make golden G=<regex>: only the cases whose input id matches
 	providers.gradleProperty("golden.include").orNull?.let { systemProperty("golden.include", it) }
 	jvmArgs(SPARK_CLASSIC_JVM_ARGS)

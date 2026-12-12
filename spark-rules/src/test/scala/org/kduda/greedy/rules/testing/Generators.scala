@@ -11,6 +11,9 @@ object Generators {
   /** Successful samples per property: system property `greedy.scalacheck.tests`, default 25. */
   val minSuccessful: Int = sys.props.get("greedy.scalacheck.tests").map(_.toInt).getOrElse(25)
 
+  /** Threads that check samples at a time: system property `greedy.scalacheck.workers`, default 1. */
+  val workers: Int = sys.props.get("greedy.scalacheck.workers").map(_.toInt).getOrElse(1)
+
   /** 0-40 rows, condition columns `c1`..`cK` (K in 1-5) and the decision `d`. Each column takes 1-4 values from
     * `0 1 2 3` (the decision 1-3 from `a b c`); each cell is empty with probability 0.05.
     */
