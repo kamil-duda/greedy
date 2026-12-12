@@ -137,7 +137,8 @@ private[rules] object Rounds {
   }
 
   /** A rule without an eligible candidate has a subtable with two decisions and identical conditions: the prepared
-    * table is inconsistent, which legacy semantics leave for groups with an empty condition (registry #10).
+    * table is inconsistent. Preparation resolves every such group (registry #10), so this guards an invariant; rows
+    * handed to [[run]] without [[DecisionTables.prepare]] can still trip it.
     */
   private def failOnStuckRules(prepared: Prepared, next: DataFrame): Unit = {
     val stuck = next.where(col(Best).isNull)

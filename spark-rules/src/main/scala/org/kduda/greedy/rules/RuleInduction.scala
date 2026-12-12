@@ -11,7 +11,10 @@ object RuleInduction {
   def induce(data: DataFrame, mode: Mode, heuristic: Heuristic): DataFrame =
     induce(data, mode, heuristic, RoundListener.Silent)
 
-  /** @param data
+  /** Runs every round before it returns, so the Spark jobs of the induction run inside this call. The DataFrame it
+    * returns reads local checkpoints of `data`'s session: read it before that session closes.
+    *
+    * @param data
     *   one string column per attribute, in upload order, named as uploaded; a null cell counts as an empty one
     * @param mode
     *   how `data` is read: one decision table, or an information system with one decision table per column
@@ -22,8 +25,8 @@ object RuleInduction {
     * @return
     *   the rules, in [[RuleColumns]]; an empty DataFrame of that schema when there are none
     * @throws IllegalStateException
-    *   when rows with equal conditions and different decisions remain after preparation, which legacy semantics leave
-    *   for groups with an empty condition
+    *   when rows with equal conditions and different decisions remain after preparation; preparation resolves every
+    *   such group (registry #10), so this signals a broken invariant, not a property of the input
     */
   def induce(data: DataFrame, mode: Mode, heuristic: Heuristic, listener: RoundListener): DataFrame =
     Rounds.run(DecisionTables.prepare(data, mode), heuristic, listener)

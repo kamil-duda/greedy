@@ -1,7 +1,8 @@
 package org.kduda.greedy.rules
 
 /** Hears the progress of [[RuleInduction.induce]]: called after every round, in which each unfinished rule gains one
-  * condition. The trait compiles to a JVM interface, so Java and Kotlin pass a lambda.
+  * condition. A run without rules (no decision table with two decisions) has no rounds, so it is never called. The
+  * trait compiles to a JVM interface, so Java and Kotlin pass a lambda.
   */
 trait RoundListener {
 

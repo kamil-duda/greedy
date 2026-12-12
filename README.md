@@ -77,7 +77,6 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build)
 | JUnit | Test framework | 4.12 | JUnit Jupiter 6.0.3 |
 | ScalaTest | Test framework | — | 3.2.19, on JUnit Platform 1.13 through scalatestplus `junit-5-13` 3.2.19.0 |
 | ScalaCheck | Test library (generated tables) | — | 1.19.0, through scalatestplus `scalacheck-1-19` 3.2.19.0 |
-| ScalaCheck | Test library | — | TBD |
 | Mockito | Test library | 1.10.19 | — (replaced by MockK) |
 | MockK | Test library | — | TBD |
 | AssertJ | Test library | 2.5.0 | — (replaced by Kotest assertions) |
