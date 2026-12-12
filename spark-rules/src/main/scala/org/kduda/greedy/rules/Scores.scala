@@ -5,8 +5,7 @@ import org.apache.spark.sql.functions.col
 import org.apache.spark.sql.functions.lit
 import org.apache.spark.sql.functions.log2
 import org.apache.spark.sql.functions.pow
-import org.apache.spark.sql.functions.round
-import org.apache.spark.sql.functions.struct
+import org.apache.spark.sql.functions.rint
 import org.apache.spark.sql.functions.when
 import org.apache.spark.sql.types.DecimalType
 import org.apache.spark.sql.types.DoubleType
@@ -39,6 +38,9 @@ private[rules] object Scores {
   /** Largest k tried in `alpha + 2 = c^k`: 2^63 bounds the counts. */
   private val MaxExponent = 62
 
+  /** The primes up to MaxExponent: a value is a perfect power exactly when it is a perfect p-th power of one. */
+  private val PrimeExponents = (2 to MaxExponent).filter(k => (2 until k).forall(k % _ != 0))
+
   /** M(T(a)): rows of T(a) with another decision. */
   private def m: Column = col(NTa) - col(NTad)
 
@@ -62,15 +64,20 @@ private[rules] object Scores {
 
   private def logKey: Column = {
     val x = (alpha + lit(2)).cast(DoubleType)
-    def root(k: Int): Column = round(pow(x, lit(1.0 / k)))
-    def power(k: Int): Column = struct(root(k).as("c"), lit(k.toDouble).as("k"))
-    def isPower(k: Int): Column = pow(root(k), lit(k.toDouble)) === x
-    // the largest k first, so c is not a perfect power
+    def root(k: Int): Column = rint(pow(x, lit(1.0 / k)))
+    // c >= 2, so c^k >= 2^k: the guard skips the exponents too large for x, and && skips their powers
+    def isPower(k: Int): Column = x >= lit(math.pow(2, k)) && pow(root(k), lit(k.toDouble)) === x
+    def score(c: Column, k: Int): Column = -((beta.cast(DoubleType) / lit(k.toDouble)) / log2(c))
+    // the largest k first, so c is not a perfect power; each branch computes its own key, because a struct of c and k
+    // would run the whole chain once per field
     val exponents = MaxExponent to 2 by -1
     val decomposed = exponents.tail
-      .foldLeft(when(isPower(exponents.head), power(exponents.head)))((chain, k) => chain.when(isPower(k), power(k)))
-      .otherwise(struct(x.as("c"), lit(1.0).as("k")))
-    val (c, k) = (decomposed.getField("c"), decomposed.getField("k"))
-    when(beta === 0, lit(0.0)).otherwise(-((beta.cast(DoubleType) / k) / log2(c)))
+      .foldLeft(when(isPower(exponents.head), score(root(exponents.head), exponents.head))) { (chain, k) =>
+        chain.when(isPower(k), score(root(k), k))
+      }
+      .otherwise(score(x, 1))
+    // most values are no perfect power, which the prime exponents alone decide
+    val perfect = PrimeExponents.map(isPower).reduce(_ || _)
+    when(beta === 0, lit(0.0)).when(!perfect, score(x, 1)).otherwise(decomposed)
   }
 }

@@ -59,6 +59,9 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
   /** The rendered rules of each nursery run on its own, by mode and heuristic. */
   private val alone = mutable.Map.empty[(Mode, Heuristic), Seq[String]]
 
+  /** The seconds of each nursery run on its own, by mode and heuristic. */
+  private val timed = mutable.Map.empty[(Mode, Heuristic), Double]
+
   /** Persisted RDD storage before any run. */
   private var storageBefore = Storage(0, 0)
 
@@ -104,6 +107,7 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     for (mode <- Mode.values.toSeq; heuristic <- Heuristic.values.toSeq) {
       val r = run(nursery, mode, heuristic)
       alone((mode, heuristic)) = r.rules
+      timed((mode, heuristic)) = r.seconds
       val started = System.nanoTime()
       val expected = Rules.render(Oracle.induce(nursery, mode, heuristic, Semantics.Target))
       val oracleSeconds = (System.nanoTime() - started) / 1e9
@@ -111,6 +115,15 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
         f"nursery ${mode.code} ${heuristic.code}: ${r.seconds}%.1f s, ${r.rules.size} rules; oracle $oracleSeconds%.1f s"
       )
       withClue(s"${mode.code} ${heuristic.code}: ")(r.rules should contain theSameElementsAs expected)
+    }
+  }
+
+  test(s"nursery: log takes at most $LogSlack times as long as the slowest other heuristic") {
+    for (mode <- Mode.values.toSeq) {
+      val others = Heuristic.values.toSeq.filter(_ != Heuristic.LOG).map(h => timed((mode, h))).max
+      val log = timed((mode, Heuristic.LOG))
+      report(f"log cost nursery ${mode.code}: log $log%.1f s, slowest other heuristic $others%.1f s")
+      withClue(s"${mode.code}: ")(log should be <= LogSlack * others)
     }
   }
 
@@ -172,6 +185,9 @@ object AcceptanceSpec {
 
   /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle. */
   val Margin = 5
+
+  /** How much longer than the slowest other heuristic log may take: its exact key costs more per candidate. */
+  val LogSlack = 1.5
 
   /** Storage memory allowed above the level before the runs, when that level is near 0. */
   val ReleaseSlack: Long = 1024L * 1024
