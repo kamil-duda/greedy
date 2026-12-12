@@ -44,7 +44,7 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
 
   private def reference(table: InMemoryTable, mode: Mode): Seq[PreparedRow] =
     Oracle
-      .prepare(table, mode, Semantics.afterRegistry(2))
+      .prepare(table, mode, Semantics.afterRegistry(10))
       .flatMap(t => t.rows.map { case (conditions, decision) => (t.decisionAttribute, conditions, decision) })
 
   /** The decision group `A=0` ends up with. */
@@ -83,18 +83,29 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
     groupZero(literal("A,D", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("\uFFFF")
   }
 
-  test("an empty decision never wins a group, and a group with an empty condition is left as it is") {
+  test("an empty decision never wins a group (owner decision 2 of Phase 3)") {
     prepared(
-      literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n", ",4,y", ",4,n")
+      literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n", "4,4,y")
     ) should contain theSameElementsAs
       Seq(
         ("D", Vector("0", "0"), "y"),
         ("D", Vector("1", "1"), ""),
         ("D", Vector("2", "2"), ""),
         ("D", Vector("3", "3"), "n"),
-        ("D", Vector("", "4"), "y"),
-        ("D", Vector("", "4"), "n")
+        ("D", Vector("4", "4"), "y")
       )
+  }
+
+  test("registry #10: a group with an empty condition is resolved like any other") {
+    // y: 2, n: 3 over the distinct rows, so the ("", 1) group takes n
+    prepared(literal("A,B,D", ",1,y", ",1,n", "2,2,n", "3,3,y", "4,4,n")) should contain theSameElementsAs Seq(
+      ("D", Vector("", "1"), "n"),
+      ("D", Vector("2", "2"), "n"),
+      ("D", Vector("3", "3"), "y"),
+      ("D", Vector("4", "4"), "n")
+    )
+    // edge/empty-cells: the ("", 1) group takes n, which leaves one decision, so the table has no rows
+    prepared(literal("A,B,D", ",1,y", ",1,n", "2,2,n")) shouldBe empty
   }
 
   test("an information system gives one table per column, that column last, the others in input order") {

@@ -31,3 +31,9 @@ Slowest engine specs on the classic session: `HeuristicChoiceSpec` 43 s, `Engine
 - `make golden-update R=2`: 200 cases in 40 input-modes (`dt` 11 and `is` 29 per heuristic), as the Task 3 dry run said; 600 output files and `manifest.json` changed, all inside `mcd-ties.json`; 10 s.
 - `make golden`: `GoldenRulesSpec` 1,200 pass, 0 fail, 60 cancelled; `OracleGoldenSpec` 1,210/1,210, and no case needs a ranking other than ascending any more (200 before); 12 min 59 s.
 - `make test-it`: 2 min 9 s.
+
+## Registry #10: empty conditions in MCD (Task 9)
+
+- `make golden-update R=10`: 10 cases, all `edge/empty-cells` (legacy's `NoSuchElementException`), as the plan expected; `dt` gets an empty rule set (csvm a format error), `is` 4 rules. No other golden input has an inconsistent group with an empty condition.
+- `make golden`: `GoldenRulesSpec` 1,210 pass, 0 fail, 50 cancelled (`edge/empty-cells` is compared now); `OracleGoldenSpec` 1,210/1,210, the `edge/empty-cells` cases under `Semantics.afterRegistry(10)`; 12 min 31 s.
+- `make test-it`: 2 min 19 s.

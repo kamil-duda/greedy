@@ -18,10 +18,12 @@ import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicInteger
 import scala.jdk.CollectionConverters._
 
-/** The reference implementation under legacy semantics against the golden corpus: one test per comparable case. A case
-  * passes when, for every decision attribute, some legacy MCD ranking (an order of the tied decisions, see
-  * `Oracle.mcdTieClasses`) gives that attribute's golden `.rul` lines; a legacy failure passes when the oracle throws
-  * the same exception. Run by `make golden` only.
+/** The reference implementation against the golden corpus: one test per comparable case. A case still holding legacy's
+  * output (or registry #2's, which some legacy ranking gives) passes when, for every decision attribute, some legacy
+  * MCD ranking (an order of the tied decisions, see `Oracle.mcdTieClasses`) gives that attribute's golden `.rul` lines;
+  * a legacy failure passes when the oracle throws the same exception. A case rewritten by registry #10 or #12 passes
+  * when the oracle under `Semantics.afterRegistry` of its latest change gives its golden lines. Run by `make golden`
+  * only.
   */
 class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
   import OracleGoldenSpec._
@@ -35,6 +37,14 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
     .filter(c => GoldenSelection.comparable(c) && GoldenSelection.included(c))
     .foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
 
+  /** The case's golden `.rul` lines, sorted, per decision attribute. */
+  private def goldenLines(goldenCase: GoldenCase): Map[String, Seq[String]] =
+    LegacyRul.INSTANCE
+      .parse(Files.readString(corpus.output(goldenCase, "rses")))
+      .asScala
+      .groupBy(_.getDecisionAttribute)
+      .map { case (attribute, rules) => attribute -> rules.map(LegacyRul.INSTANCE.renderLine).sorted.toSeq }
+
   override def afterAll(): Unit =
     println(s"OracleGoldenSpec: ${ranked.get} cases needed an MCD ranking other than ascending")
 
@@ -42,16 +52,19 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
     val table = InMemoryTable.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
     val mode = Mode.fromCode(goldenCase.getMode)
     val heuristic = Heuristic.fromCode(goldenCase.getHeuristic)
+    val rewritten = goldenCase.getRegistry.asScala.map(_.intValue).filter(Rewriting.contains).maxOption
+    val semantics = rewritten.map(Semantics.afterRegistry).getOrElse(Semantics.legacy(Map.empty))
     Option(goldenCase.getError) match {
       case Some(error) =>
-        val thrown = intercept[Exception](Oracle.induce(table, mode, heuristic, Semantics.legacy(Map.empty)))
+        val thrown = intercept[Exception](Oracle.induce(table, mode, heuristic, semantics))
         assert(thrown.getClass.getName == error)
+      case None if rewritten.isDefined =>
+        val expected = goldenLines(goldenCase).values.flatten.toSeq.sorted
+        val actual =
+          Rules.toLegacy(Oracle.induce(table, mode, heuristic, semantics)).map(LegacyRul.INSTANCE.renderLine).sorted
+        if (actual != expected) fail(GoldenRulesSpec.mismatch(expected, actual, mcdTie = false))
       case None =>
-        val golden = LegacyRul.INSTANCE
-          .parse(Files.readString(corpus.output(goldenCase, "rses")))
-          .asScala
-          .groupBy(_.getDecisionAttribute)
-          .map { case (attribute, rules) => attribute -> rules.map(LegacyRul.INSTANCE.renderLine).sorted.toSeq }
+        val golden = goldenLines(goldenCase)
         val classes = Oracle.mcdTieClasses(table, mode)
         val attributes =
           (Oracle.prepare(table, mode, Semantics.legacy(Map.empty)).map(_.decisionAttribute) ++ golden.keys).distinct
@@ -83,6 +96,9 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
 }
 
 object OracleGoldenSpec {
+
+  /** Registry changes whose goldens no legacy ranking reproduces. */
+  val Rewriting: Set[Int] = Set(10, 12)
 
   /** Rankings tried per decision attribute before the case fails instead. */
   val MaxRankings = 5040

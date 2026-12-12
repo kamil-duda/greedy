@@ -24,19 +24,22 @@ class GoldenCorpusTest {
 	}
 
 	@Test
-	fun `the failing cases are the three edge inputs in both modes`() {
+	fun `the failing cases are two edge inputs in both modes, edge empty-cells resolved by registry 10`() {
 		val failing = cases.filter { it.error != null }
-		failing.size shouldBe 30
-		failing.map { it.input }.toSet() shouldBe setOf("edge/dotted-names", "edge/empty-cells", "edge/empty-file")
+		failing.size shouldBe 20
+		failing.map { it.input }.toSet() shouldBe setOf("edge/dotted-names", "edge/empty-file")
 		failing.map { it.mode }.toSet() shouldBe setOf("dt", "is")
 		failing.map { it.heuristic }.toSet() shouldBe setOf("m", "rm", "maxCov", "poly", "log")
 		failing.all { it.outputs.isEmpty() } shouldBe true
+		// legacy failed on edge/empty-cells too (NoSuchElementException); registry #10 gave it outputs
+		cases.filter { it.input == "edge/empty-cells" }.map { it.registry }.toSet() shouldBe setOf(listOf(10))
 	}
 
 	@Test
 	fun `format errors occur only under csvm`() {
 		val withErrors = cases.filter { it.formatErrors.isNotEmpty() }
-		withErrors.size shouldBe 340
+		// 340 from the legacy run, plus edge/empty-cells dt (an empty rule set since registry #10)
+		withErrors.size shouldBe 345
 		withErrors.flatMap { it.formatErrors.keys }.toSet() shouldBe setOf("csvm")
 	}
 
@@ -50,7 +53,8 @@ class GoldenCorpusTest {
 			}
 			if ("csvm" !in case.outputs) corpus.output(case, "csvm") shouldBe null
 		}
-		count shouldBe 3350 - 0
+		// 3,350 from the legacy run, plus edge/empty-cells since registry #10: dt rses and csv, is all three formats
+		count shouldBe 3350 + 25
 	}
 
 	@Test
@@ -64,7 +68,8 @@ class GoldenCorpusTest {
 	fun `every golden rul file round-trips through the parser`() {
 		val outputs = corpus.root.resolve("outputs")
 		val files = Files.walk(outputs).use { stream -> stream.filter { it.extension == "rul" }.toList() }
-		files.size shouldBe 1230
+		// 1,230 from the legacy run, plus edge/empty-cells' 10 since registry #10
+		files.size shouldBe 1230 + 10
 		for (file in files) {
 			val content = file.readText()
 			withClue(file.relativeTo(outputs)) { LegacyRul.render(LegacyRul.parse(content)) shouldBe content }

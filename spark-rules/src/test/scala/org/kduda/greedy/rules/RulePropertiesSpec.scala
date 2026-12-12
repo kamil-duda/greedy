@@ -5,4 +5,4 @@ import org.kduda.greedy.rules.oracle.Semantics
 import org.kduda.greedy.rules.testing.EngineInducer
 
 /** [[RulePropertiesBehaviour]] on [[RuleInduction.induce]]. */
-class RulePropertiesSpec extends RulePropertiesBehaviour(EngineInducer, Semantics.afterRegistry(2))
+class RulePropertiesSpec extends RulePropertiesBehaviour(EngineInducer, Semantics.afterRegistry(10))

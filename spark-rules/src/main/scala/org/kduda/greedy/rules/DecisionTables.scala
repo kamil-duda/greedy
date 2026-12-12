@@ -14,8 +14,9 @@ import org.apache.spark.sql.types.StructType
   * group's most common decision, counted over the table's distinct rows.
   *
   * Columns are renamed by position and never parsed; a null cell is `""`. MCD details: an empty decision never wins a
-  * group (legacy's `collect_set` dropped the null); a group with an empty condition is left as it is (legacy's join
-  * never matched it, registry #10); of decisions with the same count the smallest value wins (registry #2).
+  * group (legacy's `collect_set` dropped the null), owner decision 2 of Phase 3; a group with an empty condition is
+  * resolved like any other (legacy's join never matched it and left the table inconsistent, registry #10); of decisions
+  * with the same count the smallest value wins (registry #2).
   */
 private[rules] object DecisionTables {
 
@@ -110,18 +111,18 @@ private[rules] object DecisionTables {
       )
   }
 
-  /** Replaces each mergeable inconsistent group by one row with its most common non-empty decision, on a tie the
-    * smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then drops the tables left
-    * with fewer than two decisions (a join, not a driver read).
+  /** Replaces each inconsistent group (distinct rows with equal conditions) by one row with its most common non-empty
+    * decision, on a tie the smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then
+    * drops the tables left with fewer than two decisions (a join, not a driver read).
     */
   private def resolveInconsistencies(expanded: DataFrame): DataFrame = {
     val counts = expanded.groupBy(Table, Decision).agg(count(lit(1)).as(DecisionCount))
     val sized =
       expanded.join(expanded.groupBy(Table, Conditions).agg(count(lit(1)).as(GroupSize)), Seq(Table, Conditions))
-    val mergeable = col(GroupSize) > 1 && !exists(col(Conditions), _ === lit(""))
-    val untouched = sized.where(!mergeable).select(Table, Conditions, Decision)
+    val inconsistent = col(GroupSize) > 1
+    val untouched = sized.where(!inconsistent).select(Table, Conditions, Decision)
     val merged = sized
-      .where(mergeable && col(Decision) =!= lit(""))
+      .where(inconsistent && col(Decision) =!= lit(""))
       .join(counts, Seq(Table, Decision))
       .groupBy(Table, Conditions)
       .agg(min(struct((-col(DecisionCount)).as(DecisionCount), col(Decision))).getField(Decision).as(Decision))

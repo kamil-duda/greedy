@@ -82,15 +82,15 @@ class GoldenManifestTest {
 
 	@Test
 	fun `update turns a failed case into outputs and adds each registry number once`() {
-		val copy = copyOf("edge/empty-cells")
-		val case = copy.case("edge/empty-cells dt m")
-		val rule = LegacyRule(listOf(LegacyCondition("a", "null")), "d", "y", 2)
+		val copy = copyOf("edge/dotted-names")
+		val case = copy.case("edge/dotted-names dt m")
+		val rule = LegacyRule(listOf(LegacyCondition("c", "null")), "d", "y", 2)
 
 		copy.update(case, listOf(rule), 10)
 		copy.update(copy.case(case.id), listOf(rule), 10)
 		copy.update(copy.case(case.id), listOf(rule), 12)
 
-		copy.root.resolve("outputs/edge/empty-cells/dt-m.rul").readText() shouldBe "(a=null)=>(d=y[2]) 2\n"
+		copy.root.resolve("outputs/edge/dotted-names/dt-m.rul").readText() shouldBe "(c=null)=>(d=y[2]) 2\n"
 		copy.manifestText() shouldBe
 			expectedManifest(case.id) { node ->
 				node.replace("outputs", mapper.readTree("""{"csv":"dt-m.csv","rses":"dt-m.rul","csvm":"dt-m-wmetadata.csv"}"""))

@@ -331,81 +331,136 @@
     "mode" : "dt",
     "heuristic" : "m",
     "millis" : 2443,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "dt-m.csv",
+      "rses" : "dt-m.rul"
+    },
+    "error" : null,
+    "formatErrors" : {
+      "csvm" : "java.lang.UnsupportedOperationException"
+    },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "dt",
     "heuristic" : "rm",
     "millis" : 1613,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "dt-rm.csv",
+      "rses" : "dt-rm.rul"
+    },
+    "error" : null,
+    "formatErrors" : {
+      "csvm" : "java.lang.UnsupportedOperationException"
+    },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "dt",
     "heuristic" : "maxCov",
     "millis" : 1725,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "dt-maxCov.csv",
+      "rses" : "dt-maxCov.rul"
+    },
+    "error" : null,
+    "formatErrors" : {
+      "csvm" : "java.lang.UnsupportedOperationException"
+    },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "dt",
     "heuristic" : "poly",
     "millis" : 1699,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "dt-poly.csv",
+      "rses" : "dt-poly.rul"
+    },
+    "error" : null,
+    "formatErrors" : {
+      "csvm" : "java.lang.UnsupportedOperationException"
+    },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "dt",
     "heuristic" : "log",
     "millis" : 1622,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "dt-log.csv",
+      "rses" : "dt-log.rul"
+    },
+    "error" : null,
+    "formatErrors" : {
+      "csvm" : "java.lang.UnsupportedOperationException"
+    },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
     "heuristic" : "m",
     "millis" : 3565,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "is-m.csv",
+      "rses" : "is-m.rul",
+      "csvm" : "is-m-wmetadata.csv"
+    },
+    "error" : null,
+    "formatErrors" : { },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
     "heuristic" : "rm",
     "millis" : 3410,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "is-rm.csv",
+      "rses" : "is-rm.rul",
+      "csvm" : "is-rm-wmetadata.csv"
+    },
+    "error" : null,
+    "formatErrors" : { },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
     "heuristic" : "maxCov",
     "millis" : 3282,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "is-maxCov.csv",
+      "rses" : "is-maxCov.rul",
+      "csvm" : "is-maxCov-wmetadata.csv"
+    },
+    "error" : null,
+    "formatErrors" : { },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
     "heuristic" : "poly",
     "millis" : 3330,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "is-poly.csv",
+      "rses" : "is-poly.rul",
+      "csvm" : "is-poly-wmetadata.csv"
+    },
+    "error" : null,
+    "formatErrors" : { },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
     "heuristic" : "log",
     "millis" : 3140,
-    "outputs" : null,
-    "error" : "java.util.NoSuchElementException",
-    "formatErrors" : { }
+    "outputs" : {
+      "csv" : "is-log.csv",
+      "rses" : "is-log.rul",
+      "csvm" : "is-log-wmetadata.csv"
+    },
+    "error" : null,
+    "formatErrors" : { },
+    "registry" : [ 10 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
