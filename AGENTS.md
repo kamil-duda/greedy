@@ -24,7 +24,7 @@ Commit messages on `master-ai` follow [Conventional Commits 1.0.0](https://www.c
 
 ## Long-running work: check on it
 
-Anything that runs for minutes (full suite, golden generation, Docker builds) runs in the background with output redirected to a log file, and the agent checks on it periodically instead of waiting for the end. Every few minutes: is the log still growing (`ls -la <log>`, `tail`), is the container using CPU (`docker stats --no-stream`)? If nothing has been written for about 5 minutes and the step is not known to be that slow, treat it as stuck: take a thread dump (see Gotchas), find the cause, and say so. Never sit on a silent job. Expected durations: `make legacy-test` about 5–6 min; `LegacyPipelineMatchesServiceTest` about 2.5 min; golden generation about 1 h 45 min (run A 1.5 h, run B 13 min), logging one line per case (some share a line with Spark output, so count them with an unanchored `rg -o 'golden [a-z]*/'`).
+Anything that runs for minutes (full suite, golden generation, Docker builds) runs in the background with output redirected to a log file, and the agent checks on it periodically instead of waiting for the end. Every few minutes: is the log still growing (`ls -la <log>`, `tail`), is the container using CPU (`docker stats --no-stream`)? If nothing has been written for about 5 minutes and the step is not known to be that slow, treat it as stuck: take a thread dump (see Gotchas), find the cause, and say so. Never sit on a silent job. Expected durations: `make build` about 3 min, `make test-it` 2–3 min, `make golden` about 13 min, `make acceptance` about 6–7 min (Spark services started first); `make legacy-test` about 5–6 min; `LegacyPipelineMatchesServiceTest` about 2.5 min; golden generation about 1 h 45 min (run A 1.5 h, run B 13 min), logging one line per case (some share a line with Spark output, so count them with an unanchored `rg -o 'golden [a-z]*/'`).
 
 ### Keep the Mac awake, and leave nothing behind
 
@@ -59,11 +59,12 @@ Run from the repo root; `make` lists all targets. The Docker recipes live in the
 New build (timings warm, Gradle daemon running):
 
 ```bash
-make build                    # compile, lint, collect guard, unit tests, coverage thresholds; no Docker; 10-20 s
-make test-it                  # spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); about 20 s
+make build                    # compile, lint, collect guard, unit tests, coverage thresholds; no Docker; about 3 min
+make test-it                  # spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); 2-3 min
 make test-one T='*RulesSpec'  # matching tests, unit and integration, in every module (ScalaTest: by class); no match fails
-make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids
+make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids; about 13 min
 make golden-update R=2 DRY=1  # rewrite the goldens a registry change (2, 10, 12) changes, from the reference implementation; DRY=1 reports only
+make acceptance               # spark-up, then AcceptanceSpec over Spark Connect: job counts, speed, nursery, checkpoint release; about 6-7 min
 make lint                     # check only; make format applies scalafmt, scalafix and ktlint
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
 make lock                     # rewrite the lockfiles after a dependency or plugin change
@@ -140,7 +141,7 @@ Rule representation from the heuristics onward: `Map[decisionAttribute, List[Lis
 ## Tests
 
 New build:
-- `spark-rules` specs (ScalaTest on JUnit Platform) run twice: `test` on an in-process classic session, `integrationTest` over Spark Connect against a server in a Testcontainers container; system property `greedy.spark.session` (`classic`, `connect`) picks the session in `TestSpark`. `app` runs `*IT` classes only in `integrationTest` (PostgreSQL and Spark Connect containers).
+- `spark-rules` specs (ScalaTest on JUnit Platform) run twice: `test` on an in-process classic session, `integrationTest` over Spark Connect against a server in a Testcontainers container; system property `greedy.spark.session` (`classic`, `connect`, `remote`) picks the session in `TestSpark`. `acceptance` (`make acceptance`) runs only package `rules/acceptance`, in mode `remote` against the local Spark services (`sc://localhost:15002`, the driver's REST API on `localhost:4040`), and reads `datasets/uci/nursery.csv`; run it with Testcontainers idle, since it measures the shared server. `app` runs `*IT` classes only in `integrationTest` (PostgreSQL and Spark Connect containers).
 - Ported tests whose code arrives in a later phase are pending (`PLAN.md`, Testing strategy): Kotlin tests carry `@Pending("Phase N")`; Gradle prints them as SKIPPED, and one that starts passing fails until its marker is removed, in the change that makes it pass. In `spark-rules` the engine runs since Phase 3; a behaviour test named `registry #N` is pending (`pending`) on an inducer that does not implement that registry change yet (`Inducer.pendingRegistry`).
 - The engine's specs share their tables and expectations with the reference implementation (`spark-rules/src/test/scala/.../rules/oracle`): behaviours in `.../rules/behaviours` take an `Inducer`, and `EngineOracleSpec` compares engine and oracle on ScalaCheck tables (`Generators`, `greedy.scalacheck.tests` samples per property: 25 in `test`, 5 in `integrationTest`).
 - The golden runners (`GoldenRulesSpec`, `GoldenFormatsTest`, `make golden`) are described in `golden/README.md`.
@@ -161,6 +162,7 @@ New build:
 - detekt 1.23.8 runs only with Kotlin 2.0.21 on its own configuration (pinned in `greedy.kotlin`) and checks module sources only, not `*.gradle.kts` or `build-logic` (ktlint formats those).
 - `make test-one` with ScalaTest selects by class; a pattern starting with `*` can make the ScalaTest engine report filtered suites in `TEST-Gradle-Test-Run-*.xml`, which the recipe ignores when it checks that something matched.
 - The versions plugin is a settings plugin (`io.github.ben-manes.versions`); a settings `plugins` block cannot read the version catalog, so its version is written in `settings.gradle.kts` and `build-logic/settings.gradle.kts`. OSV-Scanner recognizes `gradle.lockfile` by name but not `settings-gradle.lockfile`, so `make audit` passes every lockfile with its type.
+- The Spark Connect server frees a closed session's local-checkpoint blocks only at its driver's next GC (Spark's `ContextCleaner`); `compose.yaml` sets `spark.cleaner.periodicGC.interval=1min` on it, against a 30-minute default. To see what is held, read the driver's REST API `/storage/rdd`; the executors' `memoryUsed` drifts (it read 3.6 GB on a driver with 455 MB of storage memory).
 
 Legacy:
 - Failsafe 2.19.1 puts the Boot-repackaged jar (classes under `BOOT-INF/classes`) on the integration-test classpath even when `classesDirectory` is set; `legacy/pom.xml` adds `target/classes` via `additionalClasspathElements`. Without it, `*IT` fail with `NoClassDefFoundError`.

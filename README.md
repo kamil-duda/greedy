@@ -2,7 +2,7 @@
 
 #### Directories
 
-* `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine and its public API (stubs until Phase 3); its test package `rules/golden` is the golden corpus runner (`make golden`), outside `make build`.
+* `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner (`make golden`) and `rules/acceptance` the run on the local Spark services (`make acceptance`), both outside `make build`.
 * `app/` – Kotlin Spring Boot web app: UI, security, uploads, PostgreSQL access, exports (a health-only skeleton for now).
 * `test-support/` – Kotlin library used only by the other modules' tests (the `@Pending` marker for tests whose code arrives in a later phase; `testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server in a Testcontainers container, for the integration tests).
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
@@ -11,7 +11,7 @@
 * `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/Dockerfile` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified) and `stack/` (`make-env.sh` writes `.env`, `check.sh` is `make stack-check`).
 * `golden/` – the golden corpus: what the 2017 code produces, which every new implementation is checked against (see `golden/README.md`).
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
-* `golden/outputs/` – legacy rule files for every input, mode, heuristic and format, with the manifest and the nondeterminism reports.
+* `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`), for the acceptance run on the local Spark services (`make acceptance`); attribution in `datasets/README.md`.
 * `legacy/` – the 2017 Maven project (Spring Boot 1.4, Spark 2.1), run in Docker through `make legacy-*` to regenerate golden outputs; deleted in Phase 8.
@@ -76,6 +76,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build)
 | docker-maven-plugin (Spotify) | Build plugin | 0.4.11 | — (Spring Boot `bootBuildImage`) |
 | JUnit | Test framework | 4.12 | JUnit Jupiter 6.0.3 |
 | ScalaTest | Test framework | — | 3.2.19, on JUnit Platform 1.13 through scalatestplus `junit-5-13` 3.2.19.0 |
+| ScalaCheck | Test library (generated tables) | — | 1.19.0, through scalatestplus `scalacheck-1-19` 3.2.19.0 |
 | ScalaCheck | Test library | — | TBD |
 | Mockito | Test library | 1.10.19 | — (replaced by MockK) |
 | MockK | Test library | — | TBD |

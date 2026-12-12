@@ -2,6 +2,61 @@
 
 Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm, Colima profile `docker` (4 CPUs, 8 GB) for the Testcontainers runs. Task numbers refer to `docs/plans/phase-3.md`.
 
+## What was built
+
+| Task | Commit | What |
+|---|---|---|
+| 1 | `6f99204` | Reference implementation (oracle, test code) with switchable semantics (`Semantics`: legacy or exact arithmetic, MCD tie order, empty conditions in MCD); ScalaCheck generators; behaviours shared by oracle and engine (`behaviours/`, `Inducer`) |
+| 2 | `85334d9` | Legacy output writers (`LegacyOutputs`: rses, csv, csvm) and manifest updates (`GoldenCorpus.update`, the `registry` key) in `test-support` |
+| 3 | `c0f8f7d` | `OracleGoldenSpec` (oracle vs goldens, legacy rankings), `make golden G=<regex>`, `make golden-update R=<n> [DRY=1]` |
+| 4 | `c974e3b` | `DecisionTables.prepare`: `dt`/`is` tables, de-duplication, MCD, long form (`rows`, `cells`), all in Spark |
+| 5 | `fb3dc04` | `Scores`: the five heuristic keys as Spark columns, legacy arithmetic |
+| 6 | `0995892` | `Rounds`: induction in rounds; `RuleInduction.induce` runs; `RoundListener`; the golden runner induces 4 cases at a time |
+| 7 | `d5965af` | `RuleStatistics.summarize` (coverage and length per decision attribute), checked against every csvm golden |
+| 8 | `4e6fb04` | Registry #2: MCD ties to the smallest decision value; 200 goldens regenerated |
+| 9 | `a7b4f44` | Registry #10: groups with an empty condition resolved; 10 goldens (`edge/empty-cells`) |
+| 10 | `4d8529c` | Registry #12: exact score comparison; no golden changed |
+| 11 | `3e617c9` | Registry #1: holds by construction; `RuleSetSpec` and the proof |
+| 12 | `6daa3bf` | `make acceptance` on the local Spark services; `datasets/uci/nursery.csv`; periodic GC on the Connect server |
+
+## The engine
+
+- Preparation (`DecisionTables`): columns renamed by position (`c0`…), nulls read as `""`, the row as one array, `distinct`, one copy per decision table (`explode` over table indices), MCD by group-by and join (`min(struct(-count, decision))`), tables with fewer than two decisions dropped by a join. The prepared tables are long: `rows(table, row, decision)` and `cells(table, row, attr, value)`, row ids frozen by one eager `localCheckpoint`.
+- Rounds (`Rounds`): every unfinished rule of every table grows at once. A rule is `(table, rule, decision, node, conditions, nT, nTd)`, where `node` is its condition set (sorted), and rows reach nodes through `members(table, node, row)`, so rules with equal condition sets share one subtable. Each round: counts `N(T(a))`, `N(T(a),d)` by group-by over members ⋈ cells ⋈ rows; the candidate's key (`Scores.key`), filtered by `Scores.eligible`; the winner per rule `min(struct(key, attr, value, …))` (ties to the earliest attribute); a rule whose `N(T(a)) = N(T(a),d)` is finished with support `N(T(a),d)`. A rule with no eligible candidate fails the run with `IllegalStateException` naming the decision attributes. Every round's state, finished rules and memberships are re-rooted in fresh local checkpoints, so nothing references the previous round.
+- No RDDs, no UDFs, no `collect` in `spark-rules` (the collect guard's allowlist is empty); the code compiles against `spark-sql-api` only and runs unchanged on a classic session and over Spark Connect.
+- Exact comparison (registry #12): M and maxCov are counts; RM and poly are `decimal(20,0)` quotients, typed `decimal(38,18)` or wider under both `allowPrecisionLoss` settings, exact below 10^9 rows; log decomposes `alpha + 2 = c^k` (`c` not a perfect power, exact below 2^53) and keys on `(beta / k) / log2(c)`, so equal scores give bitwise-equal keys; untied scores closer than double precision (roughly 10^7 rows behind one rule) follow double arithmetic (owner decision 3).
+
+## Registry changes
+
+| Registry | Cases changed | Notes |
+|---|---|---|
+| #1 conditions as a set | 0 | holds by construction (0 permutation duplicates in 78,767 golden rule lines) |
+| #2 MCD ties by value | 200 in 40 input-modes | all in `mcd-ties.json`; equals the Task 3 dry run |
+| #10 empty conditions in MCD | 10 (`edge/empty-cells`) | from legacy's `NoSuchElementException` to outputs |
+| #12 exact comparison | 0 | legacy's Float and double rounding never changed a choice on the corpus |
+
+## What the oracle confirmed about legacy
+
+- All 1,210 comparable golden cases are reproduced under legacy semantics: counts subtracted in `Float`, RM and poly divided in `Float`, maxCov counts in `Float`, log with `StrictMath.log10` in double. No oracle fix was needed.
+- An empty decision never wins an MCD group (legacy's `collect_set` dropped the null), and a group with an empty condition is never merged (the join never matched null), which made `edge/empty-cells` throw.
+- MCD ties followed hash order: 200 cases needed a ranking other than ascending; `mcd-ties.json` (110 input-modes) is exactly where ties occur.
+- RM keeps a condition that does not narrow the table when its score is best (pinned as Review Focus 4 against the legacy code).
+
+## Spark Connect gaps Phase 1 left, now answered
+
+- Local checkpoints per run work over Connect and are released: a closed session's blocks go at the Connect driver's next GC, so the Connect server needs `spark.cleaner.periodicGC.interval` well below the 30-minute default (`compose.yaml`: 1 min).
+- Joins at nursery scale: 12,960 rows × 9 attributes in `is` mode (9 tables) completes in 18–41 s; jobs per round do not depend on rows (22–33).
+- Concurrent sessions: two runs at once give the rules each gives alone.
+- No UDFs were needed: the exact log key uses built-in `pow`, `round` and `log2`.
+
+## Open points for Phase 4 and later
+
+- Partition sizing: AQE's coalescing was enough for a 3-row file (1.75 s); the app need not size shuffle partitions for small inputs. Large inputs were not measured beyond nursery.
+- Rule-write throughput: rules arrive as a DataFrame in `RuleColumns`; writing nursery's 9,094 maxCov rules to PostgreSQL is Phase 4's to measure.
+- The `KnownDifferences` goldens (`edge/bom-crlf` #13, `edge/quoted-values` #14, `edge/duplicate-names` #11) are updated with the upload path in Phase 4.
+- log is about twice as slow as the other heuristics on nursery (the 61-branch exact log key); worth a look when performance work starts.
+- Spark's per-job overhead dominates small and medium inputs: about 25 jobs a round, so nursery takes 10–40 s where the in-memory reference takes under 1.2 s.
+
 ## Reference implementation against the golden corpus (Task 3)
 
 - `OracleGoldenSpec` (legacy semantics, all 1,210 comparable cases): 1,210 pass with `StrictMath.log10`, no oracle fix needed; 7.5 s.
@@ -78,3 +133,19 @@ At this size Spark's per-job overhead (about 25 jobs a round) dominates; the in-
 Checkpoint release: persisted RDDs (`/storage/rdd`) went from 0 before the runs to 33 RDDs / 225 MB after them, and back to 0 within 50 s. Blocks of a closed session are freed only at the Connect driver's next GC: in the first run, without a setting, 71 RDDs stayed through 3 idle minutes and one forced GC (`jcmd 1 GC.run`) freed 70 of them (one 12.5 KB RDD stayed; it did not recur). `compose.yaml` now sets `spark.cleaner.periodicGC.interval=1min` on the Connect server; a deployment outside Compose needs the same. The executors' `memoryUsed` in the REST API is no measure: it read 3.6 GB on a driver with 455 MB of storage memory.
 
 Concurrency: nursery `dt` RM and poly on two sessions at once took 15.0 s each, 15.1 s together (about 10 s each alone), with the same rules as alone.
+
+## Final verification (Task 13)
+
+Each target in its own `make` invocation, on 2026-12-12:
+
+| Step | Result | Time |
+|---|---|---|
+| `make clean build` | pass | 3 min 30 s |
+| `make test-it` | pass | 2 min 46 s |
+| `make golden` | 0 failures: `GoldenRulesSpec` 1,210 pass, 50 cancelled; `OracleGoldenSpec` 1,210/1,210; `GoldenFormatsTest` | 13 min 4 s |
+| `make lint` | pass | 19 s |
+| `make coverage` | `spark-rules` (scoverage) 100 % statements, 100 % branches; `app` (Kover) 100 % lines, 100 % branches | 12 s (reports from the build) |
+| `make acceptance` | 5/5; per-round bound 33; `paper-sample` 1.66 s warm; storage 32 RDDs / 133 MB back to 0 in 5 s; two concurrent nursery runs 14.2 s | 5 min 16 s |
+| `make spark-down` | pass | 2 s |
+
+The collect guard's allowlist is empty; `git diff a92cff3 -- legacy/src golden/inputs` is empty; no `greedy-` containers or `caffeinate` processes were left.

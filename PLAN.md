@@ -145,7 +145,7 @@ Required by the owner; mechanisms **(proposed)**:
 - Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Before the app is reachable from other machines or runs on a cluster, the "Beyond one machine" item under Later must be done.
 
 ### The algorithm as it works today (the behavior to preserve)
-Builders must reproduce this exactly unless the registry says otherwise. Reference: `src/main/scala/org/kduda/greedy/algorithm/**`.
+Builders must reproduce this exactly unless the registry says otherwise. Reference: `legacy/src/main/scala/org/kduda/greedy/algorithm/**`; executable form: the reference implementation under legacy semantics (`spark-rules/src/test/scala/org/kduda/greedy/rules/oracle`, `Semantics.legacy`), which reproduces every comparable golden case.
 
 - Input CSV has a header row; all values are read as strings.
 - Mode `dt`: one decision table, decision = last column. Mode `is`: one decision table per column, that column moved to the end as the decision.
@@ -175,6 +175,11 @@ Builders must reproduce this exactly unless the registry says otherwise. Referen
   - log detects ties exactly, by integer arithmetic on the powers behind `log₂(α+2)`, and orders untied scores in `double` precision. When two untied scores of one rule are closer than double precision can tell (roughly 10^7 rows behind one rule), the pick follows double arithmetic, rather than stopping with an error or using a UDF **(owner, 2026-12-06)**.
   - Mechanism: `docs/plans/phase-3.md`, Task 10.
 - One engine, five score expressions. MCD and `is` mode are also pure Spark (window functions / aggregations).
+- As built in Phase 3 (details and measurements: `docs/plans/phase-3-notes.md`):
+  - Prepared tables are long: `rows(table, row, decision)` and `cells(table, row, attr, value)`; `is` mode puts every decision table in the same frames, so all of them grow in the same rounds.
+  - A rule's subtable is its condition set (`node`); rows reach nodes through `members(table, node, row)`, so rules with equal condition sets share one subtable and its counts. The best candidate per rule is `min(struct(key, attr, …))` (no window function); a rule with no eligible candidate fails the run.
+  - Every round's state is re-rooted in fresh local checkpoints. A closed session's checkpoint blocks are released at the Connect driver's next GC, so the server sets `spark.cleaner.periodicGC.interval` (1 min in `compose.yaml`).
+  - Jobs per round: 22–33 from 3 rows to 12,960; a 3-row file takes under 2 s on a warm server; nursery 10–41 s per heuristic and mode.
 - Cache and `localCheckpoint()` per round to keep lineage short (Phase 1: works over Connect with no setup; a reliable `checkpoint()` would need shared checkpoint storage on the Spark side). Adaptive Query Execution on and shuffle partitions sized to the data, so small inputs do not spawn hundreds of tasks.
 - Allowed driver-side reads: schema/metadata, single-row aggregates (stats). Everything else is a guard violation.
 - Acceptance **(proposed)**: Spark jobs per run do not depend on row count; a 3-row file finishes within a few seconds on a warm Connect server (legacy: 23 s); UCI nursery (12,960 rows × 9 attributes) completes every heuristic in both modes on the local Spark services (4 cores / 8 GB).
@@ -187,9 +192,9 @@ The old code builds only on JDK 8 and uses MongoDB Java driver 3.2.2, so legacy 
 
 ```bash
 docker run -d --name greedy-legacy-mongo -p 127.0.0.1:27017:27017 -p 127.0.0.1:8080:8080 mongo:4.4
-docker run --rm --network container:greedy-legacy-mongo -v "$PWD":/src -v greedy-legacy-m2:/root/.m2 -w /src \
+docker run --rm --network container:greedy-legacy-mongo -v "$PWD":/src -v greedy-legacy-m2:/root/.m2 -w /src/legacy \
   maven:3.8.8-eclipse-temurin-8 mvn -B -DskipTests package          # or `mvn -B verify` for unit + integration tests
-docker run -d --name greedy-legacy-app --network container:greedy-legacy-mongo -v "$PWD":/src -w /src \
+docker run -d --name greedy-legacy-app --network container:greedy-legacy-mongo -v "$PWD":/src -w /src/legacy \
   eclipse-temurin:8-jre java -jar target/greedy-0.0.1.jar          # http://localhost:8080
 docker rm -f greedy-legacy-app greedy-legacy-mongo                 # stop
 ```
@@ -270,7 +275,9 @@ New registry entries are proposed by the builder and approved by the owner befor
 | `build` | Compile, lint, test, coverage check, package. |
 | `test` / `test-unit` / `test-it` | All tests / without Docker / Testcontainers integration tests (PostgreSQL, Spark). |
 | `test-one T=<pattern>` | Single test class or method in any module. |
-| `golden` | Run the golden corpus against the new implementation. |
+| `golden` / `golden G=<regex>` | Run the golden corpus against the new implementation and the reference implementation (all inputs, or those whose id matches). |
+| `golden-update R=<n> [DRY=1]` | Rewrite the goldens registry change `n` (2, 10, 12) changes, from the reference implementation; `DRY=1` reports only. |
+| `acceptance` | Start the local Spark services, then run the acceptance checks (job counts, speed, nursery, checkpoint release, concurrent runs). |
 | `coverage` | Coverage reports for both languages, fail under thresholds. |
 | `lint` / `format` | scalafmt, scalafix, ktlint, detekt (check / apply). |
 | `audit` | Dependency vulnerability scan. |
