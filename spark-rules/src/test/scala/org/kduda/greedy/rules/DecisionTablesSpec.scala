@@ -44,7 +44,7 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
 
   private def reference(table: InMemoryTable, mode: Mode): Seq[PreparedRow] =
     Oracle
-      .prepare(table, mode, Semantics.afterRegistry(10))
+      .prepare(table, mode, Semantics.Target)
       .flatMap(t => t.rows.map { case (conditions, decision) => (t.decisionAttribute, conditions, decision) })
 
   /** The decision group `A=0` ends up with. */

@@ -37,3 +37,10 @@ Slowest engine specs on the classic session: `HeuristicChoiceSpec` 43 s, `Engine
 - `make golden-update R=10`: 10 cases, all `edge/empty-cells` (legacy's `NoSuchElementException`), as the plan expected; `dt` gets an empty rule set (csvm a format error), `is` 4 rules. No other golden input has an inconsistent group with an empty condition.
 - `make golden`: `GoldenRulesSpec` 1,210 pass, 0 fail, 50 cancelled (`edge/empty-cells` is compared now); `OracleGoldenSpec` 1,210/1,210, the `edge/empty-cells` cases under `Semantics.afterRegistry(10)`; 12 min 31 s.
 - `make test-it`: 2 min 19 s.
+
+## Registry #12: exact score comparison (Task 10)
+
+- RM and poly keys are `decimal(20,0)` quotients; Spark types them `decimal(38,18)` or wider under both settings of `spark.sql.decimalOperations.allowPrecisionLoss` (`ScoresSpec`), exact below 10^9 rows.
+- log keys tie exactly where the scores are equal (`alpha + 2 = c^k` decomposition, exact below 2^53). Untied scores closer than double precision, which takes roughly 10^7 rows behind one rule, follow double arithmetic and may differ from the exact order (owner decision 3).
+- `make golden-update R=12`: 0 cases. Over all 1,210 comparable cases, legacy's Float and double rounding never changed a choice, so the commit has no golden files.
+- `make golden`: 0 failures (1,210 pass, 50 cancelled), 12 min 47 s, no slower than with legacy keys; `make test-it` 2 min 16 s; `make build` 2 min 44 s.

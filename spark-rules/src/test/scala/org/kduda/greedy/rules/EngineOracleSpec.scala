@@ -16,7 +16,7 @@ import scala.util.Try
 /** The engine against the reference implementation on generated tables, under the semantics the engine has now. */
 class EngineOracleSpec extends AnyFunSuite with Matchers with ScalaCheckDefaults {
 
-  private val reference = Semantics.afterRegistry(10)
+  private val reference = Semantics.Target
 
   test("the engine induces the reference's rules") {
     forAll(Generators.tables, Generators.modes, Generators.heuristics) { (table, mode, heuristic) =>

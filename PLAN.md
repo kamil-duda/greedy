@@ -363,7 +363,7 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [x] Oracle's legacy mode matches the golden corpus
 - [x] Property tests
 - [x] Data preparation in Spark: table extraction (`dt`, `is`), de-duplication, MCD
-- [ ] Round-based induction engine with the five score expressions, exact comparison (#12)
+- [x] Round-based induction engine with the five score expressions, exact comparison (#12)
 - [x] Support and per-run statistics
 - [ ] Golden corpus passes, every difference attributed to a registry entry
 - [ ] Registry #1, #2, #10, #12 applied, each as a separate change with its updated goldens

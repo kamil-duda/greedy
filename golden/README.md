@@ -79,6 +79,7 @@ Registry changes applied to `outputs/` (regenerated with `make golden-update R=<
 |---|---|---|---|
 | #2 | a most-common-decision tie goes to the smallest decision value (code-point order) | 200 (`dt` 11 and `is` 29 per heuristic) | 40, all in `mcd-ties.json` |
 | #10 | an inconsistent group with an empty condition is resolved like any other | 10: `edge/empty-cells`, from legacy's `NoSuchElementException` to outputs (`dt`: an empty rule set, so csvm is a format error; `is`: 4 rules) | 2 |
+| #12 | heuristic scores compared exactly (decimal RM and poly, log ties detected exactly) | 0: on this corpus legacy's Float and double arithmetic never changed a choice | 0 |
 
 Outputs are compared order-insensitively, because legacy output order is arbitrary: blank lines are ignored; `.rul` as a sorted list of lines (a multiset: repeated lines count); `.csv` with the leading index taken off each line, sorted, plus the set of indices, which must run 0..n−1 across all rules (legacy numbering does, in every golden file); `-wmetadata.csv` the same for rule lines, with the header and the six statistics lines compared verbatim. The reference implementation is `GoldenFiles.normalize` (`legacy/src/test/java/org/kduda/greedy/golden/GoldenFiles.java`).
 
