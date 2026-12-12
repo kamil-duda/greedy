@@ -89,6 +89,9 @@ services:
       - spark.connect.grpc.binding.port=15002
       - --conf
       - spark.scheduler.mode=FAIR
+      # ContextCleaner frees a finished run's checkpoint blocks only after a driver GC; the default periodic GC is 30 min
+      - --conf
+      - spark.cleaner.periodicGC.interval=1min
       - --conf
       - spark.eventLog.enabled=true
       - --conf

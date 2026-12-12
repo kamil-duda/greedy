@@ -369,7 +369,7 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [x] Registry #1, #2, #10, #12 applied, each as a separate change with its updated goldens
 - [x] Integration suite over Spark Connect passes
 - [x] Collect guard passes; coverage thresholds met
-- [ ] Acceptance: job count independent of rows; 3-row file fast; nursery runs on the local Spark services
+- [x] Acceptance: job count independent of rows; 3-row file fast; nursery runs on the local Spark services
 
 ### Phase 4: Storage and exports
 - [ ] PostgreSQL schema with Flyway (`users`, `datasets` with `original_oid`, `dataset_rows`, `runs`, `rules`), `owner_id` everywhere, indexes, least-privilege role; decide on row-level security

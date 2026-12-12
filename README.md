@@ -13,6 +13,7 @@
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
 * `golden/outputs/` – legacy rule files for every input, mode, heuristic and format, with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
+* `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`), for the acceptance run on the local Spark services (`make acceptance`); attribution in `datasets/README.md`.
 * `legacy/` – the 2017 Maven project (Spring Boot 1.4, Spark 2.1), run in Docker through `make legacy-*` to regenerate golden outputs; deleted in Phase 8.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).

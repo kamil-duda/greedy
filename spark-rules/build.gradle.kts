@@ -5,6 +5,7 @@
 
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.kduda.greedy.build.SPARK_CLASSIC_JVM_ARGS
+import org.kduda.greedy.build.SPARK_CONNECT_JVM_ARG
 import org.kduda.greedy.build.applyGreedyIntegrationTestDefaults
 
 plugins {
@@ -37,6 +38,8 @@ dependencies {
 	testImplementation(libs.scalatestplus.junit5)
 	testImplementation(libs.scalacheck)
 	testImplementation(libs.scalatestplus.scalacheck)
+	// AcceptanceSpec reads the Spark driver's REST API
+	testImplementation(libs.jackson.databind)
 	testRuntimeOnly(libs.spark.sql)
 	add(connectTestRuntimeOnly.name, libs.spark.connect.client)
 }
@@ -49,10 +52,11 @@ tasks.withType<Test>().configureEach {
 }
 
 val goldenSpecs = "org/kduda/greedy/rules/golden/**"
+val acceptanceSpecs = "org/kduda/greedy/rules/acceptance/**"
 
 tasks.test {
 	systemProperty("greedy.spark.session", "classic")
-	exclude(goldenSpecs)
+	exclude(goldenSpecs, acceptanceSpecs)
 }
 
 tasks.register<Test>("integrationTest") {
@@ -63,8 +67,30 @@ tasks.register<Test>("integrationTest") {
 	systemProperty("greedy.spark.session", "connect")
 	// Every generated table is a round trip to the Connect server; the classic `test` run takes the default 25
 	systemProperty("greedy.scalacheck.tests", "5")
-	exclude(goldenSpecs)
+	exclude(goldenSpecs, acceptanceSpecs)
 	applyGreedyIntegrationTestDefaults(project)
+}
+
+tasks.register<Test>("acceptance") {
+	description =
+		"Runs AcceptanceSpec over Spark Connect against the local Spark services (make spark-up): job counts, speed, " +
+		"nursery, checkpoint release, concurrent runs."
+	group = "verification"
+	val testOutput = sourceSets.test.get().output
+	testClassesDirs = testOutput.classesDirs
+	classpath = sourceSets.main.get().output + testOutput + connectTestRuntimeClasspath.get()
+	include(acceptanceSpecs)
+	systemProperty("greedy.spark.session", "remote")
+	systemProperty("greedy.spark.remote", providers.gradleProperty("spark.remote").getOrElse("sc://localhost:15002"))
+	systemProperty("greedy.spark.ui", providers.gradleProperty("spark.ui").getOrElse("http://localhost:4040/api/v1"))
+	maxHeapSize = "2g"
+	jvmArgs(SPARK_CONNECT_JVM_ARG)
+	// Measures a shared server: never up to date, never in parallel with another run
+	outputs.upToDateWhen { false }
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = TestExceptionFormat.FULL
+	}
 }
 
 tasks.register<Test>("golden") {

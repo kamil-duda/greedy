@@ -1,0 +1,240 @@
+package org.kduda.greedy.rules.acceptance
+
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+import org.apache.spark.sql.DataFrame
+import org.apache.spark.sql.Row
+import org.apache.spark.sql.SparkSession
+import org.apache.spark.sql.types.StringType
+import org.apache.spark.sql.types.StructField
+import org.apache.spark.sql.types.StructType
+import org.kduda.greedy.rules.DecisionTables
+import org.kduda.greedy.rules.Heuristic
+import org.kduda.greedy.rules.Mode
+import org.kduda.greedy.rules.RoundListener
+import org.kduda.greedy.rules.Rounds
+import org.kduda.greedy.rules.oracle.Oracle
+import org.kduda.greedy.rules.oracle.Semantics
+import org.kduda.greedy.rules.testing.InMemoryTable
+import org.kduda.greedy.rules.testing.Rules
+import org.kduda.greedy.rules.testing.TestSpark
+import org.kduda.greedy.testing.golden.GoldenCorpus
+import org.kduda.greedy.testing.golden.InputTables
+import org.scalatest.BeforeAndAfterAll
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse.BodyHandlers
+import java.nio.file.Path
+import java.nio.file.Paths
+import java.util.UUID
+import scala.collection.mutable
+import scala.concurrent.Await
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.Future
+import scala.concurrent.duration._
+import scala.jdk.CollectionConverters._
+
+/** The engine on the local Spark services (`make acceptance`: `make spark-up`, then the Gradle task `acceptance`), over
+  * Spark Connect. Each run gets its own Connect session, tagged `greedy-acceptance-<uuid>`, and its jobs are counted
+  * through the driver's REST API (`greedy.spark.ui`). The numbers go to standard output, prefixed `ACCEPTANCE`, for
+  * `docs/plans/phase-3-notes.md`.
+  *
+  * A run calls `DecisionTables.prepare` and then `Rounds.run`, which is all `RuleInduction.induce` does, so the jobs of
+  * the preparation, of each round and of reading the rules can be counted apart.
+  */
+class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
+  import AcceptanceSpec._
+
+  private val ui = new SparkUi(sys.props.getOrElse("greedy.spark.ui", "http://localhost:4040/api/v1"))
+  private val corpus = GoldenCorpus.Companion.fromSystemProperties()
+  private val repoRoot = Paths.get(sys.props.getOrElse("greedy.repo.root", "."))
+
+  private lazy val paperSample = read(corpus.input("fixtures/paper-sample"))
+  private lazy val nursery = read(repoRoot.resolve("datasets/uci/nursery.csv"))
+
+  /** The rendered rules of each nursery run on its own, by mode and heuristic. */
+  private val alone = mutable.Map.empty[(Mode, Heuristic), Seq[String]]
+
+  /** Persisted RDD storage before any run. */
+  private var storageBefore = Storage(0, 0)
+
+  override def beforeAll(): Unit = {
+    storageBefore = ui.storage()
+    report(s"storage before the runs: $storageBefore")
+  }
+
+  // Mode is throughout: paper-sample's decision column is constant, so in mode dt it has no rules and no rounds
+  test("job counts per round do not grow with the rows") {
+    val runs = Seq(
+      "paper-sample (3 rows)" -> paperSample,
+      "nursery, first 300 rows" -> nursery.copy(rows = nursery.rows.take(300)),
+      "nursery (12,960 rows)" -> nursery
+    ).map { case (name, table) => name -> run(table, Mode.INFORMATION_SYSTEM, Heuristic.M, countJobs = true) }
+    runs.foreach { case (name, r) =>
+      report(
+        f"jobs $name is M: preparation ${r.jobs.preparation}, per round ${r.jobs.perRound.mkString(" ")}, " +
+          f"reading the rules ${r.jobs.output}, total ${r.jobs.total}; ${r.seconds}%.1f s, ${r.rules.size} rules"
+      )
+    }
+    val bound = runs.head._2.jobs.perRound.max + Margin
+    report(s"jobs: per-round bound ${runs.head._2.jobs.perRound.max} + margin $Margin = $bound")
+    runs.foreach { case (name, r) =>
+      withClue(s"$name: ") {
+        all(r.jobs.perRound) should be <= bound
+        r.jobs.total should be <= (r.jobs.perRound.size + 2) * bound
+      }
+    }
+  }
+
+  test("a 3-row file takes under 5 s on a warm server") {
+    val first = run(paperSample, Mode.INFORMATION_SYSTEM, Heuristic.M)
+    val second = run(paperSample, Mode.INFORMATION_SYSTEM, Heuristic.M)
+    report(
+      f"speed paper-sample is M: first ${first.seconds}%.2f s, second ${second.seconds}%.2f s, ${second.rules.size} rules"
+    )
+    second.rules should not be empty
+    second.seconds should be < 5.0
+  }
+
+  test("nursery: every heuristic in both modes, rules equal to the reference implementation's") {
+    for (mode <- Mode.values.toSeq; heuristic <- Heuristic.values.toSeq) {
+      val r = run(nursery, mode, heuristic)
+      alone((mode, heuristic)) = r.rules
+      val started = System.nanoTime()
+      val expected = Rules.render(Oracle.induce(nursery, mode, heuristic, Semantics.Target))
+      val oracleSeconds = (System.nanoTime() - started) / 1e9
+      report(
+        f"nursery ${mode.code} ${heuristic.code}: ${r.seconds}%.1f s, ${r.rules.size} rules; oracle $oracleSeconds%.1f s"
+      )
+      withClue(s"${mode.code} ${heuristic.code}: ")(r.rules should contain theSameElementsAs expected)
+    }
+  }
+
+  // The server frees a closed session's checkpoints at its next GC (compose.yaml: spark.cleaner.periodicGC.interval)
+  test("persisted storage returns to its level before the runs: checkpoints are released") {
+    val peak = ui.storage()
+    val limit = storageBefore.bytes + math.max(storageBefore.bytes / 10, ReleaseSlack)
+    val started = System.nanoTime()
+    var now = peak
+    while (now.bytes > limit && System.nanoTime() - started < ReleaseWait.toNanos) {
+      Thread.sleep(5000)
+      now = ui.storage()
+    }
+    report(
+      f"storage: before $storageBefore, after the runs $peak, after ${(System.nanoTime() - started) / 1e9}%.0f s $now " +
+        s"(limit $limit bytes)"
+    )
+    now.bytes should be <= limit
+  }
+
+  test("two runs at once on two sessions give the rules each gives alone") {
+    val pair = Seq(Heuristic.RM, Heuristic.POLY)
+    val started = System.nanoTime()
+    val together = pair.map(h => Future(run(nursery, Mode.DECISION_TABLE, h)))
+    val results = together.map(Await.result(_, 30.minutes))
+    report(
+      f"concurrency nursery dt RM and poly: ${results.map(r => f"${r.seconds}%.1f s").mkString(" and ")}, " +
+        f"${(System.nanoTime() - started) / 1e9}%.1f s in all"
+    )
+    pair.zip(results).foreach { case (h, r) =>
+      val expected =
+        alone.getOrElseUpdate((Mode.DECISION_TABLE, h), run(nursery, Mode.DECISION_TABLE, h).rules)
+      withClue(s"$h: ")(r.rules should contain theSameElementsAs expected)
+    }
+  }
+
+  /** One induction in a new Connect session; with `countJobs`, the jobs of each phase are read from the REST API. */
+  private def run(table: InMemoryTable, mode: Mode, heuristic: Heuristic, countJobs: Boolean = false): Run = {
+    val tag = s"greedy-acceptance-${UUID.randomUUID()}"
+    val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()
+    try {
+      session.addTag(tag)
+      def jobs(): Int = if (countJobs) ui.settledJobs(tag) else 0
+      val started = System.nanoTime()
+      val prepared = DecisionTables.prepare(dataFrame(session, table), mode)
+      val afterPreparation = jobs()
+      val afterRounds = mutable.ArrayBuffer(afterPreparation)
+      val listener: RoundListener = (_, _) => afterRounds += jobs()
+      val rules = Rules.render(Rules.rows(Rounds.run(prepared, heuristic, listener)))
+      val seconds = (System.nanoTime() - started) / 1e9
+      val total = jobs()
+      val perRound = afterRounds.toSeq.zip(afterRounds.toSeq.drop(1)).map { case (before, after) => after - before }
+      Run(rules, seconds, Jobs(afterPreparation, perRound, total - afterRounds.last, total))
+    } finally session.close()
+  }
+}
+
+object AcceptanceSpec {
+
+  /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle. */
+  val Margin = 5
+
+  /** Storage memory allowed above the level before the runs, when that level is near 0. */
+  val ReleaseSlack: Long = 1024L * 1024
+
+  /** How long the released blocks may take to go. */
+  val ReleaseWait: FiniteDuration = 3.minutes
+
+  final case class Jobs(preparation: Int, perRound: Seq[Int], output: Int, total: Int)
+
+  final case class Run(rules: Seq[String], seconds: Double, jobs: Jobs)
+
+  /** Persisted RDDs on the server: how many, and their bytes in memory and on disk. */
+  final case class Storage(rdds: Int, bytes: Long) {
+    override def toString: String = s"$rdds RDDs, $bytes bytes"
+  }
+
+  def report(line: String): Unit = println(s"ACCEPTANCE $line")
+
+  def read(path: Path): InMemoryTable = InMemoryTable.fromInput(InputTables.INSTANCE.read(path))
+
+  def dataFrame(session: SparkSession, table: InMemoryTable): DataFrame = {
+    val schema = StructType(table.columns.map(StructField(_, StringType, nullable = true)))
+    session.createDataFrame(table.rows.map(Row.fromSeq).asJava, schema)
+  }
+
+  /** The driver's REST API (`/api/v1`) of the Connect server's application. */
+  final class SparkUi(base: String) {
+    private val client = HttpClient.newHttpClient()
+    private val mapper = new ObjectMapper()
+
+    private def get(path: String): JsonNode = {
+      val response = client.send(HttpRequest.newBuilder(URI.create(base + path)).GET().build(), BodyHandlers.ofString())
+      if (response.statusCode != 200) throw new IllegalStateException(s"GET $base$path: ${response.statusCode}")
+      mapper.readTree(response.body)
+    }
+
+    private lazy val application: String = get("/applications").get(0).get("id").asText
+
+    /** Jobs whose tags mention `tag`, once none of them runs and two reads 200 ms apart agree. */
+    def settledJobs(tag: String): Int = {
+      def read(): (Int, Boolean) = {
+        val tagged = get(s"/applications/$application/jobs").elements().asScala.toSeq.filter { job =>
+          job.path("jobTags").elements().asScala.exists(_.asText.contains(tag))
+        }
+        (tagged.size, tagged.exists(_.get("status").asText == "RUNNING"))
+      }
+      var previous = read()
+      var settled = false
+      while (!settled) {
+        Thread.sleep(200)
+        val current = read()
+        settled = current == previous && !current._2
+        previous = current
+      }
+      previous._1
+    }
+
+    /** Persisted RDDs (`/storage/rdd`). The executors' `memoryUsed` is no measure: after the nursery runs it read 3.6
+      * GB on a driver with 455 MB of storage memory.
+      */
+    def storage(): Storage = {
+      val rdds = get(s"/applications/$application/storage/rdd").elements().asScala.toSeq
+      Storage(rdds.size, rdds.map(rdd => rdd.get("memoryUsed").asLong + rdd.get("diskUsed").asLong).sum)
+    }
+  }
+}

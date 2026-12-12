@@ -3,9 +3,11 @@
 
 Usage:
     python3 -I golden/scripts/prepare_public_datasets.py --source-dir DIR --out golden/inputs/public
+    python3 -I golden/scripts/prepare_public_datasets.py --source-dir DIR --out datasets/uci --datasets nursery
 
 DIR holds the unpacked UCI archives (any subdirectories): lenses.data, zoo.data, car.data, monks-1.train,
-monks-2.train, monks-3.train. Sources and checksums are listed in golden/README.md.
+monks-2.train, monks-3.train for the corpus sets (the default), nursery.data for nursery. Sources and checksums are
+listed in golden/README.md and datasets/README.md.
 """
 import argparse
 import csv
@@ -37,32 +39,48 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source-dir", required=True, type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
+    parser.add_argument("--datasets", default="lenses,zoo,car,monks",
+                        help="comma-separated: lenses, zoo, car, monks (the corpus sets, default), nursery")
     args = parser.parse_args()
+    chosen = args.datasets.split(",")
+    unknown = set(chosen) - {"lenses", "zoo", "car", "monks", "nursery"}
+    if unknown:
+        sys.exit(f"unknown datasets: {', '.join(sorted(unknown))}")
     args.out.mkdir(parents=True, exist_ok=True)
 
     # lenses.data: whitespace-separated "id age prescription astigmatic tear-rate class"; drop id
-    write(args.out, "lenses",
-          ["age", "spectacle-prescription", "astigmatic", "tear-production-rate", "contact-lenses"],
-          [line.split()[1:] for line in data_lines(find(args.source_dir, "lenses.data"))])
+    if "lenses" in chosen:
+        write(args.out, "lenses",
+              ["age", "spectacle-prescription", "astigmatic", "tear-production-rate", "contact-lenses"],
+              [line.split()[1:] for line in data_lines(find(args.source_dir, "lenses.data"))])
 
     # zoo.data: "animal_name,<16 attributes>,type"; drop animal_name
-    write(args.out, "zoo",
-          ["hair", "feathers", "eggs", "milk", "airborne", "aquatic", "predator", "toothed", "backbone",
-           "breathes", "venomous", "fins", "legs", "tail", "domestic", "catsize", "type"],
-          [line.split(",")[1:] for line in data_lines(find(args.source_dir, "zoo.data"))])
+    if "zoo" in chosen:
+        write(args.out, "zoo",
+              ["hair", "feathers", "eggs", "milk", "airborne", "aquatic", "predator", "toothed", "backbone",
+               "breathes", "venomous", "fins", "legs", "tail", "domestic", "catsize", "type"],
+              [line.split(",")[1:] for line in data_lines(find(args.source_dir, "zoo.data"))])
 
     # car.data: already "<6 attributes>,class"
-    write(args.out, "car",
-          ["buying", "maint", "doors", "persons", "lug_boot", "safety", "class"],
-          [line.split(",") for line in data_lines(find(args.source_dir, "car.data"))])
+    if "car" in chosen:
+        write(args.out, "car",
+              ["buying", "maint", "doors", "persons", "lug_boot", "safety", "class"],
+              [line.split(",") for line in data_lines(find(args.source_dir, "car.data"))])
 
     # monks-N.train: space-separated "class a1 a2 a3 a4 a5 a6 id"; drop id, move class last
-    for n in (1, 2, 3):
-        rows = []
-        for line in data_lines(find(args.source_dir, f"monks-{n}.train")):
-            parts = line.split()
-            rows.append(parts[1:7] + [parts[0]])
-        write(args.out, f"monks-{n}", ["a1", "a2", "a3", "a4", "a5", "a6", "class"], rows)
+    if "monks" in chosen:
+        for n in (1, 2, 3):
+            rows = []
+            for line in data_lines(find(args.source_dir, f"monks-{n}.train")):
+                parts = line.split()
+                rows.append(parts[1:7] + [parts[0]])
+            write(args.out, f"monks-{n}", ["a1", "a2", "a3", "a4", "a5", "a6", "class"], rows)
+
+    # nursery.data: already "<8 attributes>,class"
+    if "nursery" in chosen:
+        write(args.out, "nursery",
+              ["parents", "has_nurs", "form", "children", "housing", "finance", "social", "health", "class"],
+              [line.split(",") for line in data_lines(find(args.source_dir, "nursery.data"))])
 
 
 if __name__ == "__main__":

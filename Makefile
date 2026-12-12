@@ -37,7 +37,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update audit trivy deps-updates run run-dev
+.PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
 .PHONY: lock clean
 .PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
@@ -81,6 +81,9 @@ coverage: ## Coverage reports and thresholds of the unit tests: scoverage (spark
 golden: ## Golden corpus: the engine and the reference implementation (one test per case), the legacy formats; G=<regex> on input ids
 	$(GRADLE) --continue :spark-rules:golden $(if $(G),-Pgolden.include='$(G)') \
 		:app:test --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
+
+acceptance: spark-up ## Acceptance run on the local Spark services (started first): job counts, speed, nursery, checkpoint release
+	$(GRADLE) :spark-rules:acceptance
 
 golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 10, 12), from the reference implementation; DRY=1 reports only
 	@test -n "$(R)" || { echo "usage: make golden-update R=<registry number> [DRY=1]"; exit 2; }
