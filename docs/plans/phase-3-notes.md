@@ -56,7 +56,7 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm
 - The `KnownDifferences` goldens (`edge/bom-crlf` #13, `edge/quoted-values` #14, `edge/duplicate-names` #11) are updated with the upload path in Phase 4.
 - The log key still costs about 10–20 times the CPU of the other keys per candidate after the final review's fix (see Final review); on nursery that is 1.3 times the slowest other heuristic in `dt`, 1.03 in `is`. Engine optimization is a Phase 7 item (PLAN.md).
 - Spark's per-job overhead dominates small and medium inputs: about 25 jobs a round, so nursery takes 10–21 s where the in-memory reference takes under 1.2 s.
-- Connect sessions in the app (Phase 5): a closed session's checkpoints are released at the server's next GC, but within a live session the frames of finished runs stay until a client GC and then a server GC. The app should use one session per run, or close it after reading the rules, as `AcceptanceSpec` does. `RuleInduction.induce` is eager, and the DataFrame it returns reads local checkpoints valid only while its session lives.
+- Connect sessions in the app (Phase 5): a closed session's checkpoints are released at the server's next GC. Within a live session, a run's frames go only after a client GC and then a server GC, and the server's plan cache (16 resolved plans per session) keeps the checkpoints of the last plans alive until the session closes (see Follow-ups to the review). The app should use one session per run and close it after reading the rules, as `AcceptanceSpec` does. `RuleInduction.induce` is eager, and the DataFrame it returns reads local checkpoints valid only while its session lives.
 
 ## Reference implementation against the golden corpus (Task 3)
 
@@ -173,3 +173,21 @@ The fix keeps every key bitwise equal: identical for every `alpha + 2` from 2 to
 `AcceptanceSpec` now checks that log takes at most 1.5 times as long as the slowest other heuristic on nursery. It failed before the fix (`dt` 22.2 s against 10.0 s) and passes after it: `dt` 13.1 s against 10.0 s, `is` 20.6 s against 20.0 s.
 
 The seven minors are deferred (`phase-3-ledger.md`): storage sampled per round in `AcceptanceSpec`, the join order in `Rounds.nextMembers`, `induce`'s unreachable `@throws`, stale docs, the `RoundListener` and `induce` Scaladoc, a deadline for `settledJobs`, and a larger generator in the golden task.
+
+## Follow-ups to the review (2026-12-12)
+
+The seven deferred minors, done at the owner's request:
+
+| Minor | Change | Evidence |
+|---|---|---|
+| Release during a run unseen | `AcceptanceSpec`: "while its session is open, a run holds only the checkpoints its rules read: one per round" | nursery `is` M: 35 RDDs at the end, 8 (13 MB) after 46 s; a mutation that keeps each round's frame holds 16 |
+| Join order in `nextMembers` | cells first, then transitions (at most members × attributes rows) | rules unchanged (engine specs, `WideTablesSpec`, golden); nursery `is` 5–10 % faster (16.8–19.6 s against 18.1–20.6 s), dt unchanged; 214 jobs against 220 |
+| Unreachable `@throws` | `RuleInduction.induce` documents it as a broken invariant | Scaladoc |
+| Stale docs | `PLAN.md` pending tests, two spec headers, `golden/README.md`, `README.md` | registry tests now fail once they pass (`pendingUntilFixed`), `InducerSuiteSpec` |
+| `RoundListener` and `induce` docs | not called without rules; eager; result reads session-scoped checkpoints | Scaladoc |
+| `settledJobs` without deadline | `testing/Polling.settle`, 2 minutes | `PollingSpec` (the old loop hung until `failAfter`) |
+| Small generator | `Generators.wideTables` and `differential/WideTablesSpec`, 100 tables in the `golden` task (about 3 minutes; 200 took 365 s) | a mutation that trims attribute names fails it and passes `EngineOracleSpec` |
+
+The new release check found what the old one could not: with Spark Connect's plan cache on (the default), the same run held 25 RDDs / 107 MB for as long as its session stayed open. The cache keeps the resolved plans of the session's last 16 queries, and those reference their checkpoints. With `spark.connect.session.planCache.enabled=false` (a session setting) only the 8 checkpoints of the finished rules remain, so `Rounds` itself holds nothing; the check turns the cache off for its session. For the app, `PLAN.md` (Architecture) now says why each run's session is closed once its rules are read.
+
+The job-count margin went from 5 to 8: the first round of a larger table plans 5–6 more jobs than the 3-row table's only round (27–28 against 32–33). In Task 12 the full nursery's first round sat exactly at the old bound, and one job less in the 3-row round made the bound fail; no round grew.

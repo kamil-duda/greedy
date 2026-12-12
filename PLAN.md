@@ -79,7 +79,7 @@ Spark runs as its own services on the same machine, independent of the app **(ow
 
 The app connects through Spark Connect and is never a Spark driver itself **(proposed)**:
 - Spark's dependencies stay out of the Spring Boot classpath (thin client).
-- One Spark Connect session per run; every operation is tagged with the run id, so each run's jobs, stages and SQL plans are identifiable in the UI, and a run can be cancelled by interrupting its tag.
+- One Spark Connect session per run; every operation is tagged with the run id, so each run's jobs, stages and SQL plans are identifiable in the UI, and a run can be cancelled by interrupting its tag. The session is closed once the run's rules are read: until then the server keeps the run's checkpoints, and its plan cache (16 resolved plans per session) keeps the checkpoints of the last plans alive; a nursery `is` run held 25 RDDs / 107 MB in an open session, 8 / 13 MB with the plan cache off (`docs/plans/phase-3-notes.md`).
 - The Connect server uses the FAIR scheduler so concurrent runs share executors.
 - Data never passes through the app: executors read the uploaded rows from PostgreSQL over JDBC in parallel row-number ranges and write rules back over JDBC. Every JDBC read and write names `driver=org.postgresql.Driver` (jars added to the Connect server are invisible to `DriverManager`), and every read sets `fetchsize` (e.g. 10,000): with Spark's default of 0, pgjdbc loads a partition's whole result into executor memory before returning the first row, and a cancel cannot stop the scan.
 - The app's JVM needs `--add-opens=java.base/java.nio=ALL-UNNAMED` (Arrow), and the client's `log4j-slf4j2-impl` is excluded in favour of Spring Boot's logging (Phase 1).
@@ -379,6 +379,7 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [x] Acceptance: job count independent of rows; 3-row file fast; nursery runs on the local Spark services
 
 ### Phase 4: Storage and exports
+- [ ] Gradle caches **(owner, 2026-12-12)**: local build cache (`org.gradle.caching=true`) with `outputs.cacheIf { false }` on the tasks that depend on undeclared state (`acceptance`, `integrationTest`), checked by `make clean build` twice (second run `FROM-CACHE`); configuration cache tried in `--configuration-cache-problems=warn` mode on `make build`, `make test-it` and `make golden`, enabled only if the problems are few, with times before and after in the phase notes
 - [ ] PostgreSQL schema with Flyway (`users`, `datasets` with `original_oid`, `dataset_rows`, `runs`, `rules`), `owner_id` everywhere, indexes, least-privilege role; decide on row-level security
 - [ ] tus uploads up to 4 GB into large objects (hand-over in the background); streaming preparation: FastCSV, `COPY` into `dataset_rows`
 - [ ] Deleting datasets in a background job: rows deleted, large objects unlinked; time and WAL for a 4 GB dataset measured; optional disk reclaim (`REINDEX CONCURRENTLY`, `pg_repack`) documented for operators
