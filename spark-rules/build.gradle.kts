@@ -1,7 +1,8 @@
 // The rule-induction engine. It compiles against Spark's public API only (spark-sql-api), so it runs unchanged on a
 // classic session or over Spark Connect. The same specs run twice: `test` on an in-process classic session,
 // `integrationTest` over Spark Connect against a server in a Testcontainers container. The golden corpus runner
-// (package org.kduda.greedy.rules.golden) runs only in `golden`, on a classic session, outside `check`.
+// (package org.kduda.greedy.rules.golden) and the engine-vs-reference run on wide generated tables (package
+// org.kduda.greedy.rules.differential) run only in `golden`, on a classic session, outside `check`.
 
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.kduda.greedy.build.SPARK_CLASSIC_JVM_ARGS
@@ -52,11 +53,12 @@ tasks.withType<Test>().configureEach {
 }
 
 val goldenSpecs = "org/kduda/greedy/rules/golden/**"
+val differentialSpecs = "org/kduda/greedy/rules/differential/**"
 val acceptanceSpecs = "org/kduda/greedy/rules/acceptance/**"
 
 tasks.test {
 	systemProperty("greedy.spark.session", "classic")
-	exclude(goldenSpecs, acceptanceSpecs)
+	exclude(goldenSpecs, differentialSpecs, acceptanceSpecs)
 }
 
 tasks.register<Test>("integrationTest") {
@@ -67,7 +69,7 @@ tasks.register<Test>("integrationTest") {
 	systemProperty("greedy.spark.session", "connect")
 	// Every generated table is a round trip to the Connect server; the classic `test` run takes the default 25
 	systemProperty("greedy.scalacheck.tests", "5")
-	exclude(goldenSpecs, acceptanceSpecs)
+	exclude(goldenSpecs, differentialSpecs, acceptanceSpecs)
 	applyGreedyIntegrationTestDefaults(project)
 }
 
@@ -101,8 +103,10 @@ tasks.register<Test>("golden") {
 			.get()
 			.output.classesDirs
 	classpath = sourceSets.test.get().runtimeClasspath
-	include(goldenSpecs)
+	include(goldenSpecs, differentialSpecs)
 	systemProperty("greedy.spark.session", "classic")
+	// WideTablesSpec: the engine against the reference implementation on wide generated tables
+	systemProperty("greedy.scalacheck.tests", providers.gradleProperty("scalacheck.tests").getOrElse("200"))
 	// GoldenRulesSpec induces 4 cases at a time; with 2 GB a run hit "Not enough memory to build and broadcast" once
 	systemProperty("greedy.spark.master", "local[4]")
 	maxHeapSize = "4g"

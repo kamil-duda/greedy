@@ -46,6 +46,37 @@ class GeneratorsSpec extends AnyFunSuite with Matchers {
     tables.exists(table => Oracle.hasMcdTie(table, Mode.DECISION_TABLE)) shouldBe true
   }
 
+  private val wideTables = samples(Generators.wideTables)
+
+  test("wide tables have 1-7 condition columns and a decision, distinct names from the awkward ones, up to 120 rows") {
+    wideTables.foreach { table =>
+      table.columns.size should (be >= 2 and be <= 8)
+      table.columns.distinct shouldBe table.columns
+      Generators.AwkwardNames should contain allElementsOf table.columns
+      table.rows.size should be <= 120
+      table.rows.foreach(_.size shouldBe table.columns.size)
+    }
+    wideTables.map(_.columns.size).max shouldBe 8
+  }
+
+  test("wide tables draw values from the awkward ones, at most four per column") {
+    wideTables.foreach { table =>
+      table.columns.indices.foreach { column =>
+        val values = table.rows.map(_(column)).filter(_.nonEmpty).distinct
+        values.size should be <= 4
+        Generators.AwkwardValues should contain allElementsOf values
+      }
+    }
+  }
+
+  test("200 wide tables include empty cells, MCD ties, 9 beside 10 and U+FFFF beside an emoji in one column") {
+    def columns(table: InMemoryTable) = table.columns.indices.map(c => table.rows.map(_(c)).toSet)
+    wideTables.exists(_.rows.exists(_.contains(""))) shouldBe true
+    wideTables.exists(table => Oracle.hasMcdTie(table, Mode.DECISION_TABLE)) shouldBe true
+    wideTables.exists(columns(_).exists(values => values("9") && values("10"))) shouldBe true
+    wideTables.exists(columns(_).exists(values => values("\uFFFF") && values("\uD83D\uDE00"))) shouldBe true
+  }
+
   test("counts are consistent") {
     samples(Generators.counts, 1000).foreach { c =>
       withClue(s"$c: ") {
