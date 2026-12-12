@@ -52,7 +52,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Gradle | 9.x, Kotlin DSL, wrapper, version catalog | **(owner)** |
 | PostgreSQL | 18.6 (`postgres:18.6`, pinned in Phase 2), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
 | PostgreSQL JDBC driver | 42.7.x (42.7.14 current) | In the app, and on the Spark Connect server's classpath for Spark's built-in JDBC data source; no separate Spark connector. |
-| Schema migrations | Flyway, version managed by Spring Boot | **(proposed)** |
+| Schema migrations | Flyway, version managed by Spring Boot | **(proposed)**; run by the app at startup as the schema owner, while every other connection of the app uses the least-privilege role **(owner, 2026-12-12)** |
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |
 | Uploads | tus 1.0 via tus-java-server 1.0.0-3.x | **(proposed, Phase 1)** Resumable chunked uploads. |
 | CSV parsing in the app | FastCSV 4.x | **(proposed, Phase 1)** RFC 4180, streaming. |
@@ -62,7 +62,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 
 ### Modules
 - `spark-rules` (Scala 2.13): data preparation, the rule-induction engine, the five heuristics, run statistics. No Spring. Uses only Spark's shared DataFrame / Column API (no RDDs, no `SparkContext`, no Scala UDFs unless unavoidable) so the same code runs over Spark Connect in the app and on an in-process session in tests. The database is read and written through Spark's built-in JDBC data source, so `spark-rules` has no database driver as a compile dependency. Public API is Java-friendly: takes a `SparkSession` and parameters, returns DataFrames; no Scala collections in signatures. **(proposed)**
-- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081` (8080 stays with the legacy app until `legacy/` is deleted at the end of Phase 4; the container profile binds `0.0.0.0` inside its container).
+- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081`, also after `legacy/` (which uses 8080) is deleted **(owner, 2026-12-12)**; the container profile binds `0.0.0.0` inside its container.
 - `test-support` (Kotlin, test code only): what both test suites share: golden corpus access, the legacy rule-line parser, the order-insensitive comparison, the Spark Connect test container and the JUnit `@Pending` extension. Declares JUnit `compileOnly`, so it never puts JUnit 6 on the `spark-rules` test classpath. (Phase 2)
 - `build-logic` (Gradle included build): the convention plugins `greedy.kotlin`, `greedy.scala` and `greedy.collect-guard`, and the collect guard itself. Every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version. (Phase 2)
 - `legacy/`: the current Maven project, moved here in Phase 2 and kept runnable (JDK 8 in Docker) to regenerate golden outputs. Deleted at the end of Phase 4 **(owner, 2026-12-12)**: after the `KnownDifferences` goldens are updated, nothing runs the legacy code; its outputs are in `golden/`, and the reference implementation reproduces its semantics (`Semantics.legacy`).
@@ -91,7 +91,7 @@ Exact UI ports may move if they clash; `make spark-ui` prints them.
 Nothing assumes that the app, PostgreSQL and Spark share a machine **(owner)**: the Spark Connect address and the JDBC URLs (one for the app, one for the executors) are configuration; executors reach data over the network, never through local files; worker count and memory are configuration. Moving to a larger cluster changes settings, not code.
 
 ### PostgreSQL data model (proposed)
-Schema managed by Flyway migrations. Every table that holds user data has `owner_id`; repository methods take the current user and always filter by it, so an unscoped query cannot be written by accident. PostgreSQL row-level security as a second line of defense is decided in Phase 4. Exception: `dataset_rows` has no `owner_id`. Its rows are reached only through their dataset, whose ownership the app checks before any read or run; Spark reads by the dataset id the app hands it after that check and connects with its own role, limited to reading `dataset_rows` and writing `rules`.
+Schema managed by Flyway migrations. Every table that holds user data has `owner_id`; repository methods take the current user and always filter by it, so an unscoped query cannot be written by accident. No PostgreSQL row-level security **(owner, 2026-12-12)**: ownership is enforced by the repositories, and the authorization matrix (Phase 5) tests it. Exception: `dataset_rows` has no `owner_id`. Its rows are reached only through their dataset, whose ownership the app checks before any read or run; Spark reads by the dataset id the app hands it after that check and connects with its own role, limited to reading `dataset_rows`, inserting into `rules` and reading `rules` (Spark's JDBC writer reads the target table's schema before it appends; `docs/plans/phase-4.md`).
 
 - `users`: `id, username (unique), password_hash, role (ADMIN|USER), must_change_password, disabled, failed_logins, locked_until, created_at, created_by`.
 - `datasets`: `id, owner_id, name, source_format (csv|tab), columns (ordered column names), row_count, size_bytes, status (UPLOADING|STORING|PREPARING|READY|FAILED), uploaded_at`. Column names are kept exactly as uploaded and never used as SQL identifiers.
@@ -257,8 +257,9 @@ Every intended difference from legacy output. Each is delivered as a separate, s
 | 18 | Rule downloads carry their format's content type (`text/csv` for csv and csvm, `text/plain` for `.rul`; legacy: `application/json`, pinned by `EndToEndGoldenIT`). | 4 |
 | 19 | Uploads must be valid UTF-8 without NUL characters; other files are rejected at upload with a clear message (legacy: Spark 2.1 decodes as UTF-8 and silently replaces invalid bytes; PostgreSQL text can hold neither invalid UTF-8 nor NUL). Other encodings may come later as a separate change. | 4 |
 | 20 | A row with more or fewer values than the header is rejected with its row number (legacy: Spark 2.1's permissive CSV mode pads short rows with nulls and drops extra values; not pinned by a golden case). | 4 |
+| 21 | Files with fewer than two columns are rejected at upload with a clear message (legacy: a one-column file is accepted and yields no rules; not pinned by a golden case). | 4 |
 
-New registry entries are proposed by the builder and approved by the owner before the change that needs them is built; #13–#18 came from Phase 0 and were approved on 2026-11-07; #19–#20 came with the PostgreSQL upload path and were approved on 2026-11-08.
+New registry entries are proposed by the builder and approved by the owner before the change that needs them is built; #13–#18 came from Phase 0 and were approved on 2026-11-07; #19–#20 came with the PostgreSQL upload path and were approved on 2026-11-08; #21 came with the Phase 4 plan (the UX principles' "at least two columns") and was approved on 2026-12-12.
 
 ### Decisions from the plan review **(proposed)**
 - Empty CSV cells, until #9 lands: an ordinary value, as legacy treats them everywhere except MCD. Stored as an empty string; legacy-compatible formats print it as `null`, as legacy does; grouping and joins are null-safe.
@@ -379,14 +380,16 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [x] Acceptance: job count independent of rows; 3-row file fast; nursery runs on the local Spark services
 
 ### Phase 4: Storage and exports
+Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisions at its top, decided on 2026-12-12: no production HTTP routes before Phase 5, no row-level security, migrations at app startup, registry #21, port 8081, the golden corpus checked per stage plus a sample end to end).
+
 - [ ] Gradle caches **(owner, 2026-12-12)**: local build cache (`org.gradle.caching=true`) with `outputs.cacheIf { false }` on the tasks that depend on undeclared state (`acceptance`, `integrationTest`), checked by `make clean build` twice (second run `FROM-CACHE`); configuration cache tried in `--configuration-cache-problems=warn` mode on `make build`, `make test-it` and `make golden`, enabled only if the problems are few, with times before and after in the phase notes
-- [ ] PostgreSQL schema with Flyway (`users`, `datasets` with `original_oid`, `dataset_rows`, `runs`, `rules`), `owner_id` everywhere, indexes, least-privilege role; decide on row-level security
+- [ ] PostgreSQL schema with Flyway (`users`, `datasets` with `original_oid`, `dataset_rows`, `runs`, `rules`), `owner_id` everywhere, indexes, least-privilege role; no row-level security **(owner, 2026-12-12)**
 - [ ] tus uploads up to 4 GB into large objects (hand-over in the background); streaming preparation: FastCSV, `COPY` into `dataset_rows`
 - [ ] Deleting datasets in a background job: rows deleted, large objects unlinked; time and WAL for a 4 GB dataset measured; optional disk reclaim (`REINDEX CONCURRENTLY`, `pg_repack`) documented for operators
 - [ ] Tests carried over from the Phase 1 review: an interruption inside the last tus chunk and a re-sent final chunk during the hand-over; another user's upload id; cancel during a JDBC scan with `fetchsize` set; everything as the least-privilege app role; values with `\`, `{`, `}`, `,`, `"`, `NULL` and line breaks, and invalid UTF-8, NUL and ragged rows rejected with CSV row numbers; reads from `dataset_rows` holding several datasets (ANALYZE after COPY, primary-key range scans); JDBC write throughput for many rules
 - [ ] Spark reads `dataset_rows` and writes rules over JDBC
 - [ ] Streaming exports: legacy csv, csvm, rses; correct `Content-Type`; safe `Content-Disposition`
-- [ ] Registry #3, #4, #5, #11 applied
+- [ ] Registry #3, #4, #5, #11, #13–#21 applied
 - [ ] Testcontainers integration tests; golden corpus passes through the export path
 - [ ] Acceptance on a wide table: UCI Mushroom (8,124 rows × 22 attributes, `?` for missing values) in `datasets/` (CC BY 4.0, archive hash in `datasets/README.md`) and in `AcceptanceSpec`, rules compared with the reference implementation **(owner, 2026-12-12)**
 - [ ] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
