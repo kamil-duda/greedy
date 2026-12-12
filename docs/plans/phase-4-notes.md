@@ -27,3 +27,21 @@ Kover declares its binary report as an output of `test`, so the app needed nothi
 | `make test-it`, twice | 2 min 46 s (Phase 3 final run); the second run up to date | 168 s and 158 s: both ran |
 | `make test-one T='*ModeAndHeuristicSpec'`, twice | always ran (`upToDateWhen { false }`) | ran both times, 3.7 s each |
 | `make golden` | 470 s (`d6f1c62`) | see the configuration cache below |
+
+## Configuration cache
+
+Tried with `--configuration-cache --configuration-cache-problems=warn`, and left off: two third-party plugins fail under it. This build's own scripts and `build-logic` raised no problem.
+
+| Source | Problem | Effect |
+|---|---|---|
+| scoverage 9.1 | Groovy closures hold the `Project`. The closures are: `compileScoverageScala`'s action, the `upToDateWhen` it adds to `test`, and checks on `reportTestScoverage` and `checkScoverage`. Gradle reports 4 problems when storing the entry and 4 when loading it | `compileScoverageScala` fails: "Cannot get property 'configurations' on null object", both on the run that stores the entry and on one that reuses it |
+| Spotless 8.11 with ktlint 1.8 | none reported | the root project's `spotlessKotlinCheck` and `spotlessKotlinGradleCheck` fail with ktlint's `NoClassDefFoundError: EditorConfigDefaults`; on reuse, `:test-support:spotlessKotlinGradleCheck` fails with an `InvocationTargetException` |
+| versions plugin, Kotlin plugin | configuration inputs only (Gradle properties, `local.properties`), no problem | none |
+
+Times with the configuration cache:
+
+- `clean build --no-build-cache`: failed after 3 s (Spotless).
+- `integrationTest`: 163 s, without it 158–168 s.
+- `:spark-rules:golden --rerun` with `GoldenFormatsTest`: 460 s, against 470 s before. It had one failure, `public/monks-2 dt log`: Spark's "Not enough memory to build and broadcast the table". That is the failure Phase 3 saw once with 4 cases at a time in 2 GB. Now 8 cases run at a time in 4 GB (`d6f1c62`). It does not come from the configuration cache: the test JVM's settings are the same with or without it. Later `make golden` runs show whether it comes back.
+
+Worth trying again when scoverage's Gradle plugin and Spotless's ktlint step support the configuration cache. `resolveAndLockAll` (`make lock`) would then need `notCompatibleWithConfigurationCache`.
