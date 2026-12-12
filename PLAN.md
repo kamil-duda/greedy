@@ -421,7 +421,7 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
   - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
   - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
   - Benchmark on nursery, Mushroom and generated tables of millions of rows (the large-input target), with time and jobs per round recorded.
-  - Tools **(owner, 2026-12-12)**: measure before changing anything. Any profiling, metrics or JVM tool fits, and missing ones may be installed (on the host, or in the Spark image for the Connect server, driver and executors). For example:
+  - Tools **(owner, 2026-12-12)**: measure before changing anything. Any profiling, metrics or JVM tool fits. A missing one is asked for: the owner installs it on the host, and adding one to the Spark image (Connect server, driver, executors) waits for the owner's approval. For example:
     - CPU and allocation profiles with async-profiler or Java Flight Recorder (JDK Mission Control), as flame graphs;
     - `jcmd`, `jstat` and GC logs;
     - Spark's UI, REST API, event logs and History Server;
