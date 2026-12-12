@@ -1,27 +1,33 @@
 package org.kduda.greedy.rules.behaviours
 
+import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.rules.oracle.Oracle
 import org.kduda.greedy.rules.oracle.PreparedTable
 import org.kduda.greedy.rules.oracle.Semantics
 import org.kduda.greedy.rules.testing.Generators
+import org.kduda.greedy.rules.testing.InMemoryTable
 import org.kduda.greedy.rules.testing.Inducer
 import org.kduda.greedy.rules.testing.RuleRow
 import org.kduda.greedy.rules.testing.ScalaCheckDefaults
 
 /** Properties every rule set has, on generated tables, checked against the reference preparation of each table under
-  * `reference`: the semantics the inducer is expected to follow.
+  * `reference`: the semantics the inducer is expected to follow. Only tables `admits` accepts are checked.
   */
-abstract class RulePropertiesBehaviour(inducer: Inducer, reference: Semantics)
-    extends InducerSuite(inducer)
+abstract class RulePropertiesBehaviour(
+    inducer: Inducer,
+    reference: Semantics,
+    admits: (InMemoryTable, Mode) => Boolean = (_, _) => true
+) extends InducerSuite(inducer)
     with ScalaCheckDefaults {
 
   test("rules hold on the prepared table, count their rows as support, cover every row and never repeat") {
-    checked {
-      forAll(Generators.tables, Generators.modes, Generators.heuristics) { (table, mode, heuristic) =>
+    forAll(Generators.tables, Generators.modes, Generators.heuristics) { (table, mode, heuristic) =>
+      whenever(admits(table, mode)) {
         val prepared = Oracle.prepare(table, mode, reference)
         if (prepared.exists(p => !consistent(p))) {
           // legacy semantics left an inconsistent group, and induction fails on its rows
-          a[NoSuchElementException] should be thrownBy inducer.rules(table, mode, heuristic)
+          val thrown = intercept[Exception](inducer.rules(table, mode, heuristic))
+          inducer.inconsistentTableFailure.isInstance(thrown) shouldBe true
         } else {
           val rules = inducer.rules(table, mode, heuristic)
           rules.map(_.decisionAttribute).toSet.subsetOf(prepared.map(_.decisionAttribute).toSet) shouldBe true

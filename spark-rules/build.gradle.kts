@@ -77,6 +77,8 @@ tasks.register<Test>("golden") {
 	classpath = sourceSets.test.get().runtimeClasspath
 	include(goldenSpecs)
 	systemProperty("greedy.spark.session", "classic")
+	// GoldenRulesSpec induces 4 cases at a time
+	systemProperty("greedy.spark.master", "local[4]")
 	// make golden G=<regex>: only the cases whose input id matches
 	providers.gradleProperty("golden.include").orNull?.let { systemProperty("golden.include", it) }
 	jvmArgs(SPARK_CLASSIC_JVM_ARGS)

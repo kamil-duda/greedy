@@ -6,8 +6,8 @@ import org.apache.spark.sql.types.StringType
 import org.apache.spark.sql.types.StructField
 import org.apache.spark.sql.types.StructType
 
-/** The output contract of [[RuleInduction.induce]]: one row per rule, every column and field non-null. Phase 3 may add
-  * columns; these keep their names and types.
+/** The output contract of [[RuleInduction.induce]]: exactly this schema, one row per distinct rule, every column and
+  * field non-null; an empty DataFrame of this schema when there are no rules.
   *
   *   - `decision_attribute string`: the attribute the rule decides (in mode `is`, each column in turn)
   *   - `conditions array<struct<attribute string, value string>>`: the conditions in the order they were chosen

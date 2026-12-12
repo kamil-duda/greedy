@@ -11,27 +11,48 @@ import org.kduda.greedy.testing.golden.GoldenFiles
 import org.kduda.greedy.testing.golden.InputMode
 import org.kduda.greedy.testing.golden.InputTables
 import org.kduda.greedy.testing.golden.LegacyRul
+import org.scalatest.BeforeAndAfterAll
 import org.scalatest.funsuite.AnyFunSuite
 
 import java.nio.file.Files
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import scala.jdk.CollectionConverters._
 
 /** The golden corpus (`golden/`) against [[RuleInduction.induce]]: one test per manifest case, named by its id
   * (`<input> <mode> <heuristic>`). A case passes when its rules, in legacy rule lines, equal the case's golden `.rul`
   * file order-insensitively (`GoldenFiles.normalize`). Run by the Gradle task `golden` (`make golden`) only, on a
-  * classic session; `test` and `integrationTest` exclude this package.
+  * classic session; `test` and `integrationTest` exclude this package. The cases are induced [[Threads]] at a time,
+  * started in `beforeAll`; each test awaits its own result.
   */
-class GoldenRulesSpec extends AnyFunSuite {
+class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   import GoldenRulesSpec._
 
   private val corpus = GoldenCorpus.Companion.fromSystemProperties()
   private val mcdTies = corpus.mcdTies().asScala
+  private val cases = corpus.cases().asScala.toSeq.filter(GoldenSelection.included)
+  private val pool = Executors.newFixedThreadPool(Threads)
+  private var results = Map.empty[String, Future[Seq[String]]]
 
-  corpus
-    .cases()
-    .asScala
-    .filter(GoldenSelection.included)
-    .foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
+  cases.foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
+
+  override def beforeAll(): Unit =
+    results = cases.filter(runs).map(c => c.getId -> pool.submit(() => induced(c))).toMap
+
+  override def afterAll(): Unit = pool.shutdownNow()
+
+  /** Cases legacy failed on, and inputs whose reading changes, are cancelled instead. */
+  private def runs(goldenCase: GoldenCase): Boolean =
+    goldenCase.getError == null && !GoldenSelection.KnownDifferences.contains(goldenCase.getInput)
+
+  /** The rules of a case as normalized legacy rule lines. */
+  private def induced(goldenCase: GoldenCase): Seq[String] = {
+    val input = Tables.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
+    val rules =
+      RuleInduction.induce(input, Mode.fromCode(goldenCase.getMode), Heuristic.fromCode(goldenCase.getHeuristic))
+    normalize(LegacyRul.INSTANCE.render(Rules.toLegacy(rules).asJava))
+  }
 
   private def check(goldenCase: GoldenCase): Unit = {
     Option(goldenCase.getError).foreach(error => cancel(s"legacy failed: $error"))
@@ -39,10 +60,9 @@ class GoldenRulesSpec extends AnyFunSuite {
       .get(goldenCase.getInput)
       .foreach(registry => cancel(s"registry #$registry changes how this input is read"))
 
-    val input = Tables.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
-    val rules =
-      RuleInduction.induce(input, Mode.fromCode(goldenCase.getMode), Heuristic.fromCode(goldenCase.getHeuristic))
-    val actual = normalize(LegacyRul.INSTANCE.render(Rules.toLegacy(rules).asJava))
+    val actual =
+      try results(goldenCase.getId).get()
+      catch { case e: ExecutionException => throw e.getCause }
     val golden = Option(corpus.output(goldenCase, "rses")).getOrElse(fail("the manifest lists no .rul output"))
     val expected = normalize(Files.readString(golden))
 
@@ -53,6 +73,9 @@ class GoldenRulesSpec extends AnyFunSuite {
 }
 
 object GoldenRulesSpec {
+
+  /** Cases induced at the same time; the `golden` task's session runs `local[4]`. */
+  val Threads = 4
 
   private val ShownLines = 10
 

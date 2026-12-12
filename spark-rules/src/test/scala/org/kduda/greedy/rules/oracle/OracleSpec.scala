@@ -111,6 +111,20 @@ class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
     prepared.loneElement.rows.toSet shouldBe Set(Vector("0") -> "n", Vector("1") -> "y", Vector("2") -> "n")
   }
 
+  test("RM keeps a condition that does not narrow the table, under both arithmetics (Review Focus 4)") {
+    // confirmed against the legacy code on 2026-12-12 with a scratch characterization test
+    val table = literal("A,B,C,D", "k,0,0,y", "k,0,1,n", "k,1,0,n", "k,1,1,y", "k,2,2,y")
+    Seq(Semantics.Target, Semantics.LegacyWithAscendingTies).foreach { semantics =>
+      rules(table, semantics, Heuristic.RM) shouldBe Seq(
+        "A=k & B=0 & C=0 => D=y [1]",
+        "A=k & B=1 & C=1 => D=y [1]",
+        "B=0 & C=1 => D=n [1]",
+        "B=1 & C=0 => D=n [1]",
+        "B=2 => D=y [1]"
+      )
+    }
+  }
+
   test("mcdTieClasses groups the tied decisions whose order decides a merged group") {
     // groups (0) and (1) tie y/n and x/w at count 2; z is in no group; the group with an empty condition is skipped
     val table =

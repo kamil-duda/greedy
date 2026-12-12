@@ -141,7 +141,8 @@ Rule representation from the heuristics onward: `Map[decisionAttribute, List[Lis
 
 New build:
 - `spark-rules` specs (ScalaTest on JUnit Platform) run twice: `test` on an in-process classic session, `integrationTest` over Spark Connect against a server in a Testcontainers container; system property `greedy.spark.session` (`classic`, `connect`) picks the session in `TestSpark`. `app` runs `*IT` classes only in `integrationTest` (PostgreSQL and Spark Connect containers).
-- Ported tests whose code arrives in a later phase are pending (`PLAN.md`, Testing strategy): Scala bodies are wrapped in `pendingUntilFixed` (mix in `PendingUntilImplemented`), Kotlin tests carry `@Pending("Phase N")`. Gradle prints them as SKIPPED; one that starts passing fails until its marker is removed, in the change that makes it pass.
+- Ported tests whose code arrives in a later phase are pending (`PLAN.md`, Testing strategy): Kotlin tests carry `@Pending("Phase N")`; Gradle prints them as SKIPPED, and one that starts passing fails until its marker is removed, in the change that makes it pass. In `spark-rules` the engine runs since Phase 3; a behaviour test named `registry #N` is pending (`pending`) on an inducer that does not implement that registry change yet (`Inducer.pendingRegistry`).
+- The engine's specs share their tables and expectations with the reference implementation (`spark-rules/src/test/scala/.../rules/oracle`): behaviours in `.../rules/behaviours` take an `Inducer`, and `EngineOracleSpec` compares engine and oracle on ScalaCheck tables (`Generators`, `greedy.scalacheck.tests` samples per property: 25 in `test`, 5 in `integrationTest`).
 - The golden runners (`GoldenRulesSpec`, `GoldenFormatsTest`, `make golden`) are described in `golden/README.md`.
 - Coverage (`check`, `make coverage`): scoverage on `spark-rules` and Kover on the app's `domain`, `service`, `security` and `export` packages, line >= 95%, branch >= 90%, measured on the unit tests only.
 
@@ -155,7 +156,6 @@ Legacy:
 ## Gotchas
 
 New build:
-- ScalaTest's `pendingUntilFixed` counts only an `Exception` or `AssertionError` as still failing; the Scala stubs throw `NotImplementedError` (an `Error`), which would fail the test. Mix in `PendingUntilImplemented` (`spark-rules/src/test/scala/.../testing`) where a spec calls it.
 - scoverage plugin 9.1 needs the wiring in `greedy.scala.gradle.kts`: its `reportScoverage` would run every Test task (Docker, golden), was left up to date after new test runs, and never removed old measurements. The convention limits it to `reportTestScoverage`, declares the measurement directory as its input and clears measurements before each `test`. Keep scoverage applied before scalafix, which ignores the instrumented `scoverage` source set (no SemanticDB there).
 - Spring Boot 4.1 turns the liveness and readiness health groups on by default; `management.endpoint.health.probes.enabled: false` keeps `/actuator/health` the only endpoint (`ActuatorExposureTest`, `ApplicationIT`).
 - detekt 1.23.8 runs only with Kotlin 2.0.21 on its own configuration (pinned in `greedy.kotlin`) and checks module sources only, not `*.gradle.kts` or `build-logic` (ktlint formats those).

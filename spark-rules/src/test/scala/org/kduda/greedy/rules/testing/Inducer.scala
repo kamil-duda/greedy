@@ -16,6 +16,9 @@ trait Inducer {
 
   /** The registry changes this inducer does not implement yet; their tests are pending on it. */
   def pendingRegistry: Set[Int]
+
+  /** What it throws on a prepared table that is still inconsistent (legacy semantics before registry #10). */
+  def inconsistentTableFailure: Class[_ <: Exception]
 }
 
 /** The reference implementation under `semantics`. */
@@ -26,6 +29,8 @@ final case class OracleInducer(semantics: Semantics) extends Inducer {
     Oracle.induce(table, mode, heuristic, semantics)
 
   override def pendingRegistry: Set[Int] = Set.empty
+
+  override def inconsistentTableFailure: Class[_ <: Exception] = classOf[NoSuchElementException]
 }
 
 /** [[RuleInduction.induce]] on [[TestSpark.session]]. */
@@ -36,4 +41,6 @@ object EngineInducer extends Inducer {
     Rules.rows(RuleInduction.induce(Tables.dataFrame(table), mode, heuristic))
 
   override def pendingRegistry: Set[Int] = Set(2, 10)
+
+  override def inconsistentTableFailure: Class[_ <: Exception] = classOf[IllegalStateException]
 }
