@@ -359,12 +359,12 @@ Detailed task plan: [docs/plans/phase-2.md](docs/plans/phase-2.md).
 ### Phase 3: Spark algorithm rewrite
 Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisions at its top, all decided on 2026-12-06: condition order for #1, empty decisions in MCD, the exact-math mechanism for #12).
 
-- [ ] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests
-- [ ] Oracle's legacy mode matches the golden corpus
-- [ ] Property tests
-- [ ] Data preparation in Spark: table extraction (`dt`, `is`), de-duplication, MCD
+- [x] Test-only reference implementation (oracle) with legacy and exact arithmetic modes; ScalaCheck differential tests
+- [x] Oracle's legacy mode matches the golden corpus
+- [x] Property tests
+- [x] Data preparation in Spark: table extraction (`dt`, `is`), de-duplication, MCD
 - [ ] Round-based induction engine with the five score expressions, exact comparison (#12)
-- [ ] Support and per-run statistics
+- [x] Support and per-run statistics
 - [ ] Golden corpus passes, every difference attributed to a registry entry
 - [ ] Registry #1, #2, #10, #12 applied, each as a separate change with its updated goldens
 - [ ] Integration suite over Spark Connect passes

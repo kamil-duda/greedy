@@ -20,3 +20,8 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm
 Every `GoldenRulesSpec` failure carries the MCD-tie note and lies in an input-mode of `mcd-ties.json` (82 and 80 input-modes in the two runs): the interim engine breaks MCD ties with `max_by`, whose choice is unspecified, as legacy's was. Registry #2 (Task 8) makes the order defined.
 
 Slowest engine specs on the classic session: `HeuristicChoiceSpec` 43 s, `EngineOracleSpec` 38 s (25 generated tables), `RulePropertiesSpec` 30 s, `RuleInductionSpec` 16 s. A small induction takes about 0.3 s on `local[2]`.
+
+## Statistics and the golden heap (Task 7)
+
+- `GoldenRulesSpec` checks the statistics of every passing case that has a csv-with-metadata golden (629 cases): coverage and length min, max and Float average all match legacy's.
+- `make golden` with statistics: 14 min 56 s; 799 pass, 400 MCD-tie failures, 60 cancelled, and one `SparkException: Not enough memory to build and broadcast the table` (`fixtures/tic-tac-toe is poly`, which passed in the two runs before). Four concurrent cases share the test JVM's 2 GB with the local-checkpoint blocks, which are freed only when the garbage collector notices them; the `golden` task now has a 4 GB heap. Task 12 checks whether checkpoints are released during a long session.

@@ -77,8 +77,9 @@ tasks.register<Test>("golden") {
 	classpath = sourceSets.test.get().runtimeClasspath
 	include(goldenSpecs)
 	systemProperty("greedy.spark.session", "classic")
-	// GoldenRulesSpec induces 4 cases at a time
+	// GoldenRulesSpec induces 4 cases at a time; with 2 GB a run hit "Not enough memory to build and broadcast" once
 	systemProperty("greedy.spark.master", "local[4]")
+	maxHeapSize = "4g"
 	// make golden G=<regex>: only the cases whose input id matches
 	providers.gradleProperty("golden.include").orNull?.let { systemProperty("golden.include", it) }
 	jvmArgs(SPARK_CLASSIC_JVM_ARGS)

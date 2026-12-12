@@ -1,8 +1,11 @@
 package org.kduda.greedy.rules.golden
 
+import org.apache.spark.sql.DataFrame
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.rules.RuleInduction
+import org.kduda.greedy.rules.RuleStatistics
+import org.kduda.greedy.rules.StatisticsColumns
 import org.kduda.greedy.rules.testing.Rules
 import org.kduda.greedy.rules.testing.Tables
 import org.kduda.greedy.testing.golden.GoldenCase
@@ -33,7 +36,7 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   private val mcdTies = corpus.mcdTies().asScala
   private val cases = corpus.cases().asScala.toSeq.filter(GoldenSelection.included)
   private val pool = Executors.newFixedThreadPool(Threads)
-  private var results = Map.empty[String, Future[Seq[String]]]
+  private var results = Map.empty[String, Future[Induced]]
 
   cases.foreach(goldenCase => test(goldenCase.getId)(check(goldenCase)))
 
@@ -46,12 +49,12 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   private def runs(goldenCase: GoldenCase): Boolean =
     goldenCase.getError == null && !GoldenSelection.KnownDifferences.contains(goldenCase.getInput)
 
-  /** The rules of a case as normalized legacy rule lines. */
-  private def induced(goldenCase: GoldenCase): Seq[String] = {
+  /** The rules of a case as normalized legacy rule lines, and their statistics summed over decision attributes. */
+  private def induced(goldenCase: GoldenCase): Induced = {
     val input = Tables.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
     val rules =
       RuleInduction.induce(input, Mode.fromCode(goldenCase.getMode), Heuristic.fromCode(goldenCase.getHeuristic))
-    normalize(LegacyRul.INSTANCE.render(Rules.toLegacy(rules).asJava))
+    Induced(normalize(LegacyRul.INSTANCE.render(Rules.toLegacy(rules).asJava)), statistics(rules))
   }
 
   private def check(goldenCase: GoldenCase): Unit = {
@@ -66,13 +69,44 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
     val golden = Option(corpus.output(goldenCase, "rses")).getOrElse(fail("the manifest lists no .rul output"))
     val expected = normalize(Files.readString(golden))
 
-    if (actual != expected) {
-      fail(mismatch(expected, actual, mcdTies.contains(new InputMode(goldenCase.getInput, goldenCase.getMode))))
+    if (actual.lines != expected) {
+      fail(mismatch(expected, actual.lines, mcdTies.contains(new InputMode(goldenCase.getInput, goldenCase.getMode))))
+    }
+    // csv with metadata ends with the coverage and length blocks: name, "min,avg,max", values
+    Option(corpus.output(goldenCase, "csvm")).foreach { csvm =>
+      val printed = Files.readString(csvm).split("\n").toSeq.takeRight(6)
+      val computed = Seq("coverage", "min,avg,max", actual.coverage, "length", "min,avg,max", actual.length)
+      if (computed != printed)
+        fail(s"statistics differ: ${computed.mkString(" | ")} against ${printed.mkString(" | ")}")
     }
   }
 }
 
 object GoldenRulesSpec {
+
+  /** A case's rule lines and its statistics as legacy printed them: `min,avg,max` for coverage and for length. */
+  final case class Induced(lines: Seq[String], coverage: String, length: String)
+
+  private object Induced {
+    def apply(lines: Seq[String], statistics: (String, String)): Induced = Induced(lines, statistics._1, statistics._2)
+  }
+
+  /** `RuleStatistics.summarize` summed over decision attributes, printed as legacy did (averages as Float). */
+  private def statistics(rules: DataFrame): (String, String) = {
+    val rows = RuleStatistics.summarize(rules).collect().toSeq
+    def line(minimum: String, maximum: String, total: String): String = {
+      val count = rows.map(_.getAs[Long](StatisticsColumns.Rules)).sum
+      if (count == 0) ""
+      else {
+        val sum = rows.map(_.getAs[Long](total)).sum
+        s"${rows.map(_.getAs[Long](minimum)).min},${sum.toFloat / count.toFloat},${rows.map(_.getAs[Long](maximum)).max}"
+      }
+    }
+    (
+      line(StatisticsColumns.CoverageMin, StatisticsColumns.CoverageMax, StatisticsColumns.CoverageSum),
+      line(StatisticsColumns.LengthMin, StatisticsColumns.LengthMax, StatisticsColumns.LengthSum)
+    )
+  }
 
   /** Cases induced at the same time; the `golden` task's session runs `local[4]`. */
   val Threads = 4
