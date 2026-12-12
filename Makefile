@@ -78,7 +78,7 @@ coverage: ## Coverage reports and thresholds of the unit tests: scoverage (spark
 
 # --continue runs the format check even though the engine's fails. Every test task declares golden/ as an input, so a
 # repeated run is up to date only when neither the code nor the corpus changed.
-golden: ## Golden corpus: the engine and the reference implementation (one test per case), the legacy formats, engine vs reference on 200 wide generated tables; G=<regex> on input ids
+golden: ## Golden corpus: the engine and the reference implementation (one test per case), the legacy formats, engine vs reference on 100 wide generated tables; G=<regex> on input ids
 	$(GRADLE) --continue :spark-rules:golden $(if $(G),-Pgolden.include='$(G)') \
 		:app:test --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
 

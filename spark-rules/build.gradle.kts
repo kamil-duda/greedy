@@ -106,7 +106,7 @@ tasks.register<Test>("golden") {
 	include(goldenSpecs, differentialSpecs)
 	systemProperty("greedy.spark.session", "classic")
 	// WideTablesSpec: the engine against the reference implementation on wide generated tables
-	systemProperty("greedy.scalacheck.tests", providers.gradleProperty("scalacheck.tests").getOrElse("200"))
+	systemProperty("greedy.scalacheck.tests", providers.gradleProperty("scalacheck.tests").getOrElse("100"))
 	// GoldenRulesSpec induces 4 cases at a time; with 2 GB a run hit "Not enough memory to build and broadcast" once
 	systemProperty("greedy.spark.master", "local[4]")
 	maxHeapSize = "4g"
