@@ -14,7 +14,7 @@ trait Inducer {
 
   def rules(table: InMemoryTable, mode: Mode, heuristic: Heuristic): Seq[RuleRow]
 
-  /** The registry changes this inducer does not implement yet; their tests are pending on it. */
+  /** The registry changes this inducer does not implement yet: their tests must fail on it, and count as pending. */
   def pendingRegistry: Set[Int]
 
   /** What it throws on a prepared table that is still inconsistent (legacy semantics before registry #10). */
