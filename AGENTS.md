@@ -6,7 +6,7 @@ This file provides guidance to AI coding agents working with code in this reposi
 
 A Spring Boot web app that induces decision rules from tabular data with greedy heuristics (M, RM, maxCov, poly, log), in the rough-set tradition of RSES. A user uploads a CSV, picks a heuristic, a data interpretation and an output format, and downloads the generated rule file. The README itself warns that the implementation is inefficient and uses Spark poorly.
 
-The rewrite lives next to it: a Gradle build at the repo root, while the 2017 Maven project runs from `legacy/` until Phase 8 deletes it (see Layout).
+The rewrite lives next to it: a Gradle build at the repo root, while the 2017 Maven project runs from `legacy/` until the end of Phase 4 deletes it (see Layout).
 
 ## Current state: modernization in progress
 
@@ -14,6 +14,7 @@ The rewrite lives next to it: a Gradle build at the repo root, while the 2017 Ma
 - No algorithm or business-logic changes until Phase 0 (characterization tests + golden corpus on the legacy code) is ticked off and reviewed.
 - The legacy code under `legacy/src/main` stays unchanged; new code goes into the Gradle modules.
 - Every intended change to rule output goes into the behavior-change registry in `PLAN.md` and is delivered as a separate, self-contained change with its updated golden files, so the owner can commit it on its own.
+- Comments explain the code as it is, not the rewrite: new code and comments do not refer to phases or tasks (`Phase N`, `Task N`); a `registry #N` reference names the behavior change it implements. Phase 8 removes the existing phase and task references.
 - Tick `PLAN.md` checkboxes as work lands; keep the legacy-vs-current versions table in `README.md` current. `README.md`'s Directories section lists every important directory (`path` and one line on what it is); update it in the same commit that adds, moves or removes one.
 
 ## Git: agents commit on `master-ai`, the owner pushes

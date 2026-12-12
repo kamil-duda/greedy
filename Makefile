@@ -94,7 +94,7 @@ audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Do
 		$(addprefix -L gradle.lockfile:,$(LOCKFILES))
 
 # A report, never a gate: Trivy exits 0 whatever it finds (only a failure of the scan itself fails the target). The
-# repository scan leaves out legacy/ (deleted in Phase 8), golden/ (data), build outputs and the generated .env (its
+# repository scan leaves out legacy/ (deleted at the end of Phase 4), golden/ (data), build outputs and the generated .env (its
 # password would be printed); the images come from compose.yaml and are skipped until they exist locally.
 trivy: .env ## Trivy scans (local trivy): repository dependencies, secrets and misconfigurations, then the stack's images
 	@command -v $(TRIVY) >/dev/null || { echo "trivy is not installed (brew install trivy)" >&2; exit 1; }

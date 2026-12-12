@@ -62,10 +62,10 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 
 ### Modules
 - `spark-rules` (Scala 2.13): data preparation, the rule-induction engine, the five heuristics, run statistics. No Spring. Uses only Spark's shared DataFrame / Column API (no RDDs, no `SparkContext`, no Scala UDFs unless unavoidable) so the same code runs over Spark Connect in the app and on an in-process session in tests. The database is read and written through Spark's built-in JDBC data source, so `spark-rules` has no database driver as a compile dependency. Public API is Java-friendly: takes a `SparkSession` and parameters, returns DataFrames; no Scala collections in signatures. **(proposed)**
-- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081` (8080 stays with the legacy app until Phase 8; the container profile binds `0.0.0.0` inside its container).
+- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081` (8080 stays with the legacy app until `legacy/` is deleted at the end of Phase 4; the container profile binds `0.0.0.0` inside its container).
 - `test-support` (Kotlin, test code only): what both test suites share: golden corpus access, the legacy rule-line parser, the order-insensitive comparison, the Spark Connect test container and the JUnit `@Pending` extension. Declares JUnit `compileOnly`, so it never puts JUnit 6 on the `spark-rules` test classpath. (Phase 2)
 - `build-logic` (Gradle included build): the convention plugins `greedy.kotlin`, `greedy.scala` and `greedy.collect-guard`, and the collect guard itself. Every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version. (Phase 2)
-- `legacy/`: the current Maven project, moved here in Phase 2 and kept runnable (JDK 8 in Docker) to regenerate golden outputs. Deleted in Phase 8. **(proposed)**
+- `legacy/`: the current Maven project, moved here in Phase 2 and kept runnable (JDK 8 in Docker) to regenerate golden outputs. Deleted at the end of Phase 4 **(owner, 2026-12-12)**: after the `KnownDifferences` goldens are updated, nothing runs the legacy code; its outputs are in `golden/`, and the reference implementation reproduces its semantics (`Semantics.legacy`).
 
 ### Spark runtime
 Spark runs as its own services on the same machine, independent of the app **(owner)**. Layout **(proposed)**, all in Docker Compose, ports bound to `127.0.0.1` only:
@@ -387,6 +387,8 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [ ] Streaming exports: legacy csv, csvm, rses; correct `Content-Type`; safe `Content-Disposition`
 - [ ] Registry #3, #4, #5, #11 applied
 - [ ] Testcontainers integration tests; golden corpus passes through the export path
+- [ ] Acceptance on a wide table: UCI Mushroom (8,124 rows × 22 attributes, `?` for missing values) in `datasets/` (CC BY 4.0, archive hash in `datasets/README.md`) and in `AcceptanceSpec`, rules compared with the reference implementation **(owner, 2026-12-12)**
+- [ ] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
 
 ### Phase 5: App and security
 - [ ] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings
@@ -420,10 +422,11 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [ ] `bootBuildImage` image; Compose file for the whole stack with pinned images, healthchecks, localhost-only ports
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
-- [ ] Delete `legacy/` (golden corpus stays)
+- [ ] Clean up working comments **(owner, 2026-12-12)**: remove references to phases and tasks from code, tests and build files (`Phase N`, `Task N`, the `@Pending` markers once their phases have landed); move the behavior-change registry to a permanent document (`docs/behavior-changes.md`) so the `registry #N` references in code stay meaningful, or replace them with plain descriptions
 - [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
 
 ### Later (not scheduled)
+- [ ] Engine performance **(owner, 2026-12-12)**: log takes about twice as long as the other heuristics (the 61-branch exact log key of registry #12), and about 25 Spark jobs per round dominate small and medium inputs (nursery 10–41 s per heuristic and mode, against under 1.2 s for the in-memory reference implementation). Benchmark: `make acceptance` (`docs/plans/phase-3-notes.md`); rules must stay equal to the reference implementation's
 - [ ] Beyond one machine: HTTPS through a reverse proxy that allows 4 GB uploads and long requests; no default admin password; Spark Connect behind authentication or network isolation; TLS to PostgreSQL; secrets from a secret store
 - [ ] Single sign-on (OIDC) as an alternative to local accounts
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
