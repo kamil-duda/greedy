@@ -16,6 +16,7 @@ import org.kduda.greedy.rules.Rounds
 import org.kduda.greedy.rules.oracle.Oracle
 import org.kduda.greedy.rules.oracle.Semantics
 import org.kduda.greedy.rules.testing.InMemoryTable
+import org.kduda.greedy.rules.testing.Polling
 import org.kduda.greedy.rules.testing.Rules
 import org.kduda.greedy.rules.testing.TestSpark
 import org.kduda.greedy.testing.golden.GoldenCorpus
@@ -195,6 +196,9 @@ object AcceptanceSpec {
   /** How long the released blocks may take to go. */
   val ReleaseWait: FiniteDuration = 3.minutes
 
+  /** How long a run's jobs may take to finish in the REST API's view before the count fails. */
+  val SettleWait: FiniteDuration = 2.minutes
+
   final case class Jobs(preparation: Int, perRound: Seq[Int], output: Int, total: Int)
 
   final case class Run(rules: Seq[String], seconds: Double, jobs: Jobs)
@@ -226,7 +230,9 @@ object AcceptanceSpec {
 
     private lazy val application: String = get("/applications").get(0).get("id").asText
 
-    /** Jobs whose tags mention `tag`, once none of them runs and two reads 200 ms apart agree. */
+    /** Jobs whose tags mention `tag`, once none of them runs and two reads 200 ms apart agree; fails after
+      * [[SettleWait]].
+      */
     def settledJobs(tag: String): Int = {
       def read(): (Int, Boolean) = {
         val tagged = get(s"/applications/$application/jobs").elements().asScala.toSeq.filter { job =>
@@ -234,15 +240,8 @@ object AcceptanceSpec {
         }
         (tagged.size, tagged.exists(_.get("status").asText == "RUNNING"))
       }
-      var previous = read()
-      var settled = false
-      while (!settled) {
-        Thread.sleep(200)
-        val current = read()
-        settled = current == previous && !current._2
-        previous = current
-      }
-      previous._1
+      val (jobs, _) = Polling.settle(200.millis, SettleWait)(() => read()) { case (_, running) => !running }
+      jobs
     }
 
     /** Persisted RDDs (`/storage/rdd`). The executors' `memoryUsed` is no measure: after the nursery runs it read 3.6
