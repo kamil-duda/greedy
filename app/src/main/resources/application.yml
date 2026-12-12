@@ -1,12 +1,19 @@
-# Phase 2 skeleton: health only, without details, on localhost. Port 8080 stays with the legacy app until Phase 8.
+# Health only, without details, on localhost. Secrets come from the environment: `make run` loads them from .env.
 spring:
   application:
     name: greedy
-  # The local stack's PostgreSQL (`make db-up`); `make run` loads GREEDY_DB_PASSWORD from .env
+  # The local stack's PostgreSQL (`make db-up`). The app works as its own role, greedy_app: no DDL, no row values.
   datasource:
     url: ${GREEDY_DB_URL:jdbc:postgresql://localhost:5432/greedy}
-    username: ${GREEDY_DB_USER:greedy}
+    username: greedy_app
+    password: ${GREEDY_APP_DB_PASSWORD:}
+  # The schema owner migrates at startup and then gives the runtime roles their passwords (afterMigrate.sql)
+  flyway:
+    user: ${GREEDY_DB_USER:greedy}
     password: ${GREEDY_DB_PASSWORD:}
+    placeholders:
+      appPassword: ${GREEDY_APP_DB_PASSWORD:}
+      sparkPassword: ${GREEDY_SPARK_DB_PASSWORD:}
   # Devtools is on bootRun's classpath (developmentOnly); restarts and its development defaults (e.g. stack traces in
   # error responses) only in profile dev
   devtools:
@@ -32,3 +39,12 @@ management:
       # Boot 4 turns the liveness and readiness groups on by default (/actuator/health/liveness, .../readiness)
       probes:
         enabled: false
+
+greedy:
+  spark:
+    connect-url: ${GREEDY_SPARK_CONNECT_URL:sc://localhost:15002}
+    # The database as Spark's executors reach it: by its Compose name, from inside the stack's network
+    jdbc-url: ${GREEDY_SPARK_JDBC_URL:jdbc:postgresql://postgres:5432/greedy}
+    jdbc-password: ${GREEDY_SPARK_DB_PASSWORD:}
+  uploads:
+    directory: ${GREEDY_UPLOAD_DIR:${java.io.tmpdir}/greedy/uploads}

@@ -39,7 +39,7 @@ LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGA
 .DEFAULT_GOAL := help
 .PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
 .PHONY: lock clean
-.PHONY: db-up db-down spark-up spark-down spark-ui stack-check image up down
+.PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up down
 .PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
 help: ## List available targets
@@ -96,7 +96,7 @@ audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Do
 # A report, never a gate: Trivy exits 0 whatever it finds (only a failure of the scan itself fails the target). The
 # repository scan leaves out legacy/ (deleted at the end of Phase 4), golden/ (data), build outputs and the generated .env (its
 # password would be printed); the images come from compose.yaml and are skipped until they exist locally.
-trivy: .env ## Trivy scans (local trivy): repository dependencies, secrets and misconfigurations, then the stack's images
+trivy: env-file ## Trivy scans (local trivy): repository dependencies, secrets and misconfigurations, then the stack's images
 	@command -v $(TRIVY) >/dev/null || { echo "trivy is not installed (brew install trivy)" >&2; exit 1; }
 	$(TRIVY) fs --scanners vuln,secret,misconfig --severity $(TRIVY_SEVERITY) \
 		--skip-dirs legacy --skip-dirs golden --skip-dirs '**/build' --skip-dirs '**/.gradle' --skip-dirs .superpowers \
@@ -128,19 +128,23 @@ clean: ## Delete the Gradle build outputs and legacy/target
 	$(GRADLE) clean
 	rm -rf legacy/target
 
-# Generated once, never overwritten: delete .env to get a new password (the pgdata volume keeps the old one).
+# Generated once, never overwritten: delete .env to get new passwords (the pgdata volume keeps the owner's old one).
 .env:
 	@# Through a temporary file, so a failing make-env.sh never leaves an empty .env behind
 	docker/stack/make-env.sh > $@.tmp && mv $@.tmp $@ || { rm -f $@.tmp; exit 1; }
 	@echo "wrote .env"
 
-db-up: .env ## Start PostgreSQL 18 on 127.0.0.1:5432 and wait until it is healthy
+# The targets that read .env: an .env written before a key joined .env.example gets that key, nothing else changes
+env-file: .env
+	@docker/stack/make-env.sh --complete .env
+
+db-up: env-file ## Start PostgreSQL 18 on 127.0.0.1:5432 and wait until it is healthy
 	$(COMPOSE) up -d --wait $(DB_SERVICES)
 
 db-down: ## Stop and remove the PostgreSQL container (the pgdata volume stays)
 	$(COMPOSE) rm -sf $(DB_SERVICES)
 
-spark-up: .env ## Start the Spark master, worker, Connect server and History Server and wait until healthy
+spark-up: env-file ## Start the Spark master, worker, Connect server and History Server and wait until healthy
 	$(COMPOSE) up -d --build --wait $(SPARK_SERVICES)
 
 spark-down: ## Stop and remove the Spark containers (the volumes stay)
@@ -159,7 +163,7 @@ stack-check: ## Check that PostgreSQL and every Spark service are up and configu
 image: ## Build the app image greedy-app:dev (Paketo buildpacks; the first run pulls the builder)
 	$(GRADLE) :app:bootBuildImage
 
-up: .env image ## Start the whole stack, app included, and wait for http://127.0.0.1:8081/actuator/health
+up: env-file image ## Start the whole stack, app included, and wait for http://127.0.0.1:8081/actuator/health
 	$(COMPOSE) --profile app up -d --build --wait
 	@for i in $$(seq 1 120); do \
 		curl -fs http://127.0.0.1:8081/actuator/health | rg -q '"status":"UP"' && { echo "app is UP"; exit 0; }; sleep 1; \

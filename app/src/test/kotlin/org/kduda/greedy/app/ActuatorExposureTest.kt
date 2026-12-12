@@ -13,10 +13,10 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 
 /**
- * The skeleton serves health only, without details, and listens on localhost only. Runs without a database, so the
- * datasource's health check is off here (`ApplicationIT` checks health with PostgreSQL).
+ * The app serves health only, without details, and listens on localhost only. Runs without a database, so the
+ * migrations and the datasource's health check are off here (`ApplicationIT` checks health with PostgreSQL).
  */
-@SpringBootTest(properties = ["management.health.db.enabled=false"])
+@SpringBootTest(properties = ["management.health.db.enabled=false", "spring.flyway.enabled=false"])
 @AutoConfigureMockMvc
 class ActuatorExposureTest {
 	@Autowired

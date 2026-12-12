@@ -1,16 +1,18 @@
 package org.kduda.greedy.app
 
 import org.junit.jupiter.api.Test
+import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection
-import org.springframework.context.annotation.Bean
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.client.RestTestClient
-import org.testcontainers.postgresql.PostgreSQLContainer
 
-/** The whole application on a real port with its PostgreSQL datasource: health is up (database included). */
+/**
+ * The whole application on a real port, its schema migrated and its datasource connected as the app's own database
+ * role: health is up (database included).
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ApplicationIT {
 	@LocalServerPort
@@ -40,14 +42,11 @@ class ApplicationIT {
 			.isNotFound
 	}
 
-	/**
-	 * PostgreSQL as a bean: Spring starts it before the datasource and stops it after the datasource has closed, when
-	 * the (cached) context closes.
-	 */
-	@TestConfiguration(proxyBeanMethods = false)
-	class Containers {
-		@Bean
-		@ServiceConnection
-		fun postgres() = PostgreSQLContainer("postgres:18.6")
+	companion object {
+		@JvmStatic
+		@DynamicPropertySource
+		fun properties(registry: DynamicPropertyRegistry) {
+			TestStack.appProperties().forEach { (key, value) -> registry.add(key) { value } }
+		}
 	}
 }

@@ -132,7 +132,11 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: container
       GREEDY_DB_URL: jdbc:postgresql://postgres:5432/greedy
+      # The schema owner's password is for the migrations at startup; the app then works as greedy_app
       GREEDY_DB_PASSWORD: ${GREEDY_DB_PASSWORD:?run make db-up to generate .env}
+      GREEDY_APP_DB_PASSWORD: ${GREEDY_APP_DB_PASSWORD:?run make db-up to complete .env}
+      GREEDY_SPARK_DB_PASSWORD: ${GREEDY_SPARK_DB_PASSWORD:?run make db-up to complete .env}
+      GREEDY_SPARK_CONNECT_URL: sc://spark-connect:15002
     ports: ["127.0.0.1:8081:8081"]
     mem_limit: 1g
     depends_on:

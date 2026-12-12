@@ -9,6 +9,8 @@ plugins {
 dependencies {
 	// SparkConnectContainer extends GenericContainer, so its users compile against Testcontainers
 	api(libs.testcontainers)
+	// TestStack.postgres is a PostgreSQLContainer
+	api(libs.testcontainers.postgresql)
 	implementation(libs.jackson.databind)
 	implementation(libs.fastcsv)
 	compileOnly(platform(libs.junit.bom))

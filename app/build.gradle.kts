@@ -1,6 +1,6 @@
-// The web application (Spring Boot). Phase 2 skeleton: health endpoint only, with the PostgreSQL datasource and the
-// Spark Connect client on the classpath. `test` runs without Docker; `integrationTest` runs the classes named *IT
-// against PostgreSQL and Spark Connect in Testcontainers containers.
+// The web application (Spring Boot): health endpoint, the PostgreSQL schema (Flyway, at startup) and the Spark Connect
+// client. `test` runs without Docker; `integrationTest` runs the classes named *IT against PostgreSQL and Spark Connect
+// in Testcontainers containers.
 
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.kduda.greedy.build.SPARK_CONNECT_JVM_ARG
@@ -18,6 +18,8 @@ dependencies {
 	implementation(libs.spring.boot.starter.webmvc)
 	implementation(libs.spring.boot.starter.actuator)
 	implementation(libs.spring.boot.starter.jdbc)
+	implementation(libs.spring.boot.starter.flyway)
+	runtimeOnly(libs.flyway.database.postgresql)
 	implementation(libs.kotlin.reflect)
 	implementation(project(":spark-rules"))
 	implementation(libs.spark.connect.client) {
@@ -27,7 +29,8 @@ dependencies {
 		// jcl-over-slf4j duplicates org.apache.commons.logging, which commons-logging already provides
 		exclude(group = "org.slf4j", module = "jcl-over-slf4j")
 	}
-	runtimeOnly(libs.postgresql)
+	// The app copies rows in with pgjdbc's COPY API
+	implementation(libs.postgresql)
 	// developmentOnly (bootRun's classpath only) does not extend implementation, so it needs the BOM too
 	developmentOnly(platform(libs.spring.boot.dependencies))
 	developmentOnly(libs.spring.boot.devtools)
@@ -57,7 +60,8 @@ tasks.register<Test>("integrationTest") {
 }
 
 // Coverage of the unit tests (`test`) over the packages that hold the app's logic; koverVerify is part of `check`.
-// integrationTest is left out because `check` runs without Docker.
+// integrationTest is left out because `check` runs without Docker. Classes that only talk to PostgreSQL or Spark carry
+// @CoveredByIntegrationTests: the *IT classes cover them.
 kover {
 	currentProject {
 		instrumentation {
@@ -69,10 +73,14 @@ kover {
 			includes {
 				packages(
 					"org.kduda.greedy.app.domain",
-					"org.kduda.greedy.app.service",
-					"org.kduda.greedy.app.security",
+					"org.kduda.greedy.app.datasets",
+					"org.kduda.greedy.app.runs",
 					"org.kduda.greedy.app.export",
+					"org.kduda.greedy.app.security",
 				)
+			}
+			excludes {
+				annotatedBy("org.kduda.greedy.app.CoveredByIntegrationTests")
 			}
 		}
 		verify {
