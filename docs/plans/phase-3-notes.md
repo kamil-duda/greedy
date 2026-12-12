@@ -47,15 +47,16 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm
 - Local checkpoints per run work over Connect and are released: a closed session's blocks go at the Connect driver's next GC, so the Connect server needs `spark.cleaner.periodicGC.interval` well below the 30-minute default (`compose.yaml`: 1 min).
 - Joins at nursery scale: 12,960 rows × 9 attributes in `is` mode (9 tables) completes in 18–41 s; jobs per round do not depend on rows (22–33).
 - Concurrent sessions: two runs at once give the rules each gives alone.
-- No UDFs were needed: the exact log key uses built-in `pow`, `round` and `log2`.
+- No UDFs were needed: the exact log key uses built-in `pow`, `rint` and `log2`.
 
 ## Open points for Phase 4 and later
 
 - Partition sizing: AQE's coalescing was enough for a 3-row file (1.75 s); the app need not size shuffle partitions for small inputs. Large inputs were not measured beyond nursery.
 - Rule-write throughput: rules arrive as a DataFrame in `RuleColumns`; writing nursery's 9,094 maxCov rules to PostgreSQL is Phase 4's to measure.
 - The `KnownDifferences` goldens (`edge/bom-crlf` #13, `edge/quoted-values` #14, `edge/duplicate-names` #11) are updated with the upload path in Phase 4.
-- log is about twice as slow as the other heuristics on nursery (the 61-branch exact log key); worth a look when performance work starts.
-- Spark's per-job overhead dominates small and medium inputs: about 25 jobs a round, so nursery takes 10–40 s where the in-memory reference takes under 1.2 s.
+- The log key still costs about 10–20 times the CPU of the other keys per candidate after the final review's fix (see Final review); on nursery that is 1.3 times the slowest other heuristic in `dt`, 1.03 in `is`. Engine optimization is a Phase 7 item (PLAN.md).
+- Spark's per-job overhead dominates small and medium inputs: about 25 jobs a round, so nursery takes 10–21 s where the in-memory reference takes under 1.2 s.
+- Connect sessions in the app (Phase 5): a closed session's checkpoints are released at the server's next GC, but within a live session the frames of finished runs stay until a client GC and then a server GC. The app should use one session per run, or close it after reading the rules, as `AcceptanceSpec` does. `RuleInduction.induce` is eager, and the DataFrame it returns reads local checkpoints valid only while its session lives.
 
 ## Reference implementation against the golden corpus (Task 3)
 
@@ -128,7 +129,7 @@ Nursery (`datasets/uci/nursery.csv`), every heuristic in both modes, rules equal
 | `is` time / rules | 18.0 s / 4,903 | 17.8 s / 3,615 | 20.2 s / 9,094 | 18.3 s / 4,090 | 41.3 s / 3,590 |
 | reference implementation, `dt` / `is` | 0.4 s / 0.8 s | 0.3 s / 0.9 s | 0.3 s / 0.9 s | 0.2 s / 0.9 s | 0.4 s / 1.1 s |
 
-At this size Spark's per-job overhead (about 25 jobs a round) dominates; the in-memory reference is 20–40 times faster. log takes about twice as long as the other heuristics, likely the 61-branch exact log key (registry #12, Task 10); a follow-up, not fixed here.
+At this size Spark's per-job overhead (about 25 jobs a round) dominates; the in-memory reference is 20–40 times faster. log took about twice as long as the other heuristics; the final review traced it to the exact log key's cost per candidate and its fix brought log to 13.1 s (`dt`) and 20.6 s (`is`) (see Final review).
 
 Checkpoint release: persisted RDDs (`/storage/rdd`) went from 0 before the runs to 33 RDDs / 225 MB after them, and back to 0 within 50 s. Blocks of a closed session are freed only at the Connect driver's next GC: in the first run, without a setting, 71 RDDs stayed through 3 idle minutes and one forced GC (`jcmd 1 GC.run`) freed 70 of them (one 12.5 KB RDD stayed; it did not recur). `compose.yaml` now sets `spark.cleaner.periodicGC.interval=1min` on the Connect server; a deployment outside Compose needs the same. The executors' `memoryUsed` in the REST API is no measure: it read 3.6 GB on a driver with 455 MB of storage memory.
 
@@ -149,3 +150,26 @@ Each target in its own `make` invocation, on 2026-12-12:
 | `make spark-down` | pass | 2 s |
 
 The collect guard's allowlist is empty; `git diff a92cff3 -- legacy/src golden/inputs` is empty; no `greedy-` containers or `caffeinate` processes were left.
+
+## Final review
+
+A fresh reviewer (Opus) reviewed `a92cff3..15a88d6`: 0 Critical, 1 Important, 7 Minor, verdict "With fixes". All five Review Focus items held, also in its own probes: null cells and awkward names end to end, degenerate tables, RM's non-narrowing condition, and the #2 order in a harsher engine-vs-oracle differential of 200 tables with 0 failures. Its 12,000 log and 3,000 RM key pairs matched exact `BigInt` arithmetic.
+
+The Important finding: the exact log key cost about 27 µs of CPU per scored candidate against 0.2 µs for the other keys. Each of its 61 branches ran `pow`, `round` (which allocates a `BigDecimal`) and `pow` again. The struct of `c` and `k` also made Spark run the whole chain once per field. The notes had called this "about twice as slow"; at the large-input target it would cost core-hours per round.
+
+The fix keeps every key bitwise equal: identical for every `alpha + 2` from 2 to 2,000,001 and for values near 2^52, and the golden corpus is unchanged. It has three parts:
+- a guard `x >= 2^k` in front of each branch, so a value tries only the exponents its size allows;
+- `rint` instead of `round`;
+- no struct: each branch computes its own key, and the prime exponents alone decide whether a value is a perfect power, so the full chain runs only for those.
+
+| Log key, 3M candidates twice (classic `local[2]`) | Time |
+|---|---|
+| before the review | about 80 s |
+| guard and `rint` | 14.6 s |
+| no struct | 7.3 s |
+| prime gate (committed) | 3.8 s |
+| M key, for comparison | 0.2 s |
+
+`AcceptanceSpec` now checks that log takes at most 1.5 times as long as the slowest other heuristic on nursery. It failed before the fix (`dt` 22.2 s against 10.0 s) and passes after it: `dt` 13.1 s against 10.0 s, `is` 20.6 s against 20.0 s.
+
+The seven minors are deferred (`phase-3-ledger.md`): storage sampled per round in `AcceptanceSpec`, the join order in `Rounds.nextMembers`, `induce`'s unreachable `@throws`, stale docs, the `RoundListener` and `induce` Scaladoc, a deadline for `settledJobs`, and a larger generator in the golden task.

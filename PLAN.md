@@ -417,6 +417,16 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
 - [ ] Registry #9: missing values
+- [ ] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.
+  - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
+  - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
+  - Benchmark on nursery, Mushroom and generated tables of millions of rows (the large-input target), with time and jobs per round recorded.
+  - Tools **(owner, 2026-12-12)**: measure before changing anything. Any profiling, metrics or JVM tool fits, and missing ones may be installed (on the host, or in the Spark image for the Connect server, driver and executors). For example:
+    - CPU and allocation profiles with async-profiler or Java Flight Recorder (JDK Mission Control), as flame graphs;
+    - `jcmd`, `jstat` and GC logs;
+    - Spark's UI, REST API, event logs and History Server;
+    - Spark's metrics system (JMX or Prometheus).
+  - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect.
 
 ### Phase 8: Infra and docs
 - [ ] `bootBuildImage` image; Compose file for the whole stack with pinned images, healthchecks, localhost-only ports
@@ -426,7 +436,6 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
 
 ### Later (not scheduled)
-- [ ] Engine performance **(owner, 2026-12-12)**: log takes about twice as long as the other heuristics (the 61-branch exact log key of registry #12), and about 25 Spark jobs per round dominate small and medium inputs (nursery 10–41 s per heuristic and mode, against under 1.2 s for the in-memory reference implementation). Benchmark: `make acceptance` (`docs/plans/phase-3-notes.md`); rules must stay equal to the reference implementation's
 - [ ] Beyond one machine: HTTPS through a reverse proxy that allows 4 GB uploads and long requests; no default admin password; Spark Connect behind authentication or network isolation; TLS to PostgreSQL; secrets from a secret store
 - [ ] Single sign-on (OIDC) as an alternative to local accounts
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
