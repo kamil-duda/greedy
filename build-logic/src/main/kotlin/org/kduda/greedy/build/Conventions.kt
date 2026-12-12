@@ -30,8 +30,8 @@ fun Project.lockAllDependencies() {
  * input, test logging, and the `-PtestOne` mode of `make test-one`. Tests read `golden/` through that property, so the
  * corpus is declared as an input: a change to `golden/` alone (a registry change's updated goldens) reruns them instead
  * of leaving them up to date. With `--tests <pattern>` over all modules, a module without a match must pass;
- * the recipe then checks that some module wrote a result. Up-to-date checks are off in that mode, so a repeated
- * `make test-one` runs the test again instead of finding nothing new.
+ * the recipe then checks that some module wrote a result. Up-to-date checks and the build cache are off in that mode,
+ * so a repeated `make test-one` runs the test again instead of finding nothing new.
  */
 fun Test.applyGreedyTestDefaults(project: Project) {
 	systemProperty("greedy.repo.root", project.rootDir.absolutePath)
@@ -47,6 +47,7 @@ fun Test.applyGreedyTestDefaults(project: Project) {
 		filter.isFailOnNoMatchingTests = false
 		failOnNoDiscoveredTests.set(false)
 		outputs.upToDateWhen { false }
+		outputs.cacheIf("make test-one runs the matching tests again") { false }
 	}
 }
 
@@ -77,15 +78,19 @@ val SPARK_CLASSIC_JVM_ARGS: List<String> =
 const val SPARK_CONNECT_JVM_ARG = "--add-opens=java.base/java.nio=ALL-UNNAMED"
 
 /**
- * What the integration test tasks share: the Spark Connect client's JVM flag, a place after the unit tests, and
- * Testcontainers on Colima. With `DOCKER_HOST` at Colima's socket on the host (`~/.colima/<profile>/docker.sock`),
- * Testcontainers would mount that host path into its Ryuk container, where it does not exist; inside the VM the
- * socket is `/var/run/docker.sock`. An override already in the environment wins.
+ * What the integration test tasks share: the Spark Connect client's JVM flag, a place after the unit tests, a run every
+ * time, never up to date and never from the build cache (they run against Docker images and containers, which are not
+ * declared inputs), and Testcontainers on Colima.
+ * With `DOCKER_HOST` at Colima's socket on the host (`~/.colima/<profile>/docker.sock`), Testcontainers would mount
+ * that host path into its Ryuk container, where it does not exist; inside the VM the socket is `/var/run/docker.sock`.
+ * An override already in the environment wins.
  */
 fun Test.applyGreedyIntegrationTestDefaults(project: Project) {
 	group = "verification"
 	jvmArgs(SPARK_CONNECT_JVM_ARG)
 	shouldRunAfter(project.tasks.named("test"))
+	outputs.upToDateWhen { false }
+	outputs.cacheIf("uses Docker images and containers, which are not declared inputs") { false }
 	val providers = project.providers
 	val colima = providers.environmentVariable("DOCKER_HOST").orNull?.contains("/.colima/") == true
 	if (colima && !providers.environmentVariable("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE").isPresent) {
