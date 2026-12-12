@@ -145,6 +145,35 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     now.bytes should be <= limit
   }
 
+  // Rounds re-roots every round in fresh checkpoints: once the client drops the frames of a round (Connect's
+  // SessionCleaner, at a client GC) and the server collects them (periodic GC), only what the rules read is left. The
+  // server's plan cache (16 resolved plans per session) would hold the checkpoints of the last plans until the session
+  // closes, 25 RDDs instead of 8 here, so it is off for this session
+  test("while its session is open, a run holds only the checkpoints its rules read: one per round") {
+    val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()
+    try {
+      session.conf.set("spark.connect.session.planCache.enabled", "false")
+      val before = ui.storage()
+      var rounds = 0
+      val rules = induced(session, nursery, Mode.INFORMATION_SYSTEM, Heuristic.M, (round, _) => rounds = round)
+      val atEnd = ui.storage()
+      val limit = before.rdds + rounds
+      val started = System.nanoTime()
+      var now = atEnd
+      while (now.rdds > limit && System.nanoTime() - started < ReleaseWait.toNanos) {
+        System.gc()
+        Thread.sleep(5000)
+        now = ui.storage()
+      }
+      report(
+        f"open session nursery is M: $rounds rounds; storage before $before, at the end $atEnd, " +
+          f"after ${(System.nanoTime() - started) / 1e9}%.0f s $now (limit $limit RDDs)"
+      )
+      now.rdds should be <= limit
+      Rules.render(Rules.rows(rules)) should contain theSameElementsAs alone((Mode.INFORMATION_SYSTEM, Heuristic.M))
+    } finally session.close()
+  }
+
   test("two runs at once on two sessions give the rules each gives alone") {
     val pair = Seq(Heuristic.RM, Heuristic.POLY)
     val started = System.nanoTime()
@@ -160,6 +189,15 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
       withClue(s"$h: ")(r.rules should contain theSameElementsAs expected)
     }
   }
+
+  /** The rules of one induction in `session`; nothing else of the run stays referenced. */
+  private def induced(
+      session: SparkSession,
+      table: InMemoryTable,
+      mode: Mode,
+      heuristic: Heuristic,
+      listener: RoundListener
+  ): DataFrame = Rounds.run(DecisionTables.prepare(dataFrame(session, table), mode), heuristic, listener)
 
   /** One induction in a new Connect session; with `countJobs`, the jobs of each phase are read from the REST API. */
   private def run(table: InMemoryTable, mode: Mode, heuristic: Heuristic, countJobs: Boolean = false): Run = {
@@ -184,8 +222,10 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
 object AcceptanceSpec {
 
-  /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle. */
-  val Margin = 5
+  /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle, and
+    * the first round of a larger table plans 5-6 more jobs than the 3-row table's only round (27-28 against 32-33).
+    */
+  val Margin = 8
 
   /** How much longer than the slowest other heuristic log may take: its exact key costs more per candidate. */
   val LogSlack = 1.5
