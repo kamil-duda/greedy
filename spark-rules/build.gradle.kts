@@ -87,9 +87,8 @@ tasks.register<Test>("acceptance") {
 	systemProperty("greedy.spark.ui", providers.gradleProperty("spark.ui").getOrElse("http://localhost:4040/api/v1"))
 	maxHeapSize = "2g"
 	jvmArgs(SPARK_CONNECT_JVM_ARG)
-	// Measures a shared server: never up to date, never from the build cache, never in parallel with another run
+	// Measures a shared server: never up to date, never in parallel with another run
 	outputs.upToDateWhen { false }
-	outputs.cacheIf("measures a shared server") { false }
 	testLogging {
 		showStandardStreams = true
 		exceptionFormat = TestExceptionFormat.FULL

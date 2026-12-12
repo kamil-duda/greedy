@@ -32,25 +32,6 @@ class TestDefaultsTest {
 	}
 
 	@JUnitTest
-	fun `a unit test task may come from the build cache`() {
-		val test = project().tasks.named("test", Test::class.java).get()
-
-		test.applyGreedyTestDefaults(test.project)
-
-		assertTrue(cacheable(test))
-	}
-
-	@JUnitTest
-	fun `an integration test task never comes from the build cache`() {
-		val project = project()
-		val integrationTest = project.tasks.register("integrationTest", Test::class.java).get()
-
-		integrationTest.applyGreedyIntegrationTestDefaults(project)
-
-		assertFalse(cacheable(integrationTest))
-	}
-
-	@JUnitTest
 	fun `an integration test task is never up to date`() {
 		val project = project()
 		val integrationTest = project.tasks.register("integrationTest", Test::class.java).get()
@@ -69,16 +50,6 @@ class TestDefaultsTest {
 		assertTrue(upToDateAllowed(test))
 	}
 
-	@JUnitTest
-	fun `with -PtestOne a test task never comes from the build cache`() {
-		root.resolve("gradle.properties").writeText("testOne=true\n")
-		val test = project().tasks.named("test", Test::class.java).get()
-
-		test.applyGreedyTestDefaults(test.project)
-
-		assertFalse(cacheable(test))
-	}
-
 	private fun project() =
 		ProjectBuilder
 			.builder()
@@ -89,8 +60,4 @@ class TestDefaultsTest {
 	/** Whether Gradle may skip the task as up to date: every `outputs.upToDateWhen` spec holds. */
 	private fun upToDateAllowed(task: Test): Boolean =
 		(task.outputs as TaskOutputsInternal).upToDateSpec.isSatisfiedBy(task as TaskInternal)
-
-	/** Whether Gradle may store and load the task's outputs: every `outputs.cacheIf` spec holds. */
-	private fun cacheable(task: Test): Boolean =
-		(task.outputs as TaskOutputsInternal).cacheIfSpecs.all { it.isSatisfiedBy(task as TaskInternal) }
 }

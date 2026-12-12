@@ -2,7 +2,6 @@
 // scoverage thresholds.
 
 import org.kduda.greedy.build.SPARK_CLASSIC_JVM_ARGS
-import org.kduda.greedy.build.ScoverageMeasurements
 import org.kduda.greedy.build.applyGreedyTestDefaults
 import org.kduda.greedy.build.lockAllDependencies
 import org.scoverage.CoverageType
@@ -107,33 +106,10 @@ afterEvaluate {
 
 // The plugin never removes measurements, so a run would add to those of earlier runs (of removed tests, or of an earlier
 // compile with other statement ids). Each `test` run starts from none.
-//
-// The build cache: the measurements are no output of `test` (they land in the plugin's data directory), so `test` saves
-// a copy of them as its own output, and the report puts that copy in place of whatever the data directory holds. The
-// plugin reruns `test`, and never takes it from the cache, while the data directory holds no measurement file at all
-// (after `clean`); compileScoverageScala leaves an empty one there, which the cache restores with scoverage.coverage.
-val testMeasurements = layout.buildDirectory.dir("scoverage-test-measurements")
-
-tasks.named("compileScoverageScala") {
-	val placeholder = scoverage.dataDir.map { it.resolve(ScoverageMeasurements.PLACEHOLDER) }
-	outputs.file(placeholder).withPropertyName("scoverageMeasurementsPlaceholder")
-	doLast { placeholder.get().writeText("") }
-}
-
 tasks.named<Test>("test") {
 	val dataDir = scoverage.dataDir
-	val saved = testMeasurements
-	outputs.dir(saved).withPropertyName("scoverageMeasurements")
-	doFirst { ScoverageMeasurements.clear(dataDir.get()) }
-	doLast { ScoverageMeasurements.save(dataDir.get(), saved.get().asFile) }
-}
-
-afterEvaluate {
-	tasks.named("reportTestScoverage") {
-		val dataDir = scoverage.dataDir
-		val saved = testMeasurements
-		inputs.dir(saved).withPropertyName("scoverageTestMeasurements").withPathSensitivity(PathSensitivity.RELATIVE)
-		doFirst { ScoverageMeasurements.restore(saved.get().asFile, dataDir.get()) }
+	doFirst {
+		dataDir.get().listFiles { _, name -> name.startsWith("scoverage.measurements.") }?.forEach { it.delete() }
 	}
 }
 
