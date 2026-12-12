@@ -232,7 +232,7 @@ Every intended difference from legacy output. Each is delivered as a separate, s
 
 | # | Change | Phase |
 |---|---|---|
-| 1 | Rule conditions are a set: rules with the same conditions in a different order are one rule. | 3 |
+| 1 | Rule conditions are a set: rules with the same conditions in a different order are one rule. Holds by construction (conditions keep the order they were chosen in, owner decision of 2026-12-06): no code or golden changes; `RuleSetSpec` pins it. | 3 |
 | 2 | Deterministic MCD tie-break: frequency descending, then decision value ascending. Heuristic tie-break unchanged (column order). | 3 |
 | 3 | Deterministic output order: decision attribute (column order), decision, conditions. | 4 |
 | 4 | Output format chosen at download time instead of at run time. | 4 |
@@ -365,10 +365,10 @@ Detailed task plan: [docs/plans/phase-3.md](docs/plans/phase-3.md) (owner decisi
 - [x] Data preparation in Spark: table extraction (`dt`, `is`), de-duplication, MCD
 - [x] Round-based induction engine with the five score expressions, exact comparison (#12)
 - [x] Support and per-run statistics
-- [ ] Golden corpus passes, every difference attributed to a registry entry
-- [ ] Registry #1, #2, #10, #12 applied, each as a separate change with its updated goldens
-- [ ] Integration suite over Spark Connect passes
-- [ ] Collect guard passes; coverage thresholds met
+- [x] Golden corpus passes, every difference attributed to a registry entry
+- [x] Registry #1, #2, #10, #12 applied, each as a separate change with its updated goldens
+- [x] Integration suite over Spark Connect passes
+- [x] Collect guard passes; coverage thresholds met
 - [ ] Acceptance: job count independent of rows; 3-row file fast; nursery runs on the local Spark services
 
 ### Phase 4: Storage and exports

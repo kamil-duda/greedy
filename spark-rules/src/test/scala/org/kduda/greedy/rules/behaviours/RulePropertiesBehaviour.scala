@@ -12,6 +12,16 @@ import org.kduda.greedy.rules.testing.ScalaCheckDefaults
 
 /** Properties every rule set has, on generated tables, checked against the reference preparation of each table under
   * `reference`: the semantics the inducer is expected to follow. Only tables `admits` accepts are checked.
+  *
+  * Registry #1 (rules are condition sets) holds by construction, so the check below needs no de-duplication step. Take
+  * two rules of one decision table with the same condition set S, grown from rows r1 and r2. Both rows match S and the
+  * rows matching S share one decision, so both rules start from the whole table with the same decision. Suppose they
+  * agree on their first i conditions: then they have the same subtable T and decision d. Each takes as its next
+  * condition its best candidate, and that condition is in S. Both rows match S, so each rule's choice is a candidate
+  * for the other rule too, and a candidate's score depends only on T, d and the condition. Under the total order
+  * (score, then attribute index; S has one value per attribute) each choice is at least as good as the other: they are
+  * the same condition. So the two rules choose the same conditions in the same order and are one rule, which the
+  * engine's `distinct` keeps once.
   */
 abstract class RulePropertiesBehaviour(
     inducer: Inducer,

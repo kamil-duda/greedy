@@ -44,3 +44,7 @@ Slowest engine specs on the classic session: `HeuristicChoiceSpec` 43 s, `Engine
 - log keys tie exactly where the scores are equal (`alpha + 2 = c^k` decomposition, exact below 2^53). Untied scores closer than double precision, which takes roughly 10^7 rows behind one rule, follow double arithmetic and may differ from the exact order (owner decision 3).
 - `make golden-update R=12`: 0 cases. Over all 1,210 comparable cases, legacy's Float and double rounding never changed a choice, so the commit has no golden files.
 - `make golden`: 0 failures (1,210 pass, 50 cancelled), 12 min 47 s, no slower than with legacy keys; `make test-it` 2 min 16 s; `make build` 2 min 44 s.
+
+## Registry #1: conditions as a set (Task 11)
+
+Holds by construction (proof in `RulePropertiesBehaviour`'s Scaladoc); `RuleSetSpec` passed at once on its first run, 5 heuristics × 2 modes on one generated table (35 s classic, 45 s over Connect). `make build` 3 min 15 s, `make test-it` 3 min 11 s, `make golden` 0 failures in 13 min 8 s.
