@@ -26,8 +26,12 @@ class GoldenManifestTest {
 	}
 
 	@Test
-	fun `a case gains a registry list, absent meaning empty`() {
-		corpus.cases().all { it.registry.isEmpty() } shouldBe true
+	fun `a case's registry list is read as written, absent meaning empty, and names only Phase 3 changes`() {
+		val nodes = mapper.readTree(manifest.toFile()).get("cases").toList()
+		val cases = corpus.cases()
+
+		cases.map { it.registry } shouldBe nodes.map { node -> node.get("registry")?.map { it.asInt() } ?: emptyList() }
+		(cases.flatMap { it.registry }.toSet() - setOf(2, 10, 12)) shouldBe emptySet()
 	}
 
 	@Test

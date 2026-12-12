@@ -40,7 +40,7 @@ object EngineInducer extends Inducer {
   override def rules(table: InMemoryTable, mode: Mode, heuristic: Heuristic): Seq[RuleRow] =
     Rules.rows(RuleInduction.induce(Tables.dataFrame(table), mode, heuristic))
 
-  override def pendingRegistry: Set[Int] = Set(2, 10)
+  override def pendingRegistry: Set[Int] = Set(10)
 
   override def inconsistentTableFailure: Class[_ <: Exception] = classOf[IllegalStateException]
 }

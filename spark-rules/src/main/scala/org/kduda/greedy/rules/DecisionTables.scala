@@ -15,7 +15,7 @@ import org.apache.spark.sql.types.StructType
   *
   * Columns are renamed by position and never parsed; a null cell is `""`. MCD details: an empty decision never wins a
   * group (legacy's `collect_set` dropped the null); a group with an empty condition is left as it is (legacy's join
-  * never matched it, registry #10); ties between decisions with the same count are unspecified (registry #2).
+  * never matched it, registry #10); of decisions with the same count the smallest value wins (registry #2).
   */
 private[rules] object DecisionTables {
 
@@ -110,8 +110,9 @@ private[rules] object DecisionTables {
       )
   }
 
-  /** Replaces each mergeable inconsistent group by one row with its most common non-empty decision, then drops the
-    * tables left with fewer than two decisions (a join, not a driver read).
+  /** Replaces each mergeable inconsistent group by one row with its most common non-empty decision, on a tie the
+    * smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then drops the tables left
+    * with fewer than two decisions (a join, not a driver read).
     */
   private def resolveInconsistencies(expanded: DataFrame): DataFrame = {
     val counts = expanded.groupBy(Table, Decision).agg(count(lit(1)).as(DecisionCount))
@@ -123,7 +124,7 @@ private[rules] object DecisionTables {
       .where(mergeable && col(Decision) =!= lit(""))
       .join(counts, Seq(Table, Decision))
       .groupBy(Table, Conditions)
-      .agg(max_by(col(Decision), col(DecisionCount)).as(Decision))
+      .agg(min(struct((-col(DecisionCount)).as(DecisionCount), col(Decision))).getField(Decision).as(Decision))
     val resolved = untouched.unionByName(merged)
     val decided = resolved.groupBy(Table).agg(count_distinct(col(Decision)).as("decisions")).where(col("decisions") > 1)
     resolved.join(decided.select(Table), Seq(Table))

@@ -20,6 +20,21 @@ import scala.jdk.CollectionConverters._
   */
 class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
 
+  /** The decision group `A=0` ends up with under registry #2. */
+  private def mcdWinner(table: InMemoryTable): Seq[String] =
+    Oracle.prepare(table, Mode.DECISION_TABLE, Semantics.afterRegistry(2)).flatMap(_.rows).collect {
+      case (Vector("0"), decision) => decision
+    }
+
+  test("registry #2: an MCD tie goes to the smallest decision in Spark's string order (Review Focus 5)") {
+    // "10" < "9" as strings
+    mcdWinner(literal("A,D", "0,9", "0,10", "1,9", "2,10")) shouldBe Seq("10")
+    // code-point order: Z < a < ą < U+FFFF < 😀
+    mcdWinner(literal("A,D", "0,Z", "0,a", "0,ą", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("Z")
+    // UTF-8 bytes, not UTF-16 units: Java's compareTo would put 😀 (a surrogate pair) before U+FFFF
+    mcdWinner(literal("A,D", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("\uFFFF")
+  }
+
   private val everySemantics = Seq(
     Semantics.Target,
     Semantics.legacy(Map.empty),

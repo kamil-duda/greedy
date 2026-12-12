@@ -1,283 +1,283 @@
-0,(breathes = 0)(legs = 4) -> 1,2
-1,(predator = 0)(hair = 1) -> 0,2
-2,(breathes = 1)(type = 3) -> 0,2
-3,(feathers = 1) -> 0,1
-4,(legs = 2)(fins = 0) -> 0,2
-5,(domestic = 1)(hair = 1) -> 0,2
-6,(breathes = 0)(legs = 6) -> 1,2
-7,(fins = 0)(venomous = 0)(legs = 0) -> 0,3
-8,(fins = 1) -> 1,1
-9,(predator = 0)(toothed = 0) -> 0,2
-10,(legs = 5) -> 1,1
-11,(breathes = 1)(backbone = 0) -> 0,2
-12,(predator = 1)(feathers = 0)(eggs = 1)(hair = 1) -> 1,4
-13,(breathes = 0)(eggs = 0) -> 1,2
-14,(airborne = 1) -> 0,1
-15,(type = 6) -> 0,1
-16,(breathes = 0)(legs = 8) -> 1,2
-17,(hair = 1)(fins = 0)(eggs = 0) -> 0,3
-18,(hair = 1)(catsize = 0) -> 0,2
-19,(breathes = 0)(venomous = 1) -> 1,2
-20,(legs = 2)(predator = 0) -> 0,2
-21,(type = 5) -> 1,1
-22,(backbone = 0) -> 0,1
-23,(eggs = 1)(aquatic = 0)(predator = 0) -> 0,3
-24,(type = 3)(predator = 1) -> 1,2
-25,(eggs = 0)(hair = 1) -> 1,2
-26,(legs = 4)(aquatic = 0)(predator = 1) -> 1,3
-27,(eggs = 0)(aquatic = 1) -> 1,2
-28,(eggs = 1)(hair = 1) -> 0,2
-29,(fins = 1) -> 1,1
-30,(type = 5) -> 1,1
-31,(feathers = 1) -> 0,1
-32,(airborne = 1) -> 0,1
-33,(aquatic = 1) -> 0,1
-34,(hair = 0) -> 0,1
-35,(predator = 1)(legs = 4) -> 0,2
-36,(milk = 1)(tail = 0)(catsize = 0) -> 1,3
-37,(venomous = 0)(fins = 0)(predator = 0)(legs = 2) -> 0,4
-38,(tail = 1) -> 0,1
-39,(milk = 1)(tail = 0)(aquatic = 0)(hair = 1)(feathers = 0)(eggs = 0)(airborne = 0)(predator = 1)(legs = 2) -> 1,9
-40,(eggs = 1) -> 0,1
-41,(type = 7) -> 0,1
-42,(legs = 8) -> 0,1
-43,(milk = 1)(legs = 2) -> 1,2
-44,(aquatic = 0)(feathers = 0)(predator = 0)(venomous = 1) -> 1,4
-45,(milk = 0)(airborne = 0) -> 0,2
-46,(milk = 1)(eggs = 1) -> 1,2
-47,(milk = 1)(aquatic = 0) -> 1,2
-48,(domestic = 1)(backbone = 0) -> 1,2
-49,(legs = 0)(tail = 1) -> 0,2
-50,(milk = 1)(airborne = 1) -> 1,2
-51,(type = 5) -> 0,1
-52,(milk = 1)(fins = 0) -> 1,2
-53,(milk = 1)(tail = 0) -> 1,2
-54,(feathers = 1) -> 0,1
-55,(breathes = 0) -> 0,1
-56,(type = 3) -> 0,1
-57,(milk = 0)(venomous = 0) -> 0,2
-58,(milk = 0)(predator = 1) -> 0,2
-59,(milk = 1)(aquatic = 0) -> 0,2
-60,(toothed = 0)(breathes = 0) -> 1,2
-61,(milk = 1)(toothed = 1) -> 0,2
-62,(milk = 1)(airborne = 1) -> 0,2
-63,(type = 4) -> 1,1
-64,(legs = 5) -> 1,1
-65,(feathers = 1) -> 1,1
-66,(toothed = 0)(aquatic = 1) -> 1,2
-67,(toothed = 0)(hair = 1) -> 1,2
-68,(milk = 1)(hair = 0) -> 0,2
-69,(legs = 8)(aquatic = 0) -> 0,2
-70,(toothed = 1)(fins = 0)(breathes = 0) -> 0,3
-71,(legs = 6) -> 1,1
-72,(type = 5) -> 1,1
-73,(toothed = 0)(predator = 0) -> 1,2
-74,(milk = 0)(breathes = 1)(toothed = 1) -> 1,3
-75,(milk = 0)(venomous = 0) -> 1,2
-76,(type = 1) -> 1,1
-77,(venomous = 1) -> 0,1
-78,(feathers = 1) -> 0,1
-79,(breathes = 0) -> 0,1
-80,(type = 5) -> 0,1
-81,(backbone = 0) -> 0,1
-82,(type = 3) -> 0,1
-83,(eggs = 0) -> 0,1
-84,(legs = 4) -> 0,1
-85,(catsize = 1)(predator = 1) -> 0,2
-86,(breathes = 0) -> 0,1
-87,(legs = 0) -> 0,1
-88,(feathers = 1)(domestic = 1) -> 1,2
-89,(catsize = 1)(aquatic = 0) -> 0,2
-90,(feathers = 1)(predator = 0)(catsize = 0) -> 1,3
-91,(predator = 1)(backbone = 1)(aquatic = 0) -> 0,3
-92,(feathers = 0)(hair = 0)(predator = 0) -> 0,3
-93,(toothed = 1) -> 0,1
-94,(feathers = 1)(predator = 0)(aquatic = 1) -> 1,3
-95,(type = 6)(hair = 1) -> 1,2
-96,(type = 6)(predator = 1) -> 1,2
-97,(feathers = 1)(catsize = 0)(aquatic = 1) -> 1,3
-98,(milk = 1) -> 0,1
-99,(hair = 1) -> 0,1
-100,(eggs = 0) -> 0,1
-101,(legs = 4) -> 0,1
-102,(toothed = 1) -> 0,1
-103,(backbone = 0) -> 0,1
-104,(type = 2) -> 1,1
-105,(backbone = 1)(hair = 0)(venomous = 0)(predator = 1) -> 1,4
-106,(backbone = 1)(venomous = 0)(domestic = 0)(fins = 0)(hair = 1) -> 1,5
-107,(legs = 2)(airborne = 1) -> 1,2
-108,(backbone = 0)(eggs = 1) -> 0,2
-109,(type = 4) -> 1,1
-110,(feathers = 1) -> 1,1
-111,(legs = 2)(aquatic = 1) -> 1,2
-112,(legs = 6) -> 0,1
-113,(type = 5)(venomous = 1) -> 0,2
-114,(backbone = 1)(toothed = 0) -> 1,2
-115,(feathers = 0)(fins = 0)(predator = 1)(legs = 2) -> 0,4
-116,(type = 3) -> 1,1
-117,(backbone = 1)(hair = 0)(eggs = 0) -> 1,3
-118,(backbone = 1)(aquatic = 0)(predator = 0) -> 1,3
-119,(legs = 5) -> 0,1
-120,(eggs = 0)(hair = 0) -> 1,2
-121,(feathers = 0)(aquatic = 1)(domestic = 0)(airborne = 0)(predator = 1)(venomous = 0)(catsize = 1)(legs = 0)(hair = 1) -> 0,9
-122,(backbone = 1)(aquatic = 0)(legs = 4) -> 1,3
-123,(type = 5)(predator = 0) -> 0,2
-124,(legs = 2)(predator = 0) -> 1,2
-125,(legs = 6) -> 0,1
-126,(type = 3) -> 1,1
-127,(legs = 5) -> 0,1
-128,(toothed = 1) -> 1,1
+0,(milk = 1)(aquatic = 0) -> 1,2
+1,(breathes = 0) -> 0,1
+2,(feathers = 1) -> 0,1
+3,(legs = 0)(tail = 1) -> 0,2
+4,(milk = 0)(airborne = 0) -> 0,2
+5,(type = 5) -> 0,1
+6,(milk = 1)(airborne = 1) -> 1,2
+7,(milk = 0)(venomous = 0) -> 0,2
+8,(domestic = 1)(backbone = 0) -> 1,2
+9,(milk = 0)(predator = 1) -> 0,2
+10,(milk = 1)(fins = 0) -> 1,2
+11,(type = 3) -> 0,1
+12,(milk = 1)(eggs = 1) -> 1,2
+13,(legs = 8) -> 0,1
+14,(milk = 1)(tail = 0) -> 1,2
+15,(milk = 1)(legs = 2) -> 1,2
+16,(type = 7) -> 0,1
+17,(aquatic = 0)(feathers = 0)(predator = 0)(venomous = 1) -> 1,4
+18,(hair = 1) -> 0,1
+19,(toothed = 1) -> 0,1
+20,(type = 2) -> 1,1
+21,(backbone = 0) -> 0,1
+22,(eggs = 0) -> 0,1
+23,(legs = 4) -> 0,1
+24,(milk = 1)(aquatic = 0) -> 0,2
+25,(type = 4) -> 1,1
+26,(feathers = 1) -> 1,1
+27,(toothed = 0)(breathes = 0) -> 1,2
+28,(toothed = 0)(aquatic = 1) -> 1,2
+29,(legs = 6) -> 1,1
+30,(milk = 1)(hair = 0) -> 0,2
+31,(type = 5) -> 1,1
+32,(milk = 1)(airborne = 1) -> 0,2
+33,(milk = 1)(toothed = 1) -> 0,2
+34,(milk = 0)(breathes = 1)(toothed = 1) -> 1,3
+35,(toothed = 0)(hair = 1) -> 1,2
+36,(legs = 8)(aquatic = 0) -> 0,2
+37,(toothed = 1)(fins = 0)(breathes = 0) -> 0,3
+38,(milk = 0)(venomous = 0) -> 1,2
+39,(toothed = 0)(predator = 0) -> 1,2
+40,(legs = 5) -> 1,1
+41,(type = 1) -> 1,1
+42,(breathes = 0) -> 0,1
+43,(feathers = 1) -> 0,1
+44,(backbone = 0) -> 0,1
+45,(type = 5) -> 0,1
+46,(venomous = 1) -> 0,1
+47,(type = 3) -> 0,1
+48,(eggs = 0) -> 0,1
+49,(toothed = 1) -> 0,1
+50,(feathers = 1)(domestic = 1) -> 1,2
+51,(breathes = 0) -> 0,1
+52,(predator = 1)(backbone = 1)(aquatic = 0) -> 0,3
+53,(feathers = 1)(predator = 0)(aquatic = 1) -> 1,3
+54,(catsize = 1)(aquatic = 0) -> 0,2
+55,(feathers = 0)(hair = 0)(predator = 0) -> 0,3
+56,(feathers = 1)(catsize = 0)(aquatic = 1) -> 1,3
+57,(type = 6)(hair = 1) -> 1,2
+58,(type = 6)(predator = 1) -> 1,2
+59,(feathers = 1)(predator = 0)(catsize = 0) -> 1,3
+60,(catsize = 1)(predator = 1) -> 0,2
+61,(milk = 1) -> 0,1
+62,(legs = 0) -> 0,1
+63,(legs = 4) -> 0,1
+64,(hair = 1)(fins = 0)(eggs = 0) -> 0,3
+65,(predator = 0)(hair = 1) -> 0,2
+66,(fins = 1) -> 1,1
+67,(domestic = 1)(hair = 1) -> 0,2
+68,(feathers = 1) -> 0,1
+69,(fins = 0)(venomous = 0)(legs = 0) -> 0,3
+70,(breathes = 0)(legs = 4) -> 1,2
+71,(breathes = 0)(legs = 6) -> 1,2
+72,(type = 6) -> 0,1
+73,(type = 5) -> 1,1
+74,(airborne = 1) -> 0,1
+75,(legs = 2)(fins = 0) -> 0,2
+76,(legs = 2)(predator = 0) -> 0,2
+77,(hair = 1)(catsize = 0) -> 0,2
+78,(breathes = 0)(legs = 8) -> 1,2
+79,(breathes = 1)(type = 3) -> 0,2
+80,(predator = 1)(feathers = 0)(eggs = 1)(hair = 1) -> 1,4
+81,(breathes = 1)(backbone = 0) -> 0,2
+82,(breathes = 0)(eggs = 0) -> 1,2
+83,(breathes = 0)(venomous = 1) -> 1,2
+84,(predator = 0)(toothed = 0) -> 0,2
+85,(legs = 5) -> 1,1
+86,(catsize = 1)(toothed = 1)(legs = 4) -> 1,3
+87,(breathes = 0)(domestic = 0) -> 1,2
+88,(catsize = 1)(domestic = 1) -> 1,2
+89,(domestic = 1)(hair = 0) -> 0,2
+90,(domestic = 1)(catsize = 0) -> 0,2
+91,(breathes = 0)(aquatic = 0) -> 1,2
+92,(breathes = 0)(toothed = 0) -> 1,2
+93,(hair = 0)(domestic = 0)(catsize = 0)(feathers = 1) -> 1,4
+94,(aquatic = 1)(eggs = 0) -> 1,2
+95,(aquatic = 1)(domestic = 0)(catsize = 0) -> 1,3
+96,(hair = 0)(domestic = 0)(backbone = 1)(milk = 0)(eggs = 1)(aquatic = 0)(feathers = 1) -> 1,7
+97,(type = 6)(airborne = 0) -> 0,2
+98,(type = 5) -> 1,1
+99,(airborne = 1)(hair = 1) -> 0,2
+100,(hair = 0)(domestic = 0)(catsize = 0)(airborne = 1) -> 1,4
+101,(hair = 1)(legs = 2)(aquatic = 0)(domestic = 0) -> 0,4
+102,(legs = 4)(domestic = 0)(hair = 1) -> 1,3
+103,(type = 6)(hair = 1) -> 0,2
+104,(aquatic = 1)(hair = 1) -> 1,2
+105,(legs = 8) -> 1,1
+106,(hair = 0)(domestic = 0)(backbone = 1)(airborne = 0)(feathers = 1) -> 1,5
+107,(aquatic = 1)(domestic = 0)(airborne = 0) -> 1,3
+108,(legs = 0)(venomous = 1) -> 1,2
+109,(breathes = 0)(eggs = 0) -> 1,2
+110,(legs = 0)(type = 3) -> 1,2
+111,(aquatic = 0)(tail = 0)(catsize = 0)(breathes = 1)(airborne = 0) -> 0,5
+112,(hair = 1)(catsize = 0)(legs = 2) -> 0,3
+113,(legs = 5) -> 1,1
+114,(breathes = 0)(venomous = 1) -> 1,2
+115,(airborne = 1)(breathes = 1)(fins = 0)(eggs = 1)(milk = 0)(toothed = 0)(aquatic = 1)(catsize = 1) -> 0,8
+116,(aquatic = 0)(feathers = 0)(toothed = 0)(backbone = 1) -> 0,4
+117,(hair = 0)(toothed = 1)(aquatic = 0) -> 1,3
+118,(hair = 1)(legs = 2)(aquatic = 0)(tail = 1) -> 0,4
+119,(eggs = 0)(hair = 1) -> 1,2
+120,(fins = 1) -> 1,1
+121,(feathers = 1) -> 0,1
+122,(backbone = 0) -> 0,1
+123,(type = 5) -> 1,1
+124,(type = 3)(predator = 1) -> 1,2
+125,(eggs = 1)(hair = 1) -> 0,2
+126,(eggs = 0)(aquatic = 1) -> 1,2
+127,(eggs = 1)(aquatic = 0)(predator = 0) -> 0,3
+128,(legs = 4)(aquatic = 0)(predator = 1) -> 1,3
 129,(milk = 1) -> 1,1
-130,(type = 7) -> 0,1
+130,(toothed = 1) -> 1,1
 131,(feathers = 1) -> 1,1
-132,(legs = 8) -> 0,1
-133,(milk = 0)(toothed = 1)(aquatic = 0) -> 0,3
-134,(backbone = 0)(venomous = 1) -> 0,2
-135,(milk = 0)(toothed = 1)(venomous = 0) -> 0,3
-136,(predator = 0)(hair = 1)(legs = 4) -> 0,3
-137,(backbone = 0)(eggs = 0) -> 0,2
-138,(venomous = 1)(eggs = 0) -> 0,2
-139,(milk = 0)(aquatic = 0)(predator = 1) -> 0,3
-140,(airborne = 1) -> 0,1
-141,(fins = 1)(venomous = 1) -> 1,2
-142,(backbone = 1)(airborne = 0)(toothed = 0)(feathers = 0) -> 1,4
-143,(milk = 1)(predator = 1)(tail = 0) -> 1,3
-144,(milk = 1)(aquatic = 1) -> 1,2
-145,(legs = 2)(airborne = 0)(backbone = 1)(breathes = 1)(venomous = 0)(hair = 0)(predator = 0) -> 1,7
-146,(backbone = 0)(legs = 4) -> 0,2
-147,(type = 5) -> 0,1
-148,(legs = 5) -> 0,1
-149,(legs = 8)(eggs = 1) -> 1,2
-150,(aquatic = 0)(domestic = 0)(predator = 1)(tail = 1) -> 0,4
-151,(predator = 0)(hair = 1)(tail = 1) -> 0,3
-152,(milk = 1)(eggs = 1) -> 1,2
-153,(milk = 1)(tail = 0)(legs = 2) -> 1,3
-154,(legs = 2)(airborne = 0)(aquatic = 1) -> 1,3
-155,(milk = 1)(predator = 1)(legs = 2) -> 1,3
-156,(backbone = 0)(aquatic = 0) -> 0,2
-157,(milk = 0)(toothed = 1)(predator = 0) -> 0,3
-158,(venomous = 1)(aquatic = 0) -> 0,2
-159,(milk = 1)(predator = 1)(domestic = 1) -> 1,3
-160,(predator = 0)(domestic = 1) -> 0,2
-161,(legs = 6) -> 0,1
-162,(milk = 0)(domestic = 1) -> 0,2
-163,(milk = 1)(hair = 0) -> 1,2
-164,(type = 7)(aquatic = 1) -> 0,2
-165,(aquatic = 0)(eggs = 0) -> 1,2
-166,(milk = 1) -> 1,1
-167,(aquatic = 0)(toothed = 1) -> 1,2
-168,(legs = 5) -> 0,1
-169,(legs = 0)(aquatic = 1)(milk = 0) -> 0,3
-170,(feathers = 1) -> 1,1
-171,(type = 5) -> 1,1
-172,(aquatic = 0)(predator = 0) -> 1,2
-173,(type = 7)(eggs = 1)(predator = 1) -> 0,3
-174,(type = 4) -> 0,1
-175,(type = 6) -> 1,1
-176,(airborne = 1) -> 1,1
-177,(hair = 1) -> 1,1
-178,(milk = 1)(domestic = 1)(predator = 0) -> 4,3
-179,(milk = 1)(fins = 0)(predator = 1)(domestic = 0) -> 4,4
-180,(type = 7)(eggs = 0) -> 8,2
-181,(catsize = 1)(predator = 0)(tail = 0) -> 2,3
-182,(airborne = 0)(fins = 0)(feathers = 0)(venomous = 0)(aquatic = 1)(catsize = 0) -> 4,6
-183,(catsize = 1)(breathes = 1)(domestic = 0)(tail = 1)(backbone = 1)(venomous = 0)(aquatic = 1)(fins = 1)(hair = 1) -> 2,9
-184,(breathes = 0)(aquatic = 0) -> 0,2
-185,(type = 4) -> 0,1
-186,(type = 3)(predator = 0) -> 4,2
-187,(type = 6) -> 6,1
-188,(feathers = 1) -> 2,1
-189,(airborne = 1)(eggs = 0) -> 2,2
-190,(toothed = 1)(fins = 0)(eggs = 1)(venomous = 0) -> 4,4
-191,(milk = 1)(catsize = 0)(airborne = 0) -> 4,3
-192,(type = 7)(predator = 0) -> 0,2
-193,(milk = 1)(domestic = 1)(tail = 1) -> 4,3
-194,(milk = 1)(fins = 0)(tail = 1)(airborne = 0) -> 4,4
-195,(fins = 1)(hair = 0) -> 0,2
-196,(milk = 1)(fins = 0)(aquatic = 1) -> 4,3
-197,(catsize = 1)(aquatic = 0)(tail = 0)(domestic = 1) -> 2,4
-198,(type = 7)(catsize = 1) -> 8,2
+132,(type = 7) -> 0,1
+133,(legs = 6) -> 0,1
+134,(legs = 8) -> 0,1
+135,(legs = 5) -> 0,1
+136,(type = 3) -> 1,1
+137,(hair = 1) -> 1,1
+138,(type = 4) -> 0,1
+139,(feathers = 1) -> 1,1
+140,(type = 7)(eggs = 1)(predator = 1) -> 0,3
+141,(type = 7)(aquatic = 1) -> 0,2
+142,(milk = 1) -> 1,1
+143,(type = 6) -> 1,1
+144,(type = 5) -> 1,1
+145,(airborne = 1) -> 1,1
+146,(aquatic = 0)(toothed = 1) -> 1,2
+147,(aquatic = 0)(eggs = 0) -> 1,2
+148,(legs = 0)(aquatic = 1)(milk = 0) -> 0,3
+149,(aquatic = 0)(predator = 0) -> 1,2
+150,(legs = 5) -> 0,1
+151,(milk = 1) -> 0,1
+152,(fins = 1) -> 0,1
+153,(feathers = 1) -> 0,1
+154,(eggs = 1)(hair = 0)(aquatic = 0) -> 0,3
+155,(legs = 4) -> 0,1
+156,(eggs = 1)(hair = 0)(legs = 6) -> 0,3
+157,(predator = 0)(hair = 0) -> 0,2
+158,(backbone = 0)(domestic = 1) -> 1,2
+159,(predator = 0)(domestic = 0) -> 0,2
+160,(breathes = 1)(domestic = 0)(eggs = 1) -> 0,3
+161,(catsize = 1) -> 0,1
+162,(backbone = 1)(eggs = 1) -> 0,2
+163,(legs = 8)(eggs = 0) -> 1,2
+164,(type = 3)(eggs = 0) -> 1,2
+165,(type = 7)(legs = 0)(aquatic = 1) -> 1,3
+166,(legs = 5) -> 0,1
+167,(aquatic = 0) -> 0,1
+168,(type = 4) -> 1,1
+169,(feathers = 1) -> 0,1
+170,(toothed = 0) -> 0,1
+171,(legs = 0)(milk = 1) -> 1,2
+172,(legs = 4) -> 0,1
+173,(airborne = 1) -> 0,1
+174,(legs = 0)(hair = 1) -> 1,2
+175,(aquatic = 1)(eggs = 0)(legs = 2) -> 1,3
+176,(type = 3) -> 0,1
+177,(milk = 1)(fins = 0)(predator = 1)(domestic = 0) -> 4,4
+178,(tail = 1)(predator = 0)(domestic = 0)(hair = 1) -> 2,4
+179,(type = 4) -> 0,1
+180,(milk = 1)(fins = 0)(predator = 1)(tail = 1) -> 4,4
+181,(milk = 1)(domestic = 1)(predator = 0) -> 4,3
+182,(feathers = 1) -> 2,1
+183,(breathes = 0)(aquatic = 0) -> 0,2
+184,(airborne = 0)(fins = 0)(aquatic = 1)(venomous = 0)(catsize = 0) -> 4,5
+185,(fins = 1)(hair = 0) -> 0,2
+186,(type = 6) -> 6,1
+187,(type = 5) -> 4,1
+188,(airborne = 1)(eggs = 0) -> 2,2
+189,(catsize = 1)(aquatic = 0)(tail = 0)(domestic = 1) -> 2,4
+190,(catsize = 1)(predator = 0)(tail = 0) -> 2,3
+191,(milk = 1)(fins = 0)(aquatic = 1) -> 4,3
+192,(type = 7)(catsize = 1) -> 8,2
+193,(venomous = 1)(type = 3) -> 0,2
+194,(milk = 1)(eggs = 1) -> 4,2
+195,(milk = 1)(domestic = 1)(tail = 1) -> 4,3
+196,(type = 7)(eggs = 0) -> 8,2
+197,(fins = 1)(tail = 0) -> 0,2
+198,(tail = 1)(breathes = 1)(domestic = 0)(venomous = 0)(backbone = 1)(catsize = 1)(airborne = 0)(fins = 1)(hair = 1) -> 2,9
 199,(breathes = 0)(eggs = 0) -> 0,2
-200,(milk = 1)(eggs = 1) -> 4,2
-201,(breathes = 0)(venomous = 1) -> 0,2
-202,(type = 5) -> 4,1
-203,(venomous = 1)(type = 3) -> 0,2
-204,(fins = 1)(tail = 0) -> 0,2
-205,(feathers = 1) -> 2,1
-206,(backbone = 0)(breathes = 0) -> 7,2
-207,(backbone = 0)(legs = 0) -> 7,2
-208,(fins = 1)(eggs = 1) -> 4,2
-209,(legs = 4)(hair = 0)(aquatic = 1)(toothed = 1) -> 5,4
-210,(backbone = 0)(aquatic = 1) -> 7,2
-211,(legs = 6)(aquatic = 0) -> 6,2
-212,(legs = 6)(hair = 1) -> 6,2
-213,(legs = 5) -> 7,1
-214,(milk = 1) -> 1,1
-215,(legs = 6)(airborne = 1) -> 6,2
-216,(legs = 4)(venomous = 1) -> 5,2
-217,(venomous = 1)(eggs = 0)(aquatic = 1) -> 3,3
-218,(hair = 0)(toothed = 1)(aquatic = 0) -> 3,3
-219,(hair = 0)(legs = 4)(aquatic = 0) -> 3,3
-220,(venomous = 1)(toothed = 1)(aquatic = 0) -> 3,3
-221,(legs = 4)(hair = 0)(aquatic = 1)(predator = 0) -> 5,4
-222,(legs = 0)(aquatic = 0)(toothed = 1) -> 3,3
-223,(legs = 8) -> 7,1
-224,(aquatic = 0)(tail = 0)(catsize = 0)(breathes = 1)(airborne = 0) -> 0,5
-225,(domestic = 1)(hair = 0) -> 0,2
-226,(breathes = 0)(aquatic = 0) -> 1,2
-227,(hair = 1)(legs = 2)(aquatic = 0)(domestic = 0) -> 0,4
-228,(aquatic = 1)(domestic = 0)(airborne = 0) -> 1,3
-229,(aquatic = 1)(eggs = 0) -> 1,2
-230,(catsize = 1)(domestic = 1) -> 1,2
-231,(legs = 8) -> 1,1
-232,(legs = 5) -> 1,1
-233,(type = 5) -> 1,1
-234,(breathes = 0)(venomous = 1) -> 1,2
-235,(aquatic = 1)(domestic = 0)(catsize = 0) -> 1,3
-236,(aquatic = 0)(feathers = 0)(toothed = 0)(backbone = 1) -> 0,4
-237,(airborne = 1)(breathes = 1)(fins = 0)(eggs = 1)(milk = 0)(toothed = 0)(aquatic = 1)(catsize = 1) -> 0,8
-238,(hair = 0)(domestic = 0)(catsize = 0)(airborne = 1) -> 1,4
-239,(legs = 0)(type = 3) -> 1,2
-240,(legs = 4)(domestic = 0)(hair = 1) -> 1,3
-241,(aquatic = 1)(hair = 1) -> 1,2
-242,(domestic = 1)(catsize = 0) -> 0,2
-243,(hair = 1)(legs = 2)(aquatic = 0)(tail = 1) -> 0,4
-244,(airborne = 1)(hair = 1) -> 0,2
-245,(hair = 1)(catsize = 0)(legs = 2) -> 0,3
-246,(breathes = 0)(eggs = 0) -> 1,2
-247,(type = 6)(hair = 1) -> 0,2
-248,(type = 6)(airborne = 0) -> 0,2
-249,(catsize = 1)(toothed = 1)(legs = 4) -> 1,3
-250,(breathes = 0)(toothed = 0) -> 1,2
-251,(hair = 0)(domestic = 0)(backbone = 1)(milk = 0)(eggs = 1)(aquatic = 0)(feathers = 1) -> 1,7
-252,(hair = 0)(toothed = 1)(aquatic = 0) -> 1,3
-253,(breathes = 0)(domestic = 0) -> 1,2
-254,(hair = 0)(domestic = 0)(backbone = 1)(airborne = 0)(feathers = 1) -> 1,5
-255,(legs = 0)(venomous = 1) -> 1,2
-256,(hair = 0)(domestic = 0)(catsize = 0)(feathers = 1) -> 1,4
-257,(legs = 0)(hair = 1) -> 1,2
-258,(feathers = 1) -> 0,1
-259,(aquatic = 1)(eggs = 0)(legs = 2) -> 1,3
-260,(type = 4) -> 1,1
-261,(aquatic = 0) -> 0,1
-262,(legs = 0)(milk = 1) -> 1,2
-263,(toothed = 0) -> 0,1
-264,(legs = 4) -> 0,1
-265,(airborne = 1) -> 0,1
-266,(type = 3) -> 0,1
-267,(eggs = 1)(hair = 0)(aquatic = 0) -> 0,3
-268,(legs = 4) -> 0,1
-269,(type = 3)(eggs = 0) -> 1,2
-270,(fins = 1) -> 0,1
-271,(eggs = 1)(hair = 0)(legs = 6) -> 0,3
-272,(predator = 0)(domestic = 0) -> 0,2
-273,(legs = 8)(eggs = 0) -> 1,2
-274,(feathers = 1) -> 0,1
-275,(predator = 0)(hair = 0) -> 0,2
-276,(catsize = 1) -> 0,1
-277,(legs = 5) -> 0,1
-278,(backbone = 0)(domestic = 1) -> 1,2
-279,(breathes = 1)(domestic = 0)(eggs = 1) -> 0,3
-280,(milk = 1) -> 0,1
-281,(backbone = 1)(eggs = 1) -> 0,2
-282,(type = 7)(legs = 0)(aquatic = 1) -> 1,3
+200,(breathes = 0)(venomous = 1) -> 0,2
+201,(type = 3)(venomous = 0) -> 4,2
+202,(type = 7)(predator = 0) -> 0,2
+203,(type = 3)(predator = 0) -> 4,2
+204,(backbone = 1)(aquatic = 0)(legs = 4) -> 1,3
+205,(backbone = 1)(aquatic = 0)(predator = 0) -> 1,3
+206,(type = 4) -> 1,1
+207,(feathers = 1) -> 1,1
+208,(backbone = 0)(eggs = 1) -> 0,2
+209,(legs = 6) -> 0,1
+210,(backbone = 1)(hair = 0)(eggs = 0) -> 1,3
+211,(backbone = 1)(hair = 0)(venomous = 0)(predator = 1) -> 1,4
+212,(type = 5)(venomous = 1) -> 0,2
+213,(legs = 2)(airborne = 1) -> 1,2
+214,(feathers = 0)(fins = 0)(predator = 1)(legs = 2) -> 0,4
+215,(legs = 2)(predator = 0) -> 1,2
+216,(backbone = 1)(venomous = 0)(domestic = 0)(fins = 0)(hair = 1) -> 1,5
+217,(type = 3) -> 1,1
+218,(backbone = 1)(toothed = 0) -> 1,2
+219,(eggs = 0)(hair = 0) -> 1,2
+220,(feathers = 0)(aquatic = 1)(domestic = 0)(airborne = 0)(predator = 1)(venomous = 0)(catsize = 1)(legs = 0)(hair = 1) -> 0,9
+221,(legs = 2)(aquatic = 1) -> 1,2
+222,(legs = 5) -> 0,1
+223,(type = 5)(predator = 0) -> 0,2
+224,(predator = 1)(legs = 4) -> 0,2
+225,(tail = 1) -> 0,1
+226,(hair = 0) -> 0,1
+227,(milk = 1)(tail = 0)(catsize = 0) -> 1,3
+228,(airborne = 1) -> 0,1
+229,(milk = 1)(tail = 0)(aquatic = 0)(hair = 1)(feathers = 0)(eggs = 0)(airborne = 0)(predator = 1)(legs = 2) -> 1,9
+230,(venomous = 0)(fins = 0)(predator = 0)(legs = 2) -> 0,4
+231,(eggs = 1) -> 0,1
+232,(aquatic = 1) -> 0,1
+233,(milk = 1)(predator = 1)(tail = 0) -> 1,3
+234,(predator = 0)(hair = 1)(legs = 4) -> 0,3
+235,(milk = 0)(toothed = 1)(venomous = 0) -> 0,3
+236,(aquatic = 0)(domestic = 0)(predator = 1)(tail = 1) -> 0,4
+237,(predator = 0)(domestic = 1) -> 0,2
+238,(milk = 0)(domestic = 1) -> 0,2
+239,(airborne = 1) -> 0,1
+240,(backbone = 0)(aquatic = 0) -> 0,2
+241,(backbone = 0)(legs = 4) -> 0,2
+242,(legs = 6) -> 0,1
+243,(milk = 1)(hair = 0) -> 1,2
+244,(type = 5) -> 0,1
+245,(milk = 1)(predator = 1)(legs = 2) -> 1,3
+246,(milk = 1)(tail = 0)(legs = 2) -> 1,3
+247,(milk = 0)(toothed = 1)(predator = 0) -> 0,3
+248,(milk = 0)(aquatic = 0)(predator = 1) -> 0,3
+249,(milk = 1)(aquatic = 1) -> 1,2
+250,(legs = 8)(eggs = 1) -> 1,2
+251,(legs = 2)(airborne = 0)(backbone = 1)(breathes = 1)(venomous = 0)(hair = 0)(predator = 0) -> 1,7
+252,(legs = 2)(airborne = 0)(aquatic = 1) -> 1,3
+253,(venomous = 1)(aquatic = 0) -> 0,2
+254,(milk = 1)(eggs = 1) -> 1,2
+255,(milk = 1)(predator = 1)(domestic = 1) -> 1,3
+256,(backbone = 0)(eggs = 0) -> 0,2
+257,(venomous = 1)(eggs = 0) -> 0,2
+258,(backbone = 0)(venomous = 1) -> 0,2
+259,(milk = 0)(toothed = 1)(aquatic = 0) -> 0,3
+260,(predator = 0)(hair = 1)(tail = 1) -> 0,3
+261,(legs = 5) -> 0,1
+262,(fins = 1)(venomous = 1) -> 1,2
+263,(backbone = 1)(airborne = 0)(toothed = 0)(feathers = 0) -> 1,4
+264,(milk = 1) -> 1,1
+265,(fins = 1)(eggs = 1) -> 4,2
+266,(feathers = 1) -> 2,1
+267,(backbone = 0)(breathes = 0) -> 7,2
+268,(backbone = 0)(aquatic = 1) -> 7,2
+269,(legs = 6)(aquatic = 0) -> 6,2
+270,(legs = 4)(hair = 0)(aquatic = 1)(toothed = 1) -> 5,4
+271,(legs = 4)(venomous = 1) -> 5,2
+272,(legs = 6)(airborne = 1) -> 6,2
+273,(legs = 6)(hair = 1) -> 6,2
+274,(legs = 8) -> 7,1
+275,(venomous = 1)(toothed = 1)(aquatic = 0) -> 3,3
+276,(venomous = 1)(eggs = 0)(aquatic = 1) -> 3,3
+277,(legs = 0)(aquatic = 0)(toothed = 1) -> 3,3
+278,(backbone = 0)(legs = 0) -> 7,2
+279,(legs = 5) -> 7,1
+280,(legs = 4)(hair = 0)(aquatic = 1)(predator = 0) -> 5,4
+281,(hair = 0)(legs = 4)(aquatic = 0) -> 3,3
+282,(hair = 0)(toothed = 1)(aquatic = 0) -> 3,3

@@ -937,7 +937,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "edge/numeric-like",
     "mode" : "is",
@@ -949,7 +950,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "edge/numeric-like",
     "mode" : "is",
@@ -961,7 +963,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "edge/numeric-like",
     "mode" : "is",
@@ -973,7 +976,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "edge/numeric-like",
     "mode" : "is",
@@ -985,7 +989,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -2407,7 +2412,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/car",
     "mode" : "is",
@@ -2419,7 +2425,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/car",
     "mode" : "is",
@@ -2431,7 +2438,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/car",
     "mode" : "is",
@@ -2443,7 +2451,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/car",
     "mode" : "is",
@@ -2455,7 +2464,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/lenses",
     "mode" : "dt",
@@ -2527,7 +2537,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/lenses",
     "mode" : "is",
@@ -2539,7 +2550,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/lenses",
     "mode" : "is",
@@ -2551,7 +2563,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/lenses",
     "mode" : "is",
@@ -2563,7 +2576,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/lenses",
     "mode" : "is",
@@ -2575,7 +2589,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/monks-1",
     "mode" : "dt",
@@ -2887,7 +2902,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/monks-3",
     "mode" : "is",
@@ -2899,7 +2915,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/monks-3",
     "mode" : "is",
@@ -2911,7 +2928,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/monks-3",
     "mode" : "is",
@@ -2923,7 +2941,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/monks-3",
     "mode" : "is",
@@ -2935,7 +2954,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/zoo",
     "mode" : "dt",
@@ -3007,7 +3027,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/zoo",
     "mode" : "is",
@@ -3019,7 +3040,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/zoo",
     "mode" : "is",
@@ -3031,7 +3053,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/zoo",
     "mode" : "is",
@@ -3043,7 +3066,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "public/zoo",
     "mode" : "is",
@@ -3055,7 +3079,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-001",
     "mode" : "dt",
@@ -3247,7 +3272,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-002",
     "mode" : "is",
@@ -3259,7 +3285,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-002",
     "mode" : "is",
@@ -3271,7 +3298,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-002",
     "mode" : "is",
@@ -3283,7 +3311,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-002",
     "mode" : "is",
@@ -3295,7 +3324,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "dt",
@@ -3307,7 +3337,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "dt",
@@ -3319,7 +3350,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "dt",
@@ -3331,7 +3363,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "dt",
@@ -3343,7 +3376,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "dt",
@@ -3355,7 +3389,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "is",
@@ -3367,7 +3402,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "is",
@@ -3379,7 +3415,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "is",
@@ -3391,7 +3428,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "is",
@@ -3403,7 +3441,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-003",
     "mode" : "is",
@@ -3415,7 +3454,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-004",
     "mode" : "dt",
@@ -3677,7 +3717,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "dt",
@@ -3689,7 +3730,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "dt",
@@ -3701,7 +3743,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "dt",
@@ -3713,7 +3756,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "dt",
@@ -3725,7 +3769,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "is",
@@ -3737,7 +3782,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "is",
@@ -3749,7 +3795,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "is",
@@ -3761,7 +3808,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "is",
@@ -3773,7 +3821,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-006",
     "mode" : "is",
@@ -3785,7 +3834,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-007",
     "mode" : "dt",
@@ -4782,7 +4832,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "dt",
@@ -4794,7 +4845,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "dt",
@@ -4806,7 +4858,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "dt",
@@ -4818,7 +4871,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "dt",
@@ -4830,7 +4884,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "is",
@@ -4842,7 +4897,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "is",
@@ -4854,7 +4910,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "is",
@@ -4866,7 +4923,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "is",
@@ -4878,7 +4936,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-015",
     "mode" : "is",
@@ -4890,7 +4949,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-016",
     "mode" : "dt",
@@ -4962,7 +5022,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-016",
     "mode" : "is",
@@ -4974,7 +5035,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-016",
     "mode" : "is",
@@ -4986,7 +5048,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-016",
     "mode" : "is",
@@ -4998,7 +5061,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-016",
     "mode" : "is",
@@ -5010,7 +5074,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-017",
     "mode" : "dt",
@@ -5762,7 +5827,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "dt",
@@ -5774,7 +5840,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "dt",
@@ -5786,7 +5853,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "dt",
@@ -5798,7 +5866,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "dt",
@@ -5810,7 +5879,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "is",
@@ -5822,7 +5892,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "is",
@@ -5834,7 +5905,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "is",
@@ -5846,7 +5918,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "is",
@@ -5858,7 +5931,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-023",
     "mode" : "is",
@@ -5870,7 +5944,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "dt",
@@ -5882,7 +5957,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "dt",
@@ -5894,7 +5970,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "dt",
@@ -5906,7 +5983,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "dt",
@@ -5918,7 +5996,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "dt",
@@ -5930,7 +6009,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "is",
@@ -5942,7 +6022,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "is",
@@ -5954,7 +6035,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "is",
@@ -5966,7 +6048,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "is",
@@ -5978,7 +6061,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-024",
     "mode" : "is",
@@ -5990,7 +6074,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-025",
     "mode" : "dt",
@@ -6182,7 +6267,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-026",
     "mode" : "is",
@@ -6194,7 +6280,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-026",
     "mode" : "is",
@@ -6206,7 +6293,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-026",
     "mode" : "is",
@@ -6218,7 +6306,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-026",
     "mode" : "is",
@@ -6230,7 +6319,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-027",
     "mode" : "dt",
@@ -6542,7 +6632,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-029",
     "mode" : "is",
@@ -6554,7 +6645,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-029",
     "mode" : "is",
@@ -6566,7 +6658,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-029",
     "mode" : "is",
@@ -6578,7 +6671,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-029",
     "mode" : "is",
@@ -6590,7 +6684,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-030",
     "mode" : "dt",
@@ -7147,7 +7242,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-034",
     "mode" : "is",
@@ -7159,7 +7255,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-034",
     "mode" : "is",
@@ -7171,7 +7268,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-034",
     "mode" : "is",
@@ -7183,7 +7281,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-034",
     "mode" : "is",
@@ -7195,7 +7294,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-035",
     "mode" : "dt",
@@ -7387,7 +7487,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-036",
     "mode" : "is",
@@ -7399,7 +7500,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-036",
     "mode" : "is",
@@ -7411,7 +7513,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-036",
     "mode" : "is",
@@ -7423,7 +7526,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-036",
     "mode" : "is",
@@ -7435,7 +7539,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-037",
     "mode" : "dt",
@@ -8167,7 +8272,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "dt",
@@ -8179,7 +8285,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "dt",
@@ -8191,7 +8298,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "dt",
@@ -8203,7 +8311,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "dt",
@@ -8215,7 +8324,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "is",
@@ -8227,7 +8337,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "is",
@@ -8239,7 +8350,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "is",
@@ -8251,7 +8363,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "is",
@@ -8263,7 +8376,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-043",
     "mode" : "is",
@@ -8275,7 +8389,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-044",
     "mode" : "dt",
@@ -8717,7 +8832,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-047",
     "mode" : "is",
@@ -8729,7 +8845,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-047",
     "mode" : "is",
@@ -8741,7 +8858,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-047",
     "mode" : "is",
@@ -8753,7 +8871,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-047",
     "mode" : "is",
@@ -8765,7 +8884,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-048",
     "mode" : "dt",
@@ -9207,7 +9327,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-051",
     "mode" : "is",
@@ -9219,7 +9340,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-051",
     "mode" : "is",
@@ -9231,7 +9353,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-051",
     "mode" : "is",
@@ -9243,7 +9366,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-051",
     "mode" : "is",
@@ -9255,7 +9379,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-052",
     "mode" : "dt",
@@ -10332,7 +10457,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-060",
     "mode" : "is",
@@ -10344,7 +10470,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-060",
     "mode" : "is",
@@ -10356,7 +10483,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-060",
     "mode" : "is",
@@ -10368,7 +10496,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-060",
     "mode" : "is",
@@ -10380,7 +10509,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-061",
     "mode" : "dt",
@@ -10452,7 +10582,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-061",
     "mode" : "is",
@@ -10464,7 +10595,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-061",
     "mode" : "is",
@@ -10476,7 +10608,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-061",
     "mode" : "is",
@@ -10488,7 +10621,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-061",
     "mode" : "is",
@@ -10500,7 +10634,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-062",
     "mode" : "dt",
@@ -11022,7 +11157,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "dt",
@@ -11034,7 +11170,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "dt",
@@ -11046,7 +11183,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "dt",
@@ -11058,7 +11196,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "dt",
@@ -11070,7 +11209,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "is",
@@ -11082,7 +11222,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "is",
@@ -11094,7 +11235,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "is",
@@ -11106,7 +11248,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "is",
@@ -11118,7 +11261,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-066",
     "mode" : "is",
@@ -11130,7 +11274,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-067",
     "mode" : "dt",
@@ -11962,7 +12107,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-073",
     "mode" : "is",
@@ -11974,7 +12120,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-073",
     "mode" : "is",
@@ -11986,7 +12133,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-073",
     "mode" : "is",
@@ -11998,7 +12146,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-073",
     "mode" : "is",
@@ -12010,7 +12159,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-074",
     "mode" : "dt",
@@ -12837,7 +12987,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-080",
     "mode" : "is",
@@ -12849,7 +13000,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-080",
     "mode" : "is",
@@ -12861,7 +13013,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-080",
     "mode" : "is",
@@ -12873,7 +13026,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-080",
     "mode" : "is",
@@ -12885,7 +13039,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-081",
     "mode" : "dt",
@@ -13147,7 +13302,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "dt",
@@ -13159,7 +13315,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "dt",
@@ -13171,7 +13328,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "dt",
@@ -13183,7 +13341,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "dt",
@@ -13195,7 +13354,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "is",
@@ -13207,7 +13367,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "is",
@@ -13219,7 +13380,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "is",
@@ -13231,7 +13393,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "is",
@@ -13243,7 +13406,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-083",
     "mode" : "is",
@@ -13255,7 +13419,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-084",
     "mode" : "dt",
@@ -13637,7 +13802,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "dt",
@@ -13649,7 +13815,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "dt",
@@ -13661,7 +13828,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "dt",
@@ -13673,7 +13841,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "dt",
@@ -13685,7 +13854,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "is",
@@ -13697,7 +13867,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "is",
@@ -13709,7 +13880,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "is",
@@ -13721,7 +13893,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "is",
@@ -13733,7 +13906,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-087",
     "mode" : "is",
@@ -13745,7 +13919,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-088",
     "mode" : "dt",
@@ -14257,7 +14432,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "dt",
@@ -14269,7 +14445,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "dt",
@@ -14281,7 +14458,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "dt",
@@ -14293,7 +14471,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "dt",
@@ -14305,7 +14484,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -14317,7 +14497,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -14329,7 +14510,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -14341,7 +14523,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -14353,7 +14536,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -14365,7 +14549,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-093",
     "mode" : "dt",
@@ -14807,7 +14992,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-096",
     "mode" : "is",
@@ -14819,7 +15005,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-096",
     "mode" : "is",
@@ -14831,7 +15018,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-096",
     "mode" : "is",
@@ -14843,7 +15031,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-096",
     "mode" : "is",
@@ -14855,7 +15044,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-097",
     "mode" : "dt",
@@ -15117,7 +15307,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "dt",
@@ -15129,7 +15320,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "dt",
@@ -15141,7 +15333,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "dt",
@@ -15153,7 +15346,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "dt",
@@ -15165,7 +15359,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "is",
@@ -15177,7 +15372,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "is",
@@ -15189,7 +15385,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "is",
@@ -15201,7 +15398,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "is",
@@ -15213,7 +15411,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-099",
     "mode" : "is",
@@ -15225,7 +15424,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 2 ]
   }, {
     "input" : "random/random-100",
     "mode" : "dt",

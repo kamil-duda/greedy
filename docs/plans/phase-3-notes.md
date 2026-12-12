@@ -25,3 +25,9 @@ Slowest engine specs on the classic session: `HeuristicChoiceSpec` 43 s, `Engine
 
 - `GoldenRulesSpec` checks the statistics of every passing case that has a csv-with-metadata golden (629 cases): coverage and length min, max and Float average all match legacy's.
 - `make golden` with statistics: 14 min 56 s; 799 pass, 400 MCD-tie failures, 60 cancelled, and one `SparkException: Not enough memory to build and broadcast the table` (`fixtures/tic-tac-toe is poly`, which passed in the two runs before). Four concurrent cases share the test JVM's 2 GB with the local-checkpoint blocks, which are freed only when the garbage collector notices them; the `golden` task now has a 4 GB heap. Task 12 checks whether checkpoints are released during a long session.
+
+## Registry #2: MCD ties by decision value (Task 8)
+
+- `make golden-update R=2`: 200 cases in 40 input-modes (`dt` 11 and `is` 29 per heuristic), as the Task 3 dry run said; 600 output files and `manifest.json` changed, all inside `mcd-ties.json`; 10 s.
+- `make golden`: `GoldenRulesSpec` 1,200 pass, 0 fail, 60 cancelled; `OracleGoldenSpec` 1,210/1,210, and no case needs a ranking other than ascending any more (200 before); 12 min 59 s.
+- `make test-it`: 2 min 9 s.

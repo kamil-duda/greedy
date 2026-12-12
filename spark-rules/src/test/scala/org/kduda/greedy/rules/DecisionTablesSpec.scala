@@ -44,14 +44,15 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
 
   private def reference(table: InMemoryTable, mode: Mode): Seq[PreparedRow] =
     Oracle
-      .prepare(table, mode, Semantics.LegacyWithAscendingTies)
+      .prepare(table, mode, Semantics.afterRegistry(2))
       .flatMap(t => t.rows.map { case (conditions, decision) => (t.decisionAttribute, conditions, decision) })
 
-  test("generated tables without an MCD tie prepare as the reference does") {
+  /** The decision group `A=0` ends up with. */
+  private def groupZero(table: InMemoryTable): Seq[String] = prepared(table).filter(_._2 == Vector("0")).map(_._3)
+
+  test("generated tables prepare as the reference does") {
     forAll(Generators.tables, Generators.modes) { (table, mode) =>
-      whenever(!Oracle.hasMcdTie(table, mode)) {
-        prepared(table, mode) should contain theSameElementsAs reference(table, mode)
-      }
+      prepared(table, mode) should contain theSameElementsAs reference(table, mode)
     }
   }
 
@@ -73,13 +74,13 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
     )
   }
 
-  test("a tied group takes one of its tied decisions (the order is unspecified until registry #2)") {
-    val rows = prepared(literal("A,D", "0,y", "0,n", "1,y", "2,n"))
-    rows.filter(_._2 == Vector("0")).map(_._3) should (equal(Seq("y")) or equal(Seq("n")))
-    rows.filter(_._2 != Vector("0")) should contain theSameElementsAs Seq(
-      ("D", Vector("1"), "y"),
-      ("D", Vector("2"), "n")
-    )
+  test("registry #2: an MCD tie goes to the smallest decision in Spark's string order (Review Focus 5)") {
+    // "10" < "9" as strings
+    groupZero(literal("A,D", "0,9", "0,10", "1,9", "2,10")) shouldBe Seq("10")
+    // code-point order: Z < a < ą < U+FFFF < 😀
+    groupZero(literal("A,D", "0,Z", "0,a", "0,ą", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("Z")
+    // UTF-8 bytes, not UTF-16 units: Java's compareTo would put 😀 (a surrogate pair) before U+FFFF
+    groupZero(literal("A,D", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("\uFFFF")
   }
 
   test("an empty decision never wins a group, and a group with an empty condition is left as it is") {

@@ -11,7 +11,6 @@ import org.kduda.greedy.rules.testing.Tables
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.kduda.greedy.testing.golden.GoldenFiles
-import org.kduda.greedy.testing.golden.InputMode
 import org.kduda.greedy.testing.golden.InputTables
 import org.kduda.greedy.testing.golden.LegacyRul
 import org.scalatest.BeforeAndAfterAll
@@ -33,7 +32,6 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   import GoldenRulesSpec._
 
   private val corpus = GoldenCorpus.Companion.fromSystemProperties()
-  private val mcdTies = corpus.mcdTies().asScala
   private val cases = corpus.cases().asScala.toSeq.filter(GoldenSelection.included)
   private val pool = Executors.newFixedThreadPool(Threads)
   private var results = Map.empty[String, Future[Induced]]
@@ -70,7 +68,7 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
     val expected = normalize(Files.readString(golden))
 
     if (actual.lines != expected) {
-      fail(mismatch(expected, actual.lines, mcdTies.contains(new InputMode(goldenCase.getInput, goldenCase.getMode))))
+      fail(mismatch(expected, actual.lines, mcdTie = false))
     }
     // csv with metadata ends with the coverage and length blocks: name, "min,avg,max", values
     Option(corpus.output(goldenCase, "csvm")).foreach { csvm =>

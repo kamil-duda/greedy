@@ -1,42 +1,45 @@
 index,rule,coverage,length
-0,(spectacle-prescription = 1) & (age = 1) & (contact-lenses = 2) -> (astigmatic = 1),1,3
-1,(spectacle-prescription = 1) & (age = 2) & (contact-lenses = 2) -> (astigmatic = 1),1,3
-2,(contact-lenses = 3) & (spectacle-prescription = 1) -> (astigmatic = 1),4,2
-3,(tear-production-rate = 2) & (spectacle-prescription = 2) & (contact-lenses = 3) -> (astigmatic = 2),2,3
-4,(tear-production-rate = 2) & (contact-lenses = 1) -> (astigmatic = 2),4,2
-5,(spectacle-prescription = 2) & (contact-lenses = 2) -> (astigmatic = 1),3,2
-6,(contact-lenses = 3) & (tear-production-rate = 1) -> (astigmatic = 1),6,2
-7,(astigmatic = 1) & (tear-production-rate = 2) & (age = 1) -> (contact-lenses = 2),2,3
-8,(spectacle-prescription = 1) & (astigmatic = 1) & (age = 3) -> (contact-lenses = 3),2,3
-9,(astigmatic = 2) & (tear-production-rate = 2) & (age = 1) -> (contact-lenses = 1),2,3
-10,(astigmatic = 1) & (tear-production-rate = 2) & (spectacle-prescription = 2) -> (contact-lenses = 2),3,3
-11,(astigmatic = 1) & (tear-production-rate = 2) & (age = 2) -> (contact-lenses = 2),2,3
-12,(tear-production-rate = 1) -> (contact-lenses = 3),12,1
-13,(astigmatic = 2) & (tear-production-rate = 2) & (spectacle-prescription = 1) -> (contact-lenses = 1),3,3
-14,(spectacle-prescription = 2) & (astigmatic = 2) & (age = 2) -> (contact-lenses = 3),2,3
-15,(spectacle-prescription = 2) & (astigmatic = 2) & (age = 3) -> (contact-lenses = 3),2,3
-16,(spectacle-prescription = 1) & (astigmatic = 2) -> (age = 3),2,2
-17,(tear-production-rate = 2) & (spectacle-prescription = 2) & (astigmatic = 2) & (contact-lenses = 1) -> (age = 1),1,4
-18,(tear-production-rate = 2) & (spectacle-prescription = 1) & (astigmatic = 1) & (contact-lenses = 2) -> (age = 1),1,4
-19,(contact-lenses = 3) -> (age = 3),6,1
-20,(spectacle-prescription = 2) & (astigmatic = 1) -> (age = 3),2,2
-21,(tear-production-rate = 2) & (age = 3) & (astigmatic = 1) & (contact-lenses = 2) -> (spectacle-prescription = 2),1,4
-22,(astigmatic = 1) & (age = 2) -> (spectacle-prescription = 1),2,2
-23,(tear-production-rate = 2) & (age = 3) & (astigmatic = 2) & (contact-lenses = 3) -> (spectacle-prescription = 2),1,4
-24,(astigmatic = 1) & (age = 1) -> (spectacle-prescription = 1),2,2
-25,(contact-lenses = 3) & (astigmatic = 1) -> (spectacle-prescription = 1),4,2
-26,(tear-production-rate = 2) & (astigmatic = 2) & (contact-lenses = 3) -> (spectacle-prescription = 2),2,3
-27,(astigmatic = 2) & (contact-lenses = 1) -> (spectacle-prescription = 1),3,2
-28,(contact-lenses = 3) & (tear-production-rate = 1) -> (spectacle-prescription = 1),6,2
-29,(spectacle-prescription = 1) & (astigmatic = 2) & (contact-lenses = 1) -> (tear-production-rate = 2),3,3
-30,(spectacle-prescription = 1) & (age = 2) & (astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),1,4
-31,(astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),5,2
-32,(age = 1) & (spectacle-prescription = 2) & (astigmatic = 2) & (contact-lenses = 1) -> (tear-production-rate = 2),1,4
-33,(contact-lenses = 3) -> (tear-production-rate = 1),12,1
-34,(spectacle-prescription = 1) & (age = 1) & (astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),1,4
+0,(spectacle-prescription = 1) & (tear-production-rate = 1) -> (age = 1),2,2
+1,(spectacle-prescription = 1) & (contact-lenses = 2) -> (age = 1),1,2
+2,(spectacle-prescription = 1) & (astigmatic = 2) -> (age = 1),2,2
+3,(spectacle-prescription = 2) & (astigmatic = 1) -> (age = 1),2,2
+4,(spectacle-prescription = 2) & (tear-production-rate = 1) -> (age = 1),2,2
+5,(spectacle-prescription = 2) & (contact-lenses = 1) -> (age = 1),1,2
+6,(spectacle-prescription = 2) & (astigmatic = 2) & (tear-production-rate = 2) & (contact-lenses = 3) -> (age = 2),1,4
+7,(spectacle-prescription = 1) & (astigmatic = 1) & (tear-production-rate = 2) & (contact-lenses = 3) -> (age = 3),1,4
+8,(contact-lenses = 3) & (tear-production-rate = 1) -> (spectacle-prescription = 1),6,2
+9,(astigmatic = 1) & (age = 1) -> (spectacle-prescription = 1),2,2
+10,(astigmatic = 2) & (contact-lenses = 1) -> (spectacle-prescription = 1),3,2
+11,(astigmatic = 1) & (age = 2) -> (spectacle-prescription = 1),2,2
+12,(tear-production-rate = 2) & (astigmatic = 2) & (contact-lenses = 3) -> (spectacle-prescription = 2),2,3
+13,(contact-lenses = 3) & (astigmatic = 1) -> (spectacle-prescription = 1),4,2
+14,(tear-production-rate = 2) & (age = 3) & (astigmatic = 1) & (contact-lenses = 2) -> (spectacle-prescription = 2),1,4
+15,(tear-production-rate = 2) & (age = 3) & (astigmatic = 2) & (contact-lenses = 3) -> (spectacle-prescription = 2),1,4
+16,(contact-lenses = 3) & (tear-production-rate = 1) -> (astigmatic = 1),6,2
+17,(spectacle-prescription = 1) & (age = 1) & (contact-lenses = 2) -> (astigmatic = 1),1,3
+18,(tear-production-rate = 2) & (contact-lenses = 1) -> (astigmatic = 2),4,2
+19,(spectacle-prescription = 2) & (contact-lenses = 2) -> (astigmatic = 1),3,2
+20,(spectacle-prescription = 1) & (age = 2) & (contact-lenses = 2) -> (astigmatic = 1),1,3
+21,(tear-production-rate = 2) & (spectacle-prescription = 2) & (contact-lenses = 3) -> (astigmatic = 2),2,3
+22,(contact-lenses = 3) & (spectacle-prescription = 1) -> (astigmatic = 1),4,2
+23,(contact-lenses = 3) -> (tear-production-rate = 1),12,1
+24,(spectacle-prescription = 1) & (age = 1) & (astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),1,4
+25,(spectacle-prescription = 1) & (astigmatic = 2) & (contact-lenses = 1) -> (tear-production-rate = 2),3,3
+26,(astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),5,2
+27,(age = 1) & (spectacle-prescription = 2) & (astigmatic = 2) & (contact-lenses = 1) -> (tear-production-rate = 2),1,4
+28,(spectacle-prescription = 1) & (age = 2) & (astigmatic = 1) & (contact-lenses = 2) -> (tear-production-rate = 2),1,4
+29,(tear-production-rate = 1) -> (contact-lenses = 3),12,1
+30,(astigmatic = 1) & (tear-production-rate = 2) & (age = 1) -> (contact-lenses = 2),2,3
+31,(astigmatic = 2) & (tear-production-rate = 2) & (spectacle-prescription = 1) -> (contact-lenses = 1),3,3
+32,(astigmatic = 1) & (tear-production-rate = 2) & (spectacle-prescription = 2) -> (contact-lenses = 2),3,3
+33,(astigmatic = 2) & (tear-production-rate = 2) & (age = 1) -> (contact-lenses = 1),2,3
+34,(astigmatic = 1) & (tear-production-rate = 2) & (age = 2) -> (contact-lenses = 2),2,3
+35,(spectacle-prescription = 2) & (astigmatic = 2) & (age = 2) -> (contact-lenses = 3),2,3
+36,(spectacle-prescription = 1) & (astigmatic = 1) & (age = 3) -> (contact-lenses = 3),2,3
+37,(spectacle-prescription = 2) & (astigmatic = 2) & (age = 3) -> (contact-lenses = 3),2,3
 coverage
 min,avg,max
-1,3.057143,12
+1,2.8157895,12
 length
 min,avg,max
-1,2.6857142,4
+1,2.6578948,4
