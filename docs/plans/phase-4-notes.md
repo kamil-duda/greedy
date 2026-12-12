@@ -26,7 +26,7 @@ Kover declares its binary report as an output of `test`, so the app needed nothi
 | `make coverage` after a cache hit | scoverage 100 % statements and branches; Kover 100 % | the same: 533 of 533 statements, 100 % branches; Kover 100 % |
 | `make test-it`, twice | 2 min 46 s (Phase 3 final run); the second run up to date | 168 s and 158 s: both ran |
 | `make test-one T='*ModeAndHeuristicSpec'`, twice | always ran (`upToDateWhen { false }`) | ran both times, 3.7 s each |
-| `make golden` | 470 s (`d6f1c62`) | see the configuration cache below |
+| `make golden` | 470 s (`33c1909`) | see the configuration cache below |
 
 ## Configuration cache
 
@@ -42,6 +42,6 @@ Times with the configuration cache:
 
 - `clean build --no-build-cache`: failed after 3 s (Spotless).
 - `integrationTest`: 163 s, without it 158–168 s.
-- `:spark-rules:golden --rerun` with `GoldenFormatsTest`: 460 s, against 470 s before. It had one failure, `public/monks-2 dt log`: Spark's "Not enough memory to build and broadcast the table". That is the failure Phase 3 saw once with 4 cases at a time in 2 GB. Now 8 cases run at a time in 4 GB (`d6f1c62`). It does not come from the configuration cache: the test JVM's settings are the same with or without it. Later `make golden` runs show whether it comes back.
+- `:spark-rules:golden --rerun` with `GoldenFormatsTest`: 460 s, against 470 s before. It had one failure, `public/monks-2 dt log`: Spark's "Not enough memory to build and broadcast the table". That is the failure Phase 3 saw once with 4 cases at a time in 2 GB. Now 8 cases run at a time in 4 GB (`33c1909`). It does not come from the configuration cache: the test JVM's settings are the same with or without it. Later `make golden` runs show whether it comes back.
 
 Worth trying again when scoverage's Gradle plugin and Spotless's ktlint step support the configuration cache. `resolveAndLockAll` (`make lock`) would then need `notCompatibleWithConfigurationCache`.

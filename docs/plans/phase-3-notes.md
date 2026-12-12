@@ -6,18 +6,18 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm
 
 | Task | Commit | What |
 |---|---|---|
-| 1 | `6f99204` | Reference implementation (oracle, test code) with switchable semantics (`Semantics`: legacy or exact arithmetic, MCD tie order, empty conditions in MCD); ScalaCheck generators; behaviours shared by oracle and engine (`behaviours/`, `Inducer`) |
-| 2 | `85334d9` | Legacy output writers (`LegacyOutputs`: rses, csv, csvm) and manifest updates (`GoldenCorpus.update`, the `registry` key) in `test-support` |
-| 3 | `c0f8f7d` | `OracleGoldenSpec` (oracle vs goldens, legacy rankings), `make golden G=<regex>`, `make golden-update R=<n> [DRY=1]` |
-| 4 | `c974e3b` | `DecisionTables.prepare`: `dt`/`is` tables, de-duplication, MCD, long form (`rows`, `cells`), all in Spark |
-| 5 | `fb3dc04` | `Scores`: the five heuristic keys as Spark columns, legacy arithmetic |
-| 6 | `0995892` | `Rounds`: induction in rounds; `RuleInduction.induce` runs; `RoundListener`; the golden runner induces 4 cases at a time |
-| 7 | `d5965af` | `RuleStatistics.summarize` (coverage and length per decision attribute), checked against every csvm golden |
-| 8 | `4e6fb04` | Registry #2: MCD ties to the smallest decision value; 200 goldens regenerated |
-| 9 | `a7b4f44` | Registry #10: groups with an empty condition resolved; 10 goldens (`edge/empty-cells`) |
-| 10 | `4d8529c` | Registry #12: exact score comparison; no golden changed |
-| 11 | `3e617c9` | Registry #1: holds by construction; `RuleSetSpec` and the proof |
-| 12 | `6daa3bf` | `make acceptance` on the local Spark services; `datasets/uci/nursery.csv`; periodic GC on the Connect server |
+| 1 | `efbea8d` | Reference implementation (oracle, test code) with switchable semantics (`Semantics`: legacy or exact arithmetic, MCD tie order, empty conditions in MCD); ScalaCheck generators; behaviours shared by oracle and engine (`behaviours/`, `Inducer`) |
+| 2 | `93b12bc` | Legacy output writers (`LegacyOutputs`: rses, csv, csvm) and manifest updates (`GoldenCorpus.update`, the `registry` key) in `test-support` |
+| 3 | `dbcb6df` | `OracleGoldenSpec` (oracle vs goldens, legacy rankings), `make golden G=<regex>`, `make golden-update R=<n> [DRY=1]` |
+| 4 | `cd527eb` | `DecisionTables.prepare`: `dt`/`is` tables, de-duplication, MCD, long form (`rows`, `cells`), all in Spark |
+| 5 | `2b3a05c` | `Scores`: the five heuristic keys as Spark columns, legacy arithmetic |
+| 6 | `be9d0f6` | `Rounds`: induction in rounds; `RuleInduction.induce` runs; `RoundListener`; the golden runner induces 4 cases at a time |
+| 7 | `baf0f65` | `RuleStatistics.summarize` (coverage and length per decision attribute), checked against every csvm golden |
+| 8 | `168ff03` | Registry #2: MCD ties to the smallest decision value; 200 goldens regenerated |
+| 9 | `7190b2d` | Registry #10: groups with an empty condition resolved; 10 goldens (`edge/empty-cells`) |
+| 10 | `7431a12` | Registry #12: exact score comparison; no golden changed |
+| 11 | `d174215` | Registry #1: holds by construction; `RuleSetSpec` and the proof |
+| 12 | `4f115df` | `make acceptance` on the local Spark services; `datasets/uci/nursery.csv`; periodic GC on the Connect server |
 
 ## The engine
 
@@ -149,11 +149,11 @@ Each target in its own `make` invocation, on 2026-12-12:
 | `make acceptance` | 5/5; per-round bound 33; `paper-sample` 1.66 s warm; storage 32 RDDs / 133 MB back to 0 in 5 s; two concurrent nursery runs 14.2 s | 5 min 16 s |
 | `make spark-down` | pass | 2 s |
 
-The collect guard's allowlist is empty; `git diff a92cff3 -- legacy/src golden/inputs` is empty; no `greedy-` containers or `caffeinate` processes were left.
+The collect guard's allowlist is empty; `git diff b531e4b -- legacy/src golden/inputs` is empty; no `greedy-` containers or `caffeinate` processes were left.
 
 ## Final review
 
-A fresh reviewer (Opus) reviewed `a92cff3..15a88d6`: 0 Critical, 1 Important, 7 Minor, verdict "With fixes". All five Review Focus items held, also in its own probes: null cells and awkward names end to end, degenerate tables, RM's non-narrowing condition, and the #2 order in a harsher engine-vs-oracle differential of 200 tables with 0 failures. Its 12,000 log and 3,000 RM key pairs matched exact `BigInt` arithmetic.
+A fresh reviewer (Opus) reviewed `b531e4b..50cbe2c`: 0 Critical, 1 Important, 7 Minor, verdict "With fixes". All five Review Focus items held, also in its own probes: null cells and awkward names end to end, degenerate tables, RM's non-narrowing condition, and the #2 order in a harsher engine-vs-oracle differential of 200 tables with 0 failures. Its 12,000 log and 3,000 RM key pairs matched exact `BigInt` arithmetic.
 
 The Important finding: the exact log key cost about 27 µs of CPU per scored candidate against 0.2 µs for the other keys. Each of its 61 branches ran `pow`, `round` (which allocates a `BigDecimal`) and `pow` again. The struct of `c` and `k` also made Spark run the whole chain once per field. The notes had called this "about twice as slow"; at the large-input target it would cost core-hours per round.
 

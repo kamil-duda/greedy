@@ -412,6 +412,6 @@ Conditions keep the order in which they were chosen (owner decision 1, variant A
   - `make lint` and `make coverage` PASS: line ≥ 95 %, branch ≥ 90 %; record both figures.
   - The collect guard's allowlist is still empty.
   - `make acceptance` PASS, then `make spark-down`.
-  - `git diff a92cff3 -- legacy/src golden/inputs` is empty.
+  - `git diff b531e4b -- legacy/src golden/inputs` is empty.
   - No orphaned `caffeinate`, no `greedy-` containers left.
 - [ ] **Step 4: Commit:** `docs(plan): record Phase 3`.

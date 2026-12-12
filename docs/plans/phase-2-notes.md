@@ -8,18 +8,18 @@ The Gradle build of the rewrite stands next to the legacy Maven project, which m
 
 | Task | Commits | What |
 |---|---|---|
-| 1 | `50ee383` | Maven project moved to `legacy/`; the golden tests find the corpus through `golden.root` |
-| 2 | `63d9754`, `b0a2c7d` | Gradle 9.9.0 build: `spark-rules`, `test-support`, `app`, `build-logic`; version catalog, strict dependency locking, `@Pending`, `make build/test*/lock/clean` |
-| 3 | `2c32c4a`, `6532b39` | scalafmt, scalafix, ktlint (Spotless), detekt; `make lint/format` |
-| 4 | `652370c`, `0dbac21` | Collect guard: ASM scan of the `spark-rules` classes, allowlist `spark-rules/collect-guard.txt` |
-| 5 | `1737aa4` | `compose.yaml`: PostgreSQL 18.6 and the Spark services; `.env`; `make db-*/spark-*/stack-check` |
-| 6 | `c1fab95` | `test-support` golden helpers: corpus access, `GoldenFiles.normalize` port, legacy `.rul` parser, CSV reader |
-| 7 | `37c1c54`, `2a7a380` | Integration suites over Spark Connect and PostgreSQL in Testcontainers; health only, without probe groups |
-| 8 | `fa6ecb5`, `a1f05c6` | App image (`bootBuildImage`), whole stack with `make up/down`, app capped at 1 GB |
-| 9 | `177e0b2` | Engine tests ported as pending (`HeuristicChoiceSpec`, `PreparationSpec`), `RuleColumns` output contract, `GoldenRulesSpec`, `make golden` |
-| 10 | `3865a30` | Export tests ported as pending (`LegacyFormatsTest`, `LegacyFileNamesTest`, `GoldenFormatsTest`), export API stubs |
-| 11 | `0238987` | scoverage and Kover thresholds in `check`, `make coverage` |
-| 12 | `314abf1` | `make audit` (OSV-Scanner), `make deps-updates` (versions plugin) |
+| 1 | `f59cc7d` | Maven project moved to `legacy/`; the golden tests find the corpus through `golden.root` |
+| 2 | `127e243`, `de4ce00` | Gradle 9.9.0 build: `spark-rules`, `test-support`, `app`, `build-logic`; version catalog, strict dependency locking, `@Pending`, `make build/test*/lock/clean` |
+| 3 | `5d75708`, `c8bbfb7` | scalafmt, scalafix, ktlint (Spotless), detekt; `make lint/format` |
+| 4 | `41f9d9c`, `cce812e` | Collect guard: ASM scan of the `spark-rules` classes, allowlist `spark-rules/collect-guard.txt` |
+| 5 | `8cd85f7` | `compose.yaml`: PostgreSQL 18.6 and the Spark services; `.env`; `make db-*/spark-*/stack-check` |
+| 6 | `9ebf825` | `test-support` golden helpers: corpus access, `GoldenFiles.normalize` port, legacy `.rul` parser, CSV reader |
+| 7 | `3828535`, `1c36535` | Integration suites over Spark Connect and PostgreSQL in Testcontainers; health only, without probe groups |
+| 8 | `806918d`, `070c8b1` | App image (`bootBuildImage`), whole stack with `make up/down`, app capped at 1 GB |
+| 9 | `4a7c96c` | Engine tests ported as pending (`HeuristicChoiceSpec`, `PreparationSpec`), `RuleColumns` output contract, `GoldenRulesSpec`, `make golden` |
+| 10 | `7372037` | Export tests ported as pending (`LegacyFormatsTest`, `LegacyFileNamesTest`, `GoldenFormatsTest`), export API stubs |
+| 11 | `4b50304` | scoverage and Kover thresholds in `check`, `make coverage` |
+| 12 | `c25e043` | `make audit` (OSV-Scanner), `make deps-updates` (versions plugin) |
 | 13 | this commit | Docs, these notes, the ledger |
 
 ## Pinned versions
