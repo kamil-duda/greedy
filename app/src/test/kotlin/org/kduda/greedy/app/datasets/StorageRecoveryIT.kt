@@ -25,6 +25,9 @@ class StorageRecoveryIT {
 	private lateinit var jobs: StorageJobs
 
 	@Autowired
+	private lateinit var expiry: UploadExpiry
+
+	@Autowired
 	private lateinit var store: DatasetStore
 
 	@Autowired
@@ -74,7 +77,7 @@ class StorageRecoveryIT {
 		val expired = dataset("UPLOADING", old)
 		val running = dataset("UPLOADING", upload("a,d\n", CSV.length))
 
-		jobs.expire()
+		expiry.expire()
 
 		store.find(owner, expired) shouldBe null
 		store.find(owner, running)?.status shouldBe DatasetStatus.UPLOADING

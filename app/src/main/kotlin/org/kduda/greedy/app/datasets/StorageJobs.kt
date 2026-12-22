@@ -1,24 +1,22 @@
 package org.kduda.greedy.app.datasets
 
-import me.desair.tus.server.TusFileUploadService
 import org.kduda.greedy.app.domain.DatasetId
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.core.task.TaskExecutor
-import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 /** The background work on progress. Every job can be started again: its status changes are conditional. */
 @Component
 class StorageJobs(
 	@param:Qualifier(TusConfiguration.STORAGE_EXECUTOR) private val executor: TaskExecutor,
-	private val tus: TusFileUploadService,
 	private val parts: UploadParts,
 	private val progress: DatasetProgress,
 	private val store: DatasetStore,
 	private val ingestion: Ingestion,
+	private val deletion: DatasetDeletion,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
 
@@ -32,22 +30,14 @@ class StorageJobs(
 			when (dataset.status) {
 				DatasetStatus.STORING -> handOver(dataset.id)
 
+				DatasetStatus.DELETING -> deletion.submit(dataset.id)
+
 				DatasetStatus.PREPARING -> executor.execute { ingestion.prepare(dataset.id) }
 
 				// complete, but stopped before its status said so; the client has nothing more to send
 				else -> if (state(dataset)?.isComplete == true && progress.uploaded(dataset.id)) handOver(dataset.id)
 			}
 		}
-	}
-
-	/** Removes the uploads nobody continued in time, with their progress. */
-	@Scheduled(initialDelayString = HOURLY, fixedDelayString = HOURLY)
-	fun expire() {
-		tus.cleanup()
-		progress
-			.unfinished()
-			.filter { it.status == DatasetStatus.UPLOADING && state(it) == null }
-			.forEach { progress.deleteUploading(it.id) }
 	}
 
 	private fun state(dataset: UnfinishedDataset): UploadState? = dataset.uploadId?.let(parts::state)
@@ -72,8 +62,6 @@ class StorageJobs(
 		}
 
 	private companion object {
-		const val HOURLY = "PT1H"
-
 		/** [Dataset.errorCode] of an upload whose bytes are gone from the disk before they were stored. */
 		const val UPLOAD_LOST = "upload-lost"
 	}

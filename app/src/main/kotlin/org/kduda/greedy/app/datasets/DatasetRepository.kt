@@ -58,6 +58,19 @@ class DatasetRepository(
 				uploadId,
 			).singleOrNull()
 
+	/** Sets DELETING and returns the status before it, or null when the dataset does not exist or is not [owner]'s. */
+	fun markDeleting(
+		owner: OwnerId,
+		id: DatasetId,
+	): DatasetStatus? =
+		jdbc
+			.query(
+				"update datasets set status = 'DELETING' where id = ? and owner_id = ? returning old.status",
+				{ row, _ -> DatasetStatus.valueOf(row.getString(1)) },
+				id.value,
+				owner.value,
+			).singleOrNull()
+
 	/** The large object with the dataset's original, or null when it is not stored or not [owner]'s. */
 	fun original(
 		owner: OwnerId,

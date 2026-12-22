@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 
-/** A dataset on its way to READY. */
+/** A dataset on its way to READY, or being deleted. */
 data class UnfinishedDataset(
 	val id: DatasetId,
 	val status: DatasetStatus,
@@ -34,10 +34,11 @@ class DatasetProgress(
 	fun uploadId(id: DatasetId): String? =
 		jdbc.query("select upload_id from datasets where id = ?", { row, _ -> row.getString(1) }, id.value).singleOrNull()
 
-	/** Every dataset, of any owner, on its way to READY, oldest first. */
+	/** Every dataset, of any owner, on its way to READY or being deleted, oldest first. */
 	fun unfinished(): List<UnfinishedDataset> =
 		jdbc.query(
-			"select id, status, upload_id from datasets where status in ('UPLOADING', 'STORING', 'PREPARING') order by id",
+			"select id, status, upload_id from datasets " +
+				"where status in ('UPLOADING', 'STORING', 'PREPARING', 'DELETING') order by id",
 		) { row, _ ->
 			UnfinishedDataset(
 				DatasetId(row.getLong("id")),

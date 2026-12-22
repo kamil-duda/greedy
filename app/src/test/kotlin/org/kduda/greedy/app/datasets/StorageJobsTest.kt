@@ -4,7 +4,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
-import me.desair.tus.server.TusFileUploadService
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.domain.DatasetId
 import org.springframework.core.task.SyncTaskExecutor
@@ -12,12 +11,12 @@ import java.io.IOException
 
 class StorageJobsTest {
 	private val id = DatasetId(7)
-	private val tus = mockk<TusFileUploadService>(relaxed = true)
 	private val parts = mockk<UploadParts>(relaxed = true)
 	private val progress = mockk<DatasetProgress>(relaxed = true)
 	private val store = mockk<DatasetStore>(relaxed = true)
 	private val ingestion = mockk<Ingestion>(relaxed = true)
-	private val jobs = StorageJobs(SyncTaskExecutor(), tus, parts, progress, store, ingestion)
+	private val deletion = mockk<DatasetDeletion>(relaxed = true)
+	private val jobs = StorageJobs(SyncTaskExecutor(), parts, progress, store, ingestion, deletion)
 
 	@Test
 	fun `a hand-over stores the parts, deletes them, then prepares`() {
@@ -60,6 +59,7 @@ class StorageJobsTest {
 				unfinished(3, DatasetStatus.UPLOADING),
 				unfinished(4, DatasetStatus.UPLOADING),
 				unfinished(5, DatasetStatus.UPLOADING),
+				unfinished(6, DatasetStatus.DELETING),
 			)
 		every { progress.uploadId(any()) } answers { "u${firstArg<Long>()}" }
 		every { parts.open(any()) } answers { "abc".byteInputStream() }
@@ -72,29 +72,9 @@ class StorageJobsTest {
 
 		verify { store.storeOriginal(DatasetId(1), any()) }
 		verify { ingestion.prepare(DatasetId(2)) }
+		verify { deletion.submit(DatasetId(6)) }
 		verify { store.storeOriginal(DatasetId(3), any()) }
 		verify(exactly = 0) { store.storeOriginal(DatasetId(4), any()) }
 		verify(exactly = 0) { store.storeOriginal(DatasetId(5), any()) }
-	}
-
-	@Test
-	fun `expiry removes the datasets whose uploads tus has dropped`() {
-		every { progress.unfinished() } returns
-			listOf(
-				UnfinishedDataset(DatasetId(1), DatasetStatus.UPLOADING, "u1"),
-				UnfinishedDataset(DatasetId(2), DatasetStatus.UPLOADING, "u2"),
-				UnfinishedDataset(DatasetId(3), DatasetStatus.PREPARING, "u3"),
-			)
-		every { parts.state("u1") } returns null
-		every { parts.state("u2") } returns UploadState("x.csv", 3, 2)
-		every { parts.state("u3") } returns null
-
-		jobs.expire()
-
-		verifyOrder {
-			tus.cleanup()
-			progress.deleteUploading(DatasetId(1))
-		}
-		verify(exactly = 1) { progress.deleteUploading(any()) }
 	}
 }
