@@ -52,3 +52,6 @@ greedy:
     jdbc-password: ${GREEDY_SPARK_DB_PASSWORD:}
   uploads:
     directory: ${GREEDY_UPLOAD_DIR:${java.io.tmpdir}/greedy/uploads}
+  storage:
+    # How often datasets that a failure left unfinished are taken up again
+    recheck: PT5M

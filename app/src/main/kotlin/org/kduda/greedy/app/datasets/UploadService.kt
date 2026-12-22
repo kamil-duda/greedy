@@ -82,7 +82,7 @@ class UploadService(
 			problem != null -> refuse(id, uploadId, problem)
 
 			// a conditional change: of several requests that see the upload complete, one hands it over
-			state.isComplete -> if (progress.uploaded(id)) jobs.handOver(id)
+			state.isComplete -> if (progress.uploaded(id)) jobs.submit(id)
 		}
 	}
 

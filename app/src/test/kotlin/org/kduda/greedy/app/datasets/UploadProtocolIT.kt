@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -29,6 +30,9 @@ class UploadProtocolIT {
 
 	@Autowired
 	private lateinit var store: DatasetStore
+
+	@Autowired
+	private lateinit var jobs: StorageJobs
 
 	@Autowired
 	private lateinit var gate: HandOverGate
@@ -104,6 +108,25 @@ class UploadProtocolIT {
 
 		val path = client.created(csv.size.toLong(), "upper.csv")
 		client.patch("/uploads/${uploadId(path).uppercase()}", 0, csv) shouldBe TusTestClient.NO_CONTENT
+		settled(path).status shouldBe DatasetStatus.READY
+	}
+
+	@Test
+	fun `an upload whose last chunk came while the database failed goes on by itself`() {
+		val csv = "a,d\n1,y\n".toByteArray()
+		val path = client.created(csv.size.toLong(), "away.csv")
+		SparkStack.execute("revoke update on datasets from greedy_app")
+		try {
+			client.patch(path, 0, csv) shouldBe SERVER_ERROR
+		} finally {
+			SparkStack.execute("grant update on datasets to greedy_app")
+		}
+		// For the client the upload is complete: it sends nothing more
+		client.offset(path) shouldBe csv.size.toLong()
+		dataset(path).status shouldBe DatasetStatus.UPLOADING
+
+		jobs.recheck()
+
 		settled(path).status shouldBe DatasetStatus.READY
 	}
 
@@ -222,6 +245,7 @@ class UploadProtocolIT {
 		private const val MAX_MIB = 8
 		private const val CONFLICT = 409
 		private const val TOO_LARGE = 413
+		private const val SERVER_ERROR = 500
 		private const val ATTEMPTS = 300
 		private const val PAUSE = 100L
 

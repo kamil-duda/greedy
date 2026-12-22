@@ -1,5 +1,6 @@
 package org.kduda.greedy.app.datasets
 
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import me.desair.tus.server.upload.UploadId
 import me.desair.tus.server.upload.UploadInfo
@@ -8,10 +9,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.scheduling.config.ScheduledTaskHolder
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
@@ -21,6 +24,9 @@ import java.nio.file.Path
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @DirtiesContext
 class StorageRecoveryIT {
+	@Autowired
+	private lateinit var scheduled: ScheduledTaskHolder
+
 	@Autowired
 	private lateinit var jobs: StorageJobs
 
@@ -71,6 +77,54 @@ class StorageRecoveryIT {
 	}
 
 	@Test
+	fun `unfinished work is looked for regularly, not only at the start`() {
+		scheduled.scheduledTasks.map { it.task.toString() } shouldContain "${StorageJobs::class.java.name}.recheck"
+	}
+
+	@Test
+	fun `a file handed over twice is stored and prepared once`() {
+		val rows = 1_000_000
+		val large = "a,d\n" + "0123456789abcdef,y\n".repeat(rows)
+		val id = dataset("STORING", upload(large, large.length))
+
+		jobs.recover()
+		SparkStack.eventually(WAIT_SECONDS) { store.find(owner, id)?.status == DatasetStatus.PREPARING } shouldBe true
+		jobs.submit(id)
+
+		settled(id).rowCount shouldBe rows.toLong()
+	}
+
+	@Test
+	fun `the parts of a file that was stored just before the stop go with the next clean-up`() {
+		val upload = upload(CSV, CSV.length)
+		val stored = dataset("STORING", upload)
+		store.storeOriginal(stored, CSV.byteInputStream())
+		val waiting = upload(CSV, CSV.length)
+		dataset("STORING", waiting)
+
+		expiry.expire()
+
+		storage.getUploadInfo(UploadId(upload)) shouldBe null
+		storage.getUploadInfo(UploadId(waiting))?.length shouldBe CSV.length.toLong()
+	}
+
+	@Test
+	fun `a file that PostgreSQL refuses has failed and leaves no parts`() {
+		val upload = upload(CSV, CSV.length)
+		val id = dataset("STORING", upload)
+
+		SparkStack.execute("revoke execute on function lo_creat(integer) from public")
+		try {
+			jobs.recover()
+			settled(id).errorCode shouldBe "internal"
+		} finally {
+			SparkStack.execute("grant execute on function lo_creat(integer) to public")
+		}
+
+		SparkStack.eventually(WAIT_SECONDS) { storage.getUploadInfo(UploadId(upload)) == null } shouldBe true
+	}
+
+	@Test
 	fun `an abandoned upload is removed with its dataset once it has expired`() {
 		val old = upload("a,d\n", CSV.length)
 		storage.update(storage.getUploadInfo(UploadId(old)).apply { expirationTimestamp = 1L })
@@ -114,6 +168,7 @@ class StorageRecoveryIT {
 	companion object {
 		private const val CSV = "a,d\n1,y\n2,n\n"
 		private const val ATTEMPTS = 300
+		private const val WAIT_SECONDS = 30
 		private const val PAUSE = 100L
 
 		@JvmStatic

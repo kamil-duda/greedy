@@ -10,9 +10,9 @@ import org.apache.spark.sql.SparkSession
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.datasets.Dataset
-import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.NotReady
@@ -36,8 +36,8 @@ class RunExecutorTest {
 	private val sessions = mockk<SparkSessions>(relaxed = true)
 	private val session = mockk<SparkSession>()
 	private val induction = mockk<StoredInduction>()
-	private val deletion = mockk<DatasetDeletion>(relaxed = true)
-	private val executor = RunExecutor(runs, datasets, sessions, induction, deletion)
+	private val jobs = mockk<StorageJobs>(relaxed = true)
+	private val executor = RunExecutor(runs, datasets, sessions, induction, jobs)
 
 	init {
 		every { runs.find(owner, run.id) } returns run
@@ -61,7 +61,7 @@ class RunExecutorTest {
 			runs.succeeded(run.id, statistics)
 		}
 		verify(exactly = 0) { runs.failed(any(), any()) }
-		verify(exactly = 0) { deletion.submit(any()) }
+		verify(exactly = 0) { jobs.submit(any()) }
 	}
 
 	@Test
@@ -108,14 +108,14 @@ class RunExecutorTest {
 		executor.execute(owner, run.id)
 		verifyOrder {
 			runs.succeeded(run.id, statistics)
-			deletion.submit(dataset.id)
+			jobs.submit(dataset.id)
 		}
 
 		every { induction.induce(session, run, dataset) } throws IllegalStateException("stopped")
 		executor.execute(owner, run.id)
 		verifyOrder {
 			runs.failed(run.id, "internal")
-			deletion.submit(dataset.id)
+			jobs.submit(dataset.id)
 		}
 	}
 

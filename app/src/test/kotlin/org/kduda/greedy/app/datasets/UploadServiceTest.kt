@@ -87,7 +87,7 @@ class UploadServiceTest {
 		service.process(patch(0), response(NO_CONTENT), owner)
 		service.process(patch(0), response(NO_CONTENT), owner)
 
-		verify(exactly = 1) { jobs.handOver(id) }
+		verify(exactly = 1) { jobs.submit(id) }
 	}
 
 	@Test
@@ -108,7 +108,7 @@ class UploadServiceTest {
 		every { progress.uploaded(id) } returns true
 		val patch = request("POST", "/uploads/$UPLOAD").apply { addHeader("X-HTTP-Method-Override", "patch") }
 		service.process(patch, response(NO_CONTENT), owner)
-		verify { jobs.handOver(id) }
+		verify { jobs.submit(id) }
 
 		created(UploadState("x.csv", 10, 0))
 		val post = request("POST", "/uploads").apply { addHeader("X-HTTP-Method-Override", "FETCH") }
@@ -128,7 +128,7 @@ class UploadServiceTest {
 			progress.failed(id, "duplicate-column-names", listOf("a"))
 			parts.delete(UPLOAD)
 		}
-		verify(exactly = 0) { jobs.handOver(any()) }
+		verify(exactly = 0) { jobs.submit(any()) }
 	}
 
 	@Test
@@ -140,7 +140,7 @@ class UploadServiceTest {
 		every { parts.state(UPLOAD) } returns null
 		service.process(patch(0), response(NOT_FOUND), owner)
 
-		verify(exactly = 0) { jobs.handOver(any()) }
+		verify(exactly = 0) { jobs.submit(any()) }
 	}
 
 	@Test

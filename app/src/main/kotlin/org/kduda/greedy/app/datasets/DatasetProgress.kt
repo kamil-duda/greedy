@@ -31,21 +31,12 @@ class DatasetProgress(
 				id.value,
 			).singleOrNull()
 
-	fun uploadId(id: DatasetId): String? =
-		jdbc.query("select upload_id from datasets where id = ?", { row, _ -> row.getString(1) }, id.value).singleOrNull()
-
 	/** Every dataset, of any owner, on its way to READY or being deleted, oldest first. */
-	fun unfinished(): List<UnfinishedDataset> =
-		jdbc.query(
-			"select id, status, upload_id from datasets " +
-				"where status in ('UPLOADING', 'STORING', 'PREPARING', 'DELETING') order by id",
-		) { row, _ ->
-			UnfinishedDataset(
-				DatasetId(row.getLong("id")),
-				DatasetStatus.valueOf(row.getString("status")),
-				row.getString("upload_id"),
-			)
-		}
+	fun unfinished(): List<UnfinishedDataset> = jdbc.query("$UNFINISHED order by id", ::unfinishedDataset)
+
+	/** Dataset [id], or null when it is READY, FAILED or gone. */
+	fun unfinished(id: DatasetId): UnfinishedDataset? =
+		jdbc.query("$UNFINISHED and id = ?", ::unfinishedDataset, id.value).singleOrNull()
 
 	/** UPLOADING to STORING. */
 	fun uploaded(id: DatasetId): Boolean =
@@ -96,4 +87,19 @@ class DatasetProgress(
 		jdbc.update("delete from datasets where id = ? and status = 'UPLOADING'", id.value) == 1
 
 	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
+
+	@Suppress("UnusedParameter") // the shape of a RowMapper
+	private fun unfinishedDataset(
+		row: ResultSet,
+		number: Int,
+	) = UnfinishedDataset(
+		DatasetId(row.getLong("id")),
+		DatasetStatus.valueOf(row.getString("status")),
+		row.getString("upload_id"),
+	)
+
+	private companion object {
+		const val UNFINISHED =
+			"select id, status, upload_id from datasets where status in ('UPLOADING', 'STORING', 'PREPARING', 'DELETING')"
+	}
 }

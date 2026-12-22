@@ -29,12 +29,12 @@ class ActuatorExposureTest {
 	@Autowired
 	private lateinit var environment: Environment
 
-	/** The real one looks for unfinished datasets as soon as the app is up. */
+	/** The real one looks for unfinished datasets when the app starts. */
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
 	private lateinit var storageJobs: StorageJobs
 
-	/** The real one looks for unfinished runs. */
+	/** The real one looks for unfinished runs when the app starts. */
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
 	private lateinit var runExecutor: RunExecutor

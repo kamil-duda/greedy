@@ -34,4 +34,22 @@ class UploadExpiryTest {
 		}
 		verify(exactly = 1) { progress.deleteUploading(any()) }
 	}
+
+	@Test
+	fun `complete parts go unless their dataset still waits to be stored`() {
+		every { parts.complete() } returns setOf("uploading", "storing", "preparing", "ready")
+		every { parts.state(any()) } returns UploadState("x.csv", 3, 3)
+		every { progress.unfinished() } returns
+			listOf(
+				UnfinishedDataset(DatasetId(1), DatasetStatus.UPLOADING, "uploading"),
+				UnfinishedDataset(DatasetId(2), DatasetStatus.STORING, "storing"),
+				UnfinishedDataset(DatasetId(3), DatasetStatus.PREPARING, "preparing"),
+			)
+
+		expiry.expire()
+
+		verify { parts.delete("preparing") }
+		verify { parts.delete("ready") }
+		verify(exactly = 2) { parts.delete(any()) }
+	}
 }

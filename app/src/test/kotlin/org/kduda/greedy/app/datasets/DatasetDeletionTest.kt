@@ -10,27 +10,40 @@ import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
-import org.springframework.core.task.SyncTaskExecutor
-import org.springframework.dao.DataAccessResourceFailureException
 
 class DatasetDeletionTest {
 	private val owner = OwnerId(3)
 	private val id = DatasetId(7)
-	private val datasets = mockk<DatasetRepository>()
 	private val content = mockk<DeletionRepository>(relaxed = true)
 	private val parts = mockk<UploadParts>(relaxed = true)
 	private val properties = GreedyProperties(storage = GreedyProperties.Storage(deleteBatchRows = 100))
-	private val deletion = DatasetDeletion(SyncTaskExecutor(), datasets, content, parts, properties)
+	private val job = DeletionJob(content, parts, properties)
+
+	@Test
+	fun `a dataset is marked, then submitted, another owner's is not touched`() {
+		val datasets = mockk<DatasetRepository>()
+		val jobs = mockk<StorageJobs>(relaxed = true)
+		val deletion = DatasetDeletion(datasets, jobs)
+		every { datasets.markDeleting(owner, id) } returns DatasetStatus.READY
+		deletion.request(owner, id) shouldBe true
+		verifyOrder {
+			datasets.markDeleting(owner, id)
+			jobs.submit(id)
+		}
+
+		every { datasets.markDeleting(owner, id) } returns null
+		deletion.request(owner, id) shouldBe false
+		verify(exactly = 1) { jobs.submit(any()) }
+	}
 
 	@Test
 	fun `runs go first, then the rows in batches, the parts, the original with the dataset last`() {
-		every { datasets.markDeleting(owner, id) } returns DatasetStatus.READY
 		every { content.hasRunningRun(id) } returns false
 		every { content.runs(id) } returns listOf(RunId(1), RunId(2))
 		every { content.rowNumbers(id) } returns 1L..250L
 		every { content.uploadId(id) } returns "u"
 
-		deletion.request(owner, id) shouldBe true
+		job.run(id)
 
 		verifyOrder {
 			content.cancelQueuedRuns(id)
@@ -51,7 +64,7 @@ class DatasetDeletionTest {
 		every { content.rowNumbers(id) } returns null
 		every { content.uploadId(id) } returns null
 
-		deletion.submit(id)
+		job.run(id)
 
 		verify(exactly = 0) { content.deleteRows(any(), any(), any()) }
 		verify(exactly = 0) { parts.delete(any()) }
@@ -62,30 +75,10 @@ class DatasetDeletionTest {
 	fun `nothing is deleted while a run is going`() {
 		every { content.hasRunningRun(id) } returns true
 
-		deletion.submit(id)
+		job.run(id)
 
 		verify { content.cancelQueuedRuns(id) }
 		verify(exactly = 0) { content.deleteRun(any()) }
-		verify(exactly = 0) { content.deleteDataset(any()) }
-	}
-
-	@Test
-	fun `another owner's dataset is not touched, one being deleted is not deleted twice`() {
-		every { datasets.markDeleting(owner, id) } returns null
-		deletion.request(owner, id) shouldBe false
-
-		every { datasets.markDeleting(owner, id) } returns DatasetStatus.DELETING
-		deletion.request(owner, id) shouldBe true
-
-		verify(exactly = 0) { content.cancelQueuedRuns(any()) }
-	}
-
-	@Test
-	fun `a failing job leaves the dataset for the next start`() {
-		every { content.hasRunningRun(id) } throws DataAccessResourceFailureException("down")
-
-		deletion.submit(id)
-
 		verify(exactly = 0) { content.deleteDataset(any()) }
 	}
 }

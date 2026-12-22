@@ -1,8 +1,8 @@
 package org.kduda.greedy.app.runs
 
-import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.NotReady
@@ -11,10 +11,6 @@ import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.slf4j.LoggerFactory
-import org.springframework.boot.context.event.ApplicationReadyEvent
-import org.springframework.context.event.EventListener
-import org.springframework.core.Ordered
-import org.springframework.core.annotation.Order
 import org.springframework.stereotype.Service
 
 /** Runs heuristics on stored datasets. */
@@ -24,7 +20,7 @@ class RunExecutor(
 	private val datasets: DatasetRepository,
 	private val sessions: SparkSessions,
 	private val induction: StoredInduction,
-	private val deletion: DatasetDeletion,
+	private val jobs: StorageJobs,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
 
@@ -59,12 +55,10 @@ class RunExecutor(
 		if (!runs.start(id)) throw NotReady()
 		finish(run)
 		// While the run was going its dataset's deletion could only wait
-		if (datasets.find(owner, run.dataset)?.status == DatasetStatus.DELETING) deletion.submit(run.dataset)
+		if (datasets.find(owner, run.dataset)?.status == DatasetStatus.DELETING) jobs.submit(run.dataset)
 	}
 
-	/** Fails the runs a stopped app left RUNNING. Before the deletions resume, because those wait for such runs. */
-	@EventListener(ApplicationReadyEvent::class)
-	@Order(Ordered.HIGHEST_PRECEDENCE)
+	/** Fails every RUNNING run as one that a stopped app left. Before the server accepts requests. */
 	fun recover() {
 		for (run in runs.running()) {
 			sessions.release(run)

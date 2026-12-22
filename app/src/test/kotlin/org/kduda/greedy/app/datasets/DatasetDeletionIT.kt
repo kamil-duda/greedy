@@ -98,7 +98,7 @@ class DatasetDeletionIT {
 		rows(id) shouldBe 10
 
 		jdbc.update("update runs set status = 'FAILED' where id = ?", running)
-		deletion.submit(id)
+		jobs.submit(id)
 
 		gone(id)
 	}

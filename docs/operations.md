@@ -18,7 +18,7 @@ The figures come from `./gradlew :app:measureStorage` (2026-12-22, owner's MacBo
 | Write-ahead log written: store / prepare / delete | 3.2 / 15.2 / 26.0 GiB | 0.7 / 2.6 / 3.1 GiB |
 
 - Plan for about 4 times the size of the files. Rows with short values cost the most: every value has a 4-byte length, and every row about 70 bytes of headers and key. PostgreSQL compresses originals, so one that does not compress takes its own size and a little more.
-- The largest upload allowed is 4 GB (`greedy.uploads.max-size`). While a file is uploaded, and until its original is stored, its parts also take its size on the app's own disk (`GREEDY_UPLOAD_DIR`, volume `uploads` in the stack).
+- The largest upload allowed is 4 GB (`greedy.uploads.max-size`). While a file is uploaded, and until its original is stored, its parts also take its size on the app's own disk (`GREEDY_UPLOAD_DIR`, volume `uploads` in the stack). Parts that a stop or a failure left behind go within the hour.
 - The write-ahead log is written, not kept: PostgreSQL removes or reuses its files after a checkpoint. `max_wal_size` (1 GB in `compose.yaml`) is the size it aims for, not a hard limit, so leave a few GB for it.
 - PostgreSQL stops when its disk is full. Check before large uploads: `docker-compose exec postgres df -h /var/lib/postgresql`.
 
