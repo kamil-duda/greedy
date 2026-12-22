@@ -3,11 +3,11 @@
 
 Usage:
     python3 -I golden/scripts/prepare_public_datasets.py --source-dir DIR --out golden/inputs/public
-    python3 -I golden/scripts/prepare_public_datasets.py --source-dir DIR --out datasets/uci --datasets nursery
+    python3 -I golden/scripts/prepare_public_datasets.py --source-dir DIR --out datasets/uci --datasets nursery,mushroom
 
 DIR holds the unpacked UCI archives (any subdirectories): lenses.data, zoo.data, car.data, monks-1.train,
-monks-2.train, monks-3.train for the corpus sets (the default), nursery.data for nursery. Sources and checksums are
-listed in golden/README.md and datasets/README.md.
+monks-2.train, monks-3.train for the corpus sets (the default), nursery.data for nursery, agaricus-lepiota.data for
+mushroom. Sources and checksums are listed in golden/README.md and datasets/README.md.
 """
 import argparse
 import csv
@@ -40,10 +40,10 @@ def main():
     parser.add_argument("--source-dir", required=True, type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
     parser.add_argument("--datasets", default="lenses,zoo,car,monks",
-                        help="comma-separated: lenses, zoo, car, monks (the corpus sets, default), nursery")
+                        help="comma-separated: lenses, zoo, car, monks (the corpus sets, default), nursery, mushroom")
     args = parser.parse_args()
     chosen = args.datasets.split(",")
-    unknown = set(chosen) - {"lenses", "zoo", "car", "monks", "nursery"}
+    unknown = set(chosen) - {"lenses", "zoo", "car", "monks", "nursery", "mushroom"}
     if unknown:
         sys.exit(f"unknown datasets: {', '.join(sorted(unknown))}")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -81,6 +81,16 @@ def main():
         write(args.out, "nursery",
               ["parents", "has_nurs", "form", "children", "housing", "finance", "social", "health", "class"],
               [line.split(",") for line in data_lines(find(args.source_dir, "nursery.data"))])
+
+    # agaricus-lepiota.data: "class,<22 attributes>"; move class last. A missing stalk-root stays "?"
+    if "mushroom" in chosen:
+        write(args.out, "mushroom",
+              ["cap-shape", "cap-surface", "cap-color", "bruises?", "odor", "gill-attachment", "gill-spacing",
+               "gill-size", "gill-color", "stalk-shape", "stalk-root", "stalk-surface-above-ring",
+               "stalk-surface-below-ring", "stalk-color-above-ring", "stalk-color-below-ring", "veil-type",
+               "veil-color", "ring-number", "ring-type", "spore-print-color", "population", "habitat", "class"],
+              [row[1:] + row[:1]
+               for row in (line.split(",") for line in data_lines(find(args.source_dir, "agaricus-lepiota.data")))])
 
 
 if __name__ == "__main__":

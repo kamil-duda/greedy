@@ -56,6 +56,7 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
   private lazy val paperSample = read(corpus.input("fixtures/paper-sample"))
   private lazy val nursery = read(repoRoot.resolve("datasets/uci/nursery.csv"))
+  private lazy val mushroom = read(repoRoot.resolve("datasets/uci/mushroom.csv"))
 
   /** The rendered rules of each nursery run on its own, by mode and heuristic. */
   private val alone = mutable.Map.empty[(Mode, Heuristic), Seq[String]]
@@ -106,17 +107,17 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
   test("nursery: every heuristic in both modes, rules equal to the reference implementation's") {
     for (mode <- Mode.values.toSeq; heuristic <- Heuristic.values.toSeq) {
-      val r = run(nursery, mode, heuristic)
+      val r = runLikeTheOracle("nursery", nursery, mode, heuristic)
       alone((mode, heuristic)) = r.rules
       timed((mode, heuristic)) = r.seconds
-      val started = System.nanoTime()
-      val expected = Rules.render(Oracle.induce(nursery, mode, heuristic, Semantics.Target))
-      val oracleSeconds = (System.nanoTime() - started) / 1e9
-      report(
-        f"nursery ${mode.code} ${heuristic.code}: ${r.seconds}%.1f s, ${r.rules.size} rules; oracle $oracleSeconds%.1f s"
-      )
-      withClue(s"${mode.code} ${heuristic.code}: ")(r.rules should contain theSameElementsAs expected)
     }
+  }
+
+  // Wide: 22 condition columns against nursery's 8, so 23 decision tables in mode is
+  test("mushroom: every heuristic in mode dt, M and log in mode is, rules equal to the reference implementation's") {
+    val runs = Heuristic.values.toSeq.map(Mode.DECISION_TABLE -> _) ++
+      Seq(Heuristic.M, Heuristic.LOG).map(Mode.INFORMATION_SYSTEM -> _)
+    for ((mode, heuristic) <- runs) runLikeTheOracle("mushroom", mushroom, mode, heuristic)
   }
 
   test(s"nursery: log takes at most $LogSlack times as long as the slowest other heuristic") {
@@ -198,6 +199,19 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
       heuristic: Heuristic,
       listener: RoundListener
   ): DataFrame = Rounds.run(DecisionTables.prepare(dataFrame(session, table), mode), heuristic, listener)
+
+  /** A run of `table` whose rules must be the reference implementation's; reports the times of both. */
+  private def runLikeTheOracle(name: String, table: InMemoryTable, mode: Mode, heuristic: Heuristic): Run = {
+    val r = run(table, mode, heuristic)
+    val started = System.nanoTime()
+    val expected = Rules.render(Oracle.induce(table, mode, heuristic, Semantics.Target))
+    val oracleSeconds = (System.nanoTime() - started) / 1e9
+    report(
+      f"$name ${mode.code} ${heuristic.code}: ${r.seconds}%.1f s, ${r.rules.size} rules; oracle $oracleSeconds%.1f s"
+    )
+    withClue(s"$name ${mode.code} ${heuristic.code}: ")(r.rules should contain theSameElementsAs expected)
+    r
+  }
 
   /** One induction in a new Connect session; with `countJobs`, the jobs of each phase are read from the REST API. */
   private def run(table: InMemoryTable, mode: Mode, heuristic: Heuristic, countJobs: Boolean = false): Run = {

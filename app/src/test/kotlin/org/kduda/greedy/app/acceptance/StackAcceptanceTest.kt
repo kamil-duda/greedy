@@ -89,7 +89,7 @@ class StackAcceptanceTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = ["nursery"])
+	@ValueSource(strings = ["nursery", "mushroom"])
 	fun `the rules downloaded are those of the file`(name: String) {
 		val file = Path.of(System.getProperty("greedy.repo.root"), "datasets", "uci", "$name.csv")
 		val dataset = stored(name, file)
