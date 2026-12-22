@@ -3,7 +3,7 @@
 #### Directories
 
 * `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`.
-* `app/` – Kotlin Spring Boot web app: UI, security, uploads, PostgreSQL access, exports (a health-only skeleton for now).
+* `app/` – Kotlin Spring Boot web app: UI, security, uploads, PostgreSQL access, exports. No pages or routes for users yet, only `/actuator/health`. Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
 * `app/src/main/resources/db/migration/` – the PostgreSQL schema as Flyway migrations, run by the app at startup as the schema owner; `afterMigrate.sql` sets the passwords of the runtime roles `greedy_app` and `greedy_spark`.
 * `test-support/` – Kotlin library used only by the other modules' tests (the `@Pending` marker for tests whose code arrives in a later phase; `testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server and PostgreSQL (`TestStack`) in Testcontainers containers, for the integration tests).
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
@@ -14,7 +14,7 @@
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
 * `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
-* `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`), for the acceptance run on the local Spark services (`make acceptance`); attribution in `datasets/README.md`.
+* `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
 * `docs/operations.md` – how much disk uploaded datasets take in PostgreSQL, and what happens to it after they are deleted.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
@@ -35,7 +35,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Spark Connect client | Library | — (app was the Spark driver) | 4.3.0 |
 | Spring Boot | Framework | 1.4.3.RELEASE | 4.1.2 |
 | Spring Framework | Framework | 4.3.5.RELEASE | 7.0.10 |
-| Spring Data MongoDB | Library | 1.9.6.RELEASE | — (replaced by PostgreSQL access through Spring `JdbcClient` or Spring Data JDBC, TBD) |
+| Spring Data MongoDB | Library | 1.9.6.RELEASE | — (replaced by PostgreSQL access through Spring's `JdbcClient` and `JdbcTemplate`) |
 | Spring Data REST | Library | 2.5.6.RELEASE | — (removed) |
 | Spring Security | Library | — (no security) | managed by Spring Boot 4.1.2 |
 | Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.1.2 (health only) |
@@ -56,7 +56,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |
 | PostgreSQL JDBC driver | Database driver | — | 42.7.14 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |
-| Flyway | Library | — | managed by Spring Boot 4.1 (TBD) |
+| Flyway | Library | — | 12.4.0 (managed by Spring Boot 4.1.2) |
 | Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table (Phase 1) |
 | tus (resumable uploads) | Library | — (single multipart request) | tus-java-server 1.0.0-3.3 |
 | FastCSV | Library | — (Spark's CSV reader) | 4.4.0 |
@@ -79,7 +79,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | ScalaTest | Test framework | — | 3.2.19, on JUnit Platform 1.13 through scalatestplus `junit-5-13` 3.2.19.0 |
 | ScalaCheck | Test library (generated tables) | — | 1.19.0, through scalatestplus `scalacheck-1-19` 3.2.19.0 |
 | Mockito | Test library | 1.10.19 | — (replaced by MockK) |
-| MockK | Test library | — | TBD |
+| MockK | Test library | — | 1.14.13 |
 | AssertJ | Test library | 2.5.0 | — (replaced by Kotest assertions) |
 | Kotest assertions | Test library | — | 6.2.6 |
 | Testcontainers | Test library | — | 2.0.5 |
