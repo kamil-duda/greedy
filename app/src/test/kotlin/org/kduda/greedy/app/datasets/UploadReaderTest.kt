@@ -73,8 +73,14 @@ class UploadReaderTest {
 	}
 
 	@Test
-	fun `one column is accepted`() {
-		read("d\ny\nn\n").second.map { it.values } shouldBe listOf(listOf("y"), listOf("n"))
+	fun `a file with one column is rejected, with two accepted (registry 21)`() {
+		val problem = problemOf("d\ny\nn\n")
+
+		problem shouldBe TooFewColumns(1)
+		problem.code shouldBe "too-few-columns"
+		problem.args shouldBe listOf("1")
+		problem.message() shouldBe "The file needs at least 2 columns, but its header has 1."
+		read("a,d\n1,y\n").first shouldBe listOf("a", "d")
 	}
 
 	@Test

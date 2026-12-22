@@ -78,6 +78,15 @@ data object HeaderOnly : UploadProblem {
 	override fun message() = "The file has a header row but no data rows."
 }
 
+data class TooFewColumns(
+	val count: Int,
+) : UploadProblem {
+	override val code = "too-few-columns"
+	override val args = listOf("$count")
+
+	override fun message() = "The file needs at least ${HeaderChecks.MIN_COLUMNS} columns, but its header has $count."
+}
+
 data class DuplicateColumns(
 	val names: List<String>,
 ) : UploadProblem {

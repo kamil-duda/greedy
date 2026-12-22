@@ -4,8 +4,12 @@ import de.siegmar.fastcsv.reader.CsvParseException
 
 /** The header row of an upload: finding it in the first bytes, and the rules for its names. */
 object HeaderChecks {
+	/** A condition and a decision. */
+	const val MIN_COLUMNS = 2
+
 	/** Throws [UploadRejected] when a file with these [columns] is refused. Names compare as exact strings. */
 	fun validate(columns: List<String>) {
+		if (columns.size < MIN_COLUMNS) throw UploadRejected(TooFewColumns(columns.size))
 		val repeated =
 			columns
 				.groupingBy { it }
