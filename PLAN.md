@@ -395,23 +395,30 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
 
 ### Phase 5: App and security
-- [ ] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings
+- [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
 - [ ] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
 - [ ] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling
+- [ ] Disabling a user, resetting a password or changing it ends the user's open sessions at once (a role or a disabled flag read only at login would leave them working)
+- [ ] Deleting a user: login is refused at once, their runs are cancelled, their datasets go through the background deletion, and the `users` row goes last (`datasets` and `runs` refer to it); resumed after a restart
 - [ ] Ownership checks on every route, download and delete (404 for others' data)
 - [ ] CSRF incl. htmx, session cookie settings, security headers / CSP
 - [ ] Upload size limit and per-user limits (datasets, storage, queued runs)
 - [ ] Run queue: global concurrency, fairness across users, cancellation via Spark tags, restart handling, progress
+- [ ] A search started while its file is still uploading or being prepared waits in the queue without taking a place in the concurrency limit, and is cancelled with the file's error when preparation fails (UX principles; Phase 4's `RunExecutor.create` accepts only `READY` datasets)
+- [ ] tus requests behind login: the CSRF token on every request, and a session that stays valid through an upload that takes hours
 - [ ] Controllers with proper 404 / validation errors, no stack traces
 - [ ] Actuator health only
 - [ ] Authorization matrix and other security tests; coverage thresholds met
 
 ### Phase 6: Frontend (Option B)
 - [ ] Tailwind standalone CLI + daisyUI build wired into Gradle (or Bootstrap fallback)
+- [ ] Resumable upload in the browser with tus-js-client (WebJar)
+- [ ] The Content-Security-Policy checked with the real libraries before screens are built on them: htmx (its inline indicator styles and `eval`-based features off), Alpine.js CSP build, Tabulator, ECharts
 - [ ] Login, change-password and admin user-management screens
 - [ ] Home / upload screen (immediate validation with actionable messages, preview, options with plain-language explanations and defaults)
 - [ ] Results screen (plain-language progress, stop button, summary, readable rule table, downloads)
 - [ ] My data screen (history, download original, delete with confirmation, new search)
+- [ ] Rule table on large results: the sortable and searchable columns fixed, their queries measured on a run with a million rules, indexes added by migration where needed, keyset paging instead of large offsets
 - [ ] Compare screen (table + charts)
 - [ ] UI copy review: no internal terms (Spark, job, run, table, database) anywhere users can see, incl. error pages
 - [ ] MockMvc tests for pages and htmx fragments
@@ -420,7 +427,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Registry #6, #7
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
-- [ ] Registry #9: missing values
+- [ ] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine
 - [ ] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.
   - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
   - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
@@ -433,7 +440,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
   - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect.
 
 ### Phase 8: Infra and docs
-- [ ] `bootBuildImage` image; Compose file for the whole stack with pinned images, healthchecks, localhost-only ports
+- [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
 - [ ] Retention for Spark's event logs (`spark.history.fs.*` and rolling-log compaction), checked with the long-running Connect server
