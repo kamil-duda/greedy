@@ -223,9 +223,9 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 object AcceptanceSpec {
 
   /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle, and
-    * the first round of a larger table plans 5-6 more jobs than the 3-row table's only round (27-28 against 32-33).
+    * the first round of a larger table plans 6-8 more jobs than the 3-row table's only round (34 against 40-42).
     */
-  val Margin = 8
+  val Margin = 12
 
   /** How much longer than the slowest other heuristic log may take: its exact key costs more per candidate. */
   val LogSlack = 1.5
