@@ -140,7 +140,7 @@ class GoldenCorpus(
 		 * updates their goldens and removes the entries.
 		 */
 		val KNOWN_DIFFERENCES: Map<String, Int> =
-			mapOf("edge/bom-crlf" to 13, "edge/quoted-values" to 14, "edge/duplicate-names" to 11)
+			mapOf("edge/bom-crlf" to 13, "edge/duplicate-names" to 11)
 
 		fun fromSystemProperties(): GoldenCorpus {
 			val repoRoot = checkNotNull(System.getProperty("greedy.repo.root")) { "system property greedy.repo.root is not set" }

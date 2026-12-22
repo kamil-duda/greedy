@@ -1,0 +1,70 @@
+package org.kduda.greedy.app.datasets
+
+/**
+ * Why an uploaded file is refused: a stable [code] with its [args], and the reason in plain English for logs and tests.
+ * A row is named by the line of the file it starts on, the header being on line 1.
+ */
+sealed interface UploadProblem {
+	val code: String
+	val args: List<String>
+
+	fun message(): String
+}
+
+data class NotUtf8(
+	val line: Long,
+) : UploadProblem {
+	override val code = "not-utf8"
+	override val args = listOf("$line")
+
+	override fun message() = "Row $line contains bytes that are not UTF-8 text."
+}
+
+data class NulCharacter(
+	val line: Long,
+) : UploadProblem {
+	override val code = "nul-character"
+	override val args = listOf("$line")
+
+	override fun message() = "Row $line contains a NUL character."
+}
+
+data class MalformedCsv(
+	val line: Long,
+) : UploadProblem {
+	override val code = "malformed-csv"
+	override val args = listOf("$line")
+
+	override fun message() =
+		"Row $line is not valid CSV: a quoted value is not closed, or has text after its closing quote."
+}
+
+data class RaggedRow(
+	val line: Long,
+	val values: Int,
+	val columns: Int,
+) : UploadProblem {
+	override val code = "ragged-row"
+	override val args = listOf("$line", "$values", "$columns")
+
+	override fun message() = "Row $line has ${counted(values, "value")}, but the header has ${counted(columns, "column")}."
+
+	private fun counted(
+		count: Int,
+		noun: String,
+	) = if (count == 1) "1 $noun" else "$count ${noun}s"
+}
+
+data class HeaderTooLong(
+	val limitBytes: Int,
+) : UploadProblem {
+	override val code = "header-too-long"
+	override val args = listOf("$limitBytes")
+
+	override fun message() = "The header row is longer than $limitBytes bytes."
+}
+
+/** Refuses an uploaded file because of [problem]. */
+class UploadRejected(
+	val problem: UploadProblem,
+) : RuntimeException(problem.message())

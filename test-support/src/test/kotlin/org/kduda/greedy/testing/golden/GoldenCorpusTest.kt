@@ -105,7 +105,7 @@ class GoldenCorpusTest {
 	@Test
 	fun `the inputs read differently by legacy are listed with their registry numbers`() {
 		GoldenCorpus.KNOWN_DIFFERENCES shouldBe
-			mapOf("edge/bom-crlf" to 13, "edge/quoted-values" to 14, "edge/duplicate-names" to 11)
+			mapOf("edge/bom-crlf" to 13, "edge/duplicate-names" to 11)
 	}
 
 	@Test

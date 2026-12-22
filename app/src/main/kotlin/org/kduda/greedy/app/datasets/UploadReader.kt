@@ -1,0 +1,91 @@
+package org.kduda.greedy.app.datasets
+
+import de.siegmar.fastcsv.reader.CsvParseException
+import de.siegmar.fastcsv.reader.CsvReader
+import de.siegmar.fastcsv.reader.CsvRecord
+import de.siegmar.fastcsv.reader.FieldMismatchStrategy
+import java.io.InputStream
+import java.io.SequenceInputStream
+import java.io.UncheckedIOException
+
+/** A data row: its [number] from 1, the [line] of the file it starts on (the header is on line 1) and its values. */
+data class UploadRow(
+	val number: Long,
+	val line: Long,
+	val values: List<String>,
+)
+
+/** An uploaded file being read: its header, then its rows, once and lazily. Closing it closes the input. */
+class UploadTable internal constructor(
+	private val reader: CsvReader<CsvRecord>,
+) : AutoCloseable {
+	private val records = reader.iterator()
+	private var line = 0L
+
+	/** The header's names, none when the file is empty. */
+	val columns: List<String> = nextRecord()?.fields.orEmpty()
+
+	/** The rows after the header, blank lines skipped. Throws [UploadRejected] at the first bad one. */
+	fun rows(): Sequence<UploadRow> =
+		generateSequence(::nextRecord).mapIndexed { index, record ->
+			if (record.fieldCount != columns.size) {
+				throw UploadRejected(RaggedRow(record.startingLineNumber, record.fieldCount, columns.size))
+			}
+			UploadRow(index + 1L, record.startingLineNumber, record.fields)
+		}
+
+	override fun close() = reader.close()
+
+	private fun nextRecord(): CsvRecord? =
+		try {
+			if (records.hasNext()) records.next().also { line = it.startingLineNumber } else null
+		} catch (e: CsvParseException) {
+			// FastCSV wraps what the input throws, UploadRejected included
+			throw e.cause ?: malformed(e, line)
+		} catch (e: UncheckedIOException) {
+			throw e.cause ?: e
+		}
+}
+
+/** Reads an uploaded file as RFC 4180 CSV in strict UTF-8, every value a string kept as it is. */
+object UploadReader {
+	/**
+	 * Opens [input] and reads its header, which must fit in [headerLimit] bytes.
+	 *
+	 * @throws UploadRejected when the header, or a byte read ahead with it, is refused
+	 */
+	fun open(
+		input: InputStream,
+		headerLimit: Int,
+	): UploadTable {
+		val prefix = input.readNBytes(headerLimit)
+		HeaderChecks.firstRecord(prefix, complete = prefix.size < headerLimit, headerLimit)
+		val whole = SequenceInputStream(prefix.inputStream(), input)
+		return UploadTable(csvReader().allowUnclosedQuote(false).ofCsvRecord(Utf8Lines(whole).reader()))
+			.also { HeaderChecks.validate(it.columns) }
+	}
+}
+
+/** RFC 4180 CSV with blank lines skipped and records of any length let through. */
+internal fun csvReader(): CsvReader.CsvReaderBuilder =
+	CsvReader
+		.builder()
+		.skipEmptyLines(true)
+		.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
+		.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+
+private val STARTING_LINE = Regex("""record starting at line (\d+)""")
+
+/** The problem behind a syntax error of FastCSV, which gives the record's line in its message only. */
+internal fun malformed(
+	error: CsvParseException,
+	previousLine: Long,
+): UploadRejected {
+	val line =
+		STARTING_LINE
+			.find(error.message.orEmpty())
+			?.groupValues
+			?.get(1)
+			?.toLong() ?: (previousLine + 1)
+	return UploadRejected(MalformedCsv(line))
+}

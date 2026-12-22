@@ -1057,7 +1057,8 @@
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1069,7 +1070,8 @@
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1081,7 +1083,8 @@
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1093,7 +1096,8 @@
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1105,7 +1109,8 @@
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1117,7 +1122,8 @@
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1129,7 +1135,8 @@
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1141,7 +1148,8 @@
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1153,7 +1161,8 @@
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1165,7 +1174,8 @@
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 14 ]
   }, {
     "input" : "edge/single-condition",
     "mode" : "dt",
