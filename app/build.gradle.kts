@@ -50,11 +50,12 @@ dependencies {
 	testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-// Needs the local stack and minutes; has a task of its own
+// Both need the local stack and minutes; each has a task of its own
 val measurements = "org/kduda/greedy/app/measure/**"
+val acceptanceTests = "org/kduda/greedy/app/acceptance/**"
 
 tasks.test {
-	exclude("**/*IT.class", measurements)
+	exclude("**/*IT.class", measurements, acceptanceTests)
 }
 
 tasks.register<Test>("integrationTest") {
@@ -92,6 +93,13 @@ registerStackTest(
 	measurements,
 	"Measures storing, preparing and deleting a 4 GiB dataset on the local stack's PostgreSQL.",
 )
+
+// make acceptance
+registerStackTest(
+	"acceptance",
+	acceptanceTests,
+	"Runs heuristics on datasets stored in the local stack's PostgreSQL, on its Spark services.",
+).configure { mustRunAfter(":spark-rules:acceptance") }
 
 // Coverage of the unit tests (`test`) over the packages that hold the app's logic; koverVerify is part of `check`.
 // integrationTest is left out because `check` runs without Docker. Classes that only talk to PostgreSQL or Spark carry

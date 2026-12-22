@@ -5,9 +5,6 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.apache.spark.sql.Row
-import org.apache.spark.sql.RowFactory
-import org.apache.spark.sql.types.DataTypes
-import org.apache.spark.sql.types.StructType
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.datasets.DatasetDeletion
@@ -15,6 +12,8 @@ import org.kduda.greedy.app.datasets.DatasetStore
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
+import org.kduda.greedy.app.export.Condition
+import org.kduda.greedy.app.export.Rule
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.rules.RuleInduction
@@ -22,7 +21,6 @@ import org.kduda.greedy.rules.RuleStatistics
 import org.kduda.greedy.testing.containers.SparkConnectContainer
 import org.kduda.greedy.testing.containers.TestStack
 import org.kduda.greedy.testing.golden.GoldenCorpus
-import org.kduda.greedy.testing.golden.InputTable
 import org.kduda.greedy.testing.golden.InputTables
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -154,9 +152,9 @@ class RunExecutorIT {
 		runs.find(owner, id)?.status shouldBe RunStatus.SUCCEEDED
 		val session = sessions.open(SparkStack.looseRun())
 		try {
-			val induced = RuleInduction.induce(session.createDataFrame(rows(table), schema(table)), mode, Heuristic.M)
+			val induced = RuleInduction.induce(InputFrames.of(session, table), mode, Heuristic.M)
 			stored(id).map { it.named(table.columns) }.sortedBy { it.toString() } shouldBe
-				induced.collectAsList().map(::rule).sortedBy { it.toString() }
+				InputFrames.rules(induced).sortedBy { it.toString() }
 			runs.statistics(owner, id).associateBy { table.columns[it.decisionAttribute] } shouldBe
 				RuleStatistics.summarize(induced).collectAsList().associate { row ->
 					val attribute = row.getAs<String>("decision_attribute")
@@ -172,13 +170,6 @@ class RunExecutorIT {
 
 	private fun stored(file: Path): DatasetId = store.store(owner, "${file.fileName}", Files.newInputStream(file))
 
-	private data class NamedRule(
-		val attribute: String,
-		val conditions: List<Pair<String, String>>,
-		val decision: String,
-		val support: Long,
-	)
-
 	private data class StoredRule(
 		val owner: OwnerId,
 		val attribute: Int,
@@ -188,9 +179,10 @@ class RunExecutorIT {
 		val support: Long,
 		val length: Int,
 	) {
-		fun named(columns: List<String>): NamedRule {
+		fun named(columns: List<String>): Rule {
 			length shouldBe attributes.size
-			return NamedRule(columns[attribute], attributes.map(columns::get).zip(values), decision, support)
+			val conditions = attributes.zip(values) { attribute, value -> Condition(columns[attribute], value) }
+			return Rule(columns[attribute], conditions, decision, support)
 		}
 	}
 
@@ -217,14 +209,6 @@ class RunExecutorIT {
 			}
 		}
 
-	private fun rule(row: Row) =
-		NamedRule(
-			row.getAs("decision_attribute"),
-			row.getList<Row>(row.fieldIndex("conditions")).map { it.getString(0) to it.getString(1) },
-			row.getAs("decision"),
-			row.getAs("support"),
-		)
-
 	private fun statistics(
 		attribute: Int,
 		row: Row,
@@ -238,11 +222,6 @@ class RunExecutorIT {
 		row.getAs("length_max"),
 		row.getAs("length_sum"),
 	)
-
-	private fun rows(table: InputTable): List<Row> = table.rows.map { RowFactory.create(*it.toTypedArray()) }
-
-	private fun schema(table: InputTable): StructType =
-		DataTypes.createStructType(table.columns.map { DataTypes.createStructField(it, DataTypes.StringType, true) })
 
 	companion object {
 		private const val ENDLESS = "select count(*) from range(0, 100000000000000) where id % 7 = 3"

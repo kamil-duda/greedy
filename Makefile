@@ -82,8 +82,9 @@ golden: ## Golden corpus: the engine and the reference implementation (one test 
 	$(GRADLE) --continue :spark-rules:golden $(if $(G),-Pgolden.include='$(G)') \
 		:app:test --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
 
-acceptance: spark-up ## Acceptance run on the local Spark services (started first): job counts, speed, nursery, checkpoint release
-	$(GRADLE) :spark-rules:acceptance
+# One after the other: both measure the same server
+acceptance: db-up spark-up ## Acceptance runs on the local stack (started first): the engine alone (job counts, speed, nursery, checkpoint release), then runs through PostgreSQL
+	set -a; . ./.env; set +a; $(GRADLE) :spark-rules:acceptance :app:acceptance
 
 golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 10-15), from the reference implementation; DRY=1 reports only
 	@test -n "$(R)" || { echo "usage: make golden-update R=<registry number> [DRY=1]"; exit 2; }

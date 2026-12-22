@@ -11,6 +11,7 @@ import org.kduda.greedy.rules.JdbcSource
 import org.kduda.greedy.rules.RuleInduction
 import org.kduda.greedy.rules.RuleStatistics
 import org.kduda.greedy.rules.StatisticsColumns
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 
 /** The engine on a stored dataset: Spark's executors read its rows and write the rules, none of which pass the app. */
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Component
 class StoredInduction(
 	properties: GreedyProperties,
 ) {
+	private val log = LoggerFactory.getLogger(javaClass)
 	private val spark = properties.spark
 	private val source = JdbcSource(spark.jdbcUrl, spark.jdbcUser, spark.jdbcPassword, spark.fetchSize)
 
@@ -32,7 +34,9 @@ class StoredInduction(
 		val rowCount = checkNotNull(dataset.rowCount)
 		val partitions = spark.readPartitions(dataset.sizeBytes)
 		val data = JdbcDatasets.read(session, source, dataset.id.value, columns, rowCount, partitions)
+		val start = System.nanoTime()
 		val rules = RuleInduction.induce(data, run.mode, run.heuristic)
+		val induced = System.nanoTime()
 		JdbcRules.append(
 			rules,
 			source,
@@ -42,7 +46,17 @@ class StoredInduction(
 			spark.writePartitions,
 			spark.writeBatchSize,
 		)
-		return RuleStatistics.summarize(rules).collectAsList().map { statistics(it, columns) }
+		val written = System.nanoTime()
+		val statistics = RuleStatistics.summarize(rules).collectAsList().map { statistics(it, columns) }
+		log.info(
+			"Run {}: {} rules; rows read and rules induced in {} ms, written in {} ms, summarized in {} ms",
+			run.id.value,
+			statistics.sumOf { it.rules },
+			(induced - start) / NANOS_PER_MILLI,
+			(written - induced) / NANOS_PER_MILLI,
+			(System.nanoTime() - written) / NANOS_PER_MILLI,
+		)
+		return statistics
 	}
 
 	private fun statistics(
@@ -58,4 +72,8 @@ class StoredInduction(
 		row.getAs(StatisticsColumns.LengthMax()),
 		row.getAs(StatisticsColumns.LengthSum()),
 	)
+
+	private companion object {
+		const val NANOS_PER_MILLI = 1_000_000L
+	}
 }
