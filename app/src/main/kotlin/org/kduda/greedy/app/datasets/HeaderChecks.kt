@@ -1,6 +1,7 @@
 package org.kduda.greedy.app.datasets
 
 import de.siegmar.fastcsv.reader.CsvParseException
+import java.io.StringReader
 
 /** The header row of an upload: finding it in the first bytes, and the rules for its names. */
 object HeaderChecks {
@@ -33,7 +34,7 @@ object HeaderChecks {
 	): List<String>? {
 		// an unclosed quote is where the prefix ends, unless the upload ends there too
 		val text = withoutByteOrderMark(prefix).decodeToString()
-		val records = csvReader().allowUnclosedQuote(!complete).ofCsvRecord(text).iterator()
+		val records = csvRecords(StringReader(text), allowUnclosedQuote = !complete).iterator()
 		val header =
 			try {
 				if (records.hasNext()) records.next().fields else emptyList()

@@ -140,6 +140,19 @@ class UploadReaderTest {
 	}
 
 	@Test
+	fun `a table with tens of thousands of columns is read, a row too wide for it is ragged`() {
+		val width = 20_000
+		val header = (1..width).joinToString(",") { "g$it" }
+		val row = (1..width).joinToString(",")
+
+		val (columns, rows) = read("$header\n$row\n")
+		columns.size shouldBe width
+		rows.single().values.last() shouldBe "$width"
+
+		problemOf("$header\n$row\n$row\n$row,1\n") shouldBe RaggedRow(4, width + 1, width)
+	}
+
+	@Test
 	fun `a header longer than the limit is rejected`() {
 		val header = (1..100).joinToString(",") { "column$it" }
 

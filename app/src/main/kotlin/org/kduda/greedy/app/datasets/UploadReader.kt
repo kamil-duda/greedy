@@ -3,8 +3,10 @@ package org.kduda.greedy.app.datasets
 import de.siegmar.fastcsv.reader.CsvParseException
 import de.siegmar.fastcsv.reader.CsvReader
 import de.siegmar.fastcsv.reader.CsvRecord
+import de.siegmar.fastcsv.reader.CsvRecordHandler
 import de.siegmar.fastcsv.reader.FieldMismatchStrategy
 import java.io.InputStream
+import java.io.Reader
 import java.io.SequenceInputStream
 import java.io.UncheckedIOException
 
@@ -62,18 +64,23 @@ object UploadReader {
 		val prefix = input.readNBytes(headerLimit)
 		HeaderChecks.firstRecord(prefix, complete = prefix.size < headerLimit, headerLimit)
 		val whole = SequenceInputStream(withoutByteOrderMark(prefix).inputStream(), input)
-		return UploadTable(csvReader().allowUnclosedQuote(false).ofCsvRecord(Utf8Lines(whole).reader()))
+		return UploadTable(csvRecords(Utf8Lines(whole).reader(), allowUnclosedQuote = false))
 			.also { HeaderChecks.validate(it.columns) }
 	}
 }
 
-/** RFC 4180 CSV with blank lines skipped and records of any length let through. */
-internal fun csvReader(): CsvReader.CsvReaderBuilder =
+/** The records of RFC 4180 CSV, blank lines skipped, of any width: the header's is limited by its bytes. */
+internal fun csvRecords(
+	csv: Reader,
+	allowUnclosedQuote: Boolean,
+): CsvReader<CsvRecord> =
 	CsvReader
 		.builder()
 		.skipEmptyLines(true)
 		.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
 		.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+		.allowUnclosedQuote(allowUnclosedQuote)
+		.build(CsvRecordHandler.builder().maxFields(Int.MAX_VALUE).build(), csv)
 
 private val BYTE_ORDER_MARK = "\uFEFF".toByteArray()
 
@@ -83,7 +90,7 @@ internal fun withoutByteOrderMark(prefix: ByteArray): ByteArray {
 	return if (marked) prefix.copyOfRange(BYTE_ORDER_MARK.size, prefix.size) else prefix
 }
 
-private val STARTING_LINE = Regex("""record starting at line (\d+)""")
+private val STARTING_LINE = Regex("""record starting at line (\d+)""", RegexOption.IGNORE_CASE)
 
 /** The problem behind a syntax error of FastCSV, which gives the record's line in some of its messages only. */
 internal fun malformed(
