@@ -91,6 +91,24 @@ class RunExecutorIT {
 	}
 
 	@Test
+	fun `a run that fails after Spark has written its rules leaves none of them`() {
+		val id = executor.create(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
+		// The statistics are stored last, once the rules are committed and counted
+		SparkStack.execute("revoke insert on run_statistics from greedy_app")
+		try {
+			executor.execute(owner, id)
+		} finally {
+			SparkStack.execute("grant insert on run_statistics to greedy_app")
+		}
+
+		val run = runs.find(owner, id).shouldNotBeNull()
+		run.status shouldBe RunStatus.FAILED
+		run.errorCode shouldBe "internal"
+		stored(id).shouldBeEmpty()
+		runs.statistics(owner, id).shouldBeEmpty()
+	}
+
+	@Test
 	fun `Spark records the run's reads and writes without the database password`() {
 		val id = executor.create(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 
