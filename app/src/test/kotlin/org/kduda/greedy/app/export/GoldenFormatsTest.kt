@@ -22,7 +22,8 @@ class GoldenFormatsTest {
 	@Test
 	@Pending("Phase 4")
 	fun `every golden output is written again from the rules of its rul file`() {
-		val cases = corpus.cases().filter { it.error == null }
+		// Rejected inputs never reach rule induction, so they have no outputs to write
+		val cases = corpus.cases().filter { it.error == null && it.rejected == null }
 		val mismatches = cases.flatMap(::mismatches)
 
 		withClue(

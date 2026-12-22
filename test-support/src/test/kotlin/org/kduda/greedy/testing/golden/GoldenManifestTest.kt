@@ -26,12 +26,61 @@ class GoldenManifestTest {
 	}
 
 	@Test
-	fun `a case's registry list is read as written, absent meaning empty, and names only Phase 3 changes`() {
+	fun `a case's registry list is read as written, absent meaning empty, and names only changes that rewrite goldens`() {
 		val nodes = mapper.readTree(manifest.toFile()).get("cases").toList()
 		val cases = corpus.cases()
 
 		cases.map { it.registry } shouldBe nodes.map { node -> node.get("registry")?.map { it.asInt() } ?: emptyList() }
-		(cases.flatMap { it.registry }.toSet() - setOf(2, 10, 12)) shouldBe emptySet()
+		(cases.flatMap { it.registry }.toSet() - setOf(2, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
+	}
+
+	@Test
+	fun `a case's rejection is read as written, absent meaning none`() {
+		val nodes = mapper.readTree(manifest.toFile()).get("cases").toList()
+
+		corpus.cases().map { it.rejected } shouldBe nodes.map { it.get("rejected")?.asText() }
+	}
+
+	@Test
+	fun `reject removes a case's outputs and records the rejection and the registry change`() {
+		val copy = copyOf("edge/header-only")
+		val case = copy.case("edge/header-only dt m")
+		val dir = copy.root.resolve("outputs/edge/header-only")
+
+		copy.reject(case, "header-only", 15)
+
+		dir.resolve("dt-m.rul").exists() shouldBe false
+		dir.resolve("dt-m.csv").exists() shouldBe false
+		dir.resolve("is-m.rul").exists() shouldBe true
+		copy.case(case.id) shouldBe
+			case.copy(outputs = emptyMap(), formatErrors = emptyMap(), registry = listOf(15), rejected = "header-only")
+		copy.manifestText() shouldBe
+			expectedManifest(case.id) { node ->
+				node.replace("outputs", mapper.createObjectNode())
+				node.putNull("error")
+				node.replace("formatErrors", mapper.createObjectNode())
+				node.put("rejected", "header-only")
+				node.putArray("registry").add(15)
+			}
+	}
+
+	@Test
+	fun `reject turns a failed case into a rejection, once`() {
+		val copy = copyOf("edge/empty-file")
+		val case = copy.case("edge/empty-file is log")
+
+		copy.reject(case, "empty-file", 15)
+		copy.reject(copy.case(case.id), "empty-file", 15)
+
+		copy.case(case.id) shouldBe case.copy(error = null, registry = listOf(15), rejected = "empty-file")
+		copy.manifestText() shouldBe
+			expectedManifest(case.id) { node ->
+				node.replace("outputs", mapper.createObjectNode())
+				node.putNull("error")
+				node.replace("formatErrors", mapper.createObjectNode())
+				node.put("rejected", "empty-file")
+				node.putArray("registry").add(15)
+			}
 	}
 
 	@Test

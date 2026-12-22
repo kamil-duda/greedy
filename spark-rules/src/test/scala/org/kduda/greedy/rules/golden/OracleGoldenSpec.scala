@@ -19,11 +19,11 @@ import java.util.concurrent.atomic.AtomicInteger
 import scala.jdk.CollectionConverters._
 
 /** The reference implementation against the golden corpus: one test per comparable case. A case still holding legacy's
-  * output (or registry #2's, which some legacy ranking gives) passes when, for every decision attribute, some legacy
-  * MCD ranking (an order of the tied decisions, see `Oracle.mcdTieClasses`) gives that attribute's golden `.rul` lines;
-  * a legacy failure passes when the oracle throws the same exception. A case rewritten by registry #10 or #12 passes
-  * when the oracle under `Semantics.afterRegistry` of its latest change gives its golden lines. Run by `make golden`
-  * only.
+  * output passes when, for every decision attribute, some legacy MCD ranking (an order of the tied decisions, see
+  * `Oracle.mcdTieClasses`) gives that attribute's golden `.rul` lines; a legacy failure passes when the oracle throws
+  * the same exception. A case rewritten by a change to reading uploads (#11, #13, #14) passes when the oracle under
+  * `Semantics.Target` gives its golden lines; one rewritten by #2, #10 or #12, under `Semantics.afterRegistry` of its
+  * latest change. Run by `make golden` only.
   */
 class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
   import OracleGoldenSpec._
@@ -52,8 +52,11 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
     val table = InMemoryTable.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
     val mode = Mode.fromCode(goldenCase.getMode)
     val heuristic = Heuristic.fromCode(goldenCase.getHeuristic)
-    val rewritten = goldenCase.getRegistry.asScala.map(_.intValue).filter(Rewriting.contains).maxOption
-    val semantics = rewritten.map(Semantics.afterRegistry).getOrElse(Semantics.legacy(Map.empty))
+    val registry = goldenCase.getRegistry.asScala.map(_.intValue).toSet
+    val rewritten =
+      if (registry.exists(ReadingChanges.contains)) Some(Semantics.Target)
+      else registry.filter(Rewriting.contains).maxOption.map(Semantics.afterRegistry)
+    val semantics = rewritten.getOrElse(Semantics.legacy(Map.empty))
     Option(goldenCase.getError) match {
       case Some(error) =>
         val thrown = intercept[Exception](Oracle.induce(table, mode, heuristic, semantics))
@@ -97,8 +100,13 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
 
 object OracleGoldenSpec {
 
-  /** Registry changes whose goldens no legacy ranking reproduces. */
-  val Rewriting: Set[Int] = Set(10, 12)
+  /** Registry changes to the semantics whose goldens are compared under `Semantics.afterRegistry` of the latest. */
+  val Rewriting: Set[Int] = Set(2, 10, 12)
+
+  /** Registry changes to reading uploads: their goldens come from the rules under `Semantics.Target`. Entries 3, 5 and
+    * 21 change no rule set and are ignored.
+    */
+  val ReadingChanges: Set[Int] = Set(11, 13, 14)
 
   /** Rankings tried per decision attribute before the case fails instead. */
   val MaxRankings = 5040

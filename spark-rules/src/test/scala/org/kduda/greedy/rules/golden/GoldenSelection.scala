@@ -16,12 +16,13 @@ object GoldenSelection {
       input -> registry.intValue
     }.toMap
 
-  /** Cases whose golden says what the rules are: not read differently by legacy, and not a legacy failure outside rule
-    * induction (an `AnalysisException` on dotted column names, the empty file's `UnsupportedOperationException`).
+  /** Cases whose golden says what the rules are: not rejected at upload, not read differently by legacy, and not a
+    * legacy failure outside rule induction (an `AnalysisException` on dotted column names, the empty file's
+    * `UnsupportedOperationException`).
     */
   def comparable(goldenCase: GoldenCase): Boolean =
-    !KnownDifferences.contains(goldenCase.getInput) && goldenCase.getInput != "edge/empty-file" &&
-      !Option(goldenCase.getError).exists(_.endsWith(".AnalysisException"))
+    goldenCase.getRejected == null && !KnownDifferences.contains(goldenCase.getInput) &&
+      goldenCase.getInput != "edge/empty-file" && !Option(goldenCase.getError).exists(_.endsWith(".AnalysisException"))
 
   /** Cases whose input id matches system property `golden.include` (a regex, found anywhere), or every case. */
   def included(goldenCase: GoldenCase): Boolean =

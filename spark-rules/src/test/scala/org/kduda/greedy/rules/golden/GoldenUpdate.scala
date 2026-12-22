@@ -22,13 +22,34 @@ import scala.jdk.CollectionConverters._
   * acts only where they differ from the golden `.rul`. Each change must be attributable to the registry change: for #2
   * the input-mode has an MCD tie (`mcd-ties.json`); for #10 and #12 the semantics before the change still reproduce the
   * golden. An unattributable change aborts the run before anything is written.
+  *
+  * A change to reading uploads ([[ReadingChanges]]) concerns only its listed inputs, comparable or not: their cases get
+  * the rules under `Semantics.Target` of the input as it is read now, or the upload problem that rejects it
+  * ([[Rejections]]).
   */
 object GoldenUpdate {
 
   /** The golden of a case, or what the oracle gives for it: rule lines (sorted), or the exception class. */
   private type Outcome = Either[String, Seq[String]]
 
-  final case class Change(goldenCase: GoldenCase, before: Outcome, rules: Seq[RuleRow])
+  /** A case's new golden: `after` holds its rules, or the code of the upload problem that rejects its input. */
+  final case class Change(goldenCase: GoldenCase, before: Outcome, after: Either[String, Seq[RuleRow]])
+
+  /** Inputs each registry change to reading uploads reads differently. */
+  val ReadingChanges: Map[Int, Set[String]] = Map(
+    11 -> Set("edge/dotted-names", "edge/duplicate-names"),
+    13 -> Set("edge/bom-crlf"),
+    14 -> Set("edge/quoted-values"),
+    15 -> Set("edge/empty-file", "edge/header-only"),
+    21 -> Set.empty
+  )
+
+  /** Inputs rejected at upload, with the code of the problem. */
+  val Rejections: Map[String, String] = Map(
+    "edge/duplicate-names" -> "duplicate-column-names",
+    "edge/empty-file" -> "empty-file",
+    "edge/header-only" -> "header-only"
+  )
 
   def main(args: Array[String]): Unit = {
     val dryRun = args.contains("--dry-run")
@@ -40,10 +61,11 @@ object GoldenUpdate {
     val changes = plan(corpus, registry)
 
     changes.foreach { change =>
-      val after = lines(change.rules)
-      val description = change.before match {
-        case Left(error)   => s"$error -> ${after.size} lines"
-        case Right(before) =>
+      val description = (change.before, change.after.map(lines)) match {
+        case (Left(error), Left(code))     => s"$error -> rejected: $code"
+        case (Right(before), Left(code))   => s"${before.size} lines -> rejected: $code"
+        case (Left(error), Right(after))   => s"$error -> ${after.size} lines"
+        case (Right(before), Right(after)) =>
           s"${before.size} -> ${after.size} lines (+${after.diff(before).size} -${before.diff(after).size})"
       }
       println(s"${change.goldenCase.getId}: $description")
@@ -53,49 +75,78 @@ object GoldenUpdate {
       case ((mode, heuristic), cases) => println(s"  $mode $heuristic: ${cases.size}")
     }
     if (dryRun) println("dry run: nothing written")
-    else changes.foreach(c => corpus.update(c.goldenCase, Rules.toLegacy(c.rules).asJava, registry))
+    else
+      changes.foreach { change =>
+        change.after match {
+          case Left(code)   => corpus.reject(change.goldenCase, code, registry)
+          case Right(rules) => corpus.update(change.goldenCase, Rules.toLegacy(rules).asJava, registry)
+        }
+      }
   }
 
   /** The cases registry change `registry` changes, with their new rules.
     *
     * @throws IllegalArgumentException
-    *   for a registry number without a semantics switch (only 2, 10 and 12 have one)
+    *   for a registry number that is neither a reading change nor a semantics switch (2, 10 and 12)
     * @throws IllegalStateException
     *   for a change that the registry change does not explain
     */
-  def plan(corpus: GoldenCorpus, registry: Int): Seq[Change] = {
+  def plan(corpus: GoldenCorpus, registry: Int): Seq[Change] =
+    ReadingChanges.get(registry) match {
+      case Some(inputs) => planReading(corpus, inputs)
+      case None         => planSemantics(corpus, registry)
+    }
+
+  private def planReading(corpus: GoldenCorpus, inputs: Set[String]): Seq[Change] =
+    corpus.cases().asScala.toSeq.filter(c => inputs.contains(c.getInput)).flatMap { goldenCase =>
+      Rejections.get(goldenCase.getInput) match {
+        case Some(code) if goldenCase.getRejected == code => None
+        case Some(code) => Some(Change(goldenCase, golden(corpus, goldenCase), Left(code)))
+        case None       =>
+          val rules = Oracle.induce(
+            InMemoryTable.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput))),
+            Mode.fromCode(goldenCase.getMode),
+            Heuristic.fromCode(goldenCase.getHeuristic),
+            Semantics.Target
+          )
+          val before = golden(corpus, goldenCase)
+          if (before == Right(lines(rules))) None else Some(Change(goldenCase, before, Right(rules)))
+      }
+    }
+
+  private def golden(corpus: GoldenCorpus, goldenCase: GoldenCase): Outcome = Option(goldenCase.getError) match {
+    case Some(error) => Left(error)
+    case None        =>
+      Right(GoldenFiles.INSTANCE.normalize("x.rul", Files.readString(corpus.output(goldenCase, "rses"))).asScala.toSeq)
+  }
+
+  private def planSemantics(corpus: GoldenCorpus, registry: Int): Seq[Change] = {
     val after = Semantics.afterRegistry(registry)
     val mcdTies = corpus.mcdTies().asScala
     corpus.cases().asScala.toSeq.filter(GoldenSelection.comparable).flatMap { goldenCase =>
       val table = InMemoryTable.fromInput(InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)))
       val mode = Mode.fromCode(goldenCase.getMode)
       val heuristic = Heuristic.fromCode(goldenCase.getHeuristic)
-      val golden: Outcome = Option(goldenCase.getError) match {
-        case Some(error) => Left(error)
-        case None        =>
-          Right(
-            GoldenFiles.INSTANCE.normalize("x.rul", Files.readString(corpus.output(goldenCase, "rses"))).asScala.toSeq
-          )
-      }
+      val before = golden(corpus, goldenCase)
       def outcome(semantics: Semantics): Either[String, Seq[RuleRow]] =
         try Right(Oracle.induce(table, mode, heuristic, semantics))
         catch { case e: NoSuchElementException => Left(e.getClass.getName) }
 
       outcome(after) match {
-        case result if result.map(lines) == golden => None
+        case result if result.map(lines) == before => None
         case Left(error)                           =>
           throw new IllegalStateException(s"${goldenCase.getId}: fails with $error after registry #$registry")
         case Right(rules) =>
           val attributable = registry match {
             case 2 => mcdTies.contains(new InputMode(goldenCase.getInput, goldenCase.getMode))
-            case _ => outcome(previous(registry)).map(lines) == golden
+            case _ => outcome(previous(registry)).map(lines) == before
           }
           if (!attributable) {
             throw new IllegalStateException(
               s"${goldenCase.getId}: its rules change, but not because of registry #$registry; nothing was written"
             )
           }
-          Some(Change(goldenCase, golden, rules))
+          Some(Change(goldenCase, before, Right(rules)))
       }
     }
   }

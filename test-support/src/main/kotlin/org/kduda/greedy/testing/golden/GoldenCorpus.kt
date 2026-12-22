@@ -2,8 +2,6 @@ package org.kduda.greedy.testing.golden
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.node.ArrayNode
-import com.fasterxml.jackson.databind.node.ObjectNode
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -13,7 +11,10 @@ data class InputMode(
 	val mode: String,
 )
 
-/** One manifest entry: the legacy outputs of an input in a mode with a heuristic, or the exception that stopped it. */
+/**
+ * One manifest entry: the outputs of an input in a mode with a heuristic, the exception that stopped legacy, or the
+ * upload problem that rejects the input now.
+ */
 data class GoldenCase(
 	val input: String,
 	val mode: String,
@@ -23,6 +24,8 @@ data class GoldenCase(
 	val formatErrors: Map<String, String>,
 	/** The registry changes that rewrote this case's outputs since the legacy run, in the order applied. */
 	val registry: List<Int> = emptyList(),
+	/** The code of the upload problem that rejects this input (manifest key `rejected`), or null. */
+	val rejected: String? = null,
 ) {
 	val id = "$input $mode $heuristic"
 }
@@ -46,6 +49,7 @@ class GoldenCorpus(
 				error = node.get("error")?.takeUnless { it.isNull }?.asText(),
 				formatErrors = stringMap(node.get("formatErrors")),
 				registry = node.get("registry")?.map { it.asInt() } ?: emptyList(),
+				rejected = node.get("rejected")?.takeUnless { it.isNull }?.asText(),
 			)
 		}
 
@@ -90,19 +94,32 @@ class GoldenCorpus(
 				emptyMap()
 			}
 
-		val manifestPath = root.resolve("outputs/manifest.json")
-		val manifest = GoldenManifest.read(manifestPath)
-		val node =
-			manifest.get("cases").map { it as ObjectNode }.single {
-				it.get("input").asText() == case.input && it.get("mode").asText() == case.mode &&
-					it.get("heuristic").asText() == case.heuristic
-			}
-		node.replace("outputs", mapper.valueToTree(outputs))
-		node.putNull("error")
-		node.replace("formatErrors", mapper.valueToTree(formatErrors))
-		val numbers = node.get("registry") as? ArrayNode ?: node.putArray("registry")
-		if (numbers.none { it.asInt() == registry }) numbers.add(registry)
-		GoldenManifest.write(manifestPath, manifest)
+		GoldenManifest.change(root.resolve("outputs/manifest.json"), case, registry) { node ->
+			node.replace("outputs", mapper.valueToTree(outputs))
+			node.putNull("error")
+			node.replace("formatErrors", mapper.valueToTree(formatErrors))
+		}
+	}
+
+	/**
+	 * Records that registry change [registry] rejects the input of [case] at upload with problem [code]: its output
+	 * files are deleted, and its manifest node gets `outputs` and `formatErrors` empty, `error` null, `rejected` the code
+	 * and the number added to `registry` once. Every other byte of the manifest stays as it was.
+	 */
+	fun reject(
+		case: GoldenCase,
+		code: String,
+		registry: Int,
+	) {
+		val directory = root.resolve("outputs").resolve(case.input)
+		val base = "${case.mode}-${case.heuristic}"
+		listOf("$base.csv", "$base.rul", "$base-wmetadata.csv").forEach { Files.deleteIfExists(directory.resolve(it)) }
+		GoldenManifest.change(root.resolve("outputs/manifest.json"), case, registry) { node ->
+			node.replace("outputs", mapper.createObjectNode())
+			node.putNull("error")
+			node.replace("formatErrors", mapper.createObjectNode())
+			node.put("rejected", code)
+		}
 	}
 
 	private fun readTree(relative: String): JsonNode = mapper.readTree(root.resolve(relative).toFile())

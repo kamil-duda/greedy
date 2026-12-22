@@ -36,6 +36,14 @@ class GoldenCorpusTest {
 	}
 
 	@Test
+	fun `every case has outputs, a legacy failure or a rejection, and only one of them`() {
+		for (case in cases) {
+			val kinds = listOf(case.outputs.isNotEmpty(), case.error != null, case.rejected != null).count { it }
+			withClue(case.id) { kinds shouldBe 1 }
+		}
+	}
+
+	@Test
 	fun `format errors occur only under csvm`() {
 		val withErrors = cases.filter { it.formatErrors.isNotEmpty() }
 		// 340 from the legacy run, plus edge/empty-cells dt (an empty rule set since registry #10)
