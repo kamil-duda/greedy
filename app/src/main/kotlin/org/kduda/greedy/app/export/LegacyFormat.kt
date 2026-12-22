@@ -13,11 +13,10 @@ enum class LegacyFormat(
 	RSES(".rul", "text/plain"),
 	;
 
-	/** The legacy download name: `<upload name up to its first dot>-<mode>-rules-<heuristic><suffix>`. */
-	@Suppress("UnusedParameter") // a stub until Phase 4
+	/** `<upload name up to its first dot>-<mode>-rules-<heuristic><suffix>`, made safe as a file name. */
 	fun fileName(
 		uploadName: String,
 		mode: Mode,
 		heuristic: Heuristic,
-	): String = TODO("Phase 4")
+	): String = DownloadNames.safe("${uploadName.substringBefore('.')}-${mode.code()}-rules-${heuristic.code()}$suffix")
 }

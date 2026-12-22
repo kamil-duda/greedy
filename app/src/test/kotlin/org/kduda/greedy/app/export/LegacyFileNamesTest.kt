@@ -6,7 +6,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
-import org.kduda.greedy.testing.Pending
 
 /**
  * Content types of the legacy formats, and the legacy download names, ported from the legacy `ExplorationServiceTest`.
@@ -28,7 +27,6 @@ class LegacyFileNamesTest {
 		"data,           DECISION_TABLE,     M,       CSV,               data-dt-rules-m.csv",
 		".hidden.csv,    DECISION_TABLE,     M,       CSV,               -dt-rules-m.csv",
 	)
-	@Pending("Phase 4")
 	fun `the file name is the upload name up to its first dot, the mode, the heuristic and the format suffix`(
 		uploadName: String,
 		mode: Mode,
