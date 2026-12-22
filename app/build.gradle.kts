@@ -102,12 +102,13 @@ registerStackTest(
 ).configure { mustRunAfter(":spark-rules:acceptance") }
 
 // Coverage of the unit tests (`test`) over the packages that hold the app's logic; koverVerify is part of `check`.
-// integrationTest is left out because `check` runs without Docker. Classes that only talk to PostgreSQL or Spark carry
-// @CoveredByIntegrationTests: the *IT classes cover them.
+// Kover runs every Test task it is not told to leave out, so the ones that need Docker or the local stack are named
+// here: `check` runs without both. Classes that only talk to PostgreSQL or Spark carry @CoveredByIntegrationTests: the
+// *IT classes cover them.
 kover {
 	currentProject {
 		instrumentation {
-			disabledForTestTasks.add("integrationTest")
+			disabledForTestTasks.addAll("integrationTest", "acceptance", "measureStorage")
 		}
 	}
 	reports {
