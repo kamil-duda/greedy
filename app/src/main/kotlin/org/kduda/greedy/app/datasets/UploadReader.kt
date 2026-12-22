@@ -64,15 +64,19 @@ object UploadReader {
 		val prefix = input.readNBytes(headerLimit)
 		HeaderChecks.firstRecord(prefix, complete = prefix.size < headerLimit, headerLimit)
 		val whole = SequenceInputStream(withoutByteOrderMark(prefix).inputStream(), input)
-		return UploadTable(csvRecords(Utf8Lines(whole).reader(), allowUnclosedQuote = false))
+		return UploadTable(csvRecords(Utf8Lines(whole).reader(), allowUnclosedQuote = false, headerLimit))
 			.also { HeaderChecks.validate(it.columns) }
 	}
 }
 
-/** The records of RFC 4180 CSV, blank lines skipped, of any width: the header's is limited by its bytes. */
+/**
+ * The records of RFC 4180 CSV, blank lines skipped. A record may have as many values as a header of [headerLimit] bytes
+ * can name. One with more is a syntax error, so that a row of nothing but commas does not fill the memory.
+ */
 internal fun csvRecords(
 	csv: Reader,
 	allowUnclosedQuote: Boolean,
+	headerLimit: Int,
 ): CsvReader<CsvRecord> =
 	CsvReader
 		.builder()
@@ -80,7 +84,7 @@ internal fun csvRecords(
 		.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
 		.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
 		.allowUnclosedQuote(allowUnclosedQuote)
-		.build(CsvRecordHandler.builder().maxFields(Int.MAX_VALUE).build(), csv)
+		.build(CsvRecordHandler.builder().maxFields(headerLimit + 1).build(), csv)
 
 private val BYTE_ORDER_MARK = "\uFEFF".toByteArray()
 

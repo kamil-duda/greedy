@@ -153,6 +153,11 @@ class UploadReaderTest {
 	}
 
 	@Test
+	fun `a row with more values than any header can have is given up, not collected`() {
+		problemOf("a,b\n1,2\n" + ",".repeat(2 * HEADER_LIMIT) + "\n") shouldBe MalformedCsv(3)
+	}
+
+	@Test
 	fun `a header longer than the limit is rejected`() {
 		val header = (1..100).joinToString(",") { "column$it" }
 

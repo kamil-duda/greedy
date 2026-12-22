@@ -34,7 +34,7 @@ object HeaderChecks {
 	): List<String>? {
 		// an unclosed quote is where the prefix ends, unless the upload ends there too
 		val text = withoutByteOrderMark(prefix).decodeToString()
-		val records = csvRecords(StringReader(text), allowUnclosedQuote = !complete).iterator()
+		val records = csvRecords(StringReader(text), allowUnclosedQuote = !complete, limit).iterator()
 		val header =
 			try {
 				if (records.hasNext()) records.next().fields else emptyList()
