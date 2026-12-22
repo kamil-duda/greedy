@@ -422,6 +422,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Compare screen (table + charts)
 - [ ] UI copy review: no internal terms (Spark, job, run, table, database) anywhere users can see, incl. error pages
 - [ ] MockMvc tests for pages and htmx fragments
+- [ ] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
 - [ ] Registry #6, #7
@@ -455,7 +456,6 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] REST API + OpenAPI
 - [ ] Command-line mode via `spark-submit` on `spark-rules`
 - [ ] Numeric attributes via Spark discretization
-- [ ] Browser end-to-end smoke tests
 
 ## Risks
 - Spark Connect must support everything `spark-rules` needs: Phase 1 confirmed window functions, cache, local checkpoints, the JDBC data source, job tags and interruption on small data. Phase 3 confirmed many local checkpoints per run and two concurrent sessions under FAIR. Untested: joins on millions of rows, Scala UDFs over Connect (artifact upload; none are used). Contingency: one Spark application per run.
