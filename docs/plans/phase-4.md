@@ -284,9 +284,9 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
 
 ### Task 4: Registry #13 — a byte order mark is dropped
 
-**Files:** `UploadReader.kt`, `UploadReaderTest.kt`, `GoldenCorpus.kt` (`KNOWN_DIFFERENCES`), `golden/outputs/edge/bom-crlf/*`, `manifest.json`, `golden/README.md`.
+**Files:** `UploadReader.kt`, `HeaderChecks.kt`, `UploadReaderTest.kt`, `HeaderChecksTest.kt`, `GoldenCorpus.kt` (`KNOWN_DIFFERENCES`), `golden/outputs/edge/bom-crlf/*`, `manifest.json`, `golden/README.md`.
 
-- [ ] **Step 1: Test.** `EF BB BF a,d\r\n1,y\r\n2,n\r\n` reads with columns `a`, `d` and two rows. A U+FEFF anywhere else is kept.
+- [ ] **Step 1: Test.** `EF BB BF a,d\r\n1,y\r\n2,n\r\n` reads with columns `a`, `d` and two rows. A U+FEFF anywhere else is kept. The same holds for a quoted first name (`EF BB BF "a",d`), and for `HeaderChecks.firstRecord`: both parse the header, and a mark left in front of a quote makes the CSV malformed.
 - [ ] **Step 2: Run.** Expected: FAIL.
 - [ ] **Step 3: Implement** (drop one leading U+FEFF), then `make golden-update R=13`. Expected: the 10 `edge/bom-crlf` cases.
 - [ ] **Step 4: Run** `make build` and `make golden`: 0 failures.
@@ -384,12 +384,14 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
   - **Creation (201):** `DatasetStore.create(owner, filename metadata or "upload", Upload-Length, upload id)`. The name is display text (#17).
   - **After a PATCH** (also a POST with `X-HTTP-Method-Override: PATCH`):
     - While the header is unchecked, `HeaderChecks.firstRecord` runs on the uploaded prefix, and `HeaderChecks.validate` on the result. On `UploadRejected`, the dataset becomes `FAILED` with the problem and the tus upload is deleted, so the next request gets 404.
+    - An `Upload-Length` of 0 is complete at creation, and no PATCH follows: the dataset is `FAILED (empty-file)` at once and the tus upload is deleted.
     - When the upload is complete, `UPLOADING → STORING` is a conditional update on owner and upload id. Only the request that changes the row submits `StorageJobs.handOver(id)`.
 - **`StorageJobs`:**
   - `handOver` runs `storeOriginal` from tus's bytes, deletes the tus upload, then runs `Ingestion.prepare`.
   - `recover()` runs on `ApplicationReadyEvent`:
     - `STORING` with the tus upload complete: hand over again. Without the tus upload: `FAILED (upload-lost)`.
     - `PREPARING`: prepare again.
+    - `UPLOADING` with the tus upload complete: the app stopped between tus writing the last byte and the status change. The client sees the full offset and sends nothing more, so `recover()` changes the status and hands over.
     - `DELETING`: Task 10.
   - `expire()` is `@Scheduled` hourly. It runs tus `cleanup()` and deletes `UPLOADING` datasets older than `expiration`.
   - The executor is a `ThreadPoolTaskExecutor` with `greedy.storage.workers` threads.
@@ -403,10 +405,12 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     4. Owner B's `HEAD`, `PATCH` and `DELETE` on owner A's upload are answered 404; `DatasetStore.find(B, A's id)` is null.
     5. An `Upload-Length` over `maxSize` is answered 413.
     6. A first chunk `a,a,d\n1,` leaves the dataset `FAILED (duplicate-column-names)`, and the next `PATCH` is answered 404.
-    7. The Review Focus 2 names are stored verbatim. The upload directory then holds only tus's own entries (no path built from a name) (#17).
+    7. An upload of length 0 ends `FAILED (empty-file)` without a PATCH.
+    8. The Review Focus 2 names are stored verbatim. The upload directory then holds only tus's own entries (no path built from a name) (#17).
   - **`StorageRecoveryIT`** (Review Focus 5). The test sets the states in the database and on disk, then calls `recover()`:
     - `STORING` with a complete tus upload ends `READY` with one large object.
     - `STORING` with the tus upload gone ends `FAILED (upload-lost)`.
+    - `UPLOADING` with a complete tus upload ends `READY`; with an incomplete one it stays `UPLOADING`.
     - `PREPARING` after a crash before the commit (no rows) ends `READY` with the right row count.
     - An expired `UPLOADING` dataset is gone after `expire()`.
 - [ ] **Step 2: Run `make test-one T='*UploadProtocolIT'`.** Expected: compile failure.
@@ -488,16 +492,16 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     2. open the session;
     3. read: `partitions = clamp(ceil(size_bytes / bytesPerReadPartition), 1, maxReadPartitions)`;
     4. `induce`, then `append`;
-    5. `summarize`: its rows go into `run_statistics`;
+    5. `summarize`: its rows go into `run_statistics`; the number of rules stored for the run must equal the number summarized, otherwise the run fails (Spark can write a partition twice when a task is retried after its commit);
     6. `SUCCEEDED` (`finished_at`);
     7. close the session in `finally`.
 
-    On any exception after step 2: delete the run's rules and statistics, set `FAILED (internal)`, log the cause, rethrow nothing. Run tags and plain errors only; cancel and progress come in Phase 5.
+    On any exception after step 2: first interrupt the run's tag and close the session, so that no task goes on writing, then delete the run's rules and statistics, set `FAILED (internal)`, log the cause, rethrow nothing. Run tags and plain errors only; cancel and progress come in Phase 5.
 
 - [ ] **Step 1: Write the tests.**
   - **`JdbcDatasetsSpec`:** `named` keeps `a.b`, `` `x` ``, ` padded ` and `łzawienie` verbatim and maps the elements in order. The read option map has exactly the keys and values above, `fetchsize` included.
   - **`JdbcRulesSpec`:** `stored` on a hand-built rules DataFrame gives the positions, the arrays in chosen order, `length`, `run_id` and `owner_id`. The write options include `reWriteBatchedInserts=true` and `driver`.
-  - **`RunExecutorTest`:** step order on success; a failure after the write started deletes rules and statistics, sets `FAILED`, and closes the session; a run that is not `QUEUED` is refused; a foreign run gives `NotFound`.
+  - **`RunExecutorTest`:** step order on success; a failure after the write started closes the session, then deletes rules and statistics, then sets `FAILED`, in that order; a stored count other than the summarized one fails the run; a run that is not `QUEUED` is refused; a foreign run gives `NotFound`.
   - **`RunExecutorIT`** (`TestStack` plus a Connect container on its network):
     - `fixtures/paper-sample` and the Review Focus 3 table are stored, then executed in both modes with M. The stored rules, mapped back to names, equal `RuleInduction.induce` on a DataFrame of `InputTables.read` of the same file, in the same Connect server.
     - The statistics match `RuleStatistics.summarize`.
@@ -560,7 +564,7 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
 ### Task 14: Registry #3 — deterministic rule order
 
 **Files:**
-- Create: `app/src/main/resources/db/migration/V2__rules_order.sql`, index `rules_order on rules (owner_id, run_id, decision_attr, decision, condition_attrs, condition_values)`; the old index goes.
+- Create: `app/src/main/resources/db/migration/V2__rules_order.sql`, index `rules_order on rules (owner_id, run_id, decision_attr)`; the old index goes. The text and array columns stay out of the index: a B-tree entry holds at most 2,704 bytes, and a rule with longer values could not be stored (checked on PostgreSQL 18.6). PostgreSQL sorts one decision attribute's rules at a time (incremental sort), on disk when they do not fit in `work_mem`.
 - Modify:
   - `RuleRepository.kt` (`ORDER BY decision_attr, decision, condition_attrs, condition_values`);
   - `GoldenUpdate.scala` (registry 3);
@@ -577,7 +581,7 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
   It asserts that every rewritten file equals the old one after `GoldenFiles.normalize`, and aborts before writing otherwise. The `registry` lists get 3.
 - **After this task:** `GoldenFormatsTest` compares the written text with the golden text byte for byte, and so does `GoldenExportIT`, whose inserted rules stay shuffled. Engine comparisons (`GoldenRulesSpec`, `OracleGoldenSpec`) stay order-insensitive.
 
-- [ ] **Step 1: Write `ExportOrderIT`** (Review Focus 1). Decisions `9`, `10`, `Z`, `a`, `ą`, U+FFFF and 😀 are exported in code-point order. Rules of decision attribute 2 come after those of attribute 0. Conditions `[(0,b)]` come before `[(0,b),(1,a)]`, which come before `[(1,a)]`.
+- [ ] **Step 1: Write `ExportOrderIT`** (Review Focus 1). Decisions `9`, `10`, `Z`, `a`, `ą`, U+FFFF and 😀 are exported in code-point order. Rules of decision attribute 2 come after those of attribute 0. Conditions `[(0,b)]` come before `[(0,b),(1,a)]`, which come before `[(1,a)]`. A rule with a decision and a condition value of 10,000 random characters each is stored and exported.
 - [ ] **Step 2: Run.** Expected: FAIL.
 - [ ] **Step 3: Implement,** then `make golden-update R=3 DRY=1` and `make golden-update R=3`. Record the count of cases and files.
 - [ ] **Step 4: Run** `make build`, `make test-it` and `make golden`: PASS. `git diff --stat golden/` changes only `outputs`, and every file changed only its line order (the assert in `GoldenUpdate`).
@@ -661,7 +665,7 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     - the durations.
   - `golden/README.md`: the registry table (#3, #11, #13, #14, #15, #21), the `rejected` key, `GoldenUploadsIT`, `GoldenExportIT` and `EndToEndGoldenIT`, and byte-for-byte comparison since #3.
 - [ ] **Step 3: Final verification**, each `make` target in its own invocation:
-  - `make clean build`, then `make build` again (`FROM-CACHE`);
+  - `make clean build`, then `make build` again (everything `UP-TO-DATE`);
   - `make test-it`, and `make golden` with 0 failures;
   - `make lint` and `make coverage`: line ≥ 95 %, branch ≥ 90 %, figures recorded;
   - the collect guard's allowlist is still empty;
