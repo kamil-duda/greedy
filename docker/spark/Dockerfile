@@ -9,4 +9,6 @@ RUN echo "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c  /opt
 		| sha256sum -c - \
 	&& chown spark:spark /opt/spark/jars/postgresql-42.7.14.jar \
 	&& chmod 644 /opt/spark/jars/postgresql-42.7.14.jar
+# The Spark processes read both from here
+COPY spark-defaults.conf log4j2.properties /opt/spark/conf/
 USER spark

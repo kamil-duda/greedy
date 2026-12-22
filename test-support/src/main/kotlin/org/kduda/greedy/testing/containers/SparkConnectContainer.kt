@@ -9,10 +9,12 @@ import java.time.Duration
 /**
  * A Spark Connect server in a container, built from the image of the local stack (`docker/spark/Dockerfile`). Spark
  * runs inside the server process (`local[2]`) with the settings of the tests' classic session: no UI, 4 shuffle
- * partitions. The tests of a JVM share one server, [shared]; Testcontainers removes it when the JVM exits.
+ * partitions. It is on the network of [TestStack], so its executors reach the tests' PostgreSQL. The tests of a JVM
+ * share one server, [shared]; Testcontainers removes it when the JVM exits.
  */
 class SparkConnectContainer : GenericContainer<SparkConnectContainer>(image()) {
 	init {
+		withNetwork(TestStack.network)
 		withExposedPorts(CONNECT_PORT)
 		withCommand(
 			"/opt/spark/bin/spark-submit",
@@ -26,10 +28,21 @@ class SparkConnectContainer : GenericContainer<SparkConnectContainer>(image()) {
 			"spark.sql.shuffle.partitions=4",
 			"--conf",
 			"spark.connect.grpc.binding.port=$CONNECT_PORT",
+			// As in the local stack, but uncompressed, so that a test can search it
+			"--conf",
+			"spark.eventLog.enabled=true",
+			"--conf",
+			"spark.eventLog.dir=file://$EVENTS",
+			"--conf",
+			"spark.eventLog.compress=false",
 			"spark-internal",
 		)
 		waitingFor(Wait.forLogMessage(".*Spark Connect server started.*", 1).withStartupTimeout(STARTUP_TIMEOUT))
 	}
+
+	/** The lines of the server's event log so far that contain [text]. */
+	fun eventsWith(text: String): List<String> =
+		execInContainer("grep", "-rhF", text, EVENTS).stdout.lines().filter { it.isNotBlank() }
 
 	/** The address for a Spark Connect client: `sc://<host>:<mapped port>`. */
 	fun connectUrl(): String = "sc://$host:${getMappedPort(CONNECT_PORT)}"
@@ -37,6 +50,9 @@ class SparkConnectContainer : GenericContainer<SparkConnectContainer>(image()) {
 	companion object {
 		/** The server's gRPC port inside the container. */
 		const val CONNECT_PORT = 15002
+
+		/** The image's writable directory for event logs. */
+		private const val EVENTS = "/tmp"
 
 		private val STARTUP_TIMEOUT = Duration.ofMinutes(3)
 

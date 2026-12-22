@@ -8,7 +8,7 @@ import org.springframework.context.event.EventListener
 import org.springframework.core.task.TaskExecutor
 import org.springframework.stereotype.Component
 
-/** The background work on progress. Every job can be started again: its status changes are conditional. */
+/** The background work on datasets. Every job can be started again: its status changes are conditional. */
 @Component
 class StorageJobs(
 	@param:Qualifier(TusConfiguration.STORAGE_EXECUTOR) private val executor: TaskExecutor,

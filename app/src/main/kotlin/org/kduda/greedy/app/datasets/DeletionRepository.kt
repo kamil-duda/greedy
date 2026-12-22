@@ -71,8 +71,10 @@ class DeletionRepository(
 	@Transactional
 	fun deleteDataset(id: DatasetId) {
 		jdbc.query(
-			"select lo_unlink(original_oid) from datasets " +
-				"where id = ? and status = 'DELETING' and original_oid is not null",
+			// Locked first: when two jobs delete the same dataset, the second finds no row and unlinks nothing
+			"with dataset as materialized (select original_oid from datasets " +
+				"where id = ? and status = 'DELETING' and original_oid is not null for update) " +
+				"select lo_unlink(original_oid) from dataset",
 			{ row, _ -> row.getInt(1) },
 			id.value,
 		)

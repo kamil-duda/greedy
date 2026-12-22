@@ -9,7 +9,7 @@
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
 * `config/` – linter configuration: `detekt.yml` (overrides of detekt's defaults); scalafmt, scalafix and ktlint settings are the dotfiles in the repo root (`.scalafmt.conf`, `.scalafix.conf`, `.editorconfig`).
 * `gradle/` – Gradle version catalog (`libs.versions.toml`) and wrapper.
-* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/Dockerfile` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified) and `stack/` (`make-env.sh` writes `.env` and appends keys it lacks, `check.sh` is `make stack-check`).
+* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified, and the settings that keep the database password out of Spark's logs) and `stack/` (`make-env.sh` writes `.env` and appends keys it lacks, `check.sh` is `make stack-check`).
 * `golden/` – the golden corpus: what the 2017 code produces, which every new implementation is checked against (see `golden/README.md`).
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
 * `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.

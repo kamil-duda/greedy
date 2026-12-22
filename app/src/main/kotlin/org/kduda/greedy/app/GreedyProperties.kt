@@ -29,7 +29,11 @@ data class GreedyProperties(
 		/** Partitions, so parallel connections, that write a run's rules. */
 		val writePartitions: Int = 4,
 		val writeBatchSize: Int = 10_000,
-	)
+	) {
+		/** In how many parts, so parallel connections, a dataset of [sizeBytes] is read. */
+		fun readPartitions(sizeBytes: Long): Int =
+			Math.ceilDiv(sizeBytes, bytesPerReadPartition.toBytes()).coerceIn(1, maxReadPartitions.toLong()).toInt()
+	}
 
 	/** Resumable uploads: their parts on disk until the upload completes. */
 	data class Uploads(

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.kduda.greedy.app.datasets.StorageJobs
+import org.kduda.greedy.app.runs.RunExecutor
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
@@ -32,6 +33,11 @@ class ActuatorExposureTest {
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
 	private lateinit var storageJobs: StorageJobs
+
+	/** The real one looks for unfinished runs. */
+	@Suppress("UnusedPrivateProperty")
+	@TestBean
+	private lateinit var runExecutor: RunExecutor
 
 	@Test
 	fun `health is up and shows only the status`() {
@@ -67,5 +73,8 @@ class ActuatorExposureTest {
 	companion object {
 		@JvmStatic
 		fun storageJobs(): StorageJobs = mockk(relaxed = true)
+
+		@JvmStatic
+		fun runExecutor(): RunExecutor = mockk(relaxed = true)
 	}
 }
