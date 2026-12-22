@@ -443,6 +443,12 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
+- [ ] Diagrams of the system in the documentation, as text inside Markdown **(owner, 2026-12-22)**, in `docs/architecture.md`, linked from the README:
+  - Tool **(proposed)**: Mermaid, as ```` ```mermaid ```` code blocks. GitHub and GitLab draw them in the page, so there are no image files to regenerate, and a change to a diagram shows in the diff. Alternatives: D2 or PlantUML with C4-PlantUML (more control over the layout, but the pictures must be generated and committed), Structurizr DSL (one model, several C4 views; the same drawback, and it only does architecture).
+  - Diagrams **(proposed)**: the parts of the running system and who connects to whom, with the database roles (flowchart); an upload from the browser to `dataset_rows` and a run from the request to the stored rules (two sequence diagrams); the statuses of a dataset and of a run (state diagrams); the tables (entity-relationship diagram); the Gradle modules (flowchart); one round of the engine (flowchart).
+  - Only plain diagram types (flowchart, sequence, state, entity-relationship); GitHub may run an older Mermaid than the newest types need.
+  - `make docs-check` **(proposed)**: mermaid-cli from its Docker image, with a pinned version, draws every block and fails on a syntax error; nothing to install on the host.
+  - From then on, a change to what a diagram shows updates it in the same commit (a rule for `AGENTS.md`).
 - [ ] Retention for Spark's event logs (`spark.history.fs.*` and rolling-log compaction), checked with the long-running Connect server
 - [ ] Clean up working comments **(owner, 2026-12-12)**: remove references to phases and tasks from code, tests and build files (`Phase N`, `Task N`, the `@Pending` markers once their phases have landed); move the behavior-change registry to a permanent document (`docs/behavior-changes.md`) so the `registry #N` references in code stay meaningful, or replace them with plain descriptions
 - [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
