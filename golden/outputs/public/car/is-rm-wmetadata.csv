@@ -1,789 +1,789 @@
 index,rule,coverage,length
-0,(persons = 2) -> (buying = high),144,1
-1,(safety = low) -> (buying = high),144,1
-2,(class = unacc) & (maint = vhigh) -> (buying = high),108,2
-3,(class = unacc) & (lug_boot = small) & (safety = med) -> (buying = high),48,3
-4,(maint = high) & (class = unacc) & (safety = high) & (persons = 4) -> (buying = vhigh),12,4
-5,(class = unacc) & (doors = 2) & (lug_boot = med) & (safety = med) -> (buying = high),12,4
-6,(maint = high) & (class = unacc) & (persons = 4) & (lug_boot = big) & (safety = med) -> (buying = vhigh),4,5
-7,(class = unacc) & (lug_boot = small) & (doors = 2) & (persons = more) -> (buying = high),12,4
-8,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (lug_boot = med) -> (buying = vhigh),4,5
-9,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = big) & (safety = med) -> (buying = vhigh),4,5
-10,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (lug_boot = big) -> (buying = vhigh),4,5
-11,(class = unacc) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (buying = high),4,5
-12,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 3) -> (buying = vhigh),3,5
-13,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 3) -> (buying = vhigh),1,6
-14,(maint = high) & (class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = med) & (safety = med) -> (buying = vhigh),1,6
-15,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 4) -> (buying = vhigh),3,5
-16,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 4) -> (buying = vhigh),1,6
-17,(maint = high) & (class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = med) & (safety = med) -> (buying = vhigh),1,6
-18,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 5more) -> (buying = vhigh),3,5
-19,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 5more) -> (buying = vhigh),1,6
-20,(class = unacc) & (maint = med) -> (buying = high),72,2
-21,(lug_boot = small) & (doors = 2) & (maint = med) & (safety = high) & (class = acc) -> (buying = high),1,5
-22,(doors = 2) & (maint = med) & (class = acc) & (safety = high) -> (buying = high),5,4
-23,(doors = 2) & (maint = med) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
-24,(lug_boot = small) & (maint = med) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-25,(maint = med) & (class = acc) & (safety = high) -> (buying = high),23,3
-26,(maint = med) & (class = acc) & (lug_boot = big) -> (buying = high),16,3
-27,(lug_boot = small) & (maint = med) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-28,(maint = med) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (buying = high),2,5
-29,(lug_boot = small) & (maint = med) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-30,(maint = med) & (class = acc) & (doors = 4) & (lug_boot = med) -> (buying = high),4,4
-31,(lug_boot = small) & (maint = med) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-32,(lug_boot = small) & (maint = med) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-33,(maint = med) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (buying = high),4,4
-34,(lug_boot = small) & (maint = med) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-35,(class = unacc) & (maint = low) -> (buying = high),72,2
-36,(lug_boot = small) & (doors = 2) & (maint = low) & (safety = high) & (class = acc) -> (buying = high),1,5
-37,(doors = 2) & (maint = low) & (class = acc) & (safety = high) -> (buying = high),5,4
-38,(doors = 2) & (maint = low) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
-39,(lug_boot = small) & (maint = low) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-40,(maint = low) & (class = acc) & (safety = high) -> (buying = high),23,3
-41,(maint = low) & (class = acc) & (lug_boot = big) -> (buying = high),16,3
-42,(lug_boot = small) & (maint = low) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-43,(maint = low) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (buying = high),2,5
-44,(lug_boot = small) & (maint = low) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-45,(maint = low) & (class = acc) & (doors = 4) & (lug_boot = med) -> (buying = high),4,4
-46,(lug_boot = small) & (maint = low) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-47,(lug_boot = small) & (maint = low) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-48,(maint = low) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (buying = high),4,4
-49,(lug_boot = small) & (maint = low) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-50,(lug_boot = small) & (doors = 2) & (maint = high) & (safety = high) & (class = acc) -> (buying = high),1,5
-51,(doors = 2) & (lug_boot = med) & (maint = high) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-52,(doors = 2) & (maint = high) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
-53,(doors = 2) & (lug_boot = med) & (maint = high) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-54,(lug_boot = small) & (maint = high) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-55,(doors = 3) & (lug_boot = med) & (maint = high) & (class = acc) & (safety = high) -> (buying = high),2,5
-56,(doors = 3) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
-57,(lug_boot = small) & (maint = high) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-58,(doors = 3) & (lug_boot = med) & (maint = high) & (class = acc) & (persons = more) -> (buying = high),2,5
-59,(lug_boot = small) & (maint = high) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-60,(lug_boot = med) & (doors = 4) & (class = acc) & (maint = high) -> (buying = high),4,4
-61,(doors = 4) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
-62,(lug_boot = small) & (maint = high) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-63,(lug_boot = small) & (maint = high) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
-64,(lug_boot = med) & (doors = 5more) & (class = acc) & (maint = high) -> (buying = high),4,4
-65,(doors = 5more) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
-66,(lug_boot = small) & (maint = high) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
-67,(class = acc) & (maint = vhigh) -> (buying = low),36,2
-68,(class = acc) & (lug_boot = small) & (safety = med) -> (buying = low),21,3
-69,(class = acc) & (safety = med) & (doors = 2) & (lug_boot = med) -> (buying = low),6,4
-70,(class = vgood) -> (buying = low),39,1
-71,(class = acc) & (safety = med) & (doors = 3) & (persons = 4) & (lug_boot = med) -> (buying = low),3,5
-72,(class = good) -> (buying = low),46,1
-73,(persons = 2) -> (maint = high),144,1
-74,(safety = low) -> (maint = high),144,1
-75,(class = unacc) & (buying = vhigh) -> (maint = high),108,2
-76,(class = acc) & (buying = vhigh) -> (maint = low),36,2
-77,(class = unacc) & (doors = 2) & (lug_boot = small) & (safety = med) & (buying = high) -> (maint = high),3,5
-78,(buying = high) & (safety = high) & (class = unacc) & (persons = 4) -> (maint = vhigh),12,4
-79,(class = unacc) & (doors = 2) & (lug_boot = med) & (safety = med) & (buying = high) -> (maint = high),3,5
-80,(buying = high) & (persons = 4) & (class = unacc) & (lug_boot = big) & (safety = med) -> (maint = vhigh),4,5
-81,(class = unacc) & (doors = 2) & (lug_boot = small) & (persons = more) -> (maint = high),12,4
-82,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (lug_boot = med) -> (maint = vhigh),4,5
-83,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = big) & (safety = med) -> (maint = vhigh),4,5
-84,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (lug_boot = big) -> (maint = vhigh),4,5
-85,(class = unacc) & (lug_boot = small) & (doors = 3) & (safety = med) & (buying = high) -> (maint = high),3,5
-86,(class = unacc) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) & (buying = high) -> (maint = high),1,6
-87,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 3) -> (maint = vhigh),3,5
-88,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 3) -> (maint = vhigh),1,6
-89,(class = unacc) & (lug_boot = small) & (doors = 4) & (safety = med) & (buying = high) -> (maint = high),3,5
-90,(buying = high) & (persons = 4) & (class = unacc) & (doors = 4) & (lug_boot = med) & (safety = med) -> (maint = vhigh),1,6
-91,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 4) -> (maint = vhigh),3,5
-92,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 4) -> (maint = vhigh),1,6
-93,(class = unacc) & (lug_boot = small) & (doors = 5more) & (safety = med) & (buying = high) -> (maint = high),3,5
-94,(buying = high) & (persons = 4) & (class = unacc) & (doors = 5more) & (lug_boot = med) & (safety = med) -> (maint = vhigh),1,6
-95,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 5more) -> (maint = vhigh),3,5
-96,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 5more) -> (maint = vhigh),1,6
-97,(lug_boot = small) & (doors = 2) & (buying = high) & (class = acc) -> (maint = high),1,4
-98,(doors = 2) & (buying = high) & (class = acc) -> (maint = high),7,3
-99,(lug_boot = small) & (buying = high) & (class = acc) -> (maint = high),7,3
-100,(buying = high) & (class = acc) -> (maint = high),36,2
-101,(class = unacc) & (buying = med) -> (maint = high),72,2
-102,(lug_boot = small) & (doors = 2) & (buying = med) & (safety = high) & (class = acc) -> (maint = high),1,5
-103,(doors = 2) & (lug_boot = med) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
-104,(doors = 2) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
-105,(doors = 2) & (lug_boot = med) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
-106,(lug_boot = small) & (doors = 3) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
-107,(doors = 3) & (lug_boot = med) & (buying = med) & (class = acc) & (safety = high) -> (maint = high),2,5
-108,(doors = 3) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
+0,(maint = low) & (class = acc) & (doors = 4) & (lug_boot = med) -> (buying = high),4,4
+1,(maint = low) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (buying = high),4,4
+2,(maint = med) & (class = acc) & (doors = 4) & (lug_boot = med) -> (buying = high),4,4
+3,(maint = med) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (buying = high),4,4
+4,(maint = low) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (buying = high),2,5
+5,(maint = med) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (buying = high),2,5
+6,(maint = low) & (class = acc) & (lug_boot = big) -> (buying = high),16,3
+7,(maint = med) & (class = acc) & (lug_boot = big) -> (buying = high),16,3
+8,(maint = low) & (class = acc) & (safety = high) -> (buying = high),23,3
+9,(maint = med) & (class = acc) & (safety = high) -> (buying = high),23,3
+10,(doors = 2) & (maint = high) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
+11,(doors = 2) & (maint = low) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
+12,(doors = 2) & (maint = med) & (class = acc) & (lug_boot = big) -> (buying = high),4,4
+13,(doors = 2) & (maint = low) & (class = acc) & (safety = high) -> (buying = high),5,4
+14,(doors = 2) & (maint = med) & (class = acc) & (safety = high) -> (buying = high),5,4
+15,(doors = 2) & (lug_boot = med) & (maint = high) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+16,(doors = 2) & (lug_boot = med) & (maint = high) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+17,(doors = 3) & (lug_boot = med) & (maint = high) & (class = acc) & (persons = more) -> (buying = high),2,5
+18,(doors = 3) & (lug_boot = med) & (maint = high) & (class = acc) & (safety = high) -> (buying = high),2,5
+19,(doors = 3) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
+20,(doors = 4) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
+21,(doors = 5more) & (lug_boot = big) & (class = acc) & (maint = high) -> (buying = high),4,4
+22,(persons = 2) -> (buying = high),144,1
+23,(lug_boot = small) & (maint = high) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+24,(lug_boot = small) & (maint = high) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+25,(lug_boot = small) & (maint = high) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+26,(lug_boot = small) & (maint = high) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+27,(lug_boot = small) & (maint = high) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+28,(lug_boot = small) & (maint = high) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+29,(lug_boot = small) & (maint = low) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+30,(lug_boot = small) & (maint = low) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+31,(lug_boot = small) & (maint = low) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+32,(lug_boot = small) & (maint = low) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+33,(lug_boot = small) & (maint = low) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+34,(lug_boot = small) & (maint = low) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+35,(lug_boot = small) & (maint = med) & (doors = 3) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+36,(lug_boot = small) & (maint = med) & (doors = 3) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+37,(lug_boot = small) & (maint = med) & (doors = 4) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+38,(lug_boot = small) & (maint = med) & (doors = 4) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+39,(lug_boot = small) & (maint = med) & (doors = 5more) & (persons = 4) & (safety = high) & (class = acc) -> (buying = high),1,6
+40,(lug_boot = small) & (maint = med) & (doors = 5more) & (persons = more) & (safety = high) & (class = acc) -> (buying = high),1,6
+41,(lug_boot = small) & (doors = 2) & (maint = high) & (safety = high) & (class = acc) -> (buying = high),1,5
+42,(lug_boot = small) & (doors = 2) & (maint = low) & (safety = high) & (class = acc) -> (buying = high),1,5
+43,(lug_boot = small) & (doors = 2) & (maint = med) & (safety = high) & (class = acc) -> (buying = high),1,5
+44,(lug_boot = med) & (doors = 4) & (class = acc) & (maint = high) -> (buying = high),4,4
+45,(lug_boot = med) & (doors = 5more) & (class = acc) & (maint = high) -> (buying = high),4,4
+46,(safety = low) -> (buying = high),144,1
+47,(class = unacc) & (maint = low) -> (buying = high),72,2
+48,(class = unacc) & (maint = med) -> (buying = high),72,2
+49,(class = unacc) & (maint = vhigh) -> (buying = high),108,2
+50,(class = unacc) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (buying = high),4,5
+51,(class = unacc) & (doors = 2) & (lug_boot = med) & (safety = med) -> (buying = high),12,4
+52,(class = unacc) & (lug_boot = small) & (doors = 2) & (persons = more) -> (buying = high),12,4
+53,(class = unacc) & (lug_boot = small) & (safety = med) -> (buying = high),48,3
+54,(class = good) -> (buying = low),46,1
+55,(class = vgood) -> (buying = low),39,1
+56,(class = acc) & (maint = vhigh) -> (buying = low),36,2
+57,(class = acc) & (lug_boot = small) & (safety = med) -> (buying = low),21,3
+58,(class = acc) & (safety = med) & (doors = 3) & (persons = 4) & (lug_boot = med) -> (buying = low),3,5
+59,(class = acc) & (safety = med) & (doors = 2) & (lug_boot = med) -> (buying = low),6,4
+60,(maint = high) & (class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = med) & (safety = med) -> (buying = vhigh),1,6
+61,(maint = high) & (class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = med) & (safety = med) -> (buying = vhigh),1,6
+62,(maint = high) & (class = unacc) & (persons = 4) & (lug_boot = big) & (safety = med) -> (buying = vhigh),4,5
+63,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = big) & (safety = med) -> (buying = vhigh),4,5
+64,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 3) -> (buying = vhigh),1,6
+65,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 4) -> (buying = vhigh),1,6
+66,(maint = high) & (class = unacc) & (persons = more) & (lug_boot = med) & (safety = med) & (doors = 5more) -> (buying = vhigh),1,6
+67,(maint = high) & (class = unacc) & (safety = high) & (persons = 4) -> (buying = vhigh),12,4
+68,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 3) -> (buying = vhigh),3,5
+69,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 4) -> (buying = vhigh),3,5
+70,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (doors = 5more) -> (buying = vhigh),3,5
+71,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (lug_boot = big) -> (buying = vhigh),4,5
+72,(maint = high) & (class = unacc) & (safety = high) & (persons = more) & (lug_boot = med) -> (buying = vhigh),4,5
+73,(buying = high) & (class = acc) -> (maint = high),36,2
+74,(doors = 4) & (buying = low) & (lug_boot = big) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
+75,(doors = 4) & (buying = low) & (lug_boot = big) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
+76,(doors = 5more) & (buying = low) & (lug_boot = big) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
+77,(doors = 5more) & (buying = low) & (lug_boot = big) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
+78,(doors = 2) & (buying = high) & (class = acc) -> (maint = high),7,3
+79,(doors = 2) & (buying = low) & (class = vgood) -> (maint = high),2,3
+80,(doors = 3) & (buying = low) & (class = vgood) -> (maint = high),3,3
+81,(doors = 4) & (buying = low) & (class = vgood) -> (maint = high),4,3
+82,(doors = 5more) & (buying = low) & (class = vgood) -> (maint = high),4,3
+83,(doors = 2) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
+84,(doors = 3) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
+85,(doors = 4) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
+86,(doors = 5more) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
+87,(doors = 2) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),5,4
+88,(doors = 3) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),6,4
+89,(doors = 2) & (lug_boot = med) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
+90,(doors = 2) & (lug_boot = med) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
+91,(doors = 2) & (lug_boot = med) & (buying = low) & (class = acc) -> (maint = high),4,4
+92,(doors = 3) & (lug_boot = med) & (buying = low) & (class = vgood) -> (maint = high),1,4
+93,(doors = 3) & (lug_boot = med) & (buying = low) & (class = acc) & (persons = 4) -> (maint = high),2,5
+94,(doors = 3) & (lug_boot = med) & (buying = med) & (class = acc) & (persons = more) -> (maint = high),2,5
+95,(doors = 3) & (lug_boot = med) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),2,5
+96,(doors = 3) & (lug_boot = med) & (buying = med) & (class = acc) & (safety = high) -> (maint = high),2,5
+97,(doors = 2) & (lug_boot = med) & (safety = med) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
+98,(doors = 2) & (lug_boot = med) & (safety = med) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
+99,(persons = 2) -> (maint = high),144,1
+100,(lug_boot = med) & (buying = low) & (doors = 4) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
+101,(lug_boot = med) & (buying = low) & (doors = 4) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
+102,(lug_boot = med) & (buying = low) & (doors = 5more) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
+103,(lug_boot = med) & (buying = low) & (doors = 5more) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
+104,(lug_boot = med) & (buying = low) & (class = vgood) -> (maint = high),5,3
+105,(lug_boot = small) & (buying = high) & (class = acc) -> (maint = high),7,3
+106,(lug_boot = med) & (buying = med) & (class = acc) & (doors = 4) -> (maint = high),4,4
+107,(lug_boot = med) & (buying = med) & (class = acc) & (doors = 5more) -> (maint = high),4,4
+108,(lug_boot = small) & (doors = 3) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
 109,(lug_boot = small) & (doors = 3) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
-110,(doors = 3) & (lug_boot = med) & (buying = med) & (class = acc) & (persons = more) -> (maint = high),2,5
-111,(lug_boot = small) & (doors = 4) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
-112,(lug_boot = med) & (buying = med) & (class = acc) & (doors = 4) -> (maint = high),4,4
-113,(doors = 4) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
-114,(lug_boot = small) & (doors = 4) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
-115,(lug_boot = small) & (doors = 5more) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
-116,(lug_boot = med) & (buying = med) & (class = acc) & (doors = 5more) -> (maint = high),4,4
-117,(doors = 5more) & (buying = med) & (class = acc) & (lug_boot = big) -> (maint = high),4,4
-118,(lug_boot = small) & (doors = 5more) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
-119,(buying = med) & (persons = 4) & (safety = med) & (doors = 2) & (class = acc) & (lug_boot = small) -> (maint = low),1,6
-120,(buying = med) & (persons = 4) & (safety = med) & (doors = 2) & (class = acc) & (lug_boot = med) -> (maint = low),1,6
-121,(class = vgood) & (buying = med) -> (maint = low),13,2
-122,(buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (class = acc) -> (maint = low),1,6
-123,(buying = med) & (persons = 4) & (safety = med) & (doors = 3) & (class = acc) & (lug_boot = small) -> (maint = low),1,6
-124,(buying = med) & (persons = 4) & (safety = med) & (doors = 3) & (class = acc) & (lug_boot = med) -> (maint = low),1,6
-125,(buying = med) & (safety = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
-126,(buying = med) & (persons = 4) & (safety = med) & (doors = 4) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
-127,(buying = med) & (safety = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
-128,(buying = med) & (persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
-129,(buying = med) & (safety = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
-130,(class = good) -> (maint = low),46,1
-131,(buying = low) & (persons = 4) & (class = unacc) & (safety = med) -> (maint = vhigh),6,4
-132,(lug_boot = small) & (doors = 2) & (buying = low) & (class = acc) -> (maint = high),2,4
-133,(doors = 2) & (lug_boot = med) & (buying = low) & (class = acc) -> (maint = high),4,4
-134,(doors = 2) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),5,4
-135,(safety = high) & (buying = low) & (class = acc) & (lug_boot = big) -> (maint = vhigh),8,4
-136,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (lug_boot = med) -> (maint = vhigh),1,5
-137,(lug_boot = small) & (doors = 3) & (buying = low) & (class = acc) -> (maint = high),4,4
-138,(doors = 3) & (lug_boot = med) & (buying = low) & (class = acc) & (persons = 4) -> (maint = high),2,5
-139,(doors = 3) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),6,4
-140,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 3) -> (maint = vhigh),1,5
-141,(doors = 3) & (lug_boot = med) & (buying = low) & (class = acc) & (safety = med) -> (maint = high),2,5
-142,(safety = high) & (buying = low) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (maint = vhigh),1,6
-143,(lug_boot = small) & (doors = 4) & (buying = low) & (class = acc) -> (maint = high),4,4
-144,(lug_boot = med) & (buying = low) & (doors = 4) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
-145,(safety = high) & (buying = low) & (class = acc) & (doors = 4) & (lug_boot = med) -> (maint = vhigh),2,5
-146,(doors = 4) & (buying = low) & (lug_boot = big) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
-147,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 4) -> (maint = vhigh),1,5
-148,(lug_boot = med) & (buying = low) & (doors = 4) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
-149,(doors = 4) & (buying = low) & (lug_boot = big) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
-150,(lug_boot = small) & (doors = 5more) & (buying = low) & (class = acc) -> (maint = high),4,4
-151,(lug_boot = med) & (buying = low) & (doors = 5more) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
-152,(safety = high) & (buying = low) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (maint = vhigh),2,5
-153,(doors = 5more) & (buying = low) & (lug_boot = big) & (persons = 4) & (safety = med) & (class = acc) -> (maint = high),1,6
-154,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 5more) -> (maint = vhigh),1,5
-155,(lug_boot = med) & (buying = low) & (doors = 5more) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
-156,(doors = 5more) & (buying = low) & (lug_boot = big) & (persons = more) & (safety = med) & (class = acc) -> (maint = high),1,6
-157,(lug_boot = small) & (doors = 2) & (safety = med) & (buying = low) & (class = acc) -> (maint = high),1,5
-158,(doors = 2) & (lug_boot = med) & (safety = med) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
-159,(doors = 2) & (buying = low) & (class = vgood) -> (maint = high),2,3
-160,(doors = 2) & (lug_boot = med) & (safety = med) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
-161,(lug_boot = small) & (safety = med) & (doors = 3) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
-162,(doors = 3) & (buying = low) & (class = vgood) -> (maint = high),3,3
-163,(lug_boot = small) & (safety = med) & (doors = 3) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
-164,(doors = 3) & (lug_boot = med) & (buying = low) & (class = vgood) -> (maint = high),1,4
-165,(lug_boot = small) & (safety = med) & (doors = 4) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
-166,(lug_boot = med) & (buying = low) & (class = vgood) -> (maint = high),5,3
-167,(doors = 4) & (buying = low) & (class = vgood) -> (maint = high),4,3
-168,(lug_boot = small) & (safety = med) & (doors = 4) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
-169,(lug_boot = small) & (safety = med) & (doors = 5more) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
-170,(doors = 5more) & (buying = low) & (class = vgood) -> (maint = high),4,3
-171,(lug_boot = small) & (safety = med) & (doors = 5more) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
-172,(persons = 2) -> (doors = 2),144,1
-173,(safety = low) -> (doors = 2),144,1
-174,(class = unacc) -> (doors = 2),326,1
-175,(lug_boot = big) -> (doors = 2),144,1
-176,(buying = vhigh) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
-177,(buying = vhigh) & (persons = 4) & (safety = high) -> (doors = 2),12,3
-178,(buying = vhigh) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
-179,(class = acc) & (lug_boot = small) & (persons = more) -> (doors = 3),15,3
-180,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (buying = vhigh) -> (doors = 3),2,5
-181,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (buying = vhigh) -> (doors = 4),2,5
-182,(buying = high) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
-183,(buying = high) & (persons = 4) & (safety = high) -> (doors = 2),12,3
-184,(buying = high) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
-185,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (buying = high) -> (doors = 3),3,5
-186,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (buying = high) -> (doors = 4),3,5
-187,(maint = vhigh) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
-188,(maint = vhigh) & (persons = 4) & (safety = high) -> (doors = 2),12,3
-189,(maint = vhigh) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
-190,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (maint = vhigh) -> (doors = 3),2,5
-191,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (maint = vhigh) -> (doors = 4),2,5
-192,(maint = high) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
-193,(maint = high) & (persons = 4) & (safety = high) & (buying = med) -> (doors = 2),3,4
-194,(maint = high) & (buying = med) & (safety = high) & (lug_boot = med) -> (doors = 2),3,4
-195,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = med) -> (doors = 3),1,6
-196,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (maint = high) & (buying = med) -> (doors = 4),1,6
-197,(persons = 4) & (lug_boot = small) -> (doors = 2),48,2
-198,(persons = 4) & (buying = med) & (maint = med) & (safety = med) -> (doors = 2),3,4
-199,(persons = 4) & (safety = high) & (class = acc) -> (doors = 2),28,3
-200,(buying = med) & (maint = med) & (safety = med) & (lug_boot = med) -> (doors = 2),3,4
-201,(buying = med) & (maint = med) & (lug_boot = med) & (class = acc) -> (doors = 2),4,4
-202,(class = vgood) & (persons = more) & (lug_boot = med) -> (doors = 3),5,3
-203,(class = vgood) & (persons = 4) & (lug_boot = med) -> (doors = 4),5,3
-204,(persons = 4) & (buying = med) & (class = acc) & (maint = low) -> (doors = 2),2,4
-205,(persons = 4) & (safety = high) & (class = good) -> (doors = 2),6,3
-206,(buying = med) & (maint = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
-207,(buying = med) & (maint = low) & (safety = high) & (class = good) & (lug_boot = med) -> (doors = 2),2,5
-208,(class = good) & (persons = more) & (lug_boot = small) -> (doors = 3),3,3
+110,(lug_boot = small) & (doors = 4) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
+111,(lug_boot = small) & (doors = 4) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
+112,(lug_boot = small) & (doors = 5more) & (buying = med) & (persons = 4) & (safety = high) & (class = acc) -> (maint = high),1,6
+113,(lug_boot = small) & (doors = 5more) & (buying = med) & (persons = more) & (safety = high) & (class = acc) -> (maint = high),1,6
+114,(lug_boot = small) & (doors = 2) & (buying = med) & (safety = high) & (class = acc) -> (maint = high),1,5
+115,(lug_boot = small) & (doors = 2) & (buying = high) & (class = acc) -> (maint = high),1,4
+116,(lug_boot = small) & (doors = 2) & (buying = low) & (class = acc) -> (maint = high),2,4
+117,(lug_boot = small) & (doors = 3) & (buying = low) & (class = acc) -> (maint = high),4,4
+118,(lug_boot = small) & (doors = 4) & (buying = low) & (class = acc) -> (maint = high),4,4
+119,(lug_boot = small) & (doors = 5more) & (buying = low) & (class = acc) -> (maint = high),4,4
+120,(lug_boot = small) & (doors = 2) & (safety = med) & (buying = low) & (class = acc) -> (maint = high),1,5
+121,(lug_boot = small) & (safety = med) & (doors = 3) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
+122,(lug_boot = small) & (safety = med) & (doors = 3) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
+123,(lug_boot = small) & (safety = med) & (doors = 4) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
+124,(lug_boot = small) & (safety = med) & (doors = 4) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
+125,(lug_boot = small) & (safety = med) & (doors = 5more) & (persons = 4) & (buying = low) & (class = acc) -> (maint = high),1,6
+126,(lug_boot = small) & (safety = med) & (doors = 5more) & (persons = more) & (buying = low) & (class = acc) -> (maint = high),1,6
+127,(safety = low) -> (maint = high),144,1
+128,(class = unacc) & (buying = med) -> (maint = high),72,2
+129,(class = unacc) & (buying = vhigh) -> (maint = high),108,2
+130,(class = unacc) & (doors = 2) & (lug_boot = small) & (persons = more) -> (maint = high),12,4
+131,(class = unacc) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) & (buying = high) -> (maint = high),1,6
+132,(class = unacc) & (doors = 2) & (lug_boot = med) & (safety = med) & (buying = high) -> (maint = high),3,5
+133,(class = unacc) & (doors = 2) & (lug_boot = small) & (safety = med) & (buying = high) -> (maint = high),3,5
+134,(class = unacc) & (lug_boot = small) & (doors = 3) & (safety = med) & (buying = high) -> (maint = high),3,5
+135,(class = unacc) & (lug_boot = small) & (doors = 4) & (safety = med) & (buying = high) -> (maint = high),3,5
+136,(class = unacc) & (lug_boot = small) & (doors = 5more) & (safety = med) & (buying = high) -> (maint = high),3,5
+137,(buying = med) & (persons = 4) & (safety = med) & (doors = 4) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
+138,(buying = med) & (persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
+139,(buying = med) & (persons = 4) & (safety = med) & (doors = 2) & (class = acc) & (lug_boot = med) -> (maint = low),1,6
+140,(buying = med) & (persons = 4) & (safety = med) & (doors = 2) & (class = acc) & (lug_boot = small) -> (maint = low),1,6
+141,(buying = med) & (persons = 4) & (safety = med) & (doors = 3) & (class = acc) & (lug_boot = med) -> (maint = low),1,6
+142,(buying = med) & (persons = 4) & (safety = med) & (doors = 3) & (class = acc) & (lug_boot = small) -> (maint = low),1,6
+143,(buying = med) & (safety = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
+144,(buying = med) & (safety = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
+145,(buying = med) & (safety = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (class = acc) -> (maint = low),1,6
+146,(buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (class = acc) -> (maint = low),1,6
+147,(class = good) -> (maint = low),46,1
+148,(class = acc) & (buying = vhigh) -> (maint = low),36,2
+149,(class = vgood) & (buying = med) -> (maint = low),13,2
+150,(buying = high) & (persons = 4) & (class = unacc) & (doors = 4) & (lug_boot = med) & (safety = med) -> (maint = vhigh),1,6
+151,(buying = high) & (persons = 4) & (class = unacc) & (doors = 5more) & (lug_boot = med) & (safety = med) -> (maint = vhigh),1,6
+152,(buying = high) & (persons = 4) & (class = unacc) & (lug_boot = big) & (safety = med) -> (maint = vhigh),4,5
+153,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = big) & (safety = med) -> (maint = vhigh),4,5
+154,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 3) -> (maint = vhigh),1,6
+155,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 4) -> (maint = vhigh),1,6
+156,(buying = high) & (persons = more) & (class = unacc) & (lug_boot = med) & (safety = med) & (doors = 5more) -> (maint = vhigh),1,6
+157,(buying = low) & (persons = 4) & (class = unacc) & (safety = med) -> (maint = vhigh),6,4
+158,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 3) -> (maint = vhigh),1,5
+159,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 4) -> (maint = vhigh),1,5
+160,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (doors = 5more) -> (maint = vhigh),1,5
+161,(buying = low) & (persons = more) & (class = unacc) & (safety = med) & (lug_boot = med) -> (maint = vhigh),1,5
+162,(buying = high) & (safety = high) & (class = unacc) & (persons = 4) -> (maint = vhigh),12,4
+163,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 3) -> (maint = vhigh),3,5
+164,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 4) -> (maint = vhigh),3,5
+165,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (doors = 5more) -> (maint = vhigh),3,5
+166,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (lug_boot = big) -> (maint = vhigh),4,5
+167,(buying = high) & (safety = high) & (class = unacc) & (persons = more) & (lug_boot = med) -> (maint = vhigh),4,5
+168,(safety = high) & (buying = low) & (class = acc) & (doors = 4) & (lug_boot = med) -> (maint = vhigh),2,5
+169,(safety = high) & (buying = low) & (class = acc) & (doors = 5more) & (lug_boot = med) -> (maint = vhigh),2,5
+170,(safety = high) & (buying = low) & (class = acc) & (persons = more) & (lug_boot = med) & (doors = 3) -> (maint = vhigh),1,6
+171,(safety = high) & (buying = low) & (class = acc) & (lug_boot = big) -> (maint = vhigh),8,4
+172,(buying = med) & (maint = med) & (lug_boot = med) & (class = acc) -> (doors = 2),4,4
+173,(buying = med) & (maint = med) & (safety = med) & (lug_boot = med) -> (doors = 2),3,4
+174,(buying = med) & (maint = low) & (safety = high) & (class = good) & (lug_boot = med) -> (doors = 2),2,5
+175,(buying = med) & (maint = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
+176,(buying = high) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
+177,(buying = vhigh) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
+178,(buying = high) & (persons = 4) & (safety = high) -> (doors = 2),12,3
+179,(buying = vhigh) & (persons = 4) & (safety = high) -> (doors = 2),12,3
+180,(buying = high) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
+181,(buying = vhigh) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
+182,(maint = high) & (buying = med) & (safety = high) & (lug_boot = med) -> (doors = 2),3,4
+183,(maint = low) & (buying = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
+184,(maint = med) & (buying = low) & (safety = high) & (class = good) & (lug_boot = med) -> (doors = 2),2,5
+185,(maint = med) & (buying = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
+186,(maint = high) & (persons = 4) & (buying = low) & (safety = med) -> (doors = 2),3,4
+187,(maint = high) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
+188,(maint = vhigh) & (persons = 4) & (lug_boot = small) -> (doors = 2),12,3
+189,(maint = vhigh) & (persons = 4) & (safety = high) -> (doors = 2),12,3
+190,(maint = high) & (persons = 4) & (safety = high) & (buying = med) -> (doors = 2),3,4
+191,(maint = high) & (persons = 4) & (safety = high) & (class = acc) -> (doors = 2),8,4
+192,(maint = high) & (safety = med) & (buying = low) & (lug_boot = med) -> (doors = 2),3,4
+193,(maint = vhigh) & (safety = high) & (lug_boot = med) -> (doors = 2),12,3
+194,(maint = high) & (safety = high) & (lug_boot = med) & (class = acc) -> (doors = 2),6,4
+195,(persons = 2) -> (doors = 2),144,1
+196,(persons = 4) & (buying = med) & (maint = med) & (safety = med) -> (doors = 2),3,4
+197,(persons = 4) & (buying = low) & (class = acc) & (maint = low) -> (doors = 2),2,4
+198,(persons = 4) & (buying = med) & (class = acc) & (maint = low) -> (doors = 2),2,4
+199,(persons = 4) & (maint = med) & (class = acc) & (buying = low) -> (doors = 2),2,4
+200,(persons = 4) & (lug_boot = small) -> (doors = 2),48,2
+201,(persons = 4) & (safety = high) & (class = acc) -> (doors = 2),28,3
+202,(persons = 4) & (safety = high) & (class = good) -> (doors = 2),6,3
+203,(lug_boot = big) -> (doors = 2),144,1
+204,(safety = low) -> (doors = 2),144,1
+205,(safety = high) & (lug_boot = med) & (class = good) -> (doors = 2),6,3
+206,(class = unacc) -> (doors = 2),326,1
+207,(class = good) & (persons = more) & (buying = low) & (maint = low) & (lug_boot = med) & (safety = med) -> (doors = 3),1,6
+208,(class = good) & (persons = more) & (buying = low) & (maint = med) & (lug_boot = med) & (safety = med) -> (doors = 3),1,6
 209,(class = good) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (safety = med) -> (doors = 3),1,6
-210,(class = good) & (persons = 4) & (lug_boot = med) & (safety = med) -> (doors = 4),3,4
-211,(maint = high) & (persons = 4) & (buying = low) & (safety = med) -> (doors = 2),3,4
-212,(maint = high) & (persons = 4) & (safety = high) & (class = acc) -> (doors = 2),8,4
-213,(maint = high) & (safety = med) & (buying = low) & (lug_boot = med) -> (doors = 2),3,4
-214,(maint = high) & (safety = high) & (lug_boot = med) & (class = acc) -> (doors = 2),6,4
-215,(persons = 4) & (maint = med) & (class = acc) & (buying = low) -> (doors = 2),2,4
-216,(maint = med) & (buying = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
-217,(maint = med) & (buying = low) & (safety = high) & (class = good) & (lug_boot = med) -> (doors = 2),2,5
-218,(class = good) & (persons = more) & (buying = low) & (maint = med) & (lug_boot = med) & (safety = med) -> (doors = 3),1,6
-219,(persons = 4) & (buying = low) & (class = acc) & (maint = low) -> (doors = 2),2,4
-220,(maint = low) & (buying = low) & (safety = med) & (class = acc) & (lug_boot = med) -> (doors = 2),2,5
-221,(safety = high) & (lug_boot = med) & (class = good) -> (doors = 2),6,3
-222,(class = good) & (persons = more) & (buying = low) & (maint = low) & (lug_boot = med) & (safety = med) -> (doors = 3),1,6
+210,(class = good) & (persons = more) & (lug_boot = small) -> (doors = 3),3,3
+211,(class = vgood) & (persons = more) & (lug_boot = med) -> (doors = 3),5,3
+212,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (buying = high) -> (doors = 3),3,5
+213,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (buying = vhigh) -> (doors = 3),2,5
+214,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (maint = vhigh) -> (doors = 3),2,5
+215,(class = acc) & (persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = med) -> (doors = 3),1,6
+216,(class = acc) & (lug_boot = small) & (persons = more) -> (doors = 3),15,3
+217,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (buying = high) -> (doors = 4),3,5
+218,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (buying = vhigh) -> (doors = 4),2,5
+219,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (maint = vhigh) -> (doors = 4),2,5
+220,(persons = 4) & (lug_boot = med) & (safety = med) & (class = acc) & (maint = high) & (buying = med) -> (doors = 4),1,6
+221,(class = vgood) & (persons = 4) & (lug_boot = med) -> (doors = 4),5,3
+222,(class = good) & (persons = 4) & (lug_boot = med) & (safety = med) -> (doors = 4),3,4
 223,(safety = low) -> (persons = 2),192,1
 224,(class = unacc) -> (persons = 2),576,1
-225,(class = acc) & (doors = 2) -> (persons = 4),48,2
-226,(class = acc) & (lug_boot = small) -> (persons = 4),60,2
-227,(class = acc) & (safety = high) -> (persons = 4),108,2
-228,(class = acc) & (lug_boot = big) -> (persons = 4),72,2
-229,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (buying = vhigh) -> (persons = more),2,5
-230,(class = acc) & (doors = 4) -> (persons = 4),51,2
-231,(class = acc) & (doors = 5more) -> (persons = 4),51,2
-232,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (buying = high) -> (persons = more),3,5
-233,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (maint = vhigh) -> (persons = more),2,5
-234,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (maint = high) & (buying = med) -> (persons = more),1,6
-235,(class = vgood) & (doors = 2) -> (persons = 4),5,2
-236,(class = acc) & (buying = med) & (maint = med) -> (persons = 4),18,3
-237,(class = vgood) & (lug_boot = big) -> (persons = 4),20,2
-238,(class = vgood) & (doors = 3) & (lug_boot = med) -> (persons = more),5,3
-239,(class = vgood) & (doors = 4) -> (persons = 4),10,2
-240,(class = vgood) & (doors = 5more) -> (persons = 4),10,2
-241,(class = good) & (doors = 2) -> (persons = 4),9,2
+225,(class = acc) & (buying = low) & (maint = high) -> (persons = 4),18,3
+226,(class = acc) & (buying = low) & (maint = low) -> (persons = 4),6,3
+227,(class = acc) & (buying = low) & (maint = med) -> (persons = 4),6,3
+228,(class = acc) & (buying = med) & (maint = low) -> (persons = 4),6,3
+229,(class = acc) & (buying = med) & (maint = med) -> (persons = 4),18,3
+230,(class = acc) & (doors = 2) -> (persons = 4),48,2
+231,(class = acc) & (doors = 4) -> (persons = 4),51,2
+232,(class = acc) & (doors = 5more) -> (persons = 4),51,2
+233,(class = good) & (doors = 2) -> (persons = 4),9,2
+234,(class = good) & (doors = 4) -> (persons = 4),9,2
+235,(class = good) & (doors = 5more) -> (persons = 4),9,2
+236,(class = vgood) & (doors = 2) -> (persons = 4),5,2
+237,(class = vgood) & (doors = 4) -> (persons = 4),10,2
+238,(class = vgood) & (doors = 5more) -> (persons = 4),10,2
+239,(class = acc) & (lug_boot = big) -> (persons = 4),72,2
+240,(class = acc) & (lug_boot = small) -> (persons = 4),60,2
+241,(class = good) & (lug_boot = big) -> (persons = 4),12,2
 242,(class = good) & (lug_boot = small) -> (persons = 4),12,2
-243,(class = acc) & (buying = med) & (maint = low) -> (persons = 4),6,3
-244,(class = good) & (safety = high) -> (persons = 4),18,2
-245,(class = good) & (lug_boot = big) -> (persons = 4),12,2
-246,(class = good) & (doors = 3) & (lug_boot = med) & (safety = med) -> (persons = more),3,4
-247,(class = good) & (doors = 4) -> (persons = 4),9,2
-248,(class = good) & (doors = 5more) -> (persons = 4),9,2
-249,(class = acc) & (buying = low) & (maint = high) -> (persons = 4),18,3
-250,(class = acc) & (buying = low) & (maint = med) -> (persons = 4),6,3
-251,(class = acc) & (buying = low) & (maint = low) -> (persons = 4),6,3
-252,(persons = 2) -> (lug_boot = big),192,1
-253,(safety = low) -> (lug_boot = big),192,1
-254,(buying = vhigh) & (maint = vhigh) -> (lug_boot = big),36,2
-255,(buying = vhigh) & (maint = high) -> (lug_boot = big),36,2
-256,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (maint = med) -> (lug_boot = med),2,5
+243,(class = vgood) & (lug_boot = big) -> (persons = 4),20,2
+244,(class = acc) & (safety = high) -> (persons = 4),108,2
+245,(class = good) & (safety = high) -> (persons = 4),18,2
+246,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (buying = high) -> (persons = more),3,5
+247,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (buying = vhigh) -> (persons = more),2,5
+248,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (maint = vhigh) -> (persons = more),2,5
+249,(doors = 3) & (lug_boot = med) & (class = acc) & (safety = med) & (maint = high) & (buying = med) -> (persons = more),1,6
+250,(class = vgood) & (doors = 3) & (lug_boot = med) -> (persons = more),5,3
+251,(class = good) & (doors = 3) & (lug_boot = med) & (safety = med) -> (persons = more),3,4
+252,(buying = vhigh) & (maint = high) -> (lug_boot = big),36,2
+253,(buying = vhigh) & (maint = vhigh) -> (lug_boot = big),36,2
+254,(buying = med) & (doors = 2) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
+255,(buying = med) & (persons = 4) & (doors = 2) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+256,(buying = high) & (class = acc) -> (lug_boot = big),48,2
 257,(buying = vhigh) & (class = acc) -> (lug_boot = big),32,2
-258,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = vhigh) & (maint = med) -> (lug_boot = med),1,6
-259,(persons = more) & (class = unacc) & (safety = high) & (maint = med) -> (lug_boot = small),4,4
-260,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (maint = med) -> (lug_boot = med),2,5
-261,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 3) -> (lug_boot = small),2,5
-262,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (maint = med) -> (lug_boot = small),2,5
-263,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 4) -> (lug_boot = small),2,5
-264,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (maint = med) -> (lug_boot = small),2,5
-265,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 5more) -> (lug_boot = small),2,5
-266,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (maint = low) -> (lug_boot = med),2,5
-267,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = vhigh) & (maint = low) -> (lug_boot = med),1,6
-268,(persons = more) & (maint = low) & (class = unacc) & (safety = high) -> (lug_boot = small),4,4
-269,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (maint = low) -> (lug_boot = med),2,5
-270,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 3) -> (lug_boot = small),2,5
-271,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (maint = low) -> (lug_boot = small),2,5
-272,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 4) -> (lug_boot = small),2,5
-273,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (maint = low) -> (lug_boot = small),2,5
-274,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 5more) -> (lug_boot = small),2,5
-275,(maint = vhigh) & (buying = high) -> (lug_boot = big),36,2
-276,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = high) & (maint = high) -> (lug_boot = med),1,6
-277,(buying = high) & (class = acc) -> (lug_boot = big),48,2
-278,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = high) -> (lug_boot = med),1,6
-279,(persons = more) & (class = unacc) & (safety = high) & (doors = 2) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-280,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = high) & (maint = high) -> (lug_boot = med),1,6
-281,(persons = more) & (safety = med) & (class = unacc) & (doors = 3) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-282,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-283,(persons = more) & (safety = med) & (class = unacc) & (doors = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-284,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-285,(persons = more) & (safety = med) & (class = unacc) & (doors = 5more) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
-286,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = med) -> (lug_boot = med),1,6
-287,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = low) -> (lug_boot = med),1,6
-288,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = med) -> (lug_boot = med),2,5
-289,(maint = vhigh) & (class = acc) -> (lug_boot = big),32,2
-290,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = med) & (maint = vhigh) -> (lug_boot = med),1,6
-291,(persons = more) & (class = unacc) & (safety = high) & (buying = med) -> (lug_boot = small),4,4
-292,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = med) -> (lug_boot = med),2,5
-293,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 3) -> (lug_boot = small),2,5
-294,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = med) -> (lug_boot = small),2,5
-295,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 4) -> (lug_boot = small),2,5
-296,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = med) -> (lug_boot = small),2,5
-297,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 5more) -> (lug_boot = small),2,5
-298,(maint = high) & (class = acc) & (buying = med) -> (lug_boot = big),16,3
-299,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = med) & (maint = high) -> (lug_boot = med),1,6
-300,(maint = high) & (doors = 3) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
-301,(maint = high) & (doors = 3) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
-302,(maint = high) & (doors = 4) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
-303,(maint = high) & (doors = 4) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
-304,(maint = high) & (doors = 5more) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
-305,(maint = high) & (doors = 5more) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
-306,(class = acc) & (doors = 2) & (persons = 4) & (safety = med) & (buying = med) & (maint = med) -> (lug_boot = big),1,6
-307,(doors = 2) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
-308,(class = vgood) -> (lug_boot = big),40,1
-309,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (maint = med) -> (lug_boot = small),1,5
-310,(class = acc) & (doors = 2) & (persons = more) & (safety = med) & (buying = med) & (maint = med) -> (lug_boot = big),1,6
-311,(doors = 2) & (class = acc) & (buying = med) & (maint = med) & (safety = high) -> (lug_boot = med),2,5
-312,(doors = 3) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
-313,(persons = 4) & (doors = 3) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
-314,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 3) -> (lug_boot = small),1,6
-315,(doors = 4) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
-316,(doors = 4) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-317,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 4) -> (lug_boot = small),1,6
-318,(doors = 5more) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
-319,(doors = 5more) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-320,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 5more) -> (lug_boot = small),1,6
-321,(doors = 2) & (safety = med) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = med),1,6
-322,(class = good) & (doors = 2) & (safety = high) -> (lug_boot = med),6,3
-323,(buying = med) & (persons = 4) & (doors = 2) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-324,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (maint = low) -> (lug_boot = small),1,5
-325,(doors = 2) & (safety = med) & (maint = low) & (class = acc) & (buying = med) -> (lug_boot = med),2,5
-326,(buying = med) & (doors = 2) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
-327,(persons = 4) & (doors = 3) & (safety = med) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = med),1,6
-328,(class = good) & (safety = high) & (doors = 3) & (persons = 4) -> (lug_boot = med),3,4
-329,(doors = 3) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-330,(persons = more) & (safety = med) & (maint = low) & (doors = 3) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
-331,(class = good) & (safety = high) & (persons = more) & (doors = 3) -> (lug_boot = small),3,4
-332,(doors = 3) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-333,(safety = med) & (doors = 4) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
-334,(class = good) & (safety = high) & (doors = 4) -> (lug_boot = small),6,3
-335,(doors = 4) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-336,(persons = more) & (safety = med) & (maint = low) & (doors = 4) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
-337,(doors = 4) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-338,(safety = med) & (doors = 5more) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
-339,(class = good) & (safety = high) & (doors = 5more) -> (lug_boot = small),6,3
-340,(doors = 5more) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-341,(persons = more) & (safety = med) & (maint = low) & (doors = 5more) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
-342,(doors = 5more) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-343,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = low) -> (lug_boot = med),1,5
-344,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (maint = vhigh) & (buying = low) -> (lug_boot = med),1,6
-345,(persons = more) & (buying = low) & (safety = high) & (class = unacc) -> (lug_boot = small),4,4
-346,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = low) -> (lug_boot = med),1,5
-347,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 3) -> (lug_boot = small),1,5
-348,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = low) -> (lug_boot = small),1,5
-349,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 4) -> (lug_boot = small),1,5
-350,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = low) -> (lug_boot = small),1,5
-351,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 5more) -> (lug_boot = small),1,5
-352,(maint = high) & (class = acc) & (safety = med) -> (lug_boot = big),24,3
-353,(doors = 2) & (persons = 4) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),1,6
-354,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = high) -> (lug_boot = small),1,5
-355,(doors = 2) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),2,5
-356,(maint = high) & (doors = 3) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
-357,(persons = 4) & (doors = 3) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),1,6
-358,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 3) -> (lug_boot = small),1,6
-359,(maint = high) & (doors = 4) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
-360,(buying = low) & (class = acc) & (doors = 4) & (maint = high) & (safety = high) -> (lug_boot = small),2,5
-361,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 4) -> (lug_boot = small),1,6
-362,(maint = high) & (doors = 5more) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
-363,(buying = low) & (class = acc) & (doors = 5more) & (maint = high) & (safety = high) -> (lug_boot = small),2,5
-364,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 5more) -> (lug_boot = small),1,6
-365,(doors = 2) & (safety = med) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
-366,(maint = med) & (persons = 4) & (doors = 2) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-367,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = med) -> (lug_boot = small),1,5
-368,(doors = 2) & (safety = med) & (persons = more) & (maint = med) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
-369,(maint = med) & (doors = 2) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
-370,(persons = 4) & (doors = 3) & (safety = med) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
-371,(doors = 3) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-372,(persons = more) & (safety = med) & (doors = 3) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-373,(doors = 3) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-374,(safety = med) & (doors = 4) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-375,(doors = 4) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-376,(persons = more) & (safety = med) & (doors = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-377,(doors = 4) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-378,(safety = med) & (doors = 5more) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-379,(doors = 5more) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-380,(persons = more) & (safety = med) & (doors = 5more) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
-381,(doors = 5more) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-382,(doors = 2) & (safety = med) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
-383,(persons = 4) & (doors = 2) & (buying = low) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-384,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = low) -> (lug_boot = small),1,5
-385,(doors = 2) & (safety = med) & (maint = low) & (class = acc) & (buying = low) -> (lug_boot = med),2,5
-386,(doors = 2) & (maint = low) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
-387,(persons = 4) & (doors = 3) & (safety = med) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
-388,(doors = 3) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-389,(persons = more) & (safety = med) & (maint = low) & (doors = 3) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
-390,(doors = 3) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-391,(safety = med) & (doors = 4) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
-392,(doors = 4) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-393,(persons = more) & (safety = med) & (maint = low) & (doors = 4) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
-394,(doors = 4) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-395,(safety = med) & (doors = 5more) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
-396,(doors = 5more) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-397,(persons = more) & (safety = med) & (maint = low) & (doors = 5more) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
-398,(doors = 5more) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
-399,(persons = 2) -> (safety = high),192,1
+258,(maint = vhigh) & (buying = high) -> (lug_boot = big),36,2
+259,(maint = med) & (doors = 2) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
+260,(maint = high) & (doors = 3) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
+261,(maint = high) & (doors = 4) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
+262,(maint = high) & (doors = 5more) & (safety = high) & (buying = med) -> (lug_boot = big),3,4
+263,(maint = high) & (doors = 3) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
+264,(maint = high) & (doors = 4) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
+265,(maint = high) & (doors = 5more) & (class = acc) & (buying = med) -> (lug_boot = big),4,4
+266,(maint = high) & (doors = 3) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
+267,(maint = high) & (doors = 4) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
+268,(maint = high) & (doors = 5more) & (class = acc) & (safety = med) -> (lug_boot = big),6,4
+269,(maint = med) & (persons = 4) & (doors = 2) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+270,(maint = vhigh) & (class = acc) -> (lug_boot = big),32,2
+271,(maint = high) & (class = acc) & (buying = med) -> (lug_boot = big),16,3
+272,(maint = high) & (class = acc) & (safety = med) -> (lug_boot = big),24,3
+273,(doors = 3) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+274,(doors = 3) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+275,(doors = 4) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+276,(doors = 4) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+277,(doors = 5more) & (buying = low) & (maint = low) & (persons = 4) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+278,(doors = 5more) & (buying = low) & (maint = low) & (persons = more) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+279,(doors = 3) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
+280,(doors = 4) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
+281,(doors = 5more) & (buying = med) & (maint = med) & (safety = med) -> (lug_boot = big),3,4
+282,(doors = 3) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+283,(doors = 3) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+284,(doors = 4) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+285,(doors = 4) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+286,(doors = 5more) & (buying = med) & (persons = 4) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+287,(doors = 5more) & (buying = med) & (persons = more) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+288,(doors = 2) & (maint = low) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),2,5
+289,(doors = 3) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+290,(doors = 3) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+291,(doors = 4) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+292,(doors = 4) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+293,(doors = 5more) & (maint = med) & (persons = 4) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+294,(doors = 5more) & (maint = med) & (persons = more) & (buying = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+295,(persons = 2) -> (lug_boot = big),192,1
+296,(persons = 4) & (doors = 2) & (buying = low) & (maint = low) & (safety = med) & (class = good) -> (lug_boot = big),1,6
+297,(safety = low) -> (lug_boot = big),192,1
+298,(class = vgood) -> (lug_boot = big),40,1
+299,(class = acc) & (doors = 2) & (persons = 4) & (safety = med) & (buying = med) & (maint = med) -> (lug_boot = big),1,6
+300,(class = acc) & (doors = 2) & (persons = more) & (safety = med) & (buying = med) & (maint = med) -> (lug_boot = big),1,6
+301,(doors = 2) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),2,5
+302,(doors = 2) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
+303,(doors = 2) & (persons = 4) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),1,6
+304,(doors = 2) & (safety = med) & (maint = low) & (class = acc) & (buying = low) -> (lug_boot = med),2,5
+305,(doors = 2) & (safety = med) & (maint = low) & (class = acc) & (buying = med) -> (lug_boot = med),2,5
+306,(doors = 2) & (safety = med) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
+307,(doors = 2) & (safety = med) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
+308,(doors = 2) & (safety = med) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = med),1,6
+309,(doors = 2) & (safety = med) & (persons = more) & (maint = med) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
+310,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = low) -> (lug_boot = med),1,5
+311,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = med) -> (lug_boot = med),2,5
+312,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (buying = high) & (maint = high) -> (lug_boot = med),1,6
+313,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (maint = low) -> (lug_boot = med),2,5
+314,(doors = 2) & (safety = med) & (persons = 4) & (class = unacc) & (maint = med) -> (lug_boot = med),2,5
+315,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = high) -> (lug_boot = med),1,6
+316,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = low) -> (lug_boot = med),1,6
+317,(doors = 2) & (safety = med) & (class = unacc) & (buying = high) & (persons = more) & (maint = med) -> (lug_boot = med),1,6
+318,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = med) & (maint = high) -> (lug_boot = med),1,6
+319,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = med) & (maint = vhigh) -> (lug_boot = med),1,6
+320,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = vhigh) & (maint = low) -> (lug_boot = med),1,6
+321,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (buying = vhigh) & (maint = med) -> (lug_boot = med),1,6
+322,(doors = 2) & (safety = med) & (class = unacc) & (persons = more) & (maint = vhigh) & (buying = low) -> (lug_boot = med),1,6
+323,(doors = 2) & (class = acc) & (buying = med) & (maint = med) & (safety = high) -> (lug_boot = med),2,5
+324,(persons = 4) & (doors = 3) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
+325,(persons = 4) & (doors = 3) & (buying = low) & (class = acc) & (maint = high) & (safety = high) -> (lug_boot = med),1,6
+326,(persons = 4) & (doors = 3) & (safety = med) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = med),1,6
+327,(persons = 4) & (doors = 3) & (safety = med) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = med),1,6
+328,(persons = 4) & (doors = 3) & (safety = med) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = med),1,6
+329,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = low) -> (lug_boot = med),1,5
+330,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = med) -> (lug_boot = med),2,5
+331,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (buying = high) & (maint = high) -> (lug_boot = med),1,6
+332,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (maint = low) -> (lug_boot = med),2,5
+333,(persons = 4) & (doors = 3) & (safety = med) & (class = unacc) & (maint = med) -> (lug_boot = med),2,5
+334,(class = good) & (doors = 2) & (safety = high) -> (lug_boot = med),6,3
+335,(class = good) & (safety = high) & (doors = 3) & (persons = 4) -> (lug_boot = med),3,4
+336,(buying = low) & (class = acc) & (doors = 4) & (maint = high) & (safety = high) -> (lug_boot = small),2,5
+337,(buying = low) & (class = acc) & (doors = 5more) & (maint = high) & (safety = high) -> (lug_boot = small),2,5
+338,(doors = 4) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+339,(doors = 5more) & (persons = 4) & (buying = med) & (safety = high) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+340,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 3) -> (lug_boot = small),1,6
+341,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 4) -> (lug_boot = small),1,6
+342,(persons = more) & (buying = low) & (safety = high) & (maint = high) & (class = acc) & (doors = 5more) -> (lug_boot = small),1,6
+343,(persons = more) & (buying = low) & (safety = high) & (class = unacc) -> (lug_boot = small),4,4
+344,(persons = more) & (maint = low) & (class = unacc) & (safety = high) -> (lug_boot = small),4,4
+345,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 3) -> (lug_boot = small),1,6
+346,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 4) -> (lug_boot = small),1,6
+347,(persons = more) & (safety = high) & (buying = med) & (maint = med) & (class = acc) & (doors = 5more) -> (lug_boot = small),1,6
+348,(persons = more) & (safety = med) & (maint = low) & (doors = 3) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
+349,(persons = more) & (safety = med) & (maint = low) & (doors = 3) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
+350,(persons = more) & (safety = med) & (maint = low) & (doors = 4) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
+351,(persons = more) & (safety = med) & (maint = low) & (doors = 4) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
+352,(persons = more) & (safety = med) & (maint = low) & (doors = 5more) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
+353,(persons = more) & (safety = med) & (maint = low) & (doors = 5more) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
+354,(persons = more) & (safety = med) & (doors = 3) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+355,(persons = more) & (safety = med) & (doors = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+356,(persons = more) & (safety = med) & (doors = 5more) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+357,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = high) -> (lug_boot = small),1,5
+358,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = low) -> (lug_boot = small),1,5
+359,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (maint = med) -> (lug_boot = small),1,5
+360,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (maint = low) -> (lug_boot = small),1,5
+361,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (maint = med) -> (lug_boot = small),1,5
+362,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 3) -> (lug_boot = small),1,5
+363,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 4) -> (lug_boot = small),1,5
+364,(persons = more) & (safety = med) & (class = unacc) & (buying = low) & (doors = 5more) -> (lug_boot = small),1,5
+365,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 3) -> (lug_boot = small),2,5
+366,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 4) -> (lug_boot = small),2,5
+367,(persons = more) & (safety = med) & (class = unacc) & (buying = med) & (doors = 5more) -> (lug_boot = small),2,5
+368,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 3) -> (lug_boot = small),2,5
+369,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 4) -> (lug_boot = small),2,5
+370,(persons = more) & (safety = med) & (class = unacc) & (maint = low) & (doors = 5more) -> (lug_boot = small),2,5
+371,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 3) -> (lug_boot = small),2,5
+372,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 4) -> (lug_boot = small),2,5
+373,(persons = more) & (safety = med) & (class = unacc) & (maint = med) & (doors = 5more) -> (lug_boot = small),2,5
+374,(persons = more) & (safety = med) & (class = unacc) & (doors = 3) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+375,(persons = more) & (safety = med) & (class = unacc) & (doors = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+376,(persons = more) & (safety = med) & (class = unacc) & (doors = 5more) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+377,(persons = more) & (class = unacc) & (safety = high) & (buying = med) -> (lug_boot = small),4,4
+378,(persons = more) & (class = unacc) & (safety = high) & (maint = med) -> (lug_boot = small),4,4
+379,(persons = more) & (class = unacc) & (safety = high) & (doors = 2) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+380,(safety = med) & (doors = 4) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+381,(safety = med) & (doors = 5more) & (persons = 4) & (buying = low) & (maint = med) & (class = acc) -> (lug_boot = small),1,6
+382,(safety = med) & (doors = 4) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
+383,(safety = med) & (doors = 4) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
+384,(safety = med) & (doors = 5more) & (persons = 4) & (maint = low) & (buying = low) & (class = acc) -> (lug_boot = small),1,6
+385,(safety = med) & (doors = 5more) & (persons = 4) & (maint = low) & (buying = med) & (class = acc) -> (lug_boot = small),1,6
+386,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = low) -> (lug_boot = small),1,5
+387,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = med) -> (lug_boot = small),2,5
+388,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = low) -> (lug_boot = small),1,5
+389,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = med) -> (lug_boot = small),2,5
+390,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+391,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (buying = high) & (maint = high) -> (lug_boot = small),1,6
+392,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (maint = low) -> (lug_boot = small),2,5
+393,(safety = med) & (doors = 4) & (class = unacc) & (persons = 4) & (maint = med) -> (lug_boot = small),2,5
+394,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (maint = low) -> (lug_boot = small),2,5
+395,(safety = med) & (doors = 5more) & (class = unacc) & (persons = 4) & (maint = med) -> (lug_boot = small),2,5
+396,(class = good) & (safety = high) & (doors = 4) -> (lug_boot = small),6,3
+397,(class = good) & (safety = high) & (doors = 5more) -> (lug_boot = small),6,3
+398,(class = good) & (safety = high) & (persons = more) & (doors = 3) -> (lug_boot = small),3,4
+399,(buying = vhigh) & (maint = high) -> (safety = high),36,2
 400,(buying = vhigh) & (maint = vhigh) -> (safety = high),36,2
-401,(buying = vhigh) & (maint = high) -> (safety = high),36,2
-402,(class = unacc) & (persons = 4) & (maint = med) -> (safety = low),48,3
-403,(class = acc) & (buying = vhigh) -> (safety = high),46,2
-404,(buying = vhigh) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
-405,(class = unacc) & (persons = more) & (maint = med) & (lug_boot = med) -> (safety = low),16,4
-406,(class = unacc) & (persons = more) & (maint = med) & (lug_boot = big) -> (safety = low),16,4
-407,(class = unacc) & (persons = more) & (maint = med) & (doors = 3) -> (safety = low),12,4
-408,(class = unacc) & (persons = more) & (maint = med) & (doors = 4) -> (safety = low),12,4
-409,(class = unacc) & (persons = more) & (maint = med) & (doors = 5more) -> (safety = low),12,4
-410,(class = unacc) & (persons = 4) & (maint = low) -> (safety = low),48,3
-411,(class = unacc) & (persons = more) & (maint = low) & (lug_boot = med) -> (safety = low),16,4
-412,(class = unacc) & (persons = more) & (maint = low) & (lug_boot = big) -> (safety = low),16,4
-413,(class = unacc) & (persons = more) & (maint = low) & (doors = 3) -> (safety = low),12,4
-414,(class = unacc) & (persons = more) & (maint = low) & (doors = 4) -> (safety = low),12,4
-415,(class = unacc) & (persons = more) & (maint = low) & (doors = 5more) -> (safety = low),12,4
-416,(maint = vhigh) & (buying = high) -> (safety = high),36,2
-417,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-418,(class = acc) & (buying = high) -> (safety = high),69,2
-419,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-420,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-421,(buying = high) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
-422,(class = unacc) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = high) & (maint = high) -> (safety = low),1,6
-423,(class = unacc) & (persons = more) & (lug_boot = big) & (doors = 2) & (buying = high) & (maint = high) -> (safety = low),1,6
-424,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-425,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-426,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-427,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-428,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-429,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-430,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-431,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-432,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-433,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-434,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-435,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-436,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-437,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-438,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-439,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
-440,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
-441,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
-442,(class = unacc) & (persons = 4) & (buying = med) -> (safety = low),48,3
-443,(class = acc) & (maint = vhigh) -> (safety = high),46,2
-444,(maint = vhigh) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
-445,(class = unacc) & (persons = more) & (buying = med) & (lug_boot = med) -> (safety = low),16,4
-446,(class = unacc) & (persons = more) & (buying = med) & (lug_boot = big) -> (safety = low),16,4
-447,(class = unacc) & (persons = more) & (buying = med) & (doors = 3) -> (safety = low),12,4
-448,(class = unacc) & (persons = more) & (buying = med) & (doors = 4) -> (safety = low),12,4
-449,(class = unacc) & (persons = more) & (buying = med) & (doors = 5more) -> (safety = low),12,4
-450,(class = acc) & (maint = high) & (buying = med) -> (safety = high),23,3
-451,(maint = high) & (lug_boot = small) & (doors = 2) & (persons = more) -> (safety = high),4,4
-452,(class = acc) & (persons = 4) & (doors = 2) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-453,(class = acc) & (lug_boot = med) & (persons = 4) & (doors = 2) & (buying = med) & (maint = med) -> (safety = high),1,6
-454,(class = acc) & (buying = med) & (maint = med) & (lug_boot = big) -> (safety = med),8,4
-455,(class = vgood) -> (safety = high),65,1
-456,(doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),16,3
-457,(class = acc) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = med) & (maint = med) -> (safety = high),1,6
-458,(class = acc) & (doors = 3) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-459,(class = acc) & (lug_boot = med) & (doors = 3) & (persons = 4) & (buying = med) & (maint = med) -> (safety = high),1,6
-460,(class = acc) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-461,(class = acc) & (buying = med) & (maint = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),1,6
-462,(class = acc) & (doors = 4) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-463,(class = acc) & (buying = med) & (maint = med) & (doors = 4) & (lug_boot = med) -> (safety = med),2,5
-464,(class = acc) & (doors = 4) & (persons = more) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-465,(class = acc) & (doors = 5more) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-466,(class = acc) & (buying = med) & (maint = med) & (doors = 5more) & (lug_boot = med) -> (safety = med),2,5
-467,(class = acc) & (doors = 5more) & (persons = more) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
-468,(class = acc) & (maint = low) & (buying = med) -> (safety = med),10,3
-469,(doors = 2) & (lug_boot = small) & (class = good) -> (safety = high),3,3
-470,(doors = 2) & (lug_boot = med) & (class = good) -> (safety = high),6,3
-471,(class = good) & (lug_boot = big) -> (safety = med),24,2
-472,(lug_boot = small) & (class = good) -> (safety = high),21,2
-473,(doors = 3) & (lug_boot = med) & (buying = med) & (class = good) & (persons = 4) -> (safety = high),1,5
-474,(class = good) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),3,4
-475,(class = good) & (doors = 4) & (lug_boot = med) -> (safety = med),6,3
-476,(class = good) & (doors = 5more) & (lug_boot = med) -> (safety = med),6,3
-477,(class = unacc) & (persons = 4) & (buying = low) -> (safety = low),48,3
-478,(class = unacc) & (persons = more) & (buying = low) & (lug_boot = med) -> (safety = low),16,4
-479,(class = unacc) & (persons = more) & (buying = low) & (lug_boot = big) -> (safety = low),16,4
-480,(class = unacc) & (persons = more) & (buying = low) & (doors = 3) -> (safety = low),12,4
-481,(class = unacc) & (persons = more) & (buying = low) & (doors = 4) -> (safety = low),12,4
-482,(class = unacc) & (persons = more) & (buying = low) & (doors = 5more) -> (safety = low),12,4
-483,(class = acc) & (maint = high) & (lug_boot = small) -> (safety = high),21,3
-484,(class = acc) & (maint = high) & (doors = 2) & (lug_boot = med) -> (safety = high),6,4
-485,(class = acc) & (buying = low) & (maint = high) & (lug_boot = big) -> (safety = med),8,4
-486,(class = acc) & (maint = high) & (doors = 3) & (persons = 4) & (lug_boot = med) -> (safety = high),3,5
-487,(class = acc) & (buying = low) & (maint = high) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),1,6
-488,(class = acc) & (buying = low) & (maint = high) & (doors = 4) & (lug_boot = med) -> (safety = med),2,5
-489,(class = acc) & (buying = low) & (maint = high) & (doors = 5more) & (lug_boot = med) -> (safety = med),2,5
-490,(class = acc) & (buying = low) & (maint = med) -> (safety = med),10,3
-491,(doors = 3) & (lug_boot = med) & (maint = med) & (class = good) & (persons = 4) -> (safety = high),1,5
-492,(class = acc) & (buying = low) & (maint = low) -> (safety = med),10,3
-493,(doors = 3) & (lug_boot = med) & (maint = low) & (class = good) & (persons = 4) -> (safety = high),2,5
-494,(persons = 2) -> (class = unacc),576,1
-495,(safety = low) -> (class = unacc),576,1
-496,(buying = vhigh) & (maint = vhigh) -> (class = unacc),108,2
-497,(buying = vhigh) & (maint = high) -> (class = unacc),108,2
-498,(buying = vhigh) & (lug_boot = small) & (safety = med) -> (class = unacc),48,3
-499,(safety = high) & (persons = 4) & (maint = med) & (buying = vhigh) -> (class = acc),12,4
-500,(buying = vhigh) & (doors = 2) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
-501,(persons = 4) & (safety = med) & (maint = med) & (lug_boot = big) & (buying = vhigh) -> (class = acc),4,5
-502,(buying = vhigh) & (lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),12,4
-503,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (lug_boot = med) -> (class = acc),4,5
-504,(persons = more) & (safety = med) & (lug_boot = big) & (maint = med) & (buying = vhigh) -> (class = acc),4,5
-505,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (lug_boot = big) -> (class = acc),4,5
-506,(buying = vhigh) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
-507,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 3) -> (class = acc),3,5
-508,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 3) -> (class = acc),1,6
-509,(persons = 4) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = med) & (buying = vhigh) -> (class = acc),1,6
-510,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 4) -> (class = acc),3,5
-511,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 4) -> (class = acc),1,6
-512,(persons = 4) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = med) & (buying = vhigh) -> (class = acc),1,6
-513,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 5more) -> (class = acc),3,5
-514,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 5more) -> (class = acc),1,6
-515,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-516,(safety = high) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-517,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-518,(safety = high) & (persons = 4) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-519,(safety = high) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-520,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-521,(safety = high) & (persons = more) & (lug_boot = big) & (buying = vhigh) & (maint = low) -> (class = acc),4,5
-522,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-523,(safety = high) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-524,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-525,(safety = high) & (persons = 4) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-526,(safety = high) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-527,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-528,(safety = high) & (persons = more) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-529,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-530,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-531,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-532,(safety = high) & (persons = 4) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),4,5
-533,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-534,(safety = high) & (persons = 4) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-535,(safety = high) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-536,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-537,(safety = high) & (persons = more) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-538,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-539,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-540,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-541,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-542,(safety = high) & (persons = 4) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-543,(safety = high) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-544,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-545,(safety = high) & (persons = more) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
-546,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
-547,(maint = vhigh) & (buying = high) -> (class = unacc),108,2
-548,(lug_boot = small) & (doors = 2) & (buying = high) & (safety = med) -> (class = unacc),12,4
-549,(safety = high) & (persons = 4) & (buying = high) & (maint = high) -> (class = acc),12,4
-550,(doors = 2) & (buying = high) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
-551,(persons = 4) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = high) -> (class = acc),4,5
-552,(lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),48,3
-553,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (lug_boot = med) -> (class = acc),4,5
-554,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = high) -> (class = acc),4,5
-555,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (lug_boot = big) -> (class = acc),4,5
-556,(lug_boot = small) & (buying = high) & (safety = med) -> (class = unacc),48,3
-557,(buying = high) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
-558,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 3) -> (class = acc),3,5
-559,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 3) -> (class = acc),1,6
-560,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (class = acc),1,6
-561,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 4) -> (class = acc),3,5
-562,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 4) -> (class = acc),1,6
-563,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (class = acc),1,6
-564,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 5more) -> (class = acc),3,5
-565,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 5more) -> (class = acc),1,6
-566,(safety = high) & (persons = 4) & (buying = high) & (maint = med) -> (class = acc),12,4
-567,(persons = 4) & (safety = med) & (maint = med) & (lug_boot = big) & (buying = high) -> (class = acc),4,5
-568,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (lug_boot = med) -> (class = acc),4,5
-569,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = med) -> (class = acc),4,5
-570,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (lug_boot = big) -> (class = acc),4,5
-571,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 3) -> (class = acc),3,5
-572,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 3) -> (class = acc),1,6
-573,(persons = 4) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = med) & (buying = high) -> (class = acc),1,6
-574,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 4) -> (class = acc),3,5
-575,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 4) -> (class = acc),1,6
-576,(persons = 4) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = med) & (buying = high) -> (class = acc),1,6
-577,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 5more) -> (class = acc),3,5
-578,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 5more) -> (class = acc),1,6
-579,(safety = high) & (persons = 4) & (buying = high) & (maint = low) -> (class = acc),12,4
-580,(persons = 4) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = low) -> (class = acc),4,5
-581,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (lug_boot = med) -> (class = acc),4,5
-582,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = low) -> (class = acc),4,5
-583,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (lug_boot = big) -> (class = acc),4,5
-584,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 3) -> (class = acc),3,5
-585,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = high) & (maint = low) -> (class = acc),1,6
-586,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = low) -> (class = acc),1,6
-587,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 4) -> (class = acc),3,5
-588,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = high) & (maint = low) -> (class = acc),1,6
-589,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = low) -> (class = acc),1,6
-590,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 5more) -> (class = acc),3,5
-591,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = high) & (maint = low) -> (class = acc),1,6
-592,(maint = vhigh) & (lug_boot = small) & (safety = med) -> (class = unacc),48,3
-593,(safety = high) & (persons = 4) & (buying = med) & (maint = vhigh) -> (class = acc),12,4
-594,(maint = vhigh) & (doors = 2) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
-595,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = big) & (maint = vhigh) -> (class = acc),4,5
-596,(maint = vhigh) & (lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),12,4
-597,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (lug_boot = med) -> (class = acc),4,5
-598,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = vhigh) -> (class = acc),4,5
-599,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (lug_boot = big) -> (class = acc),4,5
-600,(maint = vhigh) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
-601,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 3) -> (class = acc),3,5
-602,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 3) -> (class = acc),1,6
-603,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = med) & (maint = vhigh) -> (class = acc),1,6
-604,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 4) -> (class = acc),3,5
-605,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 4) -> (class = acc),1,6
-606,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = med) & (maint = vhigh) -> (class = acc),1,6
-607,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),3,5
-608,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),1,6
-609,(lug_boot = small) & (doors = 2) & (safety = med) & (maint = high) & (buying = med) -> (class = unacc),3,5
-610,(safety = high) & (persons = 4) & (buying = med) & (maint = high) -> (class = acc),12,4
-611,(doors = 2) & (maint = high) & (lug_boot = med) & (safety = med) & (buying = med) -> (class = unacc),3,5
-612,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = big) & (maint = high) -> (class = acc),4,5
-613,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (lug_boot = med) -> (class = acc),4,5
-614,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = high) -> (class = acc),4,5
-615,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (lug_boot = big) -> (class = acc),4,5
-616,(lug_boot = small) & (safety = med) & (maint = high) & (buying = med) -> (class = unacc),12,4
-617,(maint = high) & (doors = 3) & (lug_boot = med) & (buying = med) & (persons = 4) & (safety = med) -> (class = unacc),1,6
-618,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 3) -> (class = acc),3,5
-619,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 3) -> (class = acc),1,6
-620,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = med) & (maint = high) -> (class = acc),1,6
-621,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 4) -> (class = acc),3,5
-622,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 4) -> (class = acc),1,6
-623,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = med) & (maint = high) -> (class = acc),1,6
-624,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 5more) -> (class = acc),3,5
-625,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 5more) -> (class = acc),1,6
-626,(persons = 4) & (safety = med) & (buying = med) & (maint = med) -> (class = acc),12,4
-627,(safety = high) & (persons = 4) & (buying = med) & (lug_boot = small) & (maint = med) -> (class = acc),4,5
+401,(buying = high) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
+402,(buying = vhigh) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
+403,(maint = vhigh) & (buying = high) -> (safety = high),36,2
+404,(maint = vhigh) & (doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),4,4
+405,(maint = high) & (lug_boot = small) & (doors = 2) & (persons = more) -> (safety = high),4,4
+406,(doors = 3) & (lug_boot = med) & (buying = med) & (class = good) & (persons = 4) -> (safety = high),1,5
+407,(doors = 3) & (lug_boot = med) & (maint = low) & (class = good) & (persons = 4) -> (safety = high),2,5
+408,(doors = 3) & (lug_boot = med) & (maint = med) & (class = good) & (persons = 4) -> (safety = high),1,5
+409,(doors = 2) & (lug_boot = small) & (persons = more) -> (safety = high),16,3
+410,(doors = 2) & (lug_boot = med) & (class = good) -> (safety = high),6,3
+411,(doors = 2) & (lug_boot = small) & (class = good) -> (safety = high),3,3
+412,(persons = 2) -> (safety = high),192,1
+413,(lug_boot = small) & (class = good) -> (safety = high),21,2
+414,(class = vgood) -> (safety = high),65,1
+415,(class = acc) & (buying = high) -> (safety = high),69,2
+416,(class = acc) & (buying = vhigh) -> (safety = high),46,2
+417,(class = acc) & (maint = vhigh) -> (safety = high),46,2
+418,(class = acc) & (maint = high) & (buying = med) -> (safety = high),23,3
+419,(class = acc) & (maint = high) & (doors = 3) & (persons = 4) & (lug_boot = med) -> (safety = high),3,5
+420,(class = acc) & (maint = high) & (doors = 2) & (lug_boot = med) -> (safety = high),6,4
+421,(class = acc) & (maint = high) & (lug_boot = small) -> (safety = high),21,3
+422,(class = acc) & (doors = 3) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+423,(class = acc) & (doors = 4) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+424,(class = acc) & (doors = 4) & (persons = more) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+425,(class = acc) & (doors = 5more) & (persons = 4) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+426,(class = acc) & (doors = 5more) & (persons = more) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+427,(class = acc) & (persons = 4) & (doors = 2) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+428,(class = acc) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = med) & (maint = med) -> (safety = high),1,6
+429,(class = acc) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = med) & (maint = med) -> (safety = high),1,6
+430,(class = acc) & (lug_boot = med) & (doors = 3) & (persons = 4) & (buying = med) & (maint = med) -> (safety = high),1,6
+431,(class = acc) & (lug_boot = med) & (persons = 4) & (doors = 2) & (buying = med) & (maint = med) -> (safety = high),1,6
+432,(class = unacc) & (persons = 4) & (buying = low) -> (safety = low),48,3
+433,(class = unacc) & (persons = 4) & (buying = med) -> (safety = low),48,3
+434,(class = unacc) & (persons = more) & (buying = low) & (doors = 3) -> (safety = low),12,4
+435,(class = unacc) & (persons = more) & (buying = low) & (doors = 4) -> (safety = low),12,4
+436,(class = unacc) & (persons = more) & (buying = low) & (doors = 5more) -> (safety = low),12,4
+437,(class = unacc) & (persons = more) & (buying = med) & (doors = 3) -> (safety = low),12,4
+438,(class = unacc) & (persons = more) & (buying = med) & (doors = 4) -> (safety = low),12,4
+439,(class = unacc) & (persons = more) & (buying = med) & (doors = 5more) -> (safety = low),12,4
+440,(class = unacc) & (persons = more) & (buying = low) & (lug_boot = big) -> (safety = low),16,4
+441,(class = unacc) & (persons = more) & (buying = low) & (lug_boot = med) -> (safety = low),16,4
+442,(class = unacc) & (persons = more) & (buying = med) & (lug_boot = big) -> (safety = low),16,4
+443,(class = unacc) & (persons = more) & (buying = med) & (lug_boot = med) -> (safety = low),16,4
+444,(class = unacc) & (persons = 4) & (maint = low) -> (safety = low),48,3
+445,(class = unacc) & (persons = 4) & (maint = med) -> (safety = low),48,3
+446,(class = unacc) & (persons = more) & (maint = low) & (doors = 3) -> (safety = low),12,4
+447,(class = unacc) & (persons = more) & (maint = low) & (doors = 4) -> (safety = low),12,4
+448,(class = unacc) & (persons = more) & (maint = low) & (doors = 5more) -> (safety = low),12,4
+449,(class = unacc) & (persons = more) & (maint = med) & (doors = 3) -> (safety = low),12,4
+450,(class = unacc) & (persons = more) & (maint = med) & (doors = 4) -> (safety = low),12,4
+451,(class = unacc) & (persons = more) & (maint = med) & (doors = 5more) -> (safety = low),12,4
+452,(class = unacc) & (persons = more) & (maint = low) & (lug_boot = big) -> (safety = low),16,4
+453,(class = unacc) & (persons = more) & (maint = low) & (lug_boot = med) -> (safety = low),16,4
+454,(class = unacc) & (persons = more) & (maint = med) & (lug_boot = big) -> (safety = low),16,4
+455,(class = unacc) & (persons = more) & (maint = med) & (lug_boot = med) -> (safety = low),16,4
+456,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+457,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+458,(class = unacc) & (persons = 4) & (doors = 2) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+459,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+460,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+461,(class = unacc) & (persons = 4) & (doors = 3) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+462,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+463,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+464,(class = unacc) & (persons = 4) & (doors = 4) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+465,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+466,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+467,(class = unacc) & (persons = 4) & (doors = 5more) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+468,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+469,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+470,(class = unacc) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+471,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+472,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+473,(class = unacc) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+474,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = big) & (buying = high) & (maint = high) -> (safety = low),1,6
+475,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (safety = low),1,6
+476,(class = unacc) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = high) & (maint = high) -> (safety = low),1,6
+477,(class = unacc) & (persons = more) & (lug_boot = big) & (doors = 2) & (buying = high) & (maint = high) -> (safety = low),1,6
+478,(class = unacc) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = high) & (maint = high) -> (safety = low),1,6
+479,(class = acc) & (buying = low) & (maint = low) -> (safety = med),10,3
+480,(class = acc) & (buying = low) & (maint = med) -> (safety = med),10,3
+481,(class = acc) & (buying = low) & (maint = high) & (doors = 4) & (lug_boot = med) -> (safety = med),2,5
+482,(class = acc) & (buying = low) & (maint = high) & (doors = 5more) & (lug_boot = med) -> (safety = med),2,5
+483,(class = acc) & (buying = med) & (maint = med) & (doors = 4) & (lug_boot = med) -> (safety = med),2,5
+484,(class = acc) & (buying = med) & (maint = med) & (doors = 5more) & (lug_boot = med) -> (safety = med),2,5
+485,(class = acc) & (buying = low) & (maint = high) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),1,6
+486,(class = acc) & (buying = med) & (maint = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),1,6
+487,(class = acc) & (buying = low) & (maint = high) & (lug_boot = big) -> (safety = med),8,4
+488,(class = acc) & (buying = med) & (maint = med) & (lug_boot = big) -> (safety = med),8,4
+489,(class = acc) & (maint = low) & (buying = med) -> (safety = med),10,3
+490,(class = good) & (doors = 4) & (lug_boot = med) -> (safety = med),6,3
+491,(class = good) & (doors = 5more) & (lug_boot = med) -> (safety = med),6,3
+492,(class = good) & (persons = more) & (lug_boot = med) & (doors = 3) -> (safety = med),3,4
+493,(class = good) & (lug_boot = big) -> (safety = med),24,2
+494,(persons = 4) & (safety = med) & (buying = low) & (maint = high) -> (class = acc),12,4
+495,(persons = 4) & (safety = med) & (buying = med) & (maint = med) -> (class = acc),12,4
+496,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 3) -> (class = acc),3,5
+497,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 4) -> (class = acc),3,5
+498,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 5more) -> (class = acc),3,5
+499,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 3) -> (class = acc),3,5
+500,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 4) -> (class = acc),3,5
+501,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 5more) -> (class = acc),3,5
+502,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (lug_boot = med) -> (class = acc),4,5
+503,(persons = 4) & (safety = med) & (buying = low) & (doors = 4) & (maint = vhigh) & (lug_boot = big) -> (class = acc),1,6
+504,(persons = 4) & (safety = med) & (buying = low) & (doors = 5more) & (maint = vhigh) & (lug_boot = big) -> (class = acc),1,6
+505,(persons = 4) & (safety = med) & (buying = med) & (doors = 2) & (maint = low) & (lug_boot = small) -> (class = acc),1,6
+506,(persons = 4) & (safety = med) & (buying = med) & (doors = 3) & (maint = low) & (lug_boot = small) -> (class = acc),1,6
+507,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = big) & (maint = vhigh) -> (class = acc),1,6
+508,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = med) & (maint = low) -> (class = acc),1,6
+509,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
+510,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = big) & (maint = vhigh) -> (class = acc),1,6
+511,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = med) & (maint = low) -> (class = acc),1,6
+512,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
+513,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = med) & (maint = high) -> (class = acc),1,6
+514,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = med) & (maint = vhigh) -> (class = acc),1,6
+515,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+516,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = med) & (maint = high) -> (class = acc),1,6
+517,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = med) & (maint = vhigh) -> (class = acc),1,6
+518,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+519,(persons = more) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+520,(persons = more) & (safety = med) & (buying = low) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+521,(persons = more) & (safety = med) & (buying = low) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+522,(persons = more) & (safety = med) & (buying = med) & (doors = 3) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+523,(persons = more) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+524,(persons = more) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
+525,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = small) & (maint = low) -> (class = acc),4,5
+526,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = small) & (maint = med) -> (class = acc),4,5
+527,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = big) & (maint = high) -> (class = acc),4,5
+528,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = big) & (maint = vhigh) -> (class = acc),4,5
+529,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = med) & (maint = vhigh) & (doors = 4) -> (class = acc),1,6
+530,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),1,6
+531,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = low) & (doors = 2) -> (class = acc),1,6
+532,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = low) & (doors = 3) -> (class = acc),1,6
+533,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 3) -> (class = acc),1,6
+534,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 4) -> (class = acc),1,6
+535,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = high) & (doors = 5more) -> (class = acc),1,6
+536,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 3) -> (class = acc),1,6
+537,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 4) -> (class = acc),1,6
+538,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),1,6
+539,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (doors = 2) & (maint = low) -> (class = acc),1,6
+540,(persons = 4) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = med) & (buying = high) -> (class = acc),1,6
+541,(persons = 4) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = med) & (buying = vhigh) -> (class = acc),1,6
+542,(persons = 4) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = med) & (buying = high) -> (class = acc),1,6
+543,(persons = 4) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = med) & (buying = vhigh) -> (class = acc),1,6
+544,(persons = more) & (safety = med) & (maint = med) & (doors = 3) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+545,(persons = more) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+546,(persons = more) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+547,(persons = 4) & (safety = med) & (maint = med) & (lug_boot = big) & (buying = high) -> (class = acc),4,5
+548,(persons = 4) & (safety = med) & (maint = med) & (lug_boot = big) & (buying = vhigh) -> (class = acc),4,5
+549,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 3) -> (class = acc),1,6
+550,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 4) -> (class = acc),1,6
+551,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = high) & (doors = 5more) -> (class = acc),1,6
+552,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 3) -> (class = acc),1,6
+553,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 4) -> (class = acc),1,6
+554,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (buying = vhigh) & (doors = 5more) -> (class = acc),1,6
+555,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (doors = 2) & (buying = low) -> (class = acc),1,6
+556,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = high) -> (class = acc),1,6
+557,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = high) & (maint = low) -> (class = acc),1,6
+558,(persons = 4) & (safety = med) & (doors = 4) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+559,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = high) -> (class = acc),1,6
+560,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = high) & (maint = low) -> (class = acc),1,6
+561,(persons = 4) & (safety = med) & (doors = 5more) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+562,(persons = 4) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = high) -> (class = acc),4,5
+563,(persons = 4) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = low) -> (class = acc),4,5
+564,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = high) -> (class = acc),4,5
+565,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = low) -> (class = acc),4,5
+566,(persons = more) & (safety = med) & (lug_boot = big) & (buying = high) & (maint = med) -> (class = acc),4,5
+567,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = high) -> (class = acc),4,5
+568,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = med) -> (class = acc),4,5
+569,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = vhigh) -> (class = acc),4,5
+570,(persons = more) & (safety = med) & (lug_boot = med) & (buying = low) & (doors = 2) & (maint = low) -> (class = acc),1,6
+571,(persons = more) & (safety = med) & (lug_boot = big) & (maint = high) & (buying = low) -> (class = acc),4,5
+572,(persons = more) & (safety = med) & (lug_boot = big) & (maint = med) & (buying = vhigh) -> (class = acc),4,5
+573,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = low) -> (class = acc),4,5
+574,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 3) -> (class = acc),1,6
+575,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 4) -> (class = acc),1,6
+576,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = high) & (doors = 5more) -> (class = acc),1,6
+577,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+578,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+579,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+580,(persons = 4) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+581,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+582,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+583,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+584,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+585,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+586,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+587,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+588,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+589,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = high) & (maint = low) -> (class = acc),1,6
+590,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+591,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+592,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = high) & (maint = low) -> (class = acc),1,6
+593,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+594,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+595,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = high) & (maint = low) -> (class = acc),1,6
+596,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+597,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+598,(safety = high) & (persons = 4) & (buying = high) & (maint = high) -> (class = acc),12,4
+599,(safety = high) & (persons = 4) & (buying = high) & (maint = low) -> (class = acc),12,4
+600,(safety = high) & (persons = 4) & (buying = high) & (maint = med) -> (class = acc),12,4
+601,(safety = high) & (persons = 4) & (buying = med) & (maint = high) -> (class = acc),12,4
+602,(safety = high) & (persons = 4) & (buying = med) & (maint = vhigh) -> (class = acc),12,4
+603,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 3) -> (class = acc),3,5
+604,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 4) -> (class = acc),3,5
+605,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (doors = 5more) -> (class = acc),3,5
+606,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 3) -> (class = acc),3,5
+607,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 4) -> (class = acc),3,5
+608,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (doors = 5more) -> (class = acc),3,5
+609,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 3) -> (class = acc),3,5
+610,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 4) -> (class = acc),3,5
+611,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (doors = 5more) -> (class = acc),3,5
+612,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 3) -> (class = acc),3,5
+613,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 4) -> (class = acc),3,5
+614,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (doors = 5more) -> (class = acc),3,5
+615,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 3) -> (class = acc),3,5
+616,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 4) -> (class = acc),3,5
+617,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),3,5
+618,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (lug_boot = big) -> (class = acc),4,5
+619,(safety = high) & (persons = more) & (buying = high) & (maint = high) & (lug_boot = med) -> (class = acc),4,5
+620,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (lug_boot = big) -> (class = acc),4,5
+621,(safety = high) & (persons = more) & (buying = high) & (maint = low) & (lug_boot = med) -> (class = acc),4,5
+622,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (lug_boot = big) -> (class = acc),4,5
+623,(safety = high) & (persons = more) & (buying = high) & (maint = med) & (lug_boot = med) -> (class = acc),4,5
+624,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (lug_boot = big) -> (class = acc),4,5
+625,(safety = high) & (persons = more) & (buying = med) & (maint = high) & (lug_boot = med) -> (class = acc),4,5
+626,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (lug_boot = big) -> (class = acc),4,5
+627,(safety = high) & (persons = more) & (buying = med) & (maint = vhigh) & (lug_boot = med) -> (class = acc),4,5
 628,(safety = high) & (persons = 4) & (buying = med) & (doors = 2) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
-629,(safety = high) & (lug_boot = big) & (buying = med) & (maint = med) & (persons = 4) -> (class = vgood),4,5
-630,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (lug_boot = med) -> (class = acc),4,5
-631,(safety = high) & (persons = more) & (buying = med) & (lug_boot = med) & (doors = 2) & (maint = med) -> (class = acc),1,6
-632,(persons = more) & (safety = med) & (lug_boot = big) & (buying = med) & (maint = med) -> (class = acc),4,5
-633,(safety = high) & (lug_boot = big) & (buying = med) & (maint = med) & (persons = more) -> (class = vgood),4,5
-634,(safety = high) & (persons = 4) & (buying = med) & (doors = 3) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
-635,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 3) -> (class = acc),3,5
-636,(safety = high) & (persons = more) & (buying = med) & (doors = 3) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
-637,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
-638,(safety = high) & (buying = med) & (maint = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
-639,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 4) -> (class = acc),3,5
-640,(safety = high) & (persons = more) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
-641,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
-642,(safety = high) & (buying = med) & (maint = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
-643,(persons = more) & (safety = med) & (buying = med) & (maint = med) & (doors = 5more) -> (class = acc),3,5
-644,(safety = high) & (persons = more) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
-645,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
-646,(persons = 4) & (safety = med) & (buying = med) & (doors = 2) & (maint = low) & (lug_boot = small) -> (class = acc),1,6
-647,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
-648,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = low) & (doors = 2) -> (class = acc),1,6
-649,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
-650,(maint = low) & (buying = med) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
-651,(safety = high) & (lug_boot = big) & (buying = med) & (maint = low) & (persons = 4) -> (class = vgood),4,5
-652,(persons = more) & (safety = med) & (buying = med) & (lug_boot = med) & (doors = 2) & (maint = low) -> (class = acc),1,6
-653,(maint = low) & (buying = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
-654,(maint = low) & (buying = med) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
-655,(safety = high) & (lug_boot = big) & (buying = med) & (maint = low) & (persons = more) -> (class = vgood),4,5
-656,(persons = 4) & (safety = med) & (buying = med) & (doors = 3) & (maint = low) & (lug_boot = small) -> (class = acc),1,6
-657,(persons = 4) & (safety = med) & (buying = med) & (lug_boot = med) & (maint = low) & (doors = 3) -> (class = acc),1,6
-658,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
-659,(persons = more) & (safety = med) & (buying = med) & (doors = 3) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-660,(maint = low) & (buying = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-661,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
-662,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
-663,(persons = 4) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-664,(maint = low) & (buying = med) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
-665,(safety = high) & (buying = med) & (maint = low) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
-666,(persons = more) & (safety = med) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-667,(maint = low) & (buying = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-668,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
-669,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
-670,(persons = 4) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-671,(maint = low) & (buying = med) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
-672,(safety = high) & (buying = med) & (maint = low) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
-673,(persons = more) & (safety = med) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-674,(maint = low) & (buying = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-675,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
-676,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
-677,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-678,(safety = high) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-679,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = big) & (maint = vhigh) -> (class = acc),1,6
-680,(safety = high) & (persons = 4) & (doors = 2) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-681,(safety = high) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-682,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-683,(safety = high) & (persons = more) & (lug_boot = big) & (maint = vhigh) & (buying = low) -> (class = acc),4,5
-684,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-685,(safety = high) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-686,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = big) & (maint = vhigh) -> (class = acc),1,6
-687,(safety = high) & (persons = 4) & (doors = 3) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-688,(safety = high) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-689,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-690,(safety = high) & (persons = more) & (doors = 3) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-691,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-692,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-693,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = med) & (maint = vhigh) & (doors = 4) -> (class = acc),1,6
-694,(safety = high) & (persons = 4) & (lug_boot = med) & (maint = vhigh) & (buying = low) -> (class = acc),4,5
-695,(persons = 4) & (safety = med) & (buying = low) & (doors = 4) & (maint = vhigh) & (lug_boot = big) -> (class = acc),1,6
-696,(safety = high) & (persons = 4) & (doors = 4) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-697,(safety = high) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-698,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-699,(safety = high) & (persons = more) & (doors = 4) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-700,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-701,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-702,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = med) & (maint = vhigh) & (doors = 5more) -> (class = acc),1,6
-703,(persons = 4) & (safety = med) & (buying = low) & (doors = 5more) & (maint = vhigh) & (lug_boot = big) -> (class = acc),1,6
-704,(safety = high) & (persons = 4) & (doors = 5more) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-705,(safety = high) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-706,(persons = more) & (safety = med) & (lug_boot = med) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-707,(safety = high) & (persons = more) & (doors = 5more) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
-708,(persons = more) & (safety = med) & (lug_boot = big) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
-709,(persons = 4) & (safety = med) & (buying = low) & (maint = high) -> (class = acc),12,4
-710,(safety = high) & (persons = 4) & (maint = high) & (lug_boot = small) & (buying = low) -> (class = acc),4,5
-711,(safety = high) & (persons = 4) & (maint = high) & (doors = 2) & (lug_boot = med) & (buying = low) -> (class = acc),1,6
-712,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = high) -> (class = vgood),4,5
-713,(persons = more) & (safety = med) & (lug_boot = med) & (maint = high) & (buying = low) -> (class = acc),4,5
-714,(safety = high) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 2) & (buying = low) -> (class = acc),1,6
-715,(persons = more) & (safety = med) & (lug_boot = big) & (maint = high) & (buying = low) -> (class = acc),4,5
-716,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = high) -> (class = vgood),4,5
-717,(safety = high) & (persons = 4) & (maint = high) & (doors = 3) & (lug_boot = med) & (buying = low) -> (class = acc),1,6
-718,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 3) -> (class = acc),3,5
-719,(safety = high) & (persons = more) & (maint = high) & (doors = 3) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-720,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
-721,(safety = high) & (buying = low) & (persons = 4) & (maint = high) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
-722,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 4) -> (class = acc),3,5
-723,(safety = high) & (persons = more) & (maint = high) & (doors = 4) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-724,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
-725,(safety = high) & (buying = low) & (persons = 4) & (maint = high) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
-726,(persons = more) & (safety = med) & (buying = low) & (maint = high) & (doors = 5more) -> (class = acc),3,5
-727,(safety = high) & (persons = more) & (maint = high) & (doors = 5more) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-728,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
-729,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = small) & (maint = med) -> (class = acc),4,5
-730,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
-731,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
-732,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
-733,(buying = low) & (maint = med) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
-734,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = med) -> (class = vgood),4,5
-735,(persons = more) & (safety = med) & (maint = med) & (lug_boot = med) & (doors = 2) & (buying = low) -> (class = acc),1,6
-736,(buying = low) & (maint = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
-737,(buying = low) & (maint = med) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
-738,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = med) -> (class = vgood),4,5
-739,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
-740,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
-741,(persons = more) & (safety = med) & (maint = med) & (doors = 3) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-742,(buying = low) & (maint = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-743,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
-744,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
-745,(buying = low) & (maint = med) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
-746,(safety = high) & (buying = low) & (persons = 4) & (maint = med) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
-747,(persons = more) & (safety = med) & (maint = med) & (doors = 4) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-748,(buying = low) & (maint = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-749,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
-750,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
-751,(buying = low) & (maint = med) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
-752,(safety = high) & (buying = low) & (persons = 4) & (maint = med) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
-753,(persons = more) & (safety = med) & (maint = med) & (doors = 5more) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
-754,(buying = low) & (maint = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-755,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
-756,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
-757,(persons = 4) & (safety = med) & (buying = low) & (lug_boot = small) & (maint = low) -> (class = acc),4,5
-758,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
-759,(persons = 4) & (safety = med) & (buying = low) & (doors = 2) & (lug_boot = med) & (maint = low) -> (class = acc),1,6
-760,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
-761,(buying = low) & (maint = low) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
-762,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = low) -> (class = vgood),4,5
-763,(persons = more) & (safety = med) & (lug_boot = med) & (buying = low) & (doors = 2) & (maint = low) -> (class = acc),1,6
-764,(buying = low) & (maint = low) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
-765,(buying = low) & (maint = low) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
-766,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = low) -> (class = vgood),4,5
-767,(persons = 4) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = med) & (maint = low) -> (class = acc),1,6
-768,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
-769,(persons = more) & (safety = med) & (buying = low) & (doors = 3) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-770,(buying = low) & (maint = low) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-771,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
-772,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
-773,(buying = low) & (maint = low) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
-774,(safety = high) & (buying = low) & (persons = 4) & (maint = low) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
-775,(persons = more) & (safety = med) & (buying = low) & (doors = 4) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-776,(buying = low) & (maint = low) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-777,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
-778,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
-779,(buying = low) & (maint = low) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
-780,(safety = high) & (buying = low) & (persons = 4) & (maint = low) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
-781,(persons = more) & (safety = med) & (buying = low) & (doors = 5more) & (lug_boot = small) & (maint = low) -> (class = acc),1,6
-782,(buying = low) & (maint = low) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
-783,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
-784,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+629,(safety = high) & (persons = 4) & (buying = med) & (doors = 3) & (lug_boot = med) & (maint = med) -> (class = acc),1,6
+630,(safety = high) & (persons = more) & (buying = med) & (doors = 3) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
+631,(safety = high) & (persons = more) & (buying = med) & (doors = 4) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
+632,(safety = high) & (persons = more) & (buying = med) & (doors = 5more) & (lug_boot = small) & (maint = med) -> (class = acc),1,6
+633,(safety = high) & (persons = 4) & (buying = med) & (lug_boot = small) & (maint = med) -> (class = acc),4,5
+634,(safety = high) & (persons = more) & (buying = med) & (lug_boot = med) & (doors = 2) & (maint = med) -> (class = acc),1,6
+635,(safety = high) & (persons = 4) & (maint = med) & (buying = vhigh) -> (class = acc),12,4
+636,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 3) -> (class = acc),3,5
+637,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 4) -> (class = acc),3,5
+638,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (doors = 5more) -> (class = acc),3,5
+639,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (lug_boot = big) -> (class = acc),4,5
+640,(safety = high) & (persons = more) & (maint = med) & (buying = vhigh) & (lug_boot = med) -> (class = acc),4,5
+641,(safety = high) & (persons = 4) & (maint = high) & (doors = 2) & (lug_boot = med) & (buying = low) -> (class = acc),1,6
+642,(safety = high) & (persons = 4) & (maint = high) & (doors = 3) & (lug_boot = med) & (buying = low) -> (class = acc),1,6
+643,(safety = high) & (persons = more) & (maint = high) & (doors = 3) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+644,(safety = high) & (persons = more) & (maint = high) & (doors = 4) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+645,(safety = high) & (persons = more) & (maint = high) & (doors = 5more) & (lug_boot = small) & (buying = low) -> (class = acc),1,6
+646,(safety = high) & (persons = 4) & (maint = high) & (lug_boot = small) & (buying = low) -> (class = acc),4,5
+647,(safety = high) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 2) & (buying = low) -> (class = acc),1,6
+648,(safety = high) & (persons = 4) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+649,(safety = high) & (persons = 4) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+650,(safety = high) & (persons = 4) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+651,(safety = high) & (persons = 4) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+652,(safety = high) & (persons = more) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+653,(safety = high) & (persons = more) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+654,(safety = high) & (persons = more) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),3,5
+655,(safety = high) & (persons = 4) & (doors = 2) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+656,(safety = high) & (persons = 4) & (doors = 3) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+657,(safety = high) & (persons = 4) & (doors = 4) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+658,(safety = high) & (persons = 4) & (doors = 5more) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+659,(safety = high) & (persons = more) & (doors = 3) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+660,(safety = high) & (persons = more) & (doors = 4) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+661,(safety = high) & (persons = more) & (doors = 5more) & (maint = vhigh) & (buying = low) -> (class = acc),3,5
+662,(safety = high) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+663,(safety = high) & (persons = 4) & (doors = 2) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+664,(safety = high) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+665,(safety = high) & (persons = 4) & (doors = 3) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+666,(safety = high) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+667,(safety = high) & (persons = more) & (doors = 3) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+668,(safety = high) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+669,(safety = high) & (persons = more) & (doors = 4) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+670,(safety = high) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+671,(safety = high) & (persons = more) & (doors = 5more) & (lug_boot = small) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+672,(safety = high) & (persons = 4) & (lug_boot = med) & (buying = vhigh) & (maint = low) -> (class = acc),4,5
+673,(safety = high) & (persons = more) & (lug_boot = big) & (buying = vhigh) & (maint = low) -> (class = acc),4,5
+674,(safety = high) & (persons = 4) & (lug_boot = med) & (maint = vhigh) & (buying = low) -> (class = acc),4,5
+675,(safety = high) & (persons = more) & (lug_boot = big) & (maint = vhigh) & (buying = low) -> (class = acc),4,5
+676,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+677,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+678,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 3) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+679,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 3) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+680,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 4) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+681,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 4) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+682,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 5more) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+683,(safety = high) & (persons = 4) & (lug_boot = small) & (doors = 5more) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+684,(safety = high) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = low) & (maint = vhigh) -> (class = acc),1,6
+685,(safety = high) & (persons = more) & (lug_boot = med) & (doors = 2) & (buying = vhigh) & (maint = low) -> (class = acc),1,6
+686,(buying = low) & (maint = low) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+687,(buying = low) & (maint = low) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+688,(buying = low) & (maint = low) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+689,(buying = low) & (maint = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+690,(buying = low) & (maint = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+691,(buying = low) & (maint = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+692,(buying = low) & (maint = low) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
+693,(buying = low) & (maint = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
+694,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
+695,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
+696,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
+697,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
+698,(buying = low) & (maint = low) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
+699,(buying = low) & (maint = med) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
+700,(buying = low) & (maint = low) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
+701,(buying = low) & (maint = low) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
+702,(buying = low) & (maint = med) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
+703,(buying = low) & (maint = med) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
+704,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
+705,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
+706,(buying = low) & (maint = low) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
+707,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
+708,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
+709,(buying = low) & (maint = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
+710,(buying = low) & (maint = low) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
+711,(buying = low) & (maint = low) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
+712,(buying = low) & (maint = med) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
+713,(buying = low) & (maint = med) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
+714,(maint = low) & (buying = med) & (persons = more) & (doors = 3) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+715,(maint = low) & (buying = med) & (persons = more) & (doors = 4) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+716,(maint = low) & (buying = med) & (persons = more) & (doors = 5more) & (lug_boot = small) & (safety = high) -> (class = good),1,6
+717,(maint = low) & (buying = med) & (persons = more) & (lug_boot = med) & (doors = 2) & (safety = high) -> (class = good),1,6
+718,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (doors = 2) & (lug_boot = med) -> (class = good),1,6
+719,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (doors = 3) & (lug_boot = med) -> (class = good),1,6
+720,(maint = low) & (buying = med) & (persons = 4) & (safety = high) & (lug_boot = small) -> (class = good),4,5
+721,(maint = low) & (buying = med) & (safety = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = good),1,6
+722,(maint = low) & (buying = med) & (safety = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = good),1,6
+723,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 3) -> (class = good),1,6
+724,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 4) -> (class = good),1,6
+725,(maint = low) & (buying = med) & (safety = med) & (persons = more) & (lug_boot = med) & (doors = 5more) -> (class = good),1,6
+726,(maint = low) & (buying = med) & (safety = med) & (lug_boot = big) & (persons = 4) -> (class = good),4,5
+727,(maint = low) & (buying = med) & (safety = med) & (lug_boot = big) & (persons = more) -> (class = good),4,5
+728,(buying = vhigh) & (maint = high) -> (class = unacc),108,2
+729,(buying = vhigh) & (maint = vhigh) -> (class = unacc),108,2
+730,(buying = high) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
+731,(buying = vhigh) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
+732,(buying = vhigh) & (doors = 2) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
+733,(buying = vhigh) & (lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),12,4
+734,(buying = vhigh) & (lug_boot = small) & (safety = med) -> (class = unacc),48,3
+735,(maint = vhigh) & (buying = high) -> (class = unacc),108,2
+736,(maint = high) & (doors = 3) & (lug_boot = med) & (buying = med) & (persons = 4) & (safety = med) -> (class = unacc),1,6
+737,(maint = vhigh) & (doors = 3) & (lug_boot = med) & (persons = 4) & (safety = med) -> (class = unacc),4,5
+738,(maint = vhigh) & (doors = 2) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
+739,(maint = vhigh) & (lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),12,4
+740,(maint = vhigh) & (lug_boot = small) & (safety = med) -> (class = unacc),48,3
+741,(doors = 2) & (buying = high) & (lug_boot = med) & (safety = med) -> (class = unacc),12,4
+742,(doors = 2) & (maint = high) & (lug_boot = med) & (safety = med) & (buying = med) -> (class = unacc),3,5
+743,(persons = 2) -> (class = unacc),576,1
+744,(lug_boot = small) & (buying = high) & (safety = med) -> (class = unacc),48,3
+745,(lug_boot = small) & (doors = 2) & (buying = high) & (safety = med) -> (class = unacc),12,4
+746,(lug_boot = small) & (doors = 2) & (persons = more) -> (class = unacc),48,3
+747,(lug_boot = small) & (doors = 2) & (safety = med) & (maint = high) & (buying = med) -> (class = unacc),3,5
+748,(lug_boot = small) & (safety = med) & (maint = high) & (buying = med) -> (class = unacc),12,4
+749,(safety = low) -> (class = unacc),576,1
+750,(safety = high) & (buying = med) & (maint = low) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
+751,(safety = high) & (buying = med) & (maint = low) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
+752,(safety = high) & (buying = med) & (maint = med) & (persons = 4) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
+753,(safety = high) & (buying = med) & (maint = med) & (persons = 4) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
+754,(safety = high) & (buying = low) & (persons = 4) & (maint = high) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
+755,(safety = high) & (buying = low) & (persons = 4) & (maint = high) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
+756,(safety = high) & (buying = low) & (persons = 4) & (maint = low) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
+757,(safety = high) & (buying = low) & (persons = 4) & (maint = low) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
+758,(safety = high) & (buying = low) & (persons = 4) & (maint = med) & (doors = 4) & (lug_boot = med) -> (class = vgood),1,6
+759,(safety = high) & (buying = low) & (persons = 4) & (maint = med) & (doors = 5more) & (lug_boot = med) -> (class = vgood),1,6
+760,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
+761,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
+762,(safety = high) & (buying = low) & (persons = more) & (maint = high) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+763,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
+764,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
+765,(safety = high) & (buying = low) & (persons = more) & (maint = low) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+766,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
+767,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
+768,(safety = high) & (buying = low) & (persons = more) & (maint = med) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+769,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = high) -> (class = vgood),4,5
+770,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = low) -> (class = vgood),4,5
+771,(safety = high) & (buying = low) & (lug_boot = big) & (persons = 4) & (maint = med) -> (class = vgood),4,5
+772,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = high) -> (class = vgood),4,5
+773,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = low) -> (class = vgood),4,5
+774,(safety = high) & (buying = low) & (lug_boot = big) & (persons = more) & (maint = med) -> (class = vgood),4,5
+775,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
+776,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
+777,(safety = high) & (persons = more) & (buying = med) & (maint = low) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+778,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 3) -> (class = vgood),1,6
+779,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 4) -> (class = vgood),1,6
+780,(safety = high) & (persons = more) & (buying = med) & (maint = med) & (lug_boot = med) & (doors = 5more) -> (class = vgood),1,6
+781,(safety = high) & (lug_boot = big) & (buying = med) & (maint = low) & (persons = 4) -> (class = vgood),4,5
+782,(safety = high) & (lug_boot = big) & (buying = med) & (maint = low) & (persons = more) -> (class = vgood),4,5
+783,(safety = high) & (lug_boot = big) & (buying = med) & (maint = med) & (persons = 4) -> (class = vgood),4,5
+784,(safety = high) & (lug_boot = big) & (buying = med) & (maint = med) & (persons = more) -> (class = vgood),4,5
 coverage
 min,avg,max
 1,11.123567,576

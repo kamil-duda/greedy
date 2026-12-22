@@ -12,7 +12,6 @@ import org.kduda.greedy.app.export.FormatUnavailable
 import org.kduda.greedy.app.export.StoredRules
 import org.kduda.greedy.testing.containers.TestStack
 import org.kduda.greedy.testing.golden.GoldenCorpus
-import org.kduda.greedy.testing.golden.GoldenFiles
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
@@ -24,7 +23,7 @@ import kotlin.random.Random
 
 /**
  * Every golden output downloaded from PostgreSQL: the rules of its `.rul` file are stored as Spark stores them, in no
- * particular order, and each format is written from there.
+ * particular order, and each format is written from there, byte for byte the golden file.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class GoldenExportIT {
@@ -54,10 +53,9 @@ class GoldenExportIT {
 			for (case in cases) {
 				val rules = GoldenRules.of(corpus, case).shuffled(random)
 				val run = stored.run(datasets.getValue(case.input), case.mode, case.heuristic, rules)
-				for ((code, fileName) in case.outputs) {
+				for (code in case.outputs.keys) {
 					withClue("${case.id} $code") {
-						GoldenFiles.normalize(fileName, downloaded(run, code)) shouldBe
-							GoldenFiles.normalize(fileName, Files.readString(corpus.output(case, code)))
+						downloaded(run, code) shouldBe Files.readString(corpus.output(case, code))
 					}
 					outputs++
 				}

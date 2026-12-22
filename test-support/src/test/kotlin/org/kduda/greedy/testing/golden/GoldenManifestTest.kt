@@ -31,7 +31,7 @@ class GoldenManifestTest {
 		val cases = corpus.cases()
 
 		cases.map { it.registry } shouldBe nodes.map { node -> node.get("registry")?.map { it.asInt() } ?: emptyList() }
-		(cases.flatMap { it.registry }.toSet() - setOf(2, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
+		(cases.flatMap { it.registry }.toSet() - setOf(2, 3, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
 	}
 
 	@Test
@@ -125,7 +125,7 @@ class GoldenManifestTest {
 			expectedManifest(case.id) { node ->
 				node.replace("outputs", mapper.readTree("""{"csv":"dt-m.csv","rses":"dt-m.rul"}"""))
 				node.replace("formatErrors", mapper.readTree("""{"csvm":"java.lang.UnsupportedOperationException"}"""))
-				node.putArray("registry").add(10)
+				node.withArrayProperty("registry").add(10)
 			}
 	}
 

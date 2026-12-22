@@ -85,7 +85,7 @@ golden: ## Golden corpus: the engine and the reference implementation (one test 
 acceptance: spark-up ## Acceptance run on the local Spark services (started first): job counts, speed, nursery, checkpoint release
 	$(GRADLE) :spark-rules:acceptance
 
-golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 10-15), from the reference implementation; DRY=1 reports only
+golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 10-15), from the reference implementation; DRY=1 reports only
 	@test -n "$(R)" || { echo "usage: make golden-update R=<registry number> [DRY=1]"; exit 2; }
 	$(GRADLE) :spark-rules:goldenUpdate -Pgolden.registry=$(R) $(if $(DRY),-Pgolden.dryRun=true) --console=plain
 

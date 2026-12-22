@@ -12,7 +12,9 @@ import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.kduda.greedy.testing.golden.GoldenFiles
 import org.kduda.greedy.testing.golden.InputMode
 import org.kduda.greedy.testing.golden.InputTables
+import org.kduda.greedy.testing.golden.LegacyOutputs
 import org.kduda.greedy.testing.golden.LegacyRul
+import org.kduda.greedy.testing.golden.LegacyRule
 
 import java.nio.file.Files
 import scala.jdk.CollectionConverters._
@@ -26,6 +28,9 @@ import scala.jdk.CollectionConverters._
   * A change to reading uploads ([[ReadingChanges]]) concerns only its listed inputs, comparable or not: their cases get
   * the rules under `Semantics.Target` of the input as it is read now, or the upload problem that rejects it
   * ([[Rejections]]).
+  *
+  * Registry #3 changes no rule, only their order: [[reorder]] sorts the rules of every golden, and refuses to write
+  * unless each output holds the same lines as before.
   */
 object GoldenUpdate {
 
@@ -34,6 +39,9 @@ object GoldenUpdate {
 
   /** A case's new golden: `after` holds its rules, or the code of the upload problem that rejects its input. */
   final case class Change(goldenCase: GoldenCase, before: Outcome, after: Either[String, Seq[RuleRow]])
+
+  /** The registry change that orders the rules. */
+  private val OrderChange = 3
 
   /** Inputs each registry change to reading uploads reads differently. */
   val ReadingChanges: Map[Int, Set[String]] = Map(
@@ -58,6 +66,10 @@ object GoldenUpdate {
       case _ => throw new IllegalArgumentException("usage: GoldenUpdate <registry number> [--dry-run]")
     }
     val corpus = GoldenCorpus.Companion.fromSystemProperties()
+    if (registry == OrderChange) reorder(corpus, dryRun) else update(corpus, registry, dryRun)
+  }
+
+  private def update(corpus: GoldenCorpus, registry: Int, dryRun: Boolean): Unit = {
     val changes = plan(corpus, registry)
 
     changes.foreach { change =>
@@ -82,6 +94,52 @@ object GoldenUpdate {
           case Right(rules) => corpus.update(change.goldenCase, Rules.toLegacy(rules).asJava, registry)
         }
       }
+  }
+
+  private def reorder(corpus: GoldenCorpus, dryRun: Boolean): Unit = {
+    val cases = corpus.cases().asScala.toSeq.filterNot(_.getOutputs.isEmpty)
+    val changes = cases.flatMap { goldenCase =>
+      val columns = InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)).getColumns.asScala.toSeq
+      val rules = LegacyRul.INSTANCE.parse(Files.readString(corpus.output(goldenCase, "rses"))).asScala.toSeq
+      val sorted = rules.sorted(order(columns)).asJava
+      val rewritten = goldenCase.getOutputs.asScala.toSeq.filter { case (format, fileName) =>
+        val before = Files.readString(corpus.output(goldenCase, format))
+        val after = format match {
+          case "rses" => LegacyOutputs.INSTANCE.rses(sorted)
+          case "csv"  => LegacyOutputs.INSTANCE.csv(sorted)
+          case "csvm" => LegacyOutputs.INSTANCE.csvWithMetadata(sorted)
+        }
+        if (GoldenFiles.INSTANCE.normalize(fileName, after) != GoldenFiles.INSTANCE.normalize(fileName, before)) {
+          throw new IllegalStateException(
+            s"${goldenCase.getId} $format: more than the order changes; nothing was written"
+          )
+        }
+        after != before
+      }
+      if (rewritten.isEmpty) None else Some((goldenCase, sorted, rewritten.size))
+    }
+    println(s"registry #$OrderChange reorders ${changes.size} of ${cases.size} cases, ${changes.map(_._3).sum} files")
+    if (dryRun) println("dry run: nothing written")
+    else changes.foreach { case (goldenCase, sorted, _) => corpus.update(goldenCase, sorted, OrderChange) }
+  }
+
+  /** The order of downloaded rules: the decision attribute's position in the file, the decision, the positions of the
+    * conditions' attributes, their values. Text compares by code point, a shorter list comes before one it begins.
+    */
+  private def order(columns: Seq[String]): Ordering[LegacyRule] = {
+    import Ordering.Implicits._
+    val position = columns.zipWithIndex.toMap
+    // An empty value is printed as null
+    def text(value: String): Seq[Int] = (if (value == "null") "" else value).codePoints().toArray.toSeq
+    Ordering.by { rule =>
+      val conditions = rule.getConditions.asScala.toSeq
+      (
+        position(rule.getDecisionAttribute),
+        text(rule.getDecision),
+        conditions.map(c => position(c.getAttribute)),
+        conditions.map(c => text(c.getValue))
+      )
+    }
   }
 
   /** The cases registry change `registry` changes, with their new rules.

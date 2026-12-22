@@ -6,13 +6,12 @@ import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.golden.GoldenRules
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
-import org.kduda.greedy.testing.golden.GoldenFiles
 import java.nio.file.Files
 
 /**
  * The golden corpus against [LegacyFormats]: for every case legacy completed, the rules of its golden `.rul` file are
- * written again in every format the manifest lists, and each must equal the golden file order-insensitively
- * (`GoldenFiles.normalize`); a format legacy failed on (`formatErrors`) must fail. Also run by `make golden`.
+ * written again in every format the manifest lists, and each must equal the golden file byte for byte; a format legacy
+ * failed on (`formatErrors`) must fail. Also run by `make golden`.
  */
 class GoldenFormatsTest {
 	private val corpus = GoldenCorpus.fromSystemProperties()
@@ -39,7 +38,7 @@ class GoldenFormatsTest {
 				write(GoldenRules.format(code), rules).fold(
 					onSuccess = {
 						"${case.id} $code: differs from $fileName".takeIf { _ ->
-							GoldenFiles.normalize(fileName, it) != GoldenFiles.normalize(fileName, golden)
+							it != golden
 						}
 					},
 					onFailure = { "${case.id} $code: throws $it" },

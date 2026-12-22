@@ -30,7 +30,8 @@ class RuleRepository(
 
 	/**
 	 * Gives the rules of [owner]'s run [run] to [read], one at a time from a cursor, with the names in [columns] for the
-	 * stored positions. The sequence ends with the call, and holds a connection until then.
+	 * stored positions: ordered by decision attribute, then decision, then conditions, attributes as in the dataset and
+	 * text by code point. The sequence ends with the call, and holds a connection until then.
 	 */
 	@Transactional(readOnly = true) // PostgreSQL reads through a cursor only inside a transaction
 	fun stream(
@@ -70,7 +71,7 @@ class RuleRepository(
 	private companion object {
 		const val SELECT =
 			"select decision_attr, condition_attrs, condition_values, decision, support from rules " +
-				"where owner_id = ? and run_id = ?"
+				"where owner_id = ? and run_id = ? order by decision_attr, decision, condition_attrs, condition_values"
 		const val FETCH_SIZE = 10_000
 	}
 }
