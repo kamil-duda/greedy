@@ -2,6 +2,7 @@ package org.kduda.greedy.app.datasets
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import me.desair.tus.server.HttpMethod
 import me.desair.tus.server.TusFileUploadService
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
@@ -30,10 +31,12 @@ class UploadService(
 		response: HttpServletResponse,
 		owner: OwnerId,
 	) {
-		when (request.getHeader("X-HTTP-Method-Override") ?: request.method) {
-			"POST" -> create(request, response, owner)
-			"PATCH" -> append(request, response, owner)
-			"DELETE" -> terminate(request, response, owner)
+		// The method as tus reads it, from the override header too: were the two to differ, an upload could be created or
+		// completed that no dataset follows
+		when (HttpMethod.getMethodIfSupported(request, tus.supportedHttpMethods)) {
+			HttpMethod.POST -> create(request, response, owner)
+			HttpMethod.PATCH -> append(request, response, owner)
+			HttpMethod.DELETE -> terminate(request, response, owner)
 			else -> forward(request, response, owner)
 		}
 	}
@@ -51,7 +54,7 @@ class UploadService(
 	) {
 		forward(request, response, owner)
 		if (response.status != HttpServletResponse.SC_CREATED) return
-		val uploadId = uploadId(response.getHeader("Location"))
+		val uploadId = checkNotNull(parts.find(response.getHeader("Location"), owner)) { "tus created no upload" }
 		val state = checkNotNull(parts.state(uploadId)) { "tus created upload $uploadId and does not know it" }
 		val id =
 			try {
@@ -69,7 +72,7 @@ class UploadService(
 		owner: OwnerId,
 	) {
 		forward(request, response, owner)
-		val uploadId = uploadId(request.requestURI)
+		val uploadId = parts.find(request.requestURI, owner) ?: return
 		val id = datasets.uploading(owner, uploadId)
 		val state = parts.state(uploadId)
 		if (id == null || state == null) return
@@ -89,7 +92,7 @@ class UploadService(
 		response: HttpServletResponse,
 		owner: OwnerId,
 	) {
-		val id = datasets.uploading(owner, uploadId(request.requestURI))
+		val id = parts.find(request.requestURI, owner)?.let { datasets.uploading(owner, it) }
 		if (id == null) {
 			response.sendError(HttpServletResponse.SC_NOT_FOUND)
 		} else {
@@ -124,6 +127,4 @@ class UploadService(
 
 	/** The name as sent, display text only; PostgreSQL text cannot hold a NUL. */
 	private fun displayName(state: UploadState): String = state.fileName?.replace('\u0000', '\uFFFD') ?: "upload"
-
-	private fun uploadId(uri: String): String = uri.substringAfterLast('/')
 }

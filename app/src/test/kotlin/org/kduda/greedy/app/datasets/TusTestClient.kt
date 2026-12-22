@@ -49,6 +49,20 @@ class TusTestClient(
 				.header("Content-Type", OFFSET_STREAM),
 		).statusCode()
 
+	/** The whole upload in one POST that says in a header which method it means. */
+	fun overridden(
+		method: String,
+		path: String,
+		bytes: ByteArray,
+	): Int =
+		send(
+			request(path)
+				.POST(HttpRequest.BodyPublishers.ofByteArray(bytes))
+				.header("X-HTTP-Method-Override", method)
+				.header("Upload-Offset", "0")
+				.header("Content-Type", OFFSET_STREAM),
+		).statusCode()
+
 	/** Where the upload stands, or null when it is not found. */
 	fun offset(path: String): Long? {
 		val response = send(request(path).method("HEAD", HttpRequest.BodyPublishers.noBody()))

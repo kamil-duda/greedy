@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import me.desair.tus.server.HttpMethod
 import me.desair.tus.server.TusFileUploadService
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.GreedyProperties
@@ -26,6 +27,12 @@ class UploadServiceTest {
 	private val jobs = mockk<StorageJobs>(relaxed = true)
 	private val properties = GreedyProperties(uploads = GreedyProperties.Uploads(headerLimit = DataSize.ofBytes(LIMIT)))
 	private val service = UploadService(tus, parts, datasets, progress, jobs, properties)
+
+	init {
+		every { tus.supportedHttpMethods } returns
+			setOf(HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE, HttpMethod.HEAD, HttpMethod.OPTIONS)
+		every { parts.find("/uploads/$UPLOAD", owner) } returns UPLOAD
+	}
 
 	@Test
 	fun `a created upload gets a dataset with the name as sent`() {
@@ -93,6 +100,20 @@ class UploadServiceTest {
 		verify(exactly = 0) { progress.uploaded(any()) }
 		verify(exactly = 0) { datasets.insert(any(), any(), any(), any(), any()) }
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
+	}
+
+	@Test
+	fun `the method override counts in any case, a word that is no method does not`() {
+		uploading(UploadState("x.csv", 10, 10), "a,d\n1,y\n2,")
+		every { progress.uploaded(id) } returns true
+		val patch = request("POST", "/uploads/$UPLOAD").apply { addHeader("X-HTTP-Method-Override", "patch") }
+		service.process(patch, response(NO_CONTENT), owner)
+		verify { jobs.handOver(id) }
+
+		created(UploadState("x.csv", 10, 0))
+		val post = request("POST", "/uploads").apply { addHeader("X-HTTP-Method-Override", "FETCH") }
+		service.process(post, response(CREATED), owner)
+		verify { datasets.insert(owner, "x.csv", 10, DatasetStatus.UPLOADING, UPLOAD) }
 	}
 
 	@Test

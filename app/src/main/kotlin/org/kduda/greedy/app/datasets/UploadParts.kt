@@ -3,6 +3,7 @@ package org.kduda.greedy.app.datasets
 import me.desair.tus.server.upload.UploadId
 import me.desair.tus.server.upload.UploadStorageService
 import org.kduda.greedy.app.CoveredByIntegrationTests
+import org.kduda.greedy.app.domain.OwnerId
 import org.springframework.stereotype.Component
 import java.io.InputStream
 
@@ -16,12 +17,18 @@ data class UploadState(
 	val isComplete: Boolean get() = length == offset
 }
 
-/** The bytes of uploads on the local disk, by upload id, for the app itself: no owner is checked here. */
+/** The bytes of uploads on the local disk, by upload id, for the app itself: only [find] checks the owner. */
 @Component
 @CoveredByIntegrationTests
 class UploadParts(
 	private val storage: UploadStorageService,
 ) {
+	/** The id of [owner]'s upload at [uri] as tus reads it, which takes more than one spelling, or null. */
+	fun find(
+		uri: String,
+		owner: OwnerId,
+	): String? = storage.getUploadInfo(uri, owner.value.toString())?.id?.toString()
+
 	fun state(uploadId: String): UploadState? =
 		storage.getUploadInfo(UploadId(uploadId))?.let { UploadState(it.metadata["filename"], it.length, it.offset) }
 

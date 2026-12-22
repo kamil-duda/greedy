@@ -57,7 +57,7 @@ class UploadProtocolIT {
 	fun `a connection lost inside the last chunk is resumed, and the file is stored once`() {
 		val csv = csv(2 * MIB)
 		val path = client.created(csv.size.toLong(), "broken.csv")
-		val jobs = gate.count
+		val before = gate.count
 		val originals = originals()
 		client.patch(path, 0, csv.copyOf(MIB)) shouldBe TusTestClient.NO_CONTENT
 
@@ -68,7 +68,7 @@ class UploadProtocolIT {
 
 		val dataset = settled(path)
 		dataset.status shouldBe DatasetStatus.READY
-		gate.count shouldBe jobs + 1
+		gate.count shouldBe before + 1
 		originals() shouldBe originals + 1
 		store.openOriginal(owner, dataset.id)!!.use { it.readAllBytes().contentEquals(csv) } shouldBe true
 	}
@@ -77,7 +77,7 @@ class UploadProtocolIT {
 	fun `a last chunk sent again while the file waits to be stored does not store it twice`() {
 		val csv = csv(MIB)
 		val path = client.created(csv.size.toLong(), "again.csv")
-		val jobs = gate.count
+		val before = gate.count
 		val originals = originals()
 		gate.hold()
 		try {
@@ -91,8 +91,20 @@ class UploadProtocolIT {
 		}
 
 		settled(path).status shouldBe DatasetStatus.READY
-		gate.count shouldBe jobs + 1
+		gate.count shouldBe before + 1
 		originals() shouldBe originals + 1
+	}
+
+	@Test
+	fun `an upload goes on however the client writes its method and its id`() {
+		val csv = "a,d\n1,y\n".toByteArray()
+		val lowerCase = client.created(csv.size.toLong(), "override.csv")
+		client.overridden("patch", lowerCase, csv) shouldBe TusTestClient.NO_CONTENT
+		settled(lowerCase).status shouldBe DatasetStatus.READY
+
+		val path = client.created(csv.size.toLong(), "upper.csv")
+		client.patch("/uploads/${uploadId(path).uppercase()}", 0, csv) shouldBe TusTestClient.NO_CONTENT
+		settled(path).status shouldBe DatasetStatus.READY
 	}
 
 	@Test
