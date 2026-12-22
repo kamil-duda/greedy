@@ -13,10 +13,17 @@ enum class LegacyFormat(
 	RSES(".rul", "text/plain"),
 	;
 
-	/** `<upload name up to its first dot>-<mode>-rules-<heuristic><suffix>`, made safe as a file name. */
+	/**
+	 * `<upload name without its extension>-<mode>-rules-<heuristic><suffix>`, made safe as a file name. A dot at the start
+	 * does not begin an extension.
+	 */
 	fun fileName(
 		uploadName: String,
 		mode: Mode,
 		heuristic: Heuristic,
-	): String = DownloadNames.safe("${uploadName.substringBefore('.')}-${mode.code()}-rules-${heuristic.code()}$suffix")
+	): String {
+		val dot = uploadName.lastIndexOf('.')
+		val baseName = if (dot > 0) uploadName.substring(0, dot) else uploadName
+		return DownloadNames.safe("$baseName-${mode.code()}-rules-${heuristic.code()}$suffix")
+	}
 }

@@ -18,16 +18,17 @@ class LegacyFileNamesTest {
 		LegacyFormat.RSES.contentType shouldBe "text/plain"
 	}
 
-	// The upload name is cut at its first dot (registry #5 changes that in Phase 4)
 	@ParameterizedTest(name = "{0} {1} {2} {3} -> {4}")
 	@CsvSource(
-		"my.data.v2.csv, DECISION_TABLE,     M,       CSV,               my-dt-rules-m.csv",
+		"my.data.v2.csv, DECISION_TABLE,     M,       CSV,               my.data.v2-dt-rules-m.csv",
 		"paper.csv,      INFORMATION_SYSTEM, MAX_COV, RSES,              paper-is-rules-maxCov.rul",
 		"paper.csv,      DECISION_TABLE,     POLY,    CSV_WITH_METADATA, paper-dt-rules-poly-wmetadata.csv",
 		"data,           DECISION_TABLE,     M,       CSV,               data-dt-rules-m.csv",
-		".hidden.csv,    DECISION_TABLE,     M,       CSV,               -dt-rules-m.csv",
+		".hidden.csv,    DECISION_TABLE,     M,       CSV,               .hidden-dt-rules-m.csv",
+		".hidden,        DECISION_TABLE,     M,       CSV,               .hidden-dt-rules-m.csv",
+		"archive.tar.gz, INFORMATION_SYSTEM, MAX_COV, RSES,              archive.tar-is-rules-maxCov.rul",
 	)
-	fun `the file name is the upload name up to its first dot, the mode, the heuristic and the format suffix`(
+	fun `the file name is the upload name without its extension, mode, heuristic and format suffix (registry 5)`(
 		uploadName: String,
 		mode: Mode,
 		heuristic: Heuristic,
