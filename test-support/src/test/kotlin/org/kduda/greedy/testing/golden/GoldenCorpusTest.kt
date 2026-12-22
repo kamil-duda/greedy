@@ -24,17 +24,24 @@ class GoldenCorpusTest {
 	}
 
 	@Test
-	fun `the failing cases are the empty file's in both modes, the others resolved by registry 10 and 11`() {
-		val failing = cases.filter { it.error != null }
-		failing.size shouldBe 10
-		failing.map { it.input }.toSet() shouldBe setOf("edge/empty-file")
-		failing.map { it.mode }.toSet() shouldBe setOf("dt", "is")
-		failing.map { it.heuristic }.toSet() shouldBe setOf("m", "rm", "maxCov", "poly", "log")
-		failing.all { it.outputs.isEmpty() } shouldBe true
-		// legacy failed on two more: edge/empty-cells (NoSuchElementException), given outputs by registry #10, and
-		// edge/dotted-names (AnalysisException), by registry #11
-		cases.filter { it.input == "edge/empty-cells" }.map { it.registry }.toSet() shouldBe setOf(listOf(10))
-		cases.filter { it.input == "edge/dotted-names" }.map { it.registry }.toSet() shouldBe setOf(listOf(11))
+	fun `no case is a legacy failure any more, each was given outputs or rejected by a registry change`() {
+		cases.filter { it.error != null } shouldBe emptyList()
+
+		fun registry(input: String) = cases.filter { it.input == input }.map { it.registry }.toSet()
+		// legacy: NoSuchElementException, AnalysisException, UnsupportedOperationException
+		registry("edge/empty-cells") shouldBe setOf(listOf(10))
+		registry("edge/dotted-names") shouldBe setOf(listOf(11))
+		registry("edge/empty-file") shouldBe setOf(listOf(15))
+	}
+
+	@Test
+	fun `the rejected inputs and their problems`() {
+		cases.filter { it.rejected != null }.map { it.input to it.rejected }.toSet() shouldBe
+			setOf(
+				"edge/duplicate-names" to "duplicate-column-names",
+				"edge/empty-file" to "empty-file",
+				"edge/header-only" to "header-only",
+			)
 	}
 
 	@Test
@@ -48,8 +55,9 @@ class GoldenCorpusTest {
 	@Test
 	fun `format errors occur only under csvm`() {
 		val withErrors = cases.filter { it.formatErrors.isNotEmpty() }
-		// 340 from the legacy run, plus edge/empty-cells dt (an empty rule set since registry #10)
-		withErrors.size shouldBe 345
+		// 340 from the legacy run, plus edge/empty-cells dt (an empty rule set since registry #10), minus
+		// edge/header-only (rejected, #15)
+		withErrors.size shouldBe 335
 		withErrors.flatMap { it.formatErrors.keys }.toSet() shouldBe setOf("csvm")
 	}
 
@@ -63,8 +71,9 @@ class GoldenCorpusTest {
 			}
 			if ("csvm" !in case.outputs) corpus.output(case, "csvm") shouldBe null
 		}
-		// 3,350 from the legacy run, plus edge/empty-cells since registry #10: dt rses and csv, is all three formats
-		count shouldBe 3350 + 25
+		// 3,350 from the legacy run; edge/empty-cells since registry #10 (dt rses and csv, is all three formats) and
+		// edge/dotted-names since #11; without the rejected edge/duplicate-names (#11) and edge/header-only (#15)
+		count shouldBe 3350 + 25 + 30 - 30 - 20
 	}
 
 	@Test
@@ -79,7 +88,7 @@ class GoldenCorpusTest {
 		val outputs = corpus.root.resolve("outputs")
 		val files = Files.walk(outputs).use { stream -> stream.filter { it.extension == "rul" }.toList() }
 		// 1,230 from the legacy run, plus edge/empty-cells' 10 since registry #10
-		files.size shouldBe 1230 + 10
+		files.size shouldBe 1230
 		for (file in files) {
 			val content = file.readText()
 			withClue(file.relativeTo(outputs)) { LegacyRul.render(LegacyRul.parse(content)) shouldBe content }

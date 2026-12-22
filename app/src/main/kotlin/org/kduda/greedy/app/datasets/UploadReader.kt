@@ -22,8 +22,8 @@ class UploadTable internal constructor(
 	private val records = reader.iterator()
 	private var line = 0L
 
-	/** The header's names, none when the file is empty. */
-	val columns: List<String> = nextRecord()?.fields.orEmpty()
+	/** The header's names. */
+	val columns: List<String> = checkNotNull(nextRecord()) { "the header was checked before" }.fields
 
 	/** The rows after the header, blank lines skipped. Throws [UploadRejected] at the first bad one. */
 	fun rows(): Sequence<UploadRow> =
@@ -36,6 +36,7 @@ class UploadTable internal constructor(
 
 	override fun close() = reader.close()
 
+	@Suppress("SwallowedException") // the wrapper adds nothing to the IOException inside it
 	private fun nextRecord(): CsvRecord? =
 		try {
 			if (records.hasNext()) records.next().also { line = it.startingLineNumber } else null
@@ -43,7 +44,7 @@ class UploadTable internal constructor(
 			// FastCSV wraps what the input throws, UploadRejected included
 			throw e.cause ?: malformed(e, line)
 		} catch (e: UncheckedIOException) {
-			throw e.cause ?: e
+			throw checkNotNull(e.cause)
 		}
 }
 
@@ -84,16 +85,12 @@ internal fun withoutByteOrderMark(prefix: ByteArray): ByteArray {
 
 private val STARTING_LINE = Regex("""record starting at line (\d+)""")
 
-/** The problem behind a syntax error of FastCSV, which gives the record's line in its message only. */
+/** The problem behind a syntax error of FastCSV, which gives the record's line in some of its messages only. */
 internal fun malformed(
 	error: CsvParseException,
 	previousLine: Long,
 ): UploadRejected {
-	val line =
-		STARTING_LINE
-			.find(error.message.orEmpty())
-			?.groupValues
-			?.get(1)
-			?.toLong() ?: (previousLine + 1)
+	val match = STARTING_LINE.find("$error")
+	val line = if (match == null) previousLine + 1 else match.groupValues[1].toLong()
 	return UploadRejected(MalformedCsv(line))
 }

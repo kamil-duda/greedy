@@ -64,6 +64,20 @@ data class HeaderTooLong(
 	override fun message() = "The header row is longer than $limitBytes bytes."
 }
 
+data object EmptyFile : UploadProblem {
+	override val code = "empty-file"
+	override val args = emptyList<String>()
+
+	override fun message() = "The file is empty."
+}
+
+data object HeaderOnly : UploadProblem {
+	override val code = "header-only"
+	override val args = emptyList<String>()
+
+	override fun message() = "The file has a header row but no data rows."
+}
+
 data class DuplicateColumns(
 	val names: List<String>,
 ) : UploadProblem {

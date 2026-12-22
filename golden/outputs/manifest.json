@@ -506,211 +506,201 @@
     "mode" : "dt",
     "heuristic" : "m",
     "millis" : 14,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
     "heuristic" : "rm",
     "millis" : 13,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
     "heuristic" : "maxCov",
     "millis" : 11,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
     "heuristic" : "poly",
     "millis" : 13,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
     "heuristic" : "log",
     "millis" : 19,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "is",
     "heuristic" : "m",
     "millis" : 18,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "is",
     "heuristic" : "rm",
     "millis" : 14,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "is",
     "heuristic" : "maxCov",
     "millis" : 13,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "is",
     "heuristic" : "poly",
     "millis" : 12,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "is",
     "heuristic" : "log",
     "millis" : 13,
-    "outputs" : null,
-    "error" : "java.lang.UnsupportedOperationException",
-    "formatErrors" : { }
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "empty-file",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "dt",
     "heuristic" : "m",
     "millis" : 743,
-    "outputs" : {
-      "csv" : "dt-m.csv",
-      "rses" : "dt-m.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "dt",
     "heuristic" : "rm",
     "millis" : 782,
-    "outputs" : {
-      "csv" : "dt-rm.csv",
-      "rses" : "dt-rm.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "dt",
     "heuristic" : "maxCov",
     "millis" : 788,
-    "outputs" : {
-      "csv" : "dt-maxCov.csv",
-      "rses" : "dt-maxCov.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "dt",
     "heuristic" : "poly",
     "millis" : 790,
-    "outputs" : {
-      "csv" : "dt-poly.csv",
-      "rses" : "dt-poly.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "dt",
     "heuristic" : "log",
     "millis" : 825,
-    "outputs" : {
-      "csv" : "dt-log.csv",
-      "rses" : "dt-log.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "is",
     "heuristic" : "m",
     "millis" : 2403,
-    "outputs" : {
-      "csv" : "is-m.csv",
-      "rses" : "is-m.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "is",
     "heuristic" : "rm",
     "millis" : 2367,
-    "outputs" : {
-      "csv" : "is-rm.csv",
-      "rses" : "is-rm.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "is",
     "heuristic" : "maxCov",
     "millis" : 2196,
-    "outputs" : {
-      "csv" : "is-maxCov.csv",
-      "rses" : "is-maxCov.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "is",
     "heuristic" : "poly",
     "millis" : 2155,
-    "outputs" : {
-      "csv" : "is-poly.csv",
-      "rses" : "is-poly.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/header-only",
     "mode" : "is",
     "heuristic" : "log",
     "millis" : 2196,
-    "outputs" : {
-      "csv" : "is-log.csv",
-      "rses" : "is-log.rul"
-    },
+    "outputs" : { },
     "error" : null,
-    "formatErrors" : {
-      "csvm" : "java.lang.UnsupportedOperationException"
-    }
+    "formatErrors" : { },
+    "rejected" : "header-only",
+    "registry" : [ 15 ]
   }, {
     "input" : "edge/identical-rows",
     "mode" : "dt",

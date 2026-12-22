@@ -17,9 +17,10 @@ object HeaderChecks {
 
 	/**
 	 * The header in [prefix], the first bytes of an upload, or null when it may go on after them. It is known once a
-	 * second record starts, or when [complete] says that the upload ends here; an empty upload has no columns.
+	 * second record starts; [complete] says that the upload ends here, so that none can follow.
 	 *
-	 * @throws UploadRejected [HeaderTooLong] when [limit] bytes do not hold the header, [MalformedCsv] when it is not CSV
+	 * @throws UploadRejected [EmptyFile] or [HeaderOnly] when a complete upload has no row, [HeaderTooLong] when
+	 * [limit] bytes do not hold the header, [MalformedCsv] when it is not CSV
 	 */
 	fun firstRecord(
 		prefix: ByteArray,
@@ -27,23 +28,22 @@ object HeaderChecks {
 		limit: Int,
 	): List<String>? {
 		// an unclosed quote is where the prefix ends, unless the upload ends there too
-		val records =
-			csvReader()
-				.allowUnclosedQuote(
-					!complete,
-				).ofCsvRecord(withoutByteOrderMark(prefix).decodeToString())
-				.iterator()
+		val text = withoutByteOrderMark(prefix).decodeToString()
+		val records = csvReader().allowUnclosedQuote(!complete).ofCsvRecord(text).iterator()
 		val header =
 			try {
 				if (records.hasNext()) records.next().fields else emptyList()
 			} catch (e: CsvParseException) {
 				throw malformed(e, previousLine = 0)
 			}
-		return when {
-			complete || startsAnother(records) -> header
-			prefix.size >= limit -> throw UploadRejected(HeaderTooLong(limit))
-			else -> null
-		}
+		if (startsAnother(records)) return header
+		val problem =
+			when {
+				complete -> if (header.isEmpty()) EmptyFile else HeaderOnly
+				prefix.size >= limit -> HeaderTooLong(limit)
+				else -> return null
+			}
+		throw UploadRejected(problem)
 	}
 
 	/** Whether another record follows, be it valid or not. */

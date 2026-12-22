@@ -106,6 +106,6 @@ class LegacyOutputsTest {
 			}
 		}
 		// 3,350 from the legacy run, plus edge/empty-cells' 25 since registry #10
-		checked shouldBe 3350 + 25
+		checked shouldBe 3355
 	}
 }

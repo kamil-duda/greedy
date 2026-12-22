@@ -21,9 +21,10 @@ class HeaderChecksTest {
 	}
 
 	@Test
-	fun `a complete input needs no second record`() {
-		firstRecord("a,b", complete = true) shouldBe listOf("a", "b")
-		firstRecord("", complete = true) shouldBe emptyList()
+	fun `a complete input must have a header and a row (registry 15)`() {
+		firstRecord("a,b\n1,2", complete = true) shouldBe listOf("a", "b")
+		shouldThrow<UploadRejected> { firstRecord("a,b,d\n", complete = true) }.problem shouldBe HeaderOnly
+		shouldThrow<UploadRejected> { firstRecord("", complete = true) }.problem shouldBe EmptyFile
 	}
 
 	@Test

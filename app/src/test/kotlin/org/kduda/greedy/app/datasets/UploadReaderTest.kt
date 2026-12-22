@@ -1,7 +1,6 @@
 package org.kduda.greedy.app.datasets
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -69,8 +68,12 @@ class UploadReaderTest {
 	}
 
 	@Test
-	fun `a header only and one column are accepted`() {
-		read("a,d\n").second.shouldBeEmpty()
+	fun `a value too long for the parser is refused with its line`() {
+		problemOf("a,b\n1,2\n3," + "x".repeat(17 * 1024 * 1024) + "\n") shouldBe MalformedCsv(3)
+	}
+
+	@Test
+	fun `one column is accepted`() {
 		read("d\ny\nn\n").second.map { it.values } shouldBe listOf(listOf("y"), listOf("n"))
 	}
 
@@ -94,20 +97,31 @@ class UploadReaderTest {
 		one shouldBe DuplicateColumns(listOf("a"))
 		one.code shouldBe "duplicate-column-names"
 		one.message() shouldBe "Column names must be unique; `a` appears more than once."
-		problemOf("x,y,x,d,y,x\n") shouldBe DuplicateColumns(listOf("x", "y"))
+		problemOf("x,y,x,d,y,x\n1,2,3,4,5,6\n") shouldBe DuplicateColumns(listOf("x", "y"))
 		DuplicateColumns(listOf("x", "y")).message() shouldBe
 			"Column names must be unique; `x`, `y` appear more than once."
 	}
 
 	@Test
 	fun `names that differ in case or hold a dot are different names (registry 11)`() {
-		read("a,A,d\n").first shouldBe listOf("a", "A", "d")
-		read("a.b,c,d\n").first shouldBe listOf("a.b", "c", "d")
+		read("a,A,d\n1,2,y\n").first shouldBe listOf("a", "A", "d")
+		read("a.b,c,d\n1,2,y\n").first shouldBe listOf("a.b", "c", "d")
 	}
 
 	@Test
-	fun `a 0-byte input has no columns and no rows`() {
-		read("") shouldBe (emptyList<String>() to emptyList())
+	fun `an empty file is rejected, one of blank lines only too (registry 15)`() {
+		problemOf("") shouldBe EmptyFile
+		problemOf("\n\r\n\n") shouldBe EmptyFile
+		problemOf("\uFEFF") shouldBe EmptyFile
+		EmptyFile.message() shouldBe "The file is empty."
+	}
+
+	@Test
+	fun `a file without a row after its header is rejected (registry 15)`() {
+		problemOf("a,b,d") shouldBe HeaderOnly
+		problemOf("a,b,d\n") shouldBe HeaderOnly
+		problemOf("a,b,d\n\n") shouldBe HeaderOnly
+		HeaderOnly.message() shouldBe "The file has a header row but no data rows."
 	}
 
 	@Test
