@@ -3,6 +3,7 @@
 // in Testcontainers containers.
 
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.kduda.greedy.build.SPARK_CONNECT_JVM_ARG
 import org.kduda.greedy.build.applyGreedyIntegrationTestDefaults
 
@@ -49,8 +50,11 @@ dependencies {
 	testRuntimeOnly(libs.junit.platform.launcher)
 }
 
+// Needs the local stack and minutes; has a task of its own
+val measurements = "org/kduda/greedy/app/measure/**"
+
 tasks.test {
-	exclude("**/*IT.class")
+	exclude("**/*IT.class", measurements)
 }
 
 tasks.register<Test>("integrationTest") {
@@ -61,6 +65,33 @@ tasks.register<Test>("integrationTest") {
 	include("**/*IT.class")
 	applyGreedyIntegrationTestDefaults(project)
 }
+
+/** A Test task on the local stack, which takes the passwords in .env from the environment; it always runs. */
+fun registerStackTest(
+	name: String,
+	classes: String,
+	what: String,
+) = tasks.register<Test>(name) {
+	description = what
+	group = "verification"
+	val testSourceSet = sourceSets.test.get()
+	testClassesDirs = testSourceSet.output.classesDirs
+	classpath = testSourceSet.runtimeClasspath
+	include(classes)
+	jvmArgs(SPARK_CONNECT_JVM_ARG)
+	outputs.upToDateWhen { false }
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = TestExceptionFormat.FULL
+	}
+}
+
+// make db-up; set -a; . ./.env; set +a; ./gradlew :app:measureStorage
+registerStackTest(
+	"measureStorage",
+	measurements,
+	"Measures storing, preparing and deleting a 4 GiB dataset on the local stack's PostgreSQL.",
+)
 
 // Coverage of the unit tests (`test`) over the packages that hold the app's logic; koverVerify is part of `check`.
 // integrationTest is left out because `check` runs without Docker. Classes that only talk to PostgreSQL or Spark carry
