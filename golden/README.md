@@ -1,12 +1,12 @@
 # Golden corpus
 
-What the 2017 implementation produces, recorded once, so every later implementation can be checked against it. The corpus is plain files: it does not depend on Java, Scala or the legacy build, and it stays after `legacy/` is deleted. Background: `PLAN.md` (Testing strategy, Behavior-change registry) and `docs/plans/phase-0.md` (Tasks 8–10).
+What the 2017 implementation produces, recorded once, so every later implementation can be checked against it. The corpus is plain files: it does not depend on Java, Scala or the legacy build. That build is no longer in the tree; `c6dfebd` is the last commit that has it (`legacy/`, and the `make legacy-*` targets this page mentions). Background: `PLAN.md` (Testing strategy, Behavior-change registry) and `docs/plans/phase-0.md` (Tasks 8–10).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `inputs/fixtures/` | Copies of the legacy test fixtures (`legacy/src/test/resources/files`): `paper-sample`, `complex-sample`, `sample`, `inconsistencies`, `tic-tac-toe` |
+| `inputs/fixtures/` | Copies of the legacy test fixtures (`legacy/src/test/resources/files` at `c6dfebd`): `paper-sample`, `complex-sample`, `sample`, `inconsistencies`, `tic-tac-toe` |
 | `inputs/public/` | Public categorical datasets from the UCI Machine Learning Repository (attribution below) |
 | `inputs/random/` | 100 seeded random small decision tables (`random-001` … `random-100`) |
 | `inputs/edge/` | Hand-made edge cases (table below) |
@@ -23,7 +23,9 @@ python3 -I golden/scripts/prepare_public_datasets.py --source-dir <dir> --out go
 # random
 python3 -I golden/scripts/generate_random_tables.py --seed 20261027 --count 100 --out golden/inputs/random
 # fixtures
-cp legacy/src/test/resources/files/{paper-sample,complex-sample,sample,inconsistencies,tic-tac-toe}.csv golden/inputs/fixtures/
+for f in paper-sample complex-sample sample inconsistencies tic-tac-toe; do
+  git show c6dfebd:legacy/src/test/resources/files/$f.csv > golden/inputs/fixtures/$f.csv
+done
 ```
 
 Public datasets keep their values unchanged; only id columns are dropped (lenses: row number; zoo: `animal_name`; monks: `data_N`), a header is added and, for monks, the class moves to the last column. Random table *i* is drawn from `random.Random(20261027 + i)` (Python 3.15.2): 3–40 rows, 1–5 condition columns `c1…cK` with 2–4 values from `0 1 2 3`, decision `d` with 2–3 values from `a b c`, and with probability 0.1 one empty cell. The committed files are the reference; a different Python version may draw differently.
@@ -64,14 +66,14 @@ Larger UCI sets (mushroom, nursery) are left out: the legacy code is too slow on
 
 ## Outputs and comparison
 
-`make legacy-golden` runs the legacy pipeline (CSV read → decision tables → most-common-decision → heuristic → formatter) for every input × 5 heuristics × 2 modes × 3 formats, twice with different Spark parallelism. The committed `outputs/` came from such a run on 2026-11-07 and has this layout:
+`make legacy-golden` ran the legacy pipeline (CSV read → decision tables → most-common-decision → heuristic → formatter) for every input × 5 heuristics × 2 modes × 3 formats, twice with different Spark parallelism. The committed `outputs/` came from such a run on 2026-11-07 and has this layout:
 
 - `outputs/<input id>/<mode>-<heuristic><suffix>`: `dt` or `is`; `m`, `rm`, `maxCov`, `poly`, `log`; `.csv`, `.rul` or `-wmetadata.csv`.
 - `outputs/manifest.json`: every case with its outputs, or the exception class when the legacy code failed.
 - `outputs/nondeterministic.json`: cases whose output differed between the two runs.
 - `outputs/mcd-ties.json`: every input and mode whose output depends on a most-common-decision tie, with the tied group and decisions, computed from the inputs by `scripts/find_mcd_ties.py` (it models the legacy semantics; see its docstring). A superset of the cases in `nondeterministic.json`, which `GoldenCorpusTest` checks.
 
-Since Phase 3, `outputs/` is legacy's outputs plus the registry changes (`PLAN.md`, Behavior-change registry): each registry commit rewrites the cases its change affects through `GoldenCorpus.update` (in `test-support`) and records the number in the case's `registry` list in `manifest.json` (absent means unchanged since the legacy run). `make legacy-golden` therefore writes run A to `legacy/target/golden-legacy` (with its own `manifest.json`, `nondeterministic.json` and `mcd-ties.json`) and never into `outputs/`: copying it over would undo the registry changes. To look at what legacy produced for a case today, compare with that directory.
+Since Phase 3, `outputs/` is legacy's outputs plus the registry changes (`PLAN.md`, Behavior-change registry): each registry commit rewrites the cases its change affects through `GoldenCorpus.update` (in `test-support`) and records the number in the case's `registry` list in `manifest.json` (absent means unchanged since the legacy run). What legacy produced for a case is in the history: `git show 51cd31b:golden/outputs/<path>`.
 
 Registry changes applied to `outputs/` (regenerated with `make golden-update R=<n>`):
 
@@ -82,7 +84,7 @@ Registry changes applied to `outputs/` (regenerated with `make golden-update R=<
 | #3 | rules in one order: decision attribute (column order), decision, conditions (attributes by column, then values), text by code point | 863: only the order of lines and the csv indices, 2,589 files | – |
 | #12 | heuristic scores compared exactly (decimal RM and poly, log ties detected exactly) | 0: on this corpus legacy's Float and double arithmetic never changed a choice | 0 |
 
-Since registry #3 the outputs are in the order the app downloads them, and what the app writes is compared byte for byte. The rules of the engine, which come in no order, and legacy's own outputs are compared order-insensitively: blank lines are ignored; `.rul` as a sorted list of lines (a multiset: repeated lines count); `.csv` with the leading index taken off each line, sorted, plus the set of indices, which must run 0..n−1 across all rules (legacy numbering does, in every golden file); `-wmetadata.csv` the same for rule lines, with the header and the six statistics lines compared verbatim. The reference implementation is `GoldenFiles.normalize` (`legacy/src/test/java/org/kduda/greedy/golden/GoldenFiles.java`).
+Since registry #3 the outputs are in the order the app downloads them, and what the app writes is compared byte for byte. The rules of the engine, which come in no order, and legacy's own outputs are compared order-insensitively: blank lines are ignored; `.rul` as a sorted list of lines (a multiset: repeated lines count); `.csv` with the leading index taken off each line, sorted, plus the set of indices, which must run 0..n−1 across all rules (legacy numbering does, in every golden file); `-wmetadata.csv` the same for rule lines, with the header and the six statistics lines compared verbatim. `GoldenFiles.normalize` (`test-support`) does that.
 
 ## Current outputs
 
@@ -100,13 +102,13 @@ Generated 2026-11-07 by `make legacy-golden` from the legacy code (Spark 2.1.0, 
 
 Every nondeterministic case comes from a most-common-decision tie (registry #2). That list is a lower bound: `outputs/mcd-ties.json` lists all 110 input-modes that contain such a tie; only 42 resolved differently in these two runs. A mismatch on a case listed in `mcd-ties.json` may be a tie resolved the other way rather than a regression; check the tied group before concluding either.
 
-Partial runs, e.g. to check one input: `make legacy-test-one T=GoldenGenerator ARGS="-o '-Dgolden.include=^public/lenses$' -Dgolden.out=target/golden-check"` (output goes to `legacy/target/golden-check`; the regex is matched against input ids; quote it inside `ARGS`).
+To run the legacy code again (JDK 8 and MongoDB 4.4 in Docker), check out `c6dfebd` in a clone of its own; its `AGENTS.md` and `Makefile` describe the commands. Do not copy what it writes over `outputs/`: that would undo the registry changes.
 
-## Runners in the new build
+## Runners
 
 `make golden` checks the new code against this corpus (it reads `golden/` through the `greedy.repo.root` system property that every Gradle test task gets); `make golden G=<regex>` runs only the cases whose input id matches (`GoldenSelection`):
 
-- `GoldenRulesSpec` (`spark-rules/src/test/scala/org/kduda/greedy/rules/golden`, Gradle task `:spark-rules:golden`, classic in-process Spark session): one ScalaTest test per manifest case, named by its id (`<input> <mode> <heuristic>`). It reads the input with `InputTables.read`, prepares it once per mode (`DecisionTables.prepare`) and runs the five heuristics on it (`Rounds.run`), which is what `RuleInduction.induce` does per case; it writes the rules as legacy `.rul` lines (an empty value printed as `null`) and compares them with the golden `.rul` through `GoldenFiles.normalize` (the Kotlin port in `test-support`). A mismatch lists up to 10 missing and 10 extra lines. Cases legacy failed on and cases rejected at upload (`rejected`) are cancelled. It induces 8 cases at a time on `local[8]` (`-Pgolden.threads=<n>`), and while it runs the session uses one partition per stage and no adaptive execution (`GoldenRulesSpec.CorpusSettings`): on these tiny tables Spark's work per query dominates, and those settings do a third less of it; the other suites keep Spark's defaults. Since registry #15: 1,230 pass and 30 are cancelled (Gradle prints cancelled tests as `SKIPPED`); about 6 minutes.
+- `GoldenRulesSpec` (`spark-rules/src/test/scala/org/kduda/greedy/rules/golden`, Gradle task `:spark-rules:golden`, classic in-process Spark session): one ScalaTest test per manifest case, named by its id (`<input> <mode> <heuristic>`). It reads the input with `InputTables.read`, prepares it once per mode (`DecisionTables.prepare`) and runs the five heuristics on it (`Rounds.run`), which is what `RuleInduction.induce` does per case; it writes the rules as legacy `.rul` lines (an empty value printed as `null`) and compares them with the golden `.rul` through `GoldenFiles.normalize`. A mismatch lists up to 10 missing and 10 extra lines. Cases legacy failed on and cases rejected at upload (`rejected`) are cancelled. It induces 8 cases at a time on `local[8]` (`-Pgolden.threads=<n>`), and while it runs the session uses one partition per stage and no adaptive execution (`GoldenRulesSpec.CorpusSettings`): on these tiny tables Spark's work per query dominates, and those settings do a third less of it; the other suites keep Spark's defaults. Since registry #15: 1,230 pass and 30 are cancelled (Gradle prints cancelled tests as `SKIPPED`); about 6 minutes.
 - `OracleGoldenSpec` (same package and task): the reference implementation (`spark-rules/src/test/scala/org/kduda/greedy/rules/oracle`) under legacy semantics, one test per comparable case (1,230: not the rejected inputs). A case passes when, per decision attribute, some legacy most-common-decision ranking (an order of the tied decisions) gives the golden `.rul` lines, or when the oracle throws the golden's exception; a case rewritten by registry #2, #10 or #12 (its `registry` list) is compared with the oracle under the semantics after its latest change instead, and one rewritten by a change to reading uploads (#11, #13, #14) with the oracle under the final semantics. All 1,230 pass; before registry #2, 200 of them needed a ranking other than ascending, since then none (the ascending ranking is registry #2's order); about 8 s.
 - `WideTablesSpec` (`spark-rules/src/test/scala/org/kduda/greedy/rules/differential`, same task): not the corpus, but the engine against the reference implementation on 100 generated tables (`-Pscalacheck.tests=<n>` through Gradle) that are wider and stranger than the unit tests' (`Generators.wideTables`: up to 7 condition columns and 120 rows, names such as `a.b`, `` `x` ``, ` padded `, values `9`, `10`, `ą`, U+FFFF, 😀, 8 % empty cells), 4 at a time (`greedy.scalacheck.workers`); about 1.5 minutes.
 - `make golden-update R=<n> [DRY=1]` (`GoldenUpdate`, Gradle task `:spark-rules:goldenUpdate`): rewrites the outputs registry change #n changes, from the reference implementation under the semantics after #n, through `GoldenCorpus.update`. #3 sorts the rules the goldens already hold instead, and writes nothing unless every output keeps the same lines. Every change must be explained by the registry change (for #2 an input-mode in `mcd-ties.json`; for #10 and #12 the semantics before the change still give the golden), or nothing is written. The changes to reading uploads (11, 13, 14, 15; 21 changes none) rewrite only the cases of the inputs listed in `GoldenUpdate.ReadingChanges`: with the rules of the input as it is read now, or, for an input that is now refused, through `GoldenCorpus.reject`, which deletes the outputs and stores the upload problem's code under `rejected` in the manifest. `DRY=1` only reports.

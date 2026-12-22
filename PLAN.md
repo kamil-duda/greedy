@@ -62,10 +62,10 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 
 ### Modules
 - `spark-rules` (Scala 2.13): data preparation, the rule-induction engine, the five heuristics, run statistics. No Spring. Uses only Spark's shared DataFrame / Column API (no RDDs, no `SparkContext`, no Scala UDFs unless unavoidable) so the same code runs over Spark Connect in the app and on an in-process session in tests. The database is read and written through Spark's built-in JDBC data source, so `spark-rules` has no database driver as a compile dependency. Public API is Java-friendly: takes a `SparkSession` and parameters, returns DataFrames; no Scala collections in signatures. **(proposed)**
-- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081`, also after `legacy/` (which uses 8080) is deleted **(owner, 2026-12-12)**; the container profile binds `0.0.0.0` inside its container.
+- `app` (Kotlin, Spring Boot): web UI, security, upload ingestion, PostgreSQL access, run queue, exports. Depends on the Spark Connect client, not on Spark itself. Listens on `127.0.0.1:8081`, also now that `legacy/` (which used 8080) is deleted **(owner, 2026-12-12)**; the container profile binds `0.0.0.0` inside its container.
 - `test-support` (Kotlin, test code only): what both test suites share: golden corpus access, the legacy rule-line parser, the order-insensitive comparison, the Spark Connect test container and the JUnit `@Pending` extension. Declares JUnit `compileOnly`, so it never puts JUnit 6 on the `spark-rules` test classpath. (Phase 2)
 - `build-logic` (Gradle included build): the convention plugins `greedy.kotlin`, `greedy.scala` and `greedy.collect-guard`, and the collect guard itself. Every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version. (Phase 2)
-- `legacy/`: the current Maven project, moved here in Phase 2 and kept runnable (JDK 8 in Docker) to regenerate golden outputs. Deleted at the end of Phase 4 **(owner, 2026-12-12)**: after the `KnownDifferences` goldens are updated, nothing runs the legacy code; its outputs are in `golden/`, and the reference implementation reproduces its semantics (`Semantics.legacy`).
+- `legacy/`: the 2017 Maven project, moved here in Phase 2 and deleted at the end of Phase 4 **(owner, 2026-12-12)**; `c6dfebd` is the last commit that has it, and every reference to `legacy/src/...` in this plan means that commit. Its outputs are in `golden/`, and the reference implementation reproduces its semantics (`Semantics.legacy`).
 
 ### Spark runtime
 Spark runs as its own services on the same machine, independent of the app **(owner)**. Layout **(proposed)**, all in Docker Compose, ports bound to `127.0.0.1` only:
@@ -188,7 +188,7 @@ Builders must reproduce this exactly unless the registry says otherwise. Referen
 ## Testing strategy
 
 ### Phase 0: safety net on the legacy code (before anything else)
-The old code builds only on JDK 8 and uses MongoDB Java driver 3.2.2, so legacy work runs in Docker. Verified on 2026-10-27 with **no source changes**: build in `maven:3.8.8-eclipse-temurin-8` (`./mvnw` is unusable because `.mvn/wrapper/maven-wrapper.jar` was never committed), run on `eclipse-temurin:8-jre` against `mongo:4.4`. Uploading `paper-sample.csv` and running M / information system / RSES through the UI produced exactly `paper-sample-rules.rul`.
+The old code builds only on JDK 8 and uses MongoDB Java driver 3.2.2, so legacy work runs in Docker. The commands work in a checkout of `c6dfebd`. Verified on 2026-10-27 with **no source changes**: build in `maven:3.8.8-eclipse-temurin-8` (`./mvnw` is unusable because `.mvn/wrapper/maven-wrapper.jar` was never committed), run on `eclipse-temurin:8-jre` against `mongo:4.4`. Uploading `paper-sample.csv` and running M / information system / RSES through the UI produced exactly `paper-sample-rules.rul`.
 
 ```bash
 docker run -d --name greedy-legacy-mongo -p 127.0.0.1:27017:27017 -p 127.0.0.1:8080:8080 mongo:4.4
@@ -290,7 +290,6 @@ New registry entries are proposed by the builder and approved by the owner befor
 | `image` | App Docker image via `bootBuildImage`. |
 | `up` / `down` | Whole stack (app, PostgreSQL, Spark services) via Docker Compose. |
 | `deps-updates` | Report available dependency updates (Gradle versions plugin). |
-| `legacy-up` / `legacy-down` / `legacy-test` / `legacy-golden` | Legacy app, tests and golden-output generation in the JDK 8 container (removed with `legacy/`). |
 | `clean` | Clean all build outputs. |
 
 ## UI (Option B)
@@ -392,7 +391,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Registry #3, #4, #5, #11, #13–#21 applied
 - [ ] Testcontainers integration tests; golden corpus passes through the export path
 - [ ] Acceptance on a wide table: UCI Mushroom (8,124 rows × 22 attributes, `?` for missing values) in `datasets/` (CC BY 4.0, archive hash in `datasets/README.md`) and in `AcceptanceSpec`, rules compared with the reference implementation **(owner, 2026-12-12)**
-- [ ] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
+- [x] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
 
 ### Phase 5: App and security
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)

@@ -3,8 +3,6 @@
 # through the wrapper (JDK 21); test, test-it and test-one (when an integration test matches) need Docker for
 # Testcontainers; audit runs OSV-Scanner in Docker; trivy needs Trivy on the host; run, run-dev and up start the Compose
 # stack.
-# legacy-* targets build, test and run the 2017 code in Docker (JDK 8 + MongoDB 4.4); no local JDK needed.
-# Pass extra Maven arguments with ARGS, e.g. make legacy-test ARGS='-Dlegacy.spark.master=local[1]'.
 
 GRADLE := ./gradlew
 # `docker compose` when the plugin works, otherwise the standalone docker-compose (the case on the author's machine).
@@ -20,27 +18,14 @@ OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
 TRIVY := trivy
 # The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=LOW,MEDIUM,HIGH,CRITICAL
 TRIVY_SEVERITY ?= HIGH,CRITICAL
-# The lockfiles of the Gradle build (legacy/ has none), evaluated when a recipe uses it. make audit names their type:
+# The lockfiles of the Gradle build, evaluated when a recipe uses it. make audit names their type:
 # OSV-Scanner recognizes gradle.lockfile and buildscript-gradle.lockfile by name, not settings-gradle.lockfile.
-LOCKFILES = $(shell git ls-files '*gradle.lockfile' ':!legacy/')
-
-LEGACY_MVN_IMAGE   := maven:3.8.8-eclipse-temurin-8
-LEGACY_JRE_IMAGE   := eclipse-temurin:8-jre
-LEGACY_MONGO_IMAGE := mongo:4.4
-LEGACY_MONGO       := greedy-legacy-mongo
-LEGACY_APP         := greedy-legacy-app
-LEGACY_M2          := greedy-legacy-m2
-
-# Maven runs inside the MongoDB container's network, so tests reach MongoDB on localhost:27017.
-# $(value ARGS) passes ARGS to the shell unexpanded, so a regex such as '^public/lenses$' keeps its $.
-LEGACY_MVN = docker run --rm --name greedy-legacy-mvn --network container:$(LEGACY_MONGO) \
-	-v "$(CURDIR)":/src -v $(LEGACY_M2):/root/.m2 -w /src/legacy $(LEGACY_MVN_IMAGE) mvn -B $(value ARGS)
+LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 
 .DEFAULT_GOAL := help
 .PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
 .PHONY: lock clean
 .PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up down
-.PHONY: legacy-mongo legacy-build legacy-up legacy-down legacy-test legacy-test-one legacy-coverage legacy-golden
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -95,12 +80,12 @@ audit: ## Scan the Gradle lockfiles for known vulnerabilities (OSV-Scanner in Do
 		$(addprefix -L gradle.lockfile:,$(LOCKFILES))
 
 # A report, never a gate: Trivy exits 0 whatever it finds (only a failure of the scan itself fails the target). The
-# repository scan leaves out legacy/ (deleted at the end of Phase 4), golden/ (data), build outputs and the generated .env (its
+# repository scan leaves out golden/ (data), build outputs and the generated .env (its
 # password would be printed); the images come from compose.yaml and are skipped until they exist locally.
 trivy: env-file ## Trivy scans (local trivy): repository dependencies, secrets and misconfigurations, then the stack's images
 	@command -v $(TRIVY) >/dev/null || { echo "trivy is not installed (brew install trivy)" >&2; exit 1; }
 	$(TRIVY) fs --scanners vuln,secret,misconfig --severity $(TRIVY_SEVERITY) \
-		--skip-dirs legacy --skip-dirs golden --skip-dirs '**/build' --skip-dirs '**/.gradle' --skip-dirs .superpowers \
+		--skip-dirs golden --skip-dirs '**/build' --skip-dirs '**/.gradle' --skip-dirs .superpowers \
 		--skip-files .env .
 	@for image in $$($(COMPOSE) --profile app config --images | sort -u); do \
 		if docker image inspect "$$image" >/dev/null 2>&1; then \
@@ -125,9 +110,8 @@ lock: ## Rewrite the dependency lockfiles (gradle.lockfile in every module and i
 	$(GRADLE) resolveAndLockAll --write-locks
 	$(GRADLE) -p build-logic resolveAndLockAll --write-locks
 
-clean: ## Delete the Gradle build outputs and legacy/target
+clean: ## Delete the Gradle build outputs
 	$(GRADLE) clean
-	rm -rf legacy/target
 
 # Generated once, never overwritten: delete .env to get new passwords (the pgdata volume keeps the owner's old one).
 .env:
@@ -172,47 +156,3 @@ up: env-file image ## Start the whole stack, app included, and wait for http://1
 
 down: ## Stop and remove every container of the stack, app included (the volumes stay)
 	$(COMPOSE) --profile app down
-
-legacy-mongo: ## Start MongoDB 4.4 for the legacy app and tests (no-op if running)
-	@if [ "$$(docker inspect -f '{{.State.Running}}' $(LEGACY_MONGO) 2>/dev/null)" != "true" ]; then \
-		docker rm -f $(LEGACY_MONGO) >/dev/null 2>&1 || true; \
-		docker run -d --name $(LEGACY_MONGO) -p 127.0.0.1:27017:27017 -p 127.0.0.1:8080:8080 $(LEGACY_MONGO_IMAGE) >/dev/null && \
-		echo "started $(LEGACY_MONGO)"; \
-	fi
-
-legacy-build: legacy-mongo ## Build legacy/target/greedy-0.0.1.jar (tests skipped)
-	$(LEGACY_MVN) -DskipTests package
-
-legacy-up: legacy-build ## Run the legacy app on http://localhost:8080
-	@docker rm -f $(LEGACY_APP) >/dev/null 2>&1 || true
-	docker run -d --name $(LEGACY_APP) --network container:$(LEGACY_MONGO) -v "$(CURDIR)":/src -w /src/legacy \
-		$(LEGACY_JRE_IMAGE) java -jar target/greedy-0.0.1.jar
-	@echo "waiting for http://localhost:8080 ..."; \
-	for i in $$(seq 1 120); do curl -s -o /dev/null http://localhost:8080/ && exit 0; sleep 1; done; \
-	echo "legacy app did not start; see: docker logs $(LEGACY_APP)"; exit 1
-
-legacy-down: ## Stop and remove the legacy app and MongoDB containers
-	-@docker rm -f $(LEGACY_APP) $(LEGACY_MONGO) >/dev/null 2>&1
-
-legacy-test: legacy-mongo ## Unit + integration tests and the coverage check (about 6 min)
-	@rm -f legacy/target/jacoco.exec  # JaCoCo appends; start fresh so coverage reflects this suite run only
-	$(LEGACY_MVN) verify
-
-legacy-test-one: legacy-mongo ## One test: make legacy-test-one T=HeuristicsMTest#shouldReturnValidRules (comma-separate classes)
-	$(LEGACY_MVN) test -Dtest='$(T)' -DfailIfNoTests=false
-
-# Writes to legacy/target/golden-legacy, never to golden/outputs: since the first registry change, golden/outputs holds
-# legacy outputs plus registry changes, and a legacy run would undo them
-legacy-golden: legacy-mongo ## Legacy outputs of every golden case into legacy/target/golden-legacy: two runs, determinism report (1-2 h)
-	$(LEGACY_MVN) test -Dtest=GoldenGenerator -DfailIfNoTests=false -Dgolden.out=target/golden-legacy \
-		-Dlegacy.spark.master='local[4]' -Dlegacy.spark.shufflePartitions=200
-	$(LEGACY_MVN) test -Dtest=GoldenGenerator -DfailIfNoTests=false -Dgolden.out=target/golden-run-b \
-		-Dlegacy.spark.master='local[1]' -Dlegacy.spark.shufflePartitions=1
-	$(LEGACY_MVN) test -Dtest=GoldenCompare -DfailIfNoTests=false -Dgolden.a=target/golden-legacy -Dgolden.b=target/golden-run-b
-	python3 -I golden/scripts/find_mcd_ties.py --inputs golden/inputs --out legacy/target/golden-legacy/mcd-ties.json
-
-legacy-coverage: legacy-test ## Tests + JaCoCo report (legacy/target/site/jacoco/index.html) and a per-package summary
-	@awk -F, 'NR > 1 { bm[$$2] += $$6; bc[$$2] += $$7; lm[$$2] += $$8; lc[$$2] += $$9 } \
-	  END { for (p in lm) { l = lm[p] + lc[p]; b = bm[p] + bc[p]; \
-	    printf "  %-48s lines %5.1f%%  branches %s\n", p, (l ? 100 * lc[p] / l : 0), (b ? sprintf("%5.1f%%", 100 * bc[p] / b) : "    -") } }' \
-	  legacy/target/site/jacoco/jacoco.csv | sort

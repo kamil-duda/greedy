@@ -14,9 +14,9 @@ max_line_length = 120
 [*.java]
 indent_style = tab
 
-# The golden corpus and the legacy project keep their bytes: an editor save must not strip
+# The golden corpus keeps its bytes: an editor save must not strip
 # golden/inputs/edge/bom-crlf.csv's BOM and CRLF, or add a final newline to a golden output
-[{golden,legacy}/**]
+[golden/**]
 charset = unset
 end_of_line = unset
 insert_final_newline = unset

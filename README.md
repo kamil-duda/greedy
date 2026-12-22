@@ -15,7 +15,6 @@
 * `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`), for the acceptance run on the local Spark services (`make acceptance`); attribution in `datasets/README.md`.
-* `legacy/` – the 2017 Maven project (Spring Boot 1.4, Spark 2.1), run in Docker through `make legacy-*` to regenerate golden outputs; deleted at the end of Phase 4.
 * `docs/operations.md` – how much disk uploaded datasets take in PostgreSQL, and what happens to it after they are deleted.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
@@ -23,7 +22,7 @@
 
 #### Versions: legacy vs. current
 
-Legacy = what the project was built with in 2017 (resolved from the Maven build). Current = target of the modernization in [PLAN.md](PLAN.md); "TBD" is pinned when that phase lands, "—" means not used.
+Legacy = what the project was built with in 2017 (resolved from the Maven build, which is in the history up to `c6dfebd`, directory `legacy/`). Current = target of the modernization in [PLAN.md](PLAN.md); "TBD" is pinned when that phase lands, "—" means not used.
 
 | Name | Type | Legacy version | Current version |
 |---|---|---|---|

@@ -1,8 +1,7 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 
-// The rewrite's build (PLAN.md): spark-rules (Scala), test-support and app (Kotlin), conventions in build-logic.
-// The legacy Maven project in legacy/ is not part of it; it runs through `make legacy-*`.
+// Modules: spark-rules (Scala), test-support and app (Kotlin), conventions in build-logic.
 
 plugins {
 	// clean also deletes the root build/ (the stamp of `make test-one`)

@@ -1,9 +1,9 @@
 package org.kduda.greedy.testing.golden
 
 /**
- * Comparison rules for golden outputs, a port of the legacy `GoldenFiles.java`. Legacy output order is arbitrary, so
- * outputs are compared as sorted lists of lines; the csv formats take the leading running index off each line and
- * compare only the set of indices, which legacy always numbers 0..n-1 across all rules.
+ * Comparison rules for golden outputs whose order does not count, as the engine's rules come in none: outputs are
+ * compared as sorted lists of lines; the csv formats take the leading running index off each line and compare only the
+ * set of indices, which always runs 0..n-1 across all rules.
  */
 object GoldenFiles {
 	/**
