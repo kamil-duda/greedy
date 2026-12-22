@@ -9,7 +9,7 @@ import org.springframework.transaction.support.TransactionOperations
 /** Prepares a stored upload for searching: reads its original, checks every row and copies the rows in. */
 @Service
 class Ingestion(
-	private val datasets: DatasetRepository,
+	private val progress: DatasetProgress,
 	private val largeObjects: LargeObjects,
 	private val rows: RowCopy,
 	private val transactions: TransactionOperations,
@@ -25,16 +25,16 @@ class Ingestion(
 	@Suppress("TooGenericExceptionCaught") // whatever goes wrong must end in FAILED, not in PREPARING for ever
 	fun prepare(id: DatasetId) {
 		try {
-			val oid = datasets.originalToPrepare(id) ?: return
+			val oid = progress.originalToPrepare(id) ?: return
 			transactions.executeWithoutResult { status -> if (!load(id, oid)) status.setRollbackOnly() }
 			rows.analyze()
 		} catch (e: UploadRejected) {
 			log.info("Dataset {} is refused: {}", id.value, e.problem.code)
-			datasets.failed(id, e.problem.code, e.problem.args)
+			progress.failed(id, e.problem.code, e.problem.args)
 		} catch (e: Exception) {
 			// after the transaction this changes nothing: a READY dataset stays READY
 			log.error("Dataset {} could not be prepared", id.value, e)
-			datasets.failed(id, INTERNAL, emptyList())
+			progress.failed(id, INTERNAL, emptyList())
 		}
 	}
 
@@ -46,7 +46,7 @@ class Ingestion(
 		largeObjects.open(oid).use { original ->
 			val table = UploadReader.open(original, headerLimit)
 			val count = rows.copy(id, table.rows())
-			datasets.ready(id, table.columns, count)
+			progress.ready(id, table.columns, count)
 		}
 
 	companion object {

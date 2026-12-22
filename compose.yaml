@@ -125,6 +125,16 @@ services:
       <<: *tcp-health
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/18080"]
 
+  # The app's image runs as the buildpack's user (uid 1002, gid 1001), a new volume belongs to root
+  app-volumes:
+    image: postgres:18.6
+    profiles: [app]
+    user: root
+    entrypoint: ["sh", "-c", "chown 1002:1001 /uploads"]
+    volumes: ["uploads:/uploads"]
+    network_mode: none
+    restart: "no"
+
   # The app image (`make image`); profile app, so `make db-up spark-up` and `make run` leave it out
   app:
     image: greedy-app:dev
@@ -137,9 +147,13 @@ services:
       GREEDY_APP_DB_PASSWORD: ${GREEDY_APP_DB_PASSWORD:?run make db-up to complete .env}
       GREEDY_SPARK_DB_PASSWORD: ${GREEDY_SPARK_DB_PASSWORD:?run make db-up to complete .env}
       GREEDY_SPARK_CONNECT_URL: sc://spark-connect:15002
+      # Uploads in progress: kept over a restart, so that they can be resumed
+      GREEDY_UPLOAD_DIR: /uploads
+    volumes: ["uploads:/uploads"]
     ports: ["127.0.0.1:8081:8081"]
     mem_limit: 1g
     depends_on:
+      app-volumes: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
       spark-connect: {condition: service_healthy}
     networks: [greedy]
@@ -149,4 +163,5 @@ networks:
 
 volumes:
   pgdata: {}
+  uploads: {}
   spark-events: {}

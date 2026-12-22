@@ -1,0 +1,98 @@
+package org.kduda.greedy.app.datasets
+
+import org.kduda.greedy.app.CoveredByIntegrationTests
+import org.kduda.greedy.app.domain.DatasetId
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+import java.sql.ResultSet
+
+/** A dataset on its way to READY. */
+data class UnfinishedDataset(
+	val id: DatasetId,
+	val status: DatasetStatus,
+	val uploadId: String?,
+)
+
+/**
+ * The status of datasets, for the app itself: no owner is checked here, so an id must come from [DatasetRepository] or
+ * from this class. Every change is conditional on the status before it and says whether it happened.
+ */
+@Repository
+@CoveredByIntegrationTests
+class DatasetProgress(
+	private val jdbc: JdbcTemplate,
+) {
+	/** The large object of a dataset in PREPARING, for the background job, or null in any other status. */
+	fun originalToPrepare(id: DatasetId): Long? =
+		jdbc
+			.query(
+				"select original_oid from datasets where id = ? and status = 'PREPARING'",
+				{ row, _ -> oid(row) },
+				id.value,
+			).singleOrNull()
+
+	fun uploadId(id: DatasetId): String? =
+		jdbc.query("select upload_id from datasets where id = ?", { row, _ -> row.getString(1) }, id.value).singleOrNull()
+
+	/** Every dataset, of any owner, on its way to READY, oldest first. */
+	fun unfinished(): List<UnfinishedDataset> =
+		jdbc.query(
+			"select id, status, upload_id from datasets where status in ('UPLOADING', 'STORING', 'PREPARING') order by id",
+		) { row, _ ->
+			UnfinishedDataset(
+				DatasetId(row.getLong("id")),
+				DatasetStatus.valueOf(row.getString("status")),
+				row.getString("upload_id"),
+			)
+		}
+
+	/** UPLOADING to STORING. */
+	fun uploaded(id: DatasetId): Boolean =
+		jdbc.update("update datasets set status = 'STORING' where id = ? and status = 'UPLOADING'", id.value) == 1
+
+	/** STORING to PREPARING, with the original now in large object [oid]. */
+	fun stored(
+		id: DatasetId,
+		oid: Long,
+		sizeBytes: Long,
+	): Boolean =
+		jdbc.update(
+			"update datasets set status = 'PREPARING', original_oid = ?, size_bytes = ? where id = ? and status = 'STORING'",
+			oid,
+			sizeBytes,
+			id.value,
+		) == 1
+
+	/** PREPARING to READY, with what the file holds. */
+	fun ready(
+		id: DatasetId,
+		columns: List<String>,
+		rowCount: Long,
+	): Boolean =
+		jdbc.update(
+			"update datasets set status = 'READY', columns = ?, row_count = ? where id = ? and status = 'PREPARING'",
+			columns.toTypedArray(),
+			rowCount,
+			id.value,
+		) == 1
+
+	/** To FAILED from any status before READY. */
+	fun failed(
+		id: DatasetId,
+		code: String,
+		args: List<String>,
+	): Boolean =
+		jdbc.update(
+			"update datasets set status = 'FAILED', error_code = ?, error_args = ? " +
+				"where id = ? and status in ('UPLOADING', 'STORING', 'PREPARING')",
+			code,
+			args.toTypedArray(),
+			id.value,
+		) == 1
+
+	/** Removes a dataset whose upload was given up. */
+	fun deleteUploading(id: DatasetId): Boolean =
+		jdbc.update("delete from datasets where id = ? and status = 'UPLOADING'", id.value) == 1
+
+	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
+}

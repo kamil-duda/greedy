@@ -38,6 +38,17 @@ class SchemaIT {
 	}
 
 	@Test
+	fun `a database error does not quote the row it is about`() {
+		val insert = "insert into users (username, password_hash, role) values ('schema-secret', '-', 'USER')"
+		jdbc.update(insert)
+
+		val failure = shouldThrow<SQLException> { jdbc.dataSource!!.connection.use { c -> c.update(insert) } }
+
+		failure.message shouldContain "users_username_key"
+		failure.message shouldNotContain "schema-secret"
+	}
+
+	@Test
 	fun `the app role cannot create tables, not even temporary ones`() {
 		app().use { it.denied("create table x (i int)") }
 		app().use { it.denied("create temp table y (i int)") }

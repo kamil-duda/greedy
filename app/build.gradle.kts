@@ -32,6 +32,7 @@ dependencies {
 	// The app copies rows in with pgjdbc's COPY API
 	implementation(libs.postgresql)
 	implementation(libs.fastcsv)
+	implementation(libs.tus.java.server)
 	// developmentOnly (bootRun's classpath only) does not extend implementation, so it needs the BOM too
 	developmentOnly(platform(libs.spring.boot.dependencies))
 	developmentOnly(libs.spring.boot.devtools)

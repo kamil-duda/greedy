@@ -8,8 +8,8 @@ import org.springframework.stereotype.Repository
 import java.sql.ResultSet
 
 /**
- * The `datasets` table. What a user asks for takes their [OwnerId] and finds only their own; the methods without one
- * serve the background jobs. Every status change is conditional and says whether it happened.
+ * A user's datasets: every method takes their [OwnerId] and finds only their own. [DatasetProgress] is for the
+ * background jobs.
  */
 @Repository
 @CoveredByIntegrationTests
@@ -45,6 +45,19 @@ class DatasetRepository(
 			.query("select * from datasets where id = ? and owner_id = ?", { row, _ -> dataset(row) }, id.value, owner.value)
 			.singleOrNull()
 
+	/** [owner]'s dataset whose tus upload [uploadId] still runs. */
+	fun uploading(
+		owner: OwnerId,
+		uploadId: String,
+	): DatasetId? =
+		jdbc
+			.query(
+				"select id from datasets where owner_id = ? and upload_id = ? and status = 'UPLOADING'",
+				{ row, _ -> DatasetId(row.getLong("id")) },
+				owner.value,
+				uploadId,
+			).singleOrNull()
+
 	/** The large object with the dataset's original, or null when it is not stored or not [owner]'s. */
 	fun original(
 		owner: OwnerId,
@@ -57,55 +70,6 @@ class DatasetRepository(
 				id.value,
 				owner.value,
 			).singleOrNull()
-
-	/** The large object of a dataset in PREPARING, for the background job, or null in any other status. */
-	fun originalToPrepare(id: DatasetId): Long? =
-		jdbc
-			.query(
-				"select original_oid from datasets where id = ? and status = 'PREPARING'",
-				{ row, _ -> oid(row) },
-				id.value,
-			).singleOrNull()
-
-	/** STORING to PREPARING, with the original now in large object [oid]. */
-	fun stored(
-		id: DatasetId,
-		oid: Long,
-		sizeBytes: Long,
-	): Boolean =
-		jdbc.update(
-			"update datasets set status = 'PREPARING', original_oid = ?, size_bytes = ? where id = ? and status = 'STORING'",
-			oid,
-			sizeBytes,
-			id.value,
-		) == 1
-
-	/** PREPARING to READY, with what the file holds. */
-	fun ready(
-		id: DatasetId,
-		columns: List<String>,
-		rowCount: Long,
-	): Boolean =
-		jdbc.update(
-			"update datasets set status = 'READY', columns = ?, row_count = ? where id = ? and status = 'PREPARING'",
-			columns.toTypedArray(),
-			rowCount,
-			id.value,
-		) == 1
-
-	/** To FAILED from any status before READY. */
-	fun failed(
-		id: DatasetId,
-		code: String,
-		args: List<String>,
-	): Boolean =
-		jdbc.update(
-			"update datasets set status = 'FAILED', error_code = ?, error_args = ? " +
-				"where id = ? and status in ('UPLOADING', 'STORING', 'PREPARING')",
-			code,
-			args.toTypedArray(),
-			id.value,
-		) == 1
 
 	private fun dataset(row: ResultSet) =
 		Dataset(

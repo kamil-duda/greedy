@@ -7,6 +7,10 @@ spring:
     url: ${GREEDY_DB_URL:jdbc:postgresql://localhost:5432/greedy}
     username: greedy_app
     password: ${GREEDY_APP_DB_PASSWORD:}
+    # PostgreSQL's error details quote the rows they are about, and those are the users' data: keep them out of the log
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
   # The schema owner migrates at startup and then gives the runtime roles their passwords (afterMigrate.sql)
   flyway:
     user: ${GREEDY_DB_USER:greedy}

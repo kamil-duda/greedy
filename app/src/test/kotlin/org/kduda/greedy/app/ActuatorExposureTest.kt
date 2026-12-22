@@ -1,13 +1,16 @@
 package org.kduda.greedy.app
 
 import io.kotest.matchers.shouldBe
+import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.kduda.greedy.app.datasets.StorageJobs
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.core.env.Environment
+import org.springframework.test.context.bean.override.convention.TestBean
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
@@ -24,6 +27,11 @@ class ActuatorExposureTest {
 
 	@Autowired
 	private lateinit var environment: Environment
+
+	/** The real one looks for unfinished datasets as soon as the app is up. */
+	@Suppress("UnusedPrivateProperty")
+	@TestBean
+	private lateinit var storageJobs: StorageJobs
 
 	@Test
 	fun `health is up and shows only the status`() {
@@ -54,5 +62,10 @@ class ActuatorExposureTest {
 	@Test
 	fun `the server binds to localhost only`() {
 		environment.getProperty("server.address") shouldBe "127.0.0.1"
+	}
+
+	companion object {
+		@JvmStatic
+		fun storageJobs(): StorageJobs = mockk(relaxed = true)
 	}
 }

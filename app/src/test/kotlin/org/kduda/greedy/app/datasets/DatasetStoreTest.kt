@@ -14,11 +14,12 @@ class DatasetStoreTest {
 	private val owner = OwnerId(1)
 	private val id = DatasetId(7)
 	private val datasets = mockk<DatasetRepository>()
+	private val progress = mockk<DatasetProgress>()
 	private val largeObjects = mockk<LargeObjects>()
 	private val ingestion = mockk<Ingestion>(relaxed = true)
 	private val status = mockk<TransactionStatus>(relaxed = true)
 	private val transactions = FakeTransactions(status)
-	private val store = DatasetStore(datasets, largeObjects, ingestion, transactions)
+	private val store = DatasetStore(datasets, progress, largeObjects, ingestion, transactions)
 
 	@Test
 	fun `a dataset with a tus upload starts UPLOADING, one without starts STORING`() {
@@ -34,11 +35,11 @@ class DatasetStoreTest {
 	@Test
 	fun `an original for a dataset that is not STORING is rolled back`() {
 		every { largeObjects.create(any()) } returns LargeObjects.Stored(42, 3)
-		every { datasets.stored(id, 42, 3) } returns true
+		every { progress.stored(id, 42, 3) } returns true
 		store.storeOriginal(id, "abc".byteInputStream())
 		verify(exactly = 0) { status.setRollbackOnly() }
 
-		every { datasets.stored(id, 42, 3) } returns false
+		every { progress.stored(id, 42, 3) } returns false
 		store.storeOriginal(id, "abc".byteInputStream())
 		verify { status.setRollbackOnly() }
 	}
@@ -64,7 +65,7 @@ class DatasetStoreTest {
 
 		every { datasets.insert(owner, "x.csv", 0, DatasetStatus.STORING, null) } returns id
 		every { largeObjects.create(any()) } returns LargeObjects.Stored(42, 3)
-		every { datasets.stored(id, 42, 3) } returns true
+		every { progress.stored(id, 42, 3) } returns true
 		store.store(owner, "x.csv", "abc".byteInputStream()) shouldBe id
 		verify { ingestion.prepare(id) }
 	}

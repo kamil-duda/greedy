@@ -1,0 +1,129 @@
+package org.kduda.greedy.app.datasets
+
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import me.desair.tus.server.TusFileUploadService
+import org.kduda.greedy.app.GreedyProperties
+import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.domain.OwnerId
+import org.springframework.dao.DataAccessException
+import org.springframework.stereotype.Service
+
+/**
+ * The tus protocol for one owner's uploads: tus keeps the bytes and answers the client, and each upload has a dataset
+ * that follows it. The header is checked as soon as it has arrived, and the completed file is handed to the background.
+ */
+@Service
+class UploadService(
+	private val tus: TusFileUploadService,
+	private val parts: UploadParts,
+	private val datasets: DatasetRepository,
+	private val progress: DatasetProgress,
+	private val jobs: StorageJobs,
+	properties: GreedyProperties,
+) {
+	private val headerLimit = Math.toIntExact(properties.uploads.headerLimit.toBytes())
+
+	/** Answers a tus request of [owner]. Another owner's uploads are not found. */
+	fun process(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		when (request.getHeader("X-HTTP-Method-Override") ?: request.method) {
+			"POST" -> create(request, response, owner)
+			"PATCH" -> append(request, response, owner)
+			"DELETE" -> terminate(request, response, owner)
+			else -> forward(request, response, owner)
+		}
+	}
+
+	private fun forward(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) = tus.process(request, response, owner.value.toString())
+
+	private fun create(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		forward(request, response, owner)
+		if (response.status != HttpServletResponse.SC_CREATED) return
+		val uploadId = uploadId(response.getHeader("Location"))
+		val state = checkNotNull(parts.state(uploadId)) { "tus created upload $uploadId and does not know it" }
+		val id =
+			try {
+				datasets.insert(owner, displayName(state), state.length ?: 0, DatasetStatus.UPLOADING, uploadId)
+			} catch (e: DataAccessException) {
+				parts.delete(uploadId)
+				throw e
+			}
+		if (state.isComplete) refuse(id, uploadId, EmptyFile)
+	}
+
+	private fun append(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		forward(request, response, owner)
+		val uploadId = uploadId(request.requestURI)
+		val id = datasets.uploading(owner, uploadId)
+		val state = parts.state(uploadId)
+		if (id == null || state == null) return
+		val startedAt = request.getHeader("Upload-Offset")?.toLongOrNull() ?: 0
+		val problem = if (startedAt < headerLimit) headerProblem(uploadId, state) else null
+		when {
+			problem != null -> refuse(id, uploadId, problem)
+
+			// a conditional change: of several requests that see the upload complete, one hands it over
+			state.isComplete -> if (progress.uploaded(id)) jobs.handOver(id)
+		}
+	}
+
+	/** An upload that is complete is the app's: its bytes are being stored. */
+	private fun terminate(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		val id = datasets.uploading(owner, uploadId(request.requestURI))
+		if (id == null) {
+			response.sendError(HttpServletResponse.SC_NOT_FOUND)
+		} else {
+			forward(request, response, owner)
+			progress.deleteUploading(id)
+		}
+	}
+
+	private fun headerProblem(
+		uploadId: String,
+		state: UploadState,
+	): UploadProblem? {
+		val prefix = parts.prefix(uploadId, headerLimit)
+		return try {
+			HeaderChecks
+				.firstRecord(prefix, complete = state.isComplete && prefix.size.toLong() == state.offset, headerLimit)
+				?.let(HeaderChecks::validate)
+			null
+		} catch (e: UploadRejected) {
+			e.problem
+		}
+	}
+
+	private fun refuse(
+		id: DatasetId,
+		uploadId: String,
+		problem: UploadProblem,
+	) {
+		progress.failed(id, problem.code, problem.args)
+		parts.delete(uploadId)
+	}
+
+	/** The name as sent, display text only; PostgreSQL text cannot hold a NUL. */
+	private fun displayName(state: UploadState): String = state.fileName?.replace('\u0000', '\uFFFD') ?: "upload"
+
+	private fun uploadId(uri: String): String = uri.substringAfterLast('/')
+}

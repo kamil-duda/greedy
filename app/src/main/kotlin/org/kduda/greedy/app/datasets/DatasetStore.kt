@@ -10,6 +10,7 @@ import java.io.InputStream
 @Service
 class DatasetStore(
 	private val datasets: DatasetRepository,
+	private val progress: DatasetProgress,
 	private val largeObjects: LargeObjects,
 	private val ingestion: Ingestion,
 	private val transactions: TransactionOperations,
@@ -35,7 +36,7 @@ class DatasetStore(
 	) {
 		transactions.executeWithoutResult { status ->
 			val stored = largeObjects.create(input)
-			if (!datasets.stored(id, stored.oid, stored.sizeBytes)) status.setRollbackOnly()
+			if (!progress.stored(id, stored.oid, stored.sizeBytes)) status.setRollbackOnly()
 		}
 	}
 
