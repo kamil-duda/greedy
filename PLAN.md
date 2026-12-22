@@ -444,7 +444,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
 - [ ] Diagrams of the system in the documentation, as text inside Markdown **(owner, 2026-12-22)**, in `docs/architecture.md`, linked from the README:
-  - Tool **(proposed)**: Mermaid, as ```` ```mermaid ```` code blocks. GitHub and GitLab draw them in the page, so there are no image files to regenerate, and a change to a diagram shows in the diff. Alternatives: D2 or PlantUML with C4-PlantUML (more control over the layout, but the pictures must be generated and committed), Structurizr DSL (one model, several C4 views; the same drawback, and it only does architecture).
+  - Tool: Mermaid **(owner, 2026-12-22)**, as ```` ```mermaid ```` code blocks. GitHub and GitLab draw them in the page, so there are no image files to regenerate, and a change to a diagram shows in the diff.
   - Diagrams **(proposed)**: the parts of the running system and who connects to whom, with the database roles (flowchart); an upload from the browser to `dataset_rows` and a run from the request to the stored rules (two sequence diagrams); the statuses of a dataset and of a run (state diagrams); the tables (entity-relationship diagram); the Gradle modules (flowchart); one round of the engine (flowchart).
   - Only plain diagram types (flowchart, sequence, state, entity-relationship); GitHub may run an older Mermaid than the newest types need.
   - `make docs-check` **(proposed)**: mermaid-cli from its Docker image, with a pinned version, draws every block and fails on a syntax error; nothing to install on the host.
