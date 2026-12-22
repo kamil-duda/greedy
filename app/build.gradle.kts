@@ -44,6 +44,7 @@ dependencies {
 	testImplementation(libs.testcontainers.postgresql)
 	testImplementation(project(":test-support"))
 	testImplementation(libs.kotest.assertions.core)
+	testImplementation(libs.mockk)
 	testRuntimeOnly(libs.junit.platform.launcher)
 }
 

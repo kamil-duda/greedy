@@ -1,0 +1,42 @@
+package org.kduda.greedy.app.datasets
+
+import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.domain.OwnerId
+import java.time.Instant
+
+/** Where an upload is on its way to being usable (`datasets.status`). */
+enum class DatasetStatus {
+	/** Its parts are arriving. */
+	UPLOADING,
+
+	/** Complete on disk, being written into a large object. */
+	STORING,
+
+	/** Its original is stored; its rows are being read into `dataset_rows`. */
+	PREPARING,
+
+	/** Rules can be searched in it. */
+	READY,
+
+	/** Refused or lost; [Dataset.errorCode] says why. */
+	FAILED,
+
+	/** Being deleted in the background. */
+	DELETING,
+}
+
+/** An uploaded file. [columns] and [rowCount] are known once it is READY. */
+data class Dataset(
+	val id: DatasetId,
+	val owner: OwnerId,
+	/** The file's name as uploaded: display text, never a path. */
+	val name: String,
+	val status: DatasetStatus,
+	val sizeBytes: Long,
+	val columns: List<String>?,
+	val rowCount: Long?,
+	/** The code of the [UploadProblem] that refused the file, or one of the app's own such as `internal`. */
+	val errorCode: String?,
+	val errorArgs: List<String>,
+	val uploadedAt: Instant,
+)

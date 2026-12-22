@@ -43,6 +43,14 @@ class Utf8LinesTest {
 	}
 
 	@Test
+	fun `the first and last characters of every sequence length pass`() {
+		val edges = listOf(0x80, 0x7FF, 0x800, 0xD7FF, 0xE000, 0xFFFF, 0x10000, 0x10FFFF)
+		val bytes = edges.joinToString("") { Character.toString(it) }.toByteArray()
+
+		read(bytes) shouldBe bytes
+	}
+
+	@Test
 	fun `skipped bytes are checked too, and the stream cannot be rewound`() {
 		val lines = Utf8Lines(ByteArrayInputStream("a\n".toByteArray() + byteArrayOf(0)))
 
