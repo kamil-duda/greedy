@@ -37,6 +37,11 @@ class HeaderChecksTest {
 		shouldThrow<UploadRejected> { firstRecord("\"a\"b,c\n1,2\n") }.problem shouldBe MalformedCsv(1)
 	}
 
+	@Test
+	fun `a byte order mark is not part of the header (registry 13)`() {
+		firstRecord("\uFEFF\"a\",b\n1,2") shouldBe listOf("a", "b")
+	}
+
 	private fun firstRecord(
 		text: String,
 		complete: Boolean = false,

@@ -60,7 +60,7 @@ object UploadReader {
 	): UploadTable {
 		val prefix = input.readNBytes(headerLimit)
 		HeaderChecks.firstRecord(prefix, complete = prefix.size < headerLimit, headerLimit)
-		val whole = SequenceInputStream(prefix.inputStream(), input)
+		val whole = SequenceInputStream(withoutByteOrderMark(prefix).inputStream(), input)
 		return UploadTable(csvReader().allowUnclosedQuote(false).ofCsvRecord(Utf8Lines(whole).reader()))
 			.also { HeaderChecks.validate(it.columns) }
 	}
@@ -73,6 +73,14 @@ internal fun csvReader(): CsvReader.CsvReaderBuilder =
 		.skipEmptyLines(true)
 		.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
 		.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+
+private val BYTE_ORDER_MARK = "\uFEFF".toByteArray()
+
+/** The first bytes of an upload without the byte order mark that spreadsheets put in front of UTF-8. */
+internal fun withoutByteOrderMark(prefix: ByteArray): ByteArray {
+	val marked = prefix.take(BYTE_ORDER_MARK.size) == BYTE_ORDER_MARK.asList()
+	return if (marked) prefix.copyOfRange(BYTE_ORDER_MARK.size, prefix.size) else prefix
+}
 
 private val STARTING_LINE = Regex("""record starting at line (\d+)""")
 

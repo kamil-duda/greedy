@@ -20,7 +20,12 @@ object HeaderChecks {
 		limit: Int,
 	): List<String>? {
 		// an unclosed quote is where the prefix ends, unless the upload ends there too
-		val records = csvReader().allowUnclosedQuote(!complete).ofCsvRecord(prefix.decodeToString()).iterator()
+		val records =
+			csvReader()
+				.allowUnclosedQuote(
+					!complete,
+				).ofCsvRecord(withoutByteOrderMark(prefix).decodeToString())
+				.iterator()
 		val header =
 			try {
 				if (records.hasNext()) records.next().fields else emptyList()

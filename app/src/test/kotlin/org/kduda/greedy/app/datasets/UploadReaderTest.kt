@@ -69,11 +69,23 @@ class UploadReaderTest {
 	}
 
 	@Test
-	fun `a BOM stays in the first name, and duplicate names, a header only and one column are accepted`() {
-		read("\uFEFFa,d\n1,y\n").first shouldBe listOf("\uFEFFa", "d")
+	fun `duplicate names, a header only and one column are accepted`() {
 		read("a,a,d\n1,2,y\n").first shouldBe listOf("a", "a", "d")
 		read("a,d\n").second.shouldBeEmpty()
 		read("d\ny\nn\n").second.map { it.values } shouldBe listOf(listOf("y"), listOf("n"))
+	}
+
+	@Test
+	fun `one byte order mark at the start is dropped, any other U+FEFF is kept (registry 13)`() {
+		read("\uFEFFa,d\r\n1,y\r\n2,n\r\n").let { (columns, rows) ->
+			columns shouldBe listOf("a", "d")
+			rows.map { it.values } shouldBe listOf(listOf("1", "y"), listOf("2", "n"))
+		}
+		read("\uFEFF\"a\",d\n1,y\n").first shouldBe listOf("a", "d")
+		read("\uFEFF\uFEFFa,\uFEFFd\n\uFEFF1,y\n").let { (columns, rows) ->
+			columns shouldBe listOf("\uFEFFa", "\uFEFFd")
+			rows.single().values shouldBe listOf("\uFEFF1", "y")
+		}
 	}
 
 	@Test
