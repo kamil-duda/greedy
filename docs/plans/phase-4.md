@@ -437,7 +437,8 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
   4. the dataset row.
 
   Each step can be repeated, so `recover()` resumes a `DELETING` dataset.
-- `Ingestion` and `storeOriginal` see a `DELETING` row through their conditional updates and stop. A run whose dataset is deleted mid-run fails, and Task 11's cleanup removes its rules.
+- `Ingestion` and `storeOriginal` see a `DELETING` row through their conditional updates and stop.
+- **Runs of a dataset being deleted.** The job first sets its `QUEUED` runs to `CANCELLED`. While one is `RUNNING`, the job ends without deleting anything: Spark could still commit rules, and the foreign key from `rules` to `runs` would then fail the delete. `RunExecutor` submits the job again when that run ends (Task 11). Phase 5 interrupts the run instead of waiting for it.
 
 - [ ] **Step 1: Write the tests.**
   - **`DatasetDeletionIT`:**
@@ -445,6 +446,7 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     - A delete interrupted after 2 batches (test hook) and resumed by `recover()` completes.
     - Owner B's request returns false.
     - Deleting during `UPLOADING` removes the tus upload.
+    - With a `QUEUED` and a `RUNNING` run, the first is `CANCELLED` and nothing is deleted; once the second is `FAILED` and the job is submitted again, everything is gone.
   - **`DatasetDeletionTest`:** the order of the steps, and the batching.
 - [ ] **Step 2: Run.** Expected: compile failure.
 - [ ] **Step 3: Implement.**
@@ -485,10 +487,10 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
   - `JdbcRules.append(rules: DataFrame, source: JdbcSource, columns: Array[String], runId: Long, ownerId: Long, partitions: Int, batchSize: Int): Unit` writes with the URL plus `reWriteBatchedInserts=true`, `dbtable=rules`, `batchsize`, `driver`, mode Append, after `coalesce(partitions)`.
   - `JdbcDatasets.options` and `JdbcRules.options`, the option maps, are public for the tests.
 - **`app`:**
-  - **`SparkSessions.open(runId: RunId): SparkSession`** creates a new Connect session (`builder().remote(connectUrl).create()`) and adds the tag `run-<id>`.
+  - **`SparkSessions.open(runId: RunId): SparkSession`** creates a new Connect session with an id derived from the run's (a name-based UUID; the client accepts a session id) and adds the tag `run-<id>`. **`SparkSessions.release(runId: RunId)`** ends that session on the server from any process: tags and interrupts work only inside their own session, so this is how a restarted app stops what the old one left running.
   - **`RunExecutor.create(owner, dataset: DatasetId, mode: Mode, heuristic: Heuristic): RunId`** creates the run as `QUEUED`. It throws `NotFound` for an unknown or foreign dataset and `NotReady` unless the dataset is `READY`.
   - **`RunExecutor.execute(owner, run: RunId)`:**
-    1. `QUEUED → RUNNING` (conditional, `started_at`);
+    1. `QUEUED → RUNNING` (conditional, `started_at`), in a transaction that locks the dataset's row (`for share`) and requires it `READY`, so a delete and a run cannot both start;
     2. open the session;
     3. read: `partitions = clamp(ceil(size_bytes / bytesPerReadPartition), 1, maxReadPartitions)`;
     4. `induce`, then `append`;
@@ -496,7 +498,8 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     6. `SUCCEEDED` (`finished_at`);
     7. close the session in `finally`.
 
-    On any exception after step 2: first interrupt the run's tag and close the session, so that no task goes on writing, then delete the run's rules and statistics, set `FAILED (internal)`, log the cause, rethrow nothing. Run tags and plain errors only; cancel and progress come in Phase 5.
+    On any exception after step 2: first interrupt the run's tag and close the session, so that no task goes on writing, then delete the run's rules and statistics, set `FAILED (internal)`, log the cause, rethrow nothing. At the end of every run, a dataset found `DELETING` gets its deletion job submitted again. Run tags and plain errors only; cancel and progress come in Phase 5.
+  - **`RunExecutor.recover()`**, on `ApplicationReadyEvent` before `StorageJobs.recover()`: every run left `RUNNING` by the previous process has its session released, its rules and statistics deleted, and becomes `FAILED (interrupted)`. Otherwise it would block its dataset's deletion for good.
 
 - [ ] **Step 1: Write the tests.**
   - **`JdbcDatasetsSpec`:** `named` keeps `a.b`, `` `x` ``, ` padded ` and `łzawienie` verbatim and maps the elements in order. The read option map has exactly the keys and values above, `fetchsize` included.
@@ -506,6 +509,8 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
     - `fixtures/paper-sample` and the Review Focus 3 table are stored, then executed in both modes with M. The stored rules, mapped back to names, equal `RuleInduction.induce` on a DataFrame of `InputTables.read` of the same file, in the same Connect server.
     - The statistics match `RuleStatistics.summarize`.
     - With `INSERT` on `rules` revoked from `greedy_spark` in the test, the run ends `FAILED` with 0 rules (Review Focus 4).
+    - A run left `RUNNING`, with its session open and a query going, ends `FAILED (interrupted)` after `recover()`; the query is gone from the server and the run has no rules.
+    - A dataset deleted while its run is going is gone after the run ends, its rules included.
   - **`JdbcCancelIT`:** 3 M rows, generated by the superuser with `generate_series`, are counted through `JdbcDatasets.read` on a tagged session. `interruptTag` after 3 s ends the job within 15 s, and no `greedy_spark` backend remains in `pg_stat_activity` within 30 s.
   - **`JdbcWriteIT`:** 200,000 generated rules appended. Record rules per second; assert only that the count is right.
 - [ ] **Step 2: Run `make test-one T='*JdbcDatasetsSpec'`.** Expected: compile failure.
@@ -655,7 +660,7 @@ Choices this plan makes within "Left to the builder" (`PLAN.md`); the owner can 
   - the registry counts per item;
   - timings: `make build`, `make test-it`, `make golden`, `make acceptance`, the storage measurement, the cancel time, write rates;
   - the Gradle cache results;
-  - open points for Phase 5: the queue in front of `RunExecutor`, cancel on delete, progress through `RoundListener`, error codes to messages, controllers for `UploadService` and `ExportService`, per-user limits.
+  - open points for Phase 5: the queue in front of `RunExecutor`, interrupting the run of a dataset being deleted, a download that fails half-way (abort the connection, so that the browser does not keep a cut-off file as complete), a limit on concurrent downloads (each holds a database connection while the client reads), progress through `RoundListener`, error codes to messages, controllers for `UploadService` and `ExportService`, per-user limits.
 - [ ] **Step 2: Docs.**
   - `PLAN.md`: tick Phase 4. Record the data model as built and the role grants (including `greedy_spark`'s `SELECT` on `rules` and why). Record decisions 1–3 and 6 in Architecture.
   - `README.md`: Directories (`docs/operations.md`, `datasets/uci/mushroom.csv`); versions (Flyway, tus-java-server).

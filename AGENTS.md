@@ -66,7 +66,7 @@ make build                    # compile, lint, collect guard, unit tests, covera
 make test-it                  # spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); 2-3 min
 make test-one T='*RulesSpec'  # matching tests, unit and integration, in every module (ScalaTest: by class); no match fails
 make golden                   # golden corpus against the new code and the reference implementation; G='^fixtures/' filters input ids; about 8 min
-make golden-update R=2 DRY=1  # rewrite the goldens a registry change (2, 10, 12) changes, from the reference implementation; DRY=1 reports only
+make golden-update R=2 DRY=1  # rewrite the goldens a registry change changes, from the reference implementation; DRY=1 reports only
 make acceptance               # spark-up, then AcceptanceSpec over Spark Connect: job counts, speed, nursery, checkpoint release; about 6-7 min
 make lint                     # check only; make format applies scalafmt, scalafix and ktlint
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
