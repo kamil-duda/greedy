@@ -69,8 +69,7 @@ class UploadReaderTest {
 	}
 
 	@Test
-	fun `duplicate names, a header only and one column are accepted`() {
-		read("a,a,d\n1,2,y\n").first shouldBe listOf("a", "a", "d")
+	fun `a header only and one column are accepted`() {
 		read("a,d\n").second.shouldBeEmpty()
 		read("d\ny\nn\n").second.map { it.values } shouldBe listOf(listOf("y"), listOf("n"))
 	}
@@ -86,6 +85,24 @@ class UploadReaderTest {
 			columns shouldBe listOf("\uFEFFa", "\uFEFFd")
 			rows.single().values shouldBe listOf("\uFEFF1", "y")
 		}
+	}
+
+	@Test
+	fun `repeated column names are rejected, each named once (registry 11)`() {
+		val one = problemOf("a,a,d\n1,2,y\n")
+
+		one shouldBe DuplicateColumns(listOf("a"))
+		one.code shouldBe "duplicate-column-names"
+		one.message() shouldBe "Column names must be unique; `a` appears more than once."
+		problemOf("x,y,x,d,y,x\n") shouldBe DuplicateColumns(listOf("x", "y"))
+		DuplicateColumns(listOf("x", "y")).message() shouldBe
+			"Column names must be unique; `x`, `y` appear more than once."
+	}
+
+	@Test
+	fun `names that differ in case or hold a dot are different names (registry 11)`() {
+		read("a,A,d\n").first shouldBe listOf("a", "A", "d")
+		read("a.b,c,d\n").first shouldBe listOf("a.b", "c", "d")
 	}
 
 	@Test

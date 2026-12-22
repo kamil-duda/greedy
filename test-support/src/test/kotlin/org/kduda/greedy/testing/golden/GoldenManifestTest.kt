@@ -43,9 +43,9 @@ class GoldenManifestTest {
 
 	@Test
 	fun `reject removes a case's outputs and records the rejection and the registry change`() {
-		val copy = copyOf("edge/header-only")
-		val case = copy.case("edge/header-only dt m")
-		val dir = copy.root.resolve("outputs/edge/header-only")
+		val copy = copyOf("edge/single-decision")
+		val case = copy.case("edge/single-decision dt m")
+		val dir = copy.root.resolve("outputs/edge/single-decision")
 
 		copy.reject(case, "header-only", 15)
 
@@ -67,7 +67,7 @@ class GoldenManifestTest {
 	@Test
 	fun `reject turns a failed case into a rejection, once`() {
 		val copy = copyOf("edge/empty-file")
-		val case = copy.case("edge/empty-file is log")
+		val case = copy.failed("edge/empty-file is log")
 
 		copy.reject(case, "empty-file", 15)
 		copy.reject(copy.case(case.id), "empty-file", 15)
@@ -85,17 +85,17 @@ class GoldenManifestTest {
 
 	@Test
 	fun `update writes the outputs of a rule set that legacy left empty`() {
-		val copy = copyOf("edge/header-only")
-		val case = copy.case("edge/header-only dt m")
+		val copy = copyOf("edge/single-decision")
+		val case = copy.case("edge/single-decision dt m")
 		val rule = LegacyRule(listOf(LegacyCondition("a", "1")), "d", "y", 1)
 
 		copy.update(case, listOf(rule), 2)
 
-		val dir = copy.root.resolve("outputs/edge/header-only")
+		val dir = copy.root.resolve("outputs/edge/single-decision")
 		dir.resolve("dt-m.rul").readText() shouldBe "(a=1)=>(d=y[1]) 1\n"
 		dir.resolve("dt-m.csv").readText() shouldBe "0,(a = 1) -> y,1\n"
 		dir.resolve("dt-m-wmetadata.csv").readText() shouldBe LegacyOutputs.csvWithMetadata(listOf(rule))
-		copy.case("edge/header-only dt m") shouldBe
+		copy.case("edge/single-decision dt m") shouldBe
 			case.copy(
 				outputs = mapOf("csv" to "dt-m.csv", "rses" to "dt-m.rul", "csvm" to "dt-m-wmetadata.csv"),
 				formatErrors = emptyMap(),
@@ -132,7 +132,7 @@ class GoldenManifestTest {
 	@Test
 	fun `update turns a failed case into outputs and adds each registry number once`() {
 		val copy = copyOf("edge/dotted-names")
-		val case = copy.case("edge/dotted-names dt m")
+		val case = copy.failed("edge/dotted-names dt m")
 		val rule = LegacyRule(listOf(LegacyCondition("c", "null")), "d", "y", 2)
 
 		copy.update(case, listOf(rule), 10)
@@ -161,6 +161,18 @@ class GoldenManifestTest {
 		return GoldenCorpus(root)
 	}
 
+	/** Case [id] as a legacy failure: no outputs, an exception, untouched by any registry change. */
+	private fun GoldenCorpus.failed(id: String): GoldenCase {
+		val path = root.resolve("outputs/manifest.json")
+		val tree = GoldenManifest.read(path)
+		val node = tree.node(id)
+		node.putNull("outputs")
+		node.put("error", "org.apache.spark.sql.AnalysisException")
+		node.remove(listOf("rejected", "registry"))
+		GoldenManifest.write(path, tree)
+		return case(id)
+	}
+
 	private fun GoldenCorpus.case(id: String): GoldenCase = cases().single { it.id == id }
 
 	private fun GoldenCorpus.manifestText(): String = root.resolve("outputs/manifest.json").readText()
@@ -171,11 +183,12 @@ class GoldenManifestTest {
 		change: (ObjectNode) -> Unit,
 	): String {
 		val tree = GoldenManifest.read(manifest)
-		val node =
-			tree.get("cases").map { it as ObjectNode }.single {
-				"${it.get("input").asText()} ${it.get("mode").asText()} ${it.get("heuristic").asText()}" == id
-			}
-		change(node)
+		change(tree.node(id))
 		return GoldenManifest.render(tree)
 	}
+
+	private fun ObjectNode.node(id: String): ObjectNode =
+		get("cases").map { it as ObjectNode }.single {
+			"${it.get("input").asText()} ${it.get("mode").asText()} ${it.get("heuristic").asText()}" == id
+		}
 }

@@ -141,201 +141,231 @@
     "mode" : "dt",
     "heuristic" : "m",
     "millis" : 440,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "dt",
-    "heuristic" : "rm",
-    "millis" : 374,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "dt",
-    "heuristic" : "maxCov",
-    "millis" : 391,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "dt",
-    "heuristic" : "poly",
-    "millis" : 374,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "dt",
-    "heuristic" : "log",
-    "millis" : 378,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "is",
-    "heuristic" : "m",
-    "millis" : 34,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "is",
-    "heuristic" : "rm",
-    "millis" : 31,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "is",
-    "heuristic" : "maxCov",
-    "millis" : 30,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "is",
-    "heuristic" : "poly",
-    "millis" : 31,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/dotted-names",
-    "mode" : "is",
-    "heuristic" : "log",
-    "millis" : 40,
-    "outputs" : null,
-    "error" : "org.apache.spark.sql.AnalysisException",
-    "formatErrors" : { }
-  }, {
-    "input" : "edge/duplicate-names",
-    "mode" : "dt",
-    "heuristic" : "m",
-    "millis" : 790,
     "outputs" : {
       "csv" : "dt-m.csv",
       "rses" : "dt-m.rul",
       "csvm" : "dt-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "dt",
     "heuristic" : "rm",
-    "millis" : 890,
+    "millis" : 374,
     "outputs" : {
       "csv" : "dt-rm.csv",
       "rses" : "dt-rm.rul",
       "csvm" : "dt-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "dt",
     "heuristic" : "maxCov",
-    "millis" : 938,
+    "millis" : 391,
     "outputs" : {
       "csv" : "dt-maxCov.csv",
       "rses" : "dt-maxCov.rul",
       "csvm" : "dt-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "dt",
     "heuristic" : "poly",
-    "millis" : 1017,
+    "millis" : 374,
     "outputs" : {
       "csv" : "dt-poly.csv",
       "rses" : "dt-poly.rul",
       "csvm" : "dt-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "dt",
     "heuristic" : "log",
-    "millis" : 896,
+    "millis" : 378,
     "outputs" : {
       "csv" : "dt-log.csv",
       "rses" : "dt-log.rul",
       "csvm" : "dt-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "is",
     "heuristic" : "m",
-    "millis" : 2747,
+    "millis" : 34,
     "outputs" : {
       "csv" : "is-m.csv",
       "rses" : "is-m.rul",
       "csvm" : "is-m-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "is",
     "heuristic" : "rm",
-    "millis" : 2536,
+    "millis" : 31,
     "outputs" : {
       "csv" : "is-rm.csv",
       "rses" : "is-rm.rul",
       "csvm" : "is-rm-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "is",
     "heuristic" : "maxCov",
-    "millis" : 2453,
+    "millis" : 30,
     "outputs" : {
       "csv" : "is-maxCov.csv",
       "rses" : "is-maxCov.rul",
       "csvm" : "is-maxCov-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "is",
     "heuristic" : "poly",
-    "millis" : 2541,
+    "millis" : 31,
     "outputs" : {
       "csv" : "is-poly.csv",
       "rses" : "is-poly.rul",
       "csvm" : "is-poly-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
   }, {
-    "input" : "edge/duplicate-names",
+    "input" : "edge/dotted-names",
     "mode" : "is",
     "heuristic" : "log",
-    "millis" : 3304,
+    "millis" : 40,
     "outputs" : {
       "csv" : "is-log.csv",
       "rses" : "is-log.rul",
       "csvm" : "is-log-wmetadata.csv"
     },
     "error" : null,
-    "formatErrors" : { }
+    "formatErrors" : { },
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "dt",
+    "heuristic" : "m",
+    "millis" : 790,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "dt",
+    "heuristic" : "rm",
+    "millis" : 890,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "dt",
+    "heuristic" : "maxCov",
+    "millis" : 938,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "dt",
+    "heuristic" : "poly",
+    "millis" : 1017,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "dt",
+    "heuristic" : "log",
+    "millis" : 896,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "is",
+    "heuristic" : "m",
+    "millis" : 2747,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "is",
+    "heuristic" : "rm",
+    "millis" : 2536,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "is",
+    "heuristic" : "maxCov",
+    "millis" : 2453,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "is",
+    "heuristic" : "poly",
+    "millis" : 2541,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
+  }, {
+    "input" : "edge/duplicate-names",
+    "mode" : "is",
+    "heuristic" : "log",
+    "millis" : 3304,
+    "outputs" : { },
+    "error" : null,
+    "formatErrors" : { },
+    "rejected" : "duplicate-column-names",
+    "registry" : [ 11 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "dt",

@@ -81,7 +81,7 @@ class LegacyOutputsTest {
 	fun `every golden output is written again from the rules of its rul file`() {
 		val corpus = GoldenCorpus.fromSystemProperties()
 		var checked = 0
-		for (case in corpus.cases().filter { it.error == null }) {
+		for (case in corpus.cases().filter { it.outputs.isNotEmpty() }) {
 			val rules = LegacyRul.parse(corpus.output(case, "rses")!!.readText())
 			for ((format, file) in case.outputs) {
 				val written =

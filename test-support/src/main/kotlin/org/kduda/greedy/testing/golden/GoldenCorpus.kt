@@ -135,13 +135,6 @@ class GoldenCorpus(
 		}
 
 	companion object {
-		/**
-		 * Inputs whose goldens reflect legacy CSV reading, which the new upload path replaces, by registry number. Phase 4
-		 * updates their goldens and removes the entries.
-		 */
-		val KNOWN_DIFFERENCES: Map<String, Int> =
-			mapOf("edge/duplicate-names" to 11)
-
 		fun fromSystemProperties(): GoldenCorpus {
 			val repoRoot = checkNotNull(System.getProperty("greedy.repo.root")) { "system property greedy.repo.root is not set" }
 			return GoldenCorpus(Path.of(repoRoot).resolve("golden"))

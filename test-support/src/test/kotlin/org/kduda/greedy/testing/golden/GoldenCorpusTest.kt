@@ -24,15 +24,17 @@ class GoldenCorpusTest {
 	}
 
 	@Test
-	fun `the failing cases are two edge inputs in both modes, edge empty-cells resolved by registry 10`() {
+	fun `the failing cases are the empty file's in both modes, the others resolved by registry 10 and 11`() {
 		val failing = cases.filter { it.error != null }
-		failing.size shouldBe 20
-		failing.map { it.input }.toSet() shouldBe setOf("edge/dotted-names", "edge/empty-file")
+		failing.size shouldBe 10
+		failing.map { it.input }.toSet() shouldBe setOf("edge/empty-file")
 		failing.map { it.mode }.toSet() shouldBe setOf("dt", "is")
 		failing.map { it.heuristic }.toSet() shouldBe setOf("m", "rm", "maxCov", "poly", "log")
 		failing.all { it.outputs.isEmpty() } shouldBe true
-		// legacy failed on edge/empty-cells too (NoSuchElementException); registry #10 gave it outputs
+		// legacy failed on two more: edge/empty-cells (NoSuchElementException), given outputs by registry #10, and
+		// edge/dotted-names (AnalysisException), by registry #11
 		cases.filter { it.input == "edge/empty-cells" }.map { it.registry }.toSet() shouldBe setOf(listOf(10))
+		cases.filter { it.input == "edge/dotted-names" }.map { it.registry }.toSet() shouldBe setOf(listOf(11))
 	}
 
 	@Test
@@ -86,10 +88,8 @@ class GoldenCorpusTest {
 
 	@Test
 	fun `every attribute of a golden rul file is a column of its input`() {
-		// inputs whose goldens reflect legacy CSV reading, which renamed or split their columns
-		val readDifferently = GoldenCorpus.KNOWN_DIFFERENCES.keys
 		var checked = 0
-		for (case in cases.filter { it.error == null && it.input !in readDifferently }) {
+		for (case in cases.filter { it.outputs.isNotEmpty() }) {
 			val header = InputTables.read(corpus.input(case.input)).columns.toSet()
 			for (rule in LegacyRul.parse(corpus.output(case, "rses")!!.readText())) {
 				withClue("${case.id}: $rule") {
@@ -100,12 +100,6 @@ class GoldenCorpusTest {
 			}
 		}
 		checked shouldBeGreaterThan 0
-	}
-
-	@Test
-	fun `the inputs read differently by legacy are listed with their registry numbers`() {
-		GoldenCorpus.KNOWN_DIFFERENCES shouldBe
-			mapOf("edge/duplicate-names" to 11)
 	}
 
 	@Test

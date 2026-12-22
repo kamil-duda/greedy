@@ -74,10 +74,9 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
     }
   }
 
-  /** Cases legacy failed on, inputs rejected at upload, and inputs whose reading changes, are cancelled instead. */
+  /** Cases legacy failed on and inputs rejected at upload are cancelled instead. */
   private def runs(goldenCase: GoldenCase): Boolean =
-    goldenCase.getError == null && goldenCase.getRejected == null &&
-      !GoldenSelection.KnownDifferences.contains(goldenCase.getInput)
+    goldenCase.getError == null && goldenCase.getRejected == null
 
   private def prepare(input: String, mode: Mode): DecisionTables.Prepared =
     DecisionTables.prepare(Tables.fromInput(InputTables.INSTANCE.read(corpus.input(input))), mode)
@@ -91,9 +90,6 @@ class GoldenRulesSpec extends AnyFunSuite with BeforeAndAfterAll {
   private def check(goldenCase: GoldenCase): Unit = {
     Option(goldenCase.getError).foreach(error => cancel(s"legacy failed: $error"))
     Option(goldenCase.getRejected).foreach(code => cancel(s"rejected at upload: $code"))
-    GoldenSelection.KnownDifferences
-      .get(goldenCase.getInput)
-      .foreach(registry => cancel(s"registry #$registry changes how this input is read"))
 
     val actual =
       try results(goldenCase.getId).get()

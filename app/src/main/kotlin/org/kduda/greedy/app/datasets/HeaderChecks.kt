@@ -4,9 +4,16 @@ import de.siegmar.fastcsv.reader.CsvParseException
 
 /** The header row of an upload: finding it in the first bytes, and the rules for its names. */
 object HeaderChecks {
-	/** Throws [UploadRejected] when a file with these [columns] is refused; every header is accepted so far. */
-	@Suppress("UnusedParameter")
-	fun validate(columns: List<String>) = Unit
+	/** Throws [UploadRejected] when a file with these [columns] is refused. Names compare as exact strings. */
+	fun validate(columns: List<String>) {
+		val repeated =
+			columns
+				.groupingBy { it }
+				.eachCount()
+				.filterValues { it > 1 }
+				.keys
+		if (repeated.isNotEmpty()) throw UploadRejected(DuplicateColumns(repeated.toList()))
+	}
 
 	/**
 	 * The header in [prefix], the first bytes of an upload, or null when it may go on after them. It is known once a

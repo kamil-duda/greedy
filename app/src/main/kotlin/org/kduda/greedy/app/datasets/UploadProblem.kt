@@ -64,6 +64,18 @@ data class HeaderTooLong(
 	override fun message() = "The header row is longer than $limitBytes bytes."
 }
 
+data class DuplicateColumns(
+	val names: List<String>,
+) : UploadProblem {
+	override val code = "duplicate-column-names"
+	override val args = names
+
+	override fun message(): String {
+		val quoted = names.joinToString { "`$it`" }
+		return "Column names must be unique; $quoted ${if (names.size == 1) "appears" else "appear"} more than once."
+	}
+}
+
 /** Refuses an uploaded file because of [problem]. */
 class UploadRejected(
 	val problem: UploadProblem,
