@@ -91,6 +91,16 @@ class PasswordControllerTest : WithoutDatabase() {
 		verify(exactly = 0) { accounts.changePassword(any(), any(), "typed once") }
 	}
 
+	@Test
+	fun `a form without its fields is a bad request`() {
+		mockMvc
+			.post("/account/password") {
+				with(signedIn(ewa))
+				with(csrf())
+				param("current", "current password")
+			}.andExpect { status { isBadRequest() } }
+	}
+
 	companion object {
 		@JvmStatic
 		fun accounts(): Accounts = mockk(relaxed = true)

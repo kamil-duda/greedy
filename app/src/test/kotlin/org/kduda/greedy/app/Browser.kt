@@ -17,6 +17,9 @@ class Page(
 	val bytes: ByteArray = response.body()
 	val body: String = bytes.toString(UTF_8)
 
+	/** The page without its CSRF tokens, which are different every time. */
+	val text: String get() = body.replace(CSRF, "")
+
 	/** Where a redirect leads, without the host. */
 	val location: String? =
 		header("Location")?.let(URI::create)?.let {
@@ -25,6 +28,10 @@ class Page(
 		}
 
 	fun header(name: String): String? = response.headers().firstValue(name).orElse(null)
+
+	private companion object {
+		val CSRF = Regex("(content|value)=\"[A-Za-z0-9_-]{60,}={0,2}\"")
+	}
 }
 
 /**
@@ -47,7 +54,7 @@ class Browser(
 			?.value
 
 	fun get(path: String): Page {
-		val page = Page(send(request(path).header("Accept", "text/html").GET(), HttpResponse.BodyHandlers.ofByteArray()))
+		val page = Page(send(page(path).GET(), HttpResponse.BodyHandlers.ofByteArray()))
 		TOKEN.find(page.body)?.let { token = it.groupValues[1] }
 		return page
 	}
@@ -61,7 +68,7 @@ class Browser(
 			(fields.toList() + ("_csrf" to token)).joinToString(
 				"&",
 			) { (name, value) -> "$name=${URLEncoder.encode(value, UTF_8)}" }
-		val request = request(path).header("Content-Type", "application/x-www-form-urlencoded")
+		val request = page(path).header("Content-Type", "application/x-www-form-urlencoded")
 		return Page(send(request.POST(HttpRequest.BodyPublishers.ofString(form)), HttpResponse.BodyHandlers.ofByteArray()))
 	}
 
@@ -86,6 +93,8 @@ class Browser(
 	fun forgetSession() = cookies.cookieStore.removeAll()
 
 	fun request(path: String): HttpRequest.Builder = HttpRequest.newBuilder(URI("http://127.0.0.1:$port$path"))
+
+	private fun page(path: String) = request(path).header("Accept", "text/html")
 
 	fun <T> send(
 		request: HttpRequest.Builder,
