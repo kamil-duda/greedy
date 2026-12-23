@@ -24,7 +24,7 @@
 			<a class="link-hover link" th:href="@{/help}" th:text="#{nav.help}">Help</a>
 			<a class="link-hover link" th:if="${user.admin}" th:href="@{/admin/users}" th:text="#{nav.users}">Users</a>
 		</nav>
-		<div class="ml-auto flex flex-wrap items-center gap-2">
+		<div class="settings">
 			<form method="post" th:action="@{/settings}">
 				<button type="submit" name="language" class="btn btn-ghost btn-sm" th:each="language : ${otherLanguages}"
 					th:value="${language.code}" th:lang="${language.code}" th:text="${language.ownName}">Polski</button>

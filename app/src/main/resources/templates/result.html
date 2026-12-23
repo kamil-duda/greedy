@@ -17,7 +17,7 @@
 		<section class="sheet">
 			<p id="state" role="status" class="font-serif text-xl font-bold" th:text="${result.state}">Done: 42 rules found</p>
 			<th:block th:if="${result.active}">
-				<ol class="steps steps-vertical mt-3 sm:steps-horizontal">
+				<ol class="steps steps-vertical mt-3">
 					<li class="step" th:each="step : ${result.steps}" th:classappend="${step.done or step.current} ? 'step-primary'" th:attr="aria-current=${step.current} ? 'step'" th:text="${step.name}">Reading your data</li>
 				</ol>
 				<p class="mt-3" th:if="${result.conditions}" th:text="#{result.conditions(${result.conditions})}">Conditions in a rule so far: 3</p>
@@ -47,17 +47,17 @@
 					<thead>
 						<tr>
 							<th scope="col" th:text="#{result.column}">Column</th>
-							<th scope="col" th:text="#{result.rules}">Rules</th>
-							<th scope="col" th:text="#{result.coverage}">Coverage</th>
-							<th scope="col" th:text="#{result.length}">Length</th>
+							<th scope="col" class="md:text-right" th:text="#{result.rules}">Rules</th>
+							<th scope="col" class="md:text-right" th:text="#{result.coverage}">Coverage</th>
+							<th scope="col" class="md:text-right" th:text="#{result.length}">Length</th>
 						</tr>
 					</thead>
 					<tbody>
 						<tr th:each="line : ${result.columns}">
 							<td class="font-semibold break-all" th:text="${line.column}">class</td>
-							<td th:data-label="#{result.rules}" th:text="${line.rules}">42</td>
-							<td th:data-label="#{result.coverage}" th:text="${line.coverage}">1 – 20, 7.5</td>
-							<td th:data-label="#{result.length}" th:text="${line.length}">1 – 4, 2.1</td>
+							<td class="md:text-right" th:data-label="#{result.rules}" th:text="${line.rules}">42</td>
+							<td class="md:text-right" th:data-label="#{result.coverage}" th:text="${line.coverage}">1 – 20, 7.5</td>
+							<td class="md:text-right" th:data-label="#{result.length}" th:text="${line.length}">1 – 4, 2.1</td>
 						</tr>
 					</tbody>
 				</table>

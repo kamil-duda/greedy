@@ -131,9 +131,25 @@
 		@apply flex flex-col gap-1.5;
 	}
 
+	/* The buttons at the end of the header show only their letters, and those end where the page does. On a phone they
+	   have a line of their own, which begins there too */
+	.settings {
+		margin-inline: calc(-0.75rem - var(--border));
+		@apply flex grow items-center justify-between gap-2 sm:ml-auto sm:grow-0;
+	}
+
 	/* A rule: cells cut out of the table, and the decision is the one that stands out */
-	.rule {
+	.rule,
+	.conditions {
 		@apply flex flex-wrap items-center gap-2;
+	}
+
+	.decision {
+		@apply flex items-center gap-2;
+	}
+
+	ul.rules {
+		@apply flex flex-col gap-3;
 	}
 
 	.cell {
@@ -198,8 +214,8 @@
 		@apply mt-4;
 	}
 
-	.help-text ul:not(.flex) {
-		@apply flex list-disc flex-col gap-1.5 pl-5;
+	.help-text ul:not([class]) {
+		@apply flex list-disc flex-col gap-1.5 pl-6;
 	}
 
 	.help-text section div[id] {
@@ -252,6 +268,66 @@
 		color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
 	}
 
+	/* The numbers of steps stand in the middle of a column that is wider than they are */
+	.steps-vertical {
+		margin-left: -0.25rem;
+	}
+
+	/* What is in a sheet begins and ends at its edges, a table too */
+	.sheet > table :is(th, td):first-child {
+		@apply pl-0;
+	}
+
+	.sheet > table :is(th, td):last-child {
+		@apply pr-0;
+	}
+
+	/* On a phone a menu hangs from the edge of the page: from its button it would leave the screen */
+	@media (width < 40rem) {
+		header > div {
+			@apply relative;
+		}
+
+		header .dropdown {
+			@apply static;
+		}
+
+		header .dropdown-content {
+			inset-inline: auto 1rem;
+		}
+	}
+
+	/* Rules one under another: the conditions in one column, the decisions in the next */
+	@media (width >= 48rem) {
+		.rules {
+			display: grid;
+		}
+
+		ul.rules {
+			grid-template-columns: fit-content(60%) 1fr;
+		}
+
+		table.rules {
+			grid-template-columns: fit-content(60%) 1fr auto auto;
+		}
+
+		.rules :is(thead, tbody, tr, li, td:first-child, .rule) {
+			display: grid;
+			grid-template-columns: subgrid;
+			grid-column: 1 / -1;
+		}
+
+		.rules :is(th, td):first-child {
+			grid-column: span 2;
+		}
+
+		/* As high as the rule, so that the line below is one */
+		.rules td + td {
+			display: grid;
+			align-content: center;
+		}
+	}
+
 	/* A row of a list of things that become cards on a narrow screen: each cell says what it is */
 	@media (width < 48rem) {
 		.cards thead {
@@ -261,10 +337,6 @@
 		/* A head one can sort by stays, without the column that cannot be sorted */
 		.cards thead.sorts {
 			@apply not-sr-only block;
-		}
-
-		.sorts tr {
-			@apply flex gap-5;
 		}
 
 		.sorts th {
@@ -283,13 +355,27 @@
 			@apply border-b border-base-300 py-3;
 		}
 
+		.cards .sorts tr {
+			@apply flex gap-5 py-0;
+		}
+
 		.cards td {
 			@apply border-0 px-0 py-1;
 		}
 
+		/* The names in one column, the values in the next */
+		.cards td[data-label] {
+			display: grid;
+			grid-template-columns: 9rem 1fr;
+		}
+
 		.cards td[data-label]::before {
-			content: attr(data-label) ": ";
+			content: attr(data-label);
 			@apply font-semibold;
+		}
+
+		.cards td[data-label] > * {
+			grid-column: 2;
 		}
 	}
 }

@@ -171,7 +171,9 @@ class JourneyIT {
 		/** More than a part of 32 MB. */
 		private const val LARGE_ROWS = 10_000_000
 		private const val PASSWORD = "a long way to go"
-		private const val MANY_TABS = 80
+
+		/** The list of users, with its buttons, is long when other tests have made many. */
+		private const val MANY_TABS = 1_000
 		private const val LENSES_RULES = 10
 		private const val A_SEARCH = 60_000.0
 		private val SLOWLY = HasCountOptions().setTimeout(A_SEARCH)

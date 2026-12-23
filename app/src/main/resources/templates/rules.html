@@ -18,15 +18,19 @@
 	<div class="cell-value" th:insert="~{rules :: excerpt(${cell.value})}">red</div>
 </th:block>
 
-<!--/* A rule, in an element of the class "rule" */-->
+<!--/* A rule, in an element of the class "rule"; in a list of the class "rules" the decisions stand in a column. */-->
 <th:block th:fragment="rule(line)">
+	<div class="conditions">
 		<span th:text="#{rules.if}">If</span>
 		<th:block th:each="condition, place : ${line.conditions}">
 			<span th:unless="${place.first}" th:text="#{rules.and}">and</span>
 			<div class="cell" th:insert="~{rules :: cell(${condition})}">colour = red</div>
 		</th:block>
+	</div>
+	<div class="decision">
 		<span th:text="#{rules.then}">then</span>
 		<div class="cell cell-decision" th:insert="~{rules :: cell(${line.decision})}">class = yes</div>
+	</div>
 </th:block>
 
 <!--/* The rules, a page of them. Its links and its form replace this section only, and keep the address in step. */-->
@@ -49,27 +53,28 @@
 		<a id="all" class="btn btn-ghost" th:if="${rules.filtered}" th:href="${rules.all}" th:text="#{rules.all}">Show all rules</a>
 	</form>
 	<p class="mt-5" role="status" th:if="${rules.lines.empty}" th:text="#{rules.none}">No rule matches.</p>
-	<table class="cards mt-4 table" th:unless="${rules.lines.empty}">
-		<thead class="sorts">
-			<tr>
-				<th scope="col" th:text="#{rules.rule}">Rule</th>
-				<th scope="col" th:attr="aria-sort=${rules.byCoverage == null} ? 'descending'">
+	<!--/* The roles say it is a table to browsers that forget it when the styles lay it out as a grid */-->
+	<table role="table" class="cards rules mt-4 table" th:unless="${rules.lines.empty}">
+		<thead role="rowgroup" class="sorts">
+			<tr role="row">
+				<th role="columnheader" scope="col" th:text="#{rules.rule}">Rule</th>
+				<th role="columnheader" scope="col" class="md:text-right" th:attr="aria-sort=${rules.byCoverage == null} ? 'descending'">
 					<a id="by-coverage" class="link" th:unless="${rules.byCoverage == null}" th:href="${rules.byCoverage}" th:text="#{result.coverage}">Coverage</a>
 					<span class="font-bold text-base-content" th:if="${rules.byCoverage == null}" th:text="#{result.coverage}">Coverage</span>
 				</th>
-				<th scope="col" th:attr="aria-sort=${rules.byLength == null} ? 'ascending'">
+				<th role="columnheader" scope="col" class="md:text-right" th:attr="aria-sort=${rules.byLength == null} ? 'ascending'">
 					<a id="by-length" class="link" th:unless="${rules.byLength == null}" th:href="${rules.byLength}" th:text="#{result.length}">Length</a>
 					<span class="font-bold text-base-content" th:if="${rules.byLength == null}" th:text="#{result.length}">Length</span>
 				</th>
 			</tr>
 		</thead>
-		<tbody>
-			<tr th:each="line : ${rules.lines}">
-				<td>
+		<tbody role="rowgroup">
+			<tr role="row" th:each="line : ${rules.lines}">
+				<td role="cell">
 					<div class="rule" th:insert="~{rules :: rule(${line})}">If colour = red then class = yes</div>
 				</td>
-				<td th:data-label="#{result.coverage}" th:text="${line.coverage}">42</td>
-				<td th:data-label="#{result.length}" th:text="${line.length}">2</td>
+				<td role="cell" class="md:text-right" th:data-label="#{result.coverage}" th:text="${line.coverage}">42</td>
+				<td role="cell" class="md:text-right" th:data-label="#{result.length}" th:text="${line.length}">2</td>
 			</tr>
 		</tbody>
 	</table>

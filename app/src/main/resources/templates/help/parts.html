@@ -26,25 +26,25 @@
 <div th:fragment="rule(line)" class="rule" th:insert="~{rules :: rule(${line})}">If weather = rain then trip = no</div>
 
 <!--/* The rules that a way to choose conditions finds in the example, those with the most coverage first */-->
-<ul th:fragment="found(code)" class="flex flex-col gap-3">
+<ul th:fragment="found(code)" class="rules">
 	<li th:each="line : ${example.results.get(code).rules}"><div class="rule" th:insert="~{rules :: rule(${line})}">If weather = rain then trip = no</div></li>
 </ul>
 
-<table th:fragment="numbers" class="cards mt-3 table">
+<table th:fragment="numbers" class="cards table">
 	<thead>
 		<tr>
 			<th scope="col" th:text="#{compare.heuristic}">Conditions chosen by</th>
-			<th scope="col" th:text="#{result.rules}">Rules</th>
-			<th scope="col" th:text="#{compare.length}">Average length</th>
-			<th scope="col" th:text="#{compare.coverage}">Average coverage</th>
+			<th scope="col" class="md:text-right" th:text="#{result.rules}">Rules</th>
+			<th scope="col" class="md:text-right" th:text="#{compare.length}">Average length</th>
+			<th scope="col" class="md:text-right" th:text="#{compare.coverage}">Average coverage</th>
 		</tr>
 	</thead>
 	<tbody>
 		<tr th:each="heuristic : ${heuristics}" th:with="result=${example.results.get(heuristic.code)}">
 			<th scope="row" th:text="${heuristic.name}">M</th>
-			<td th:data-label="#{result.rules}" th:text="${result.count}">5</td>
-			<td th:data-label="#{compare.length}" th:text="${result.length}">1.4</td>
-			<td th:data-label="#{compare.coverage}" th:text="${result.coverage}">2.2</td>
+			<td class="md:text-right" th:data-label="#{result.rules}" th:text="${result.count}">5</td>
+			<td class="md:text-right" th:data-label="#{compare.length}" th:text="${result.length}">1.4</td>
+			<td class="md:text-right" th:data-label="#{compare.coverage}" th:text="${result.coverage}">2.2</td>
 		</tr>
 	</tbody>
 </table>

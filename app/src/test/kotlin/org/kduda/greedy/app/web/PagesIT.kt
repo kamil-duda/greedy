@@ -114,33 +114,33 @@ class PagesIT {
 		)
 	}
 
-	private fun Page.wrong(): List<String> = (evaluate(CHECKS) as List<*>).map { "$it" }
+	private fun Page.wrong(): List<String> = CHECKS.flatMap { evaluate(it) as List<*> }.map { "$it" }
 
 	@ParameterizedTest
 	@CsvSource("375,LIGHT,en", "375,DARK,pl", "1280,LIGHT,pl", "1280,DARK,en")
-	fun `every page fits, says what its controls are and can be read`(
+	fun `every page fits, lines up, says what its controls are and can be read`(
 		width: Int,
 		scheme: String,
 		language: String,
 	) {
-		open(width, scheme, language, user = null) { page ->
-			page.navigate("/login?failed")
-			page.keep("login", width, scheme)
-			withClue("login") { page.wrong().shouldBeEmpty() }
-		}
-		open(width, scheme, language) { page ->
-			assertSoftly {
+		assertSoftly {
+			open(width, scheme, language, user = null) { page ->
+				page.navigate("/login?failed")
+				page.keep("login", width, scheme)
+				withClue("login") { page.wrong() shouldBe emptyList() }
+			}
+			open(width, scheme, language) { page ->
 				for ((name, path) in pages) {
 					page.navigate(path)
 					page.keep(name, width, scheme)
 					page.locator("details").all().forEach { it.evaluate("details => { details.open = true; }") }
-					withClue(name) { page.wrong().shouldBeEmpty() }
+					withClue(name) { page.wrong() shouldBe emptyList() }
 				}
+				page.navigate("/admin/users")
+				page.locator("button[command=show-modal]").first().click()
+				page.keep("deleting a user", width, scheme)
+				withClue("deleting a user") { page.wrong() shouldBe emptyList() }
 			}
-			page.navigate("/admin/users")
-			page.locator("button[command=show-modal]").first().click()
-			page.keep("deleting a user", width, scheme)
-			withClue("deleting a user") { page.wrong().shouldBeEmpty() }
 		}
 	}
 
@@ -245,7 +245,9 @@ class PagesIT {
 		/** Enough places to stop at; the list of users is longer when other tests have made many. */
 		private const val MANY = 200
 		private const val BACKGROUND = "getComputedStyle(document.body).backgroundColor"
-		private val CHECKS = checkNotNull(PagesIT::class.java.getResource("/page-checks.js")).readText()
+		private val CHECKS =
+			listOf("/page-checks.js", "/alignment-checks.js")
+				.map { checkNotNull(PagesIT::class.java.getResource(it)).readText() }
 
 		/** What has the focus, or null once it has left the page. */
 		private const val FOCUS = """() => {
