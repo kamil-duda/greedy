@@ -27,7 +27,7 @@ LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 .DEFAULT_GOAL := help
 .PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
 .PHONY: lock clean
-.PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up down
+.PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up smoke down
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -157,6 +157,9 @@ up: env-file image ## Start the whole stack, app included, and wait for http://1
 	@for i in $$(seq 1 120); do \
 		curl -fs http://127.0.0.1:8081/actuator/health | rg -q '"status":"UP"' && { echo "app is UP"; exit 0; }; sleep 1; \
 	done; echo "app did not become healthy; see: $(COMPOSE) logs app" >&2; exit 1
+
+smoke: ## Try the running stack (make up) as a user would: upload, search, download; needs the admin's password
+	@COMPOSE='$(COMPOSE)' docker/stack/smoke.sh
 
 down: ## Stop and remove every container of the stack, app included (the volumes stay)
 	$(COMPOSE) --profile app down
