@@ -71,15 +71,24 @@ class SecurityConfiguration {
 		return StrictHttpFirewall().apply { setAllowedHostnames { hostName(it) in allowed } }
 	}
 
-	/** Remembers the page a stranger asked for, to show it after the login; not what a script asked for. */
+	/**
+	 * Remembers the page a stranger asked for, to show it after the login: only pages, not what a script asked for or
+	 * what a browser asks for by itself, such as an icon.
+	 */
 	private fun pageAskedFor(): RequestCache =
 		HttpSessionRequestCache().apply {
-			setRequestMatcher { it.method == HttpMethod.GET.name() && !Refusals.isScript(it) }
+			setRequestMatcher { request ->
+				request.method == HttpMethod.GET.name() && !Refusals.isScript(request) &&
+					PAGES.any { "${request.requestURI}/".startsWith(it) }
+			}
 		}
 
 	private fun hostName(host: String) = host.lowercase().removeSurrounding("[", "]")
 
 	private companion object {
+		/** What the addresses of pages begin with; the first page itself is where a login leads anyway. */
+		val PAGES = listOf("/files/", "/results/", "/account/", "/admin/")
+
 		const val CONTENT_SECURITY_POLICY =
 			"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
 				"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"

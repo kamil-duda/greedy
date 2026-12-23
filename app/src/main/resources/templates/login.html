@@ -3,6 +3,7 @@
 <body>
 <main>
 	<h1 th:text="#{login.title}">Log in</h1>
+	<p role="alert" th:if="${param.expired}" th:text="#{login.expired}">This page was open for too long.</p>
 	<p role="alert" th:if="${param.failed}" th:text="#{login.failed}">Wrong user name or password.</p>
 	<form method="post" th:action="@{/login}">
 		<label for="username" th:text="#{login.username}">User name</label>

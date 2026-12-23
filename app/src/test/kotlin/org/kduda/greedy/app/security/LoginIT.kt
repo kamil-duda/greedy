@@ -35,12 +35,12 @@ class LoginIT {
 	@Test
 	fun `a user signs in with a new session, lands on the page asked for, and signs out`() {
 		val ewa = TestUsers.withPassword(jdbc, "login")
-		browser.get("/no-such-page").location shouldBe "/login"
+		browser.get("/account/password").location shouldBe "/login"
 		browser.get("/login").status shouldBe 200
 		val before = browser.session
 
 		browser.post("/login", "username" to ewa.username.uppercase(), "password" to ewa.password).location shouldBe
-			"/no-such-page?continue"
+			"/account/password?continue"
 
 		val session = browser.session!!
 		session shouldNotBe before
@@ -48,6 +48,29 @@ class LoginIT {
 
 		browser.post("/logout").location shouldBe "/login"
 		statusWith(session) shouldBe 302
+	}
+
+	@Test
+	fun `what a browser asks for by itself does not replace the page asked for`() {
+		val ewa = TestUsers.withPassword(jdbc, "icon")
+		browser.get("/account/password").location shouldBe "/login"
+		browser.get("/login")
+		for (path in listOf("/favicon.ico", "/apple-touch-icon.png", "/.well-known/change-password")) browser.get(path)
+
+		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe
+			"/account/password?continue"
+	}
+
+	@Test
+	fun `a login page that was open for too long says so instead of losing the login`() {
+		val ewa = TestUsers.withPassword(jdbc, "late")
+		browser.get("/login")
+		browser.forgetSession()
+
+		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe "/login?expired"
+
+		browser.get("/login?expired").body shouldContain "This page was open for too long"
+		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe "/"
 	}
 
 	@Test

@@ -20,7 +20,7 @@ class Refusals :
 		request: HttpServletRequest,
 		response: HttpServletResponse,
 		authException: AuthenticationException,
-	) = signInFirst(request, response)
+	) = signInFirst(request, response, LOGIN)
 
 	override fun handle(
 		request: HttpServletRequest,
@@ -28,18 +28,28 @@ class Refusals :
 		accessDeniedException: AccessDeniedException,
 	) {
 		val user = SecurityContextHolder.getContext().authentication?.principal
-		if (user is SignedIn) response.sendError(HttpServletResponse.SC_FORBIDDEN) else signInFirst(request, response)
+		if (user is SignedIn) {
+			response.sendError(
+				HttpServletResponse.SC_FORBIDDEN,
+			)
+		} else {
+			signInFirst(request, response, EXPIRED)
+		}
 	}
 
 	private fun signInFirst(
 		request: HttpServletRequest,
 		response: HttpServletResponse,
+		page: String,
 	) {
-		if (isScript(request)) response.status = HttpServletResponse.SC_UNAUTHORIZED else response.sendRedirect(LOGIN)
+		if (isScript(request)) response.status = HttpServletResponse.SC_UNAUTHORIZED else response.sendRedirect(page)
 	}
 
 	companion object {
 		const val LOGIN = "/login"
+
+		/** The login page after a form whose session, and with it the CSRF token, had ended: the form was not processed. */
+		private const val EXPIRED = "$LOGIN?expired"
 
 		/** Whether a script sent the request: an upload, or an htmx one. */
 		fun isScript(request: HttpServletRequest): Boolean =
