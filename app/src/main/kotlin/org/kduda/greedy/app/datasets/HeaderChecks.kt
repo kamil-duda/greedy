@@ -24,8 +24,8 @@ object HeaderChecks {
 	 * The header in [prefix], the first bytes of an upload, or null when it may go on after them. It is known once a
 	 * second record starts; [complete] says that the upload ends here, so that none can follow.
 	 *
-	 * @throws UploadRejected [EmptyFile] or [HeaderOnly] when a complete upload has no row, [HeaderTooLong] when
-	 * [limit] bytes do not hold the header, [MalformedCsv] when it is not CSV
+	 * @throws UploadRejected [NotUtf8] when a name is in another encoding, [EmptyFile] or [HeaderOnly] when a complete
+	 * upload has no row, [HeaderTooLong] when [limit] bytes do not hold the header, [MalformedCsv] when it is not CSV
 	 */
 	fun firstRecord(
 		prefix: ByteArray,
@@ -41,6 +41,8 @@ object HeaderChecks {
 			} catch (e: CsvParseException) {
 				throw malformed(e, previousLine = 0)
 			}
+		// What is not UTF-8 reads as U+FFFD, which makes different names look the same. That character may also be meant.
+		if (header.any { REPLACEMENT in it }) checkEncoding(prefix, complete)
 		if (startsAnother(records)) return header
 		val problem =
 			when {
@@ -50,6 +52,17 @@ object HeaderChecks {
 			}
 		throw UploadRejected(problem)
 	}
+
+	/** Throws at the first byte that is not UTF-8. The last character may be cut off, unless the upload ends there. */
+	private fun checkEncoding(
+		prefix: ByteArray,
+		complete: Boolean,
+	) {
+		val bytes = Utf8Lines(prefix.inputStream())
+		if (complete) bytes.readAllBytes() else bytes.readNBytes(ByteArray(prefix.size), 0, prefix.size)
+	}
+
+	private const val REPLACEMENT = '\uFFFD'
 
 	/** Whether another record follows, be it valid or not. */
 	private fun startsAnother(records: Iterator<*>): Boolean =

@@ -63,10 +63,17 @@ class TusTestClient(
 				.header("Content-Type", OFFSET_STREAM),
 		).statusCode()
 
-	/** Where the upload stands, or null when it is not found. */
+	/** Where the upload stands, or null when it is not found. Asks again while a broken request still holds it. */
 	fun offset(path: String): Long? {
-		val response = send(request(path).method("HEAD", HttpRequest.BodyPublishers.noBody()))
-		return if (response.statusCode() == NOT_FOUND) null else response.headers().firstValueAsLong("Upload-Offset").asLong
+		repeat(ATTEMPTS) {
+			val response = send(request(path).method("HEAD", HttpRequest.BodyPublishers.noBody()))
+			when (response.statusCode()) {
+				NOT_FOUND -> return null
+				LOCKED -> Thread.sleep(PAUSE)
+				else -> return response.headers().firstValueAsLong("Upload-Offset").asLong
+			}
+		}
+		error("$path is still locked")
 	}
 
 	fun delete(path: String): Int = send(request(path).DELETE()).statusCode()
@@ -116,6 +123,9 @@ class TusTestClient(
 		const val CREATED = 201
 		const val NO_CONTENT = 204
 		const val NOT_FOUND = 404
+		private const val LOCKED = 423
+		private const val ATTEMPTS = 100
+		private const val PAUSE = 100L
 		private const val OFFSET_STREAM = "application/offset+octet-stream"
 	}
 }

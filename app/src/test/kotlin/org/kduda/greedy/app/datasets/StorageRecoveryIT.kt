@@ -19,6 +19,14 @@ import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.nio.file.Path
+import java.nio.file.attribute.FileTime
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import kotlin.io.path.deleteExisting
+import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.setLastModifiedTime
+import kotlin.io.path.writeText
 
 /** What the app does at its start with datasets the previous process left on their way, and with abandoned uploads. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
@@ -136,6 +144,49 @@ class StorageRecoveryIT {
 		store.find(owner, expired) shouldBe null
 		store.find(owner, running)?.status shouldBe DatasetStatus.UPLOADING
 		storage.getUploadInfo(UploadId(old)) shouldBe null
+	}
+
+	@Test
+	fun `an upload whose state cannot be read any more goes once it is old, and does not stop the clean-up`() {
+		val fresh = upload("a,d\n", CSV.length)
+		val freshDataset = dataset("UPLOADING", fresh)
+		val old = upload("a,d\n", CSV.length)
+		val oldDataset = dataset("UPLOADING", old)
+		val withoutState = upload("a,d\n", CSV.length)
+		val finished = upload(CSV, CSV.length)
+		for (id in listOf(fresh, old)) parts(id).resolve("info").writeText("not what tus wrote")
+		parts(withoutState).resolve("info").deleteExisting()
+		for (id in listOf(old, withoutState)) age(parts(id))
+
+		expiry.expire()
+
+		parts(fresh).exists() shouldBe true
+		store.find(owner, freshDataset)?.status shouldBe DatasetStatus.UPLOADING
+		parts(old).exists() shouldBe false
+		store.find(owner, oldDataset) shouldBe null
+		parts(withoutState).exists() shouldBe false
+		parts(finished).exists() shouldBe false
+	}
+
+	@Test
+	fun `a dataset whose upload cannot be read can still be deleted`() {
+		val upload = upload("a,d\n", CSV.length)
+		val id = dataset("DELETING", upload)
+		parts(upload).resolve("info").writeText("not what tus wrote")
+
+		jobs.submit(id)
+
+		SparkStack.eventually(WAIT_SECONDS) { store.find(owner, id) == null } shouldBe true
+		parts(upload).exists() shouldBe false
+	}
+
+	private fun parts(uploadId: String): Path = directory.resolve("uploads").resolve(uploadId)
+
+	/** Sets the files in [directory], and itself, back to before the time an upload may take. */
+	private fun age(directory: Path) {
+		val before = FileTime.from(Instant.now().minus(2, ChronoUnit.DAYS))
+		directory.listDirectoryEntries().forEach { it.setLastModifiedTime(before) }
+		directory.setLastModifiedTime(before)
 	}
 
 	/** An upload of [length] bytes of which [content] has arrived; returns its id. */

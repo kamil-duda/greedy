@@ -22,14 +22,15 @@ class UploadExpiryTest {
 				UnfinishedDataset(DatasetId(2), DatasetStatus.UPLOADING, "u2"),
 				UnfinishedDataset(DatasetId(3), DatasetStatus.PREPARING, "u3"),
 			)
-		every { parts.state("u1") } returns null
-		every { parts.state("u2") } returns UploadState("x.csv", 3, 2)
-		every { parts.state("u3") } returns null
+		every { parts.exists("u1") } returns false
+		every { parts.exists("u2") } returns true
+		every { parts.exists("u3") } returns false
 
 		expiry.expire()
 
 		verifyOrder {
 			tus.cleanup()
+			parts.deleteUnreadable()
 			progress.deleteUploading(DatasetId(1))
 		}
 		verify(exactly = 1) { progress.deleteUploading(any()) }
@@ -38,7 +39,7 @@ class UploadExpiryTest {
 	@Test
 	fun `complete parts go unless their dataset still waits to be stored`() {
 		every { parts.complete() } returns setOf("uploading", "storing", "preparing", "ready")
-		every { parts.state(any()) } returns UploadState("x.csv", 3, 3)
+		every { parts.exists(any()) } returns true
 		every { progress.unfinished() } returns
 			listOf(
 				UnfinishedDataset(DatasetId(1), DatasetStatus.UPLOADING, "uploading"),

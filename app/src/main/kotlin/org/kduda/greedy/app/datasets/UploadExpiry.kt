@@ -14,9 +14,10 @@ class UploadExpiry(
 	@Scheduled(initialDelayString = HOURLY, fixedDelayString = HOURLY)
 	fun expire() {
 		tus.cleanup()
+		parts.deleteUnreadable()
 		progress
 			.unfinished()
-			.filter { it.status == DatasetStatus.UPLOADING && it.uploadId?.let(parts::state) == null }
+			.filter { it.status == DatasetStatus.UPLOADING && it.uploadId?.let(parts::exists) != true }
 			.forEach { progress.deleteUploading(it.id) }
 		sweep()
 	}
