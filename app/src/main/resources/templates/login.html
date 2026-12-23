@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{login.title}, ~{::main})}">
 <body>
-<main>
+<main class="sheet mx-auto max-w-sm">
 	<h1 th:text="#{login.title}">Log in</h1>
-	<p role="alert" th:if="${param.expired}" th:text="#{login.expired}">This page was open for too long.</p>
-	<p role="alert" th:if="${param.failed}" th:text="#{login.failed}">Wrong user name or password.</p>
-	<form method="post" th:action="@{/login}">
-		<label for="username" th:text="#{login.username}">User name</label>
-		<input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required autofocus>
-		<label for="password" th:text="#{login.password}">Password</label>
-		<input id="password" name="password" type="password" autocomplete="current-password" required>
-		<button type="submit" th:text="#{login.submit}">Log in</button>
+	<th:block th:if="${param.expired}"><p th:replace="~{fragments :: problem(#{login.expired})}">This page was open for too long.</p></th:block>
+	<th:block th:if="${param.failed}"><p th:replace="~{fragments :: problem(#{login.failed})}">Wrong user name or password.</p></th:block>
+	<form method="post" th:action="@{/login}" class="mt-5 flex flex-col gap-4">
+		<div class="field">
+			<label for="username" th:text="#{login.username}">User name</label>
+			<input id="username" name="username" type="text" class="input" autocomplete="username" autocapitalize="none" required autofocus>
+		</div>
+		<div class="field">
+			<label for="password" th:text="#{login.password}">Password</label>
+			<input id="password" name="password" type="password" class="input" autocomplete="current-password" required>
+		</div>
+		<button type="submit" class="btn btn-primary" th:text="#{login.submit}">Log in</button>
 	</form>
 </main>
 </body>

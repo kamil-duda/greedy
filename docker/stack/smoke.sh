@@ -25,7 +25,7 @@ ok "admin signs in"
 get admin /admin/users
 post admin /admin/users "username=$name" role=USER >/dev/null
 get admin /admin/users
-temporary=$(sed -n 's/.*<code>\([A-Za-z0-9]\{16\}\)<\/code>.*/\1/p' "$D/page")
+temporary=$(sed -n 's/.*<code[^>]*>\([A-Za-z0-9]\{16\}\)<\/code>.*/\1/p' "$D/page")
 id=$(sed -n 's/.*<tr id="user-\([0-9]*\)">.*/\1/p' "$D/page" | sort -n | tail -1)
 [ -n "$temporary" ] || fail "no temporary password on the page"
 login user "$name" "$temporary" >/dev/null

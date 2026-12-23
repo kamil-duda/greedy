@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* What went wrong, in a sentence, if there is one. A th:if where it is used would come too late: th:replace goes first. */-->
+<p th:fragment="problem(text)" th:if="${text}" role="alert" class="alert alert-error alert-soft my-4" th:text="${text}">There is already a user with this name.</p>
+
+<!--/* A question before something that cannot be undone. A button with command="show-modal" and commandfor opens it. */-->
+<dialog th:fragment="dialog(id, title, content)" class="modal" th:id="${id}" th:attr="aria-labelledby=|${id}-title|">
+	<div class="modal-box">
+		<h2 th:id="|${id}-title|" th:text="${title}">Delete ewa</h2>
+		<div th:replace="${content}"></div>
+		<form method="dialog" class="mt-3">
+			<button type="submit" class="btn w-full" th:text="#{dialog.cancel}">Cancel</button>
+		</form>
+	</div>
+</dialog>
+</body>
+</html>

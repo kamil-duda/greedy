@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{error.title}, ~{::main})}">
 <body>
-<main>
+<main class="sheet mx-auto max-w-lg">
 	<h1 th:text="#{error.title}">That did not work</h1>
-	<p th:text="${sentence} ?: (${#messages.msgOrNull('error.' + status)} ?: #{error.other})">Something went wrong.</p>
-	<a th:href="@{/}" th:text="#{error.back}">Back to your files</a>
+	<p class="my-4" th:text="${sentence} ?: (${#messages.msgOrNull('error.' + status)} ?: #{error.other})">Something went wrong.</p>
+	<a class="btn btn-primary" th:href="@{/}" th:text="#{error.back}">Back to your files</a>
 </main>
 </body>
 </html>

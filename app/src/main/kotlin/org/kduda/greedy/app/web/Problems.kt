@@ -6,12 +6,9 @@ import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.NotReady
 import org.kduda.greedy.app.export.FormatUnavailable
-import org.kduda.greedy.app.security.SignedIn
 import org.springframework.http.HttpHeaders
-import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
-import org.springframework.web.bind.annotation.ModelAttribute
 
 /**
  * What the services throw, as a status. The error page says it in words (`error.html`); anything unforeseen is a 500
@@ -54,13 +51,4 @@ class Problems(
 		const val SENTENCE = "sentence"
 		const val RETRY_SECONDS = "10"
 	}
-}
-
-/** The user, for the header that all pages share. */
-@ControllerAdvice
-class CurrentUser {
-	@ModelAttribute("user")
-	fun user(
-		@AuthenticationPrincipal user: SignedIn?,
-	): SignedIn? = user
 }

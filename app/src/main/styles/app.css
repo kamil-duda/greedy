@@ -7,6 +7,8 @@
 	themes:
 		light --default,
 		dark --prefersdark;
+	/* its texture for buttons is a data: image, which the security policy forbids */
+	exclude: svg;
 	logs: false;
 }
 
@@ -83,12 +85,6 @@
 }
 
 @layer base {
-	/* daisyUI's noise texture is a data: image, which the security policy forbids */
-	:root,
-	[data-theme] {
-		--fx-noise: none;
-	}
-
 	body {
 		@apply min-h-dvh bg-base-200 font-sans leading-relaxed text-base-content;
 		font-variant-numeric: tabular-nums;
@@ -137,9 +133,17 @@
 	.field > label {
 		@apply font-semibold;
 	}
+}
 
+/* Stronger than daisyUI's own classes, which are utilities too */
+@layer utilities {
 	.field > :is(input, select) {
 		@apply w-full;
+	}
+
+	/* Its own colour for headings is too pale to read */
+	.table :where(thead) {
+		color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
 	}
 
 	/* A row of a list of things that become cards on a narrow screen: each cell says what it is */

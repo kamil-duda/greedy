@@ -98,6 +98,12 @@ class AuthorizationMatrixIT {
 			Line("POST /account/password", "POST", listOf(LOGIN, "422", "422", "422", "422"), { "/account/password" }) {
 				mapOf("current" to "wrong", "new" to "x", "repeated" to "y")
 			},
+			Line(
+				"POST /settings",
+				"POST",
+				listOf("303", "303", "303", "303", "303"),
+				{ "/settings" },
+			) { mapOf("theme" to "dark") },
 			Line("GET /", "GET", signedIn("200"), { "/" }),
 			Line("GET /files/{key}", "GET", own("200"), { "/files/${it.file}" }),
 			Line("GET /files/{key}/original", "GET", own("200"), { "/files/${it.file}/original" }),

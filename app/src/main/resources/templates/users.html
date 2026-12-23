@@ -1,64 +1,81 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{users.title}, ~{::main})}">
 <body>
-<main>
+<main class="flex flex-col gap-6">
 	<h1 th:text="#{users.title}">Users</h1>
-	<p role="alert" th:if="${problem}" th:text="${problem}">There is already a user with this name.</p>
-	<div role="status" th:if="${made}">
-		<p><span th:text="#{users.made(${made.username})}">The temporary password of ewa:</span> <code th:text="${made.password}">abc</code></p>
-		<p th:text="#{users.made.once}">It is shown only now.</p>
+	<p th:replace="~{fragments :: problem(${problem})}">There is already a user with this name.</p>
+	<div role="status" class="sheet border-primary" th:if="${made}">
+		<p class="flex flex-wrap items-center gap-x-3 gap-y-2">
+			<span th:text="#{users.made(${made.username})}">The temporary password of ewa:</span>
+			<code id="made" class="rounded-field bg-base-200 px-2 py-1 text-lg" th:text="${made.password}">abc</code>
+			<button type="button" class="btn btn-sm" data-copy="made" hidden th:data-done="#{users.copied}" th:text="#{users.copy}">Copy</button>
+		</p>
+		<p class="quiet mt-2" th:text="#{users.made.once}">It is shown only now.</p>
 	</div>
-	<table>
-		<thead>
-			<tr>
-				<th scope="col" th:text="#{users.username}">User name</th>
-				<th scope="col" th:text="#{users.role}">Role</th>
-				<th scope="col" th:text="#{users.state}">State</th>
-				<th scope="col" th:text="#{users.created}">Created</th>
-				<th scope="col" th:text="#{users.actions}">Actions</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr th:each="line : ${accounts}" th:id="|user-${line.id}|">
-				<td th:text="${line.username}">ewa</td>
-				<td th:text="#{${'users.role.' + line.role}}">User</td>
-				<td th:text="#{${'users.state.' + line.state}}">Active</td>
-				<td th:text="${line.created}">2026-12-23</td>
-				<td>
-					<th:block th:if="${line.changeable}">
-						<form method="post" th:action="@{/admin/users/{id}/password(id=${line.id})}">
-							<button type="submit" th:text="#{users.reset}">Give a new temporary password</button>
-						</form>
-						<form method="post" th:unless="${line.disabled}" th:action="@{/admin/users/{id}/disable(id=${line.id})}">
-							<button type="submit" th:text="#{users.disable}">Disable</button>
-						</form>
-						<form method="post" th:if="${line.disabled}" th:action="@{/admin/users/{id}/enable(id=${line.id})}">
-							<button type="submit" th:text="#{users.enable}">Enable</button>
-						</form>
-						<details>
-							<summary th:text="#{users.delete}">Delete</summary>
-							<p th:text="#{users.delete.warning(${line.username})}">All files and results of ewa will be gone for good.</p>
-							<form method="post" th:action="@{/admin/users/{id}/delete(id=${line.id})}">
-								<label th:for="|confirmation-${line.id}|" th:text="#{users.delete.name}">Type the user name to confirm</label>
-								<input name="confirmation" type="text" th:id="|confirmation-${line.id}|" autocomplete="off" autocapitalize="none" required>
-								<button type="submit" th:text="#{users.delete.confirm}">Delete the user and all their data</button>
+	<section class="sheet">
+		<table class="cards table">
+			<thead>
+				<tr>
+					<th scope="col" th:text="#{users.username}">User name</th>
+					<th scope="col" th:text="#{users.role}">Role</th>
+					<th scope="col" th:text="#{users.state}">State</th>
+					<th scope="col" th:text="#{users.created}">Created</th>
+					<th scope="col" th:text="#{users.actions}">Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="line : ${accounts}" th:id="|user-${line.id}|">
+					<td class="font-semibold break-all" th:text="${line.username}">ewa</td>
+					<td th:data-label="#{users.role}" th:text="#{${'users.role.' + line.role}}">User</td>
+					<td th:data-label="#{users.state}" th:text="#{${'users.state.' + line.state}}">Active</td>
+					<td class="whitespace-nowrap" th:data-label="#{users.created}" th:text="${line.created}">2026-12-23</td>
+					<td>
+						<div class="flex flex-wrap gap-2" th:if="${line.changeable}">
+							<form method="post" th:action="@{/admin/users/{id}/password(id=${line.id})}">
+								<button type="submit" class="btn btn-sm" th:text="#{users.reset}">New temporary password</button>
 							</form>
-						</details>
-					</th:block>
-				</td>
-			</tr>
-		</tbody>
-	</table>
-	<h2 th:text="#{users.new}">New user</h2>
-	<form method="post" th:action="@{/admin/users}">
-		<label for="username" th:text="#{users.username}">User name</label>
-		<input id="username" name="username" type="text" maxlength="64" autocomplete="off" autocapitalize="none" required>
-		<label for="role" th:text="#{users.role}">Role</label>
-		<select id="role" name="role">
-			<option th:each="role : ${roles}" th:value="${role}" th:text="#{${'users.role.' + role}}">User</option>
-		</select>
-		<button type="submit" th:text="#{users.create}">Create user</button>
-	</form>
+							<form method="post" th:unless="${line.disabled}" th:action="@{/admin/users/{id}/disable(id=${line.id})}">
+								<button type="submit" class="btn btn-sm" th:text="#{users.disable}">Disable</button>
+							</form>
+							<form method="post" th:if="${line.disabled}" th:action="@{/admin/users/{id}/enable(id=${line.id})}">
+								<button type="submit" class="btn btn-sm" th:text="#{users.enable}">Enable</button>
+							</form>
+							<button type="button" class="btn btn-outline btn-error btn-sm" command="show-modal"
+								th:attr="commandfor=|delete-${line.id}|" th:text="#{users.delete}">Delete</button>
+							<dialog th:replace="~{fragments :: dialog(|delete-${line.id}|, #{users.delete.title(${line.username})}, ~{::question})}">
+								<div th:fragment="question">
+									<p class="my-3" th:text="#{users.delete.warning(${line.username})}">All files and results of ewa will be gone for good.</p>
+									<form method="post" class="flex flex-col gap-4" th:action="@{/admin/users/{id}/delete(id=${line.id})}">
+										<div class="field">
+											<label th:for="|confirmation-${line.id}|" th:text="#{users.delete.name}">Type the user name to confirm</label>
+											<input name="confirmation" type="text" class="input" th:id="|confirmation-${line.id}|" autocomplete="off" autocapitalize="none" required>
+										</div>
+										<button type="submit" class="btn btn-error" th:text="#{users.delete.confirm}">Delete the user and all their data</button>
+									</form>
+								</div>
+							</dialog>
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+	<section class="sheet max-w-md">
+		<h2 th:text="#{users.new}">New user</h2>
+		<form method="post" class="mt-4 flex flex-col gap-4" th:action="@{/admin/users}">
+			<div class="field">
+				<label for="username" th:text="#{users.username}">User name</label>
+				<input id="username" name="username" type="text" class="input" maxlength="64" autocomplete="off" autocapitalize="none" required>
+			</div>
+			<div class="field">
+				<label for="role" th:text="#{users.role}">Role</label>
+				<select id="role" name="role" class="select">
+					<option th:each="role : ${roles}" th:value="${role}" th:text="#{${'users.role.' + role}}">User</option>
+				</select>
+			</div>
+			<button type="submit" class="btn btn-primary" th:text="#{users.create}">Create user</button>
+		</form>
+	</section>
 </main>
 </body>
 </html>

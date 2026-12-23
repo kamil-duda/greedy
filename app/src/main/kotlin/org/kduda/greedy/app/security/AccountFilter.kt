@@ -10,7 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 /**
  * Looks at the account behind a session on every request. Once the user was disabled or deleted, or has another role or
  * password than at the login, the session ends and the request goes on as one without a login. While the password is a
- * temporary one, only changing it and logging out work, besides the styles and scripts.
+ * temporary one, only changing it, logging out and what strangers may do work.
  */
 class AccountFilter(
 	private val accounts: AccountRepository,
@@ -55,8 +55,11 @@ class AccountFilter(
 		/** Where the styles and scripts are, the same for everyone. */
 		const val ASSETS = "/assets/"
 
+		/** Where the look of the pages is chosen, by strangers too. */
+		const val SETTINGS = "/settings"
+
 		/** Set on the request while the user has a temporary password; the page explains itself with it. */
 		const val MUST_CHANGE = "mustChangePassword"
-		private val WITH_TEMPORARY_PASSWORD = setOf(PASSWORD, "/logout")
+		private val WITH_TEMPORARY_PASSWORD = setOf(PASSWORD, SETTINGS, "/logout")
 	}
 }

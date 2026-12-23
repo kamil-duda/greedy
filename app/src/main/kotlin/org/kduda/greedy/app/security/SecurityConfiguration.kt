@@ -37,6 +37,7 @@ class SecurityConfiguration {
 				authorize(HttpMethod.GET, Refusals.LOGIN, permitAll)
 				authorize(HttpMethod.GET, "/actuator/health", permitAll)
 				authorize(HttpMethod.GET, "${AccountFilter.ASSETS}**", permitAll)
+				authorize(HttpMethod.POST, AccountFilter.SETTINGS, permitAll)
 				authorize("/admin/**", hasRole(Role.ADMIN.name))
 				authorize(anyRequest, authenticated)
 			}

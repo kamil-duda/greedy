@@ -31,7 +31,7 @@ class UserAdminIT {
 		jdbc.queryForObject("select id from users where username = ?", Long::class.java, username)!!
 
 	/** The temporary password on the page. */
-	private fun password(page: String) = Regex("<code>([A-Za-z0-9]{16})</code>").find(page)!!.groupValues[1]
+	private fun password(page: String) = Regex("<code[^>]*>([A-Za-z0-9]{16})</code>").find(page)!!.groupValues[1]
 
 	@Test
 	fun `a new user signs in with the password shown once, and has to change it`() {
