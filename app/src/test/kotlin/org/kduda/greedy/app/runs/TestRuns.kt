@@ -34,6 +34,19 @@ class TestRuns(
 	}
 }
 
+/** Executes [run] as the queue does. Were it not among [going], the app would take it for one that nobody executes. */
+fun RunExecutor.execute(
+	run: Run,
+	going: GoingRuns,
+) {
+	going.add(run.id)
+	try {
+		execute(run)
+	} finally {
+		going.remove(run.id)
+	}
+}
+
 /** A dataset of two columns and two rows. */
 fun testDataset(
 	id: DatasetId,

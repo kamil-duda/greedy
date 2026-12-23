@@ -40,6 +40,9 @@ class RunExecutorIT {
 	private lateinit var executor: RunExecutor
 
 	@Autowired
+	private lateinit var going: GoingRuns
+
+	@Autowired
 	private lateinit var runs: RunRepository
 
 	@Autowired
@@ -79,7 +82,7 @@ class RunExecutorIT {
 		val run = testRuns.started(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 		SparkStack.execute("revoke insert on rules from greedy_spark")
 		try {
-			executor.execute(run)
+			executor.execute(run, going)
 		} finally {
 			SparkStack.execute("grant insert on rules to greedy_spark")
 		}
@@ -96,7 +99,7 @@ class RunExecutorIT {
 		// The statistics are stored last, once the rules are committed and counted
 		SparkStack.execute("revoke insert on run_statistics from greedy_app")
 		try {
-			executor.execute(run)
+			executor.execute(run, going)
 		} finally {
 			SparkStack.execute("grant insert on run_statistics to greedy_app")
 		}
@@ -112,7 +115,7 @@ class RunExecutorIT {
 	fun `Spark records the run's reads and writes without the database password`() {
 		val run = testRuns.started(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 
-		executor.execute(run)
+		executor.execute(run, going)
 
 		val server = SparkConnectContainer.shared
 		SparkStack.eventually(WAIT_SECONDS) { server.eventsWith("greedy_spark").isNotEmpty() } shouldBe true
@@ -147,7 +150,7 @@ class RunExecutorIT {
 		val table = InputTables.read(file)
 		val run = testRuns.started(owner, stored(file), mode, Heuristic.M)
 
-		executor.execute(run)
+		executor.execute(run, going)
 
 		runs.find(owner, run.id)?.status shouldBe RunStatus.SUCCEEDED
 		val session = sessions.open(SparkStack.looseRun())

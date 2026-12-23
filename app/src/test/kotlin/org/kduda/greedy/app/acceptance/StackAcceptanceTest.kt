@@ -22,6 +22,7 @@ import org.kduda.greedy.app.export.ExportService
 import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.export.LegacyFormats
 import org.kduda.greedy.app.export.Rule
+import org.kduda.greedy.app.runs.GoingRuns
 import org.kduda.greedy.app.runs.InputFrames
 import org.kduda.greedy.app.runs.RunExecutor
 import org.kduda.greedy.app.runs.RunProgress
@@ -30,6 +31,7 @@ import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.app.runs.SparkSessions
 import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.app.runs.TestRuns
+import org.kduda.greedy.app.runs.execute
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.JdbcRules
 import org.kduda.greedy.rules.JdbcSource
@@ -63,6 +65,9 @@ class StackAcceptanceTest {
 
 	@Autowired
 	private lateinit var executor: RunExecutor
+
+	@Autowired
+	private lateinit var going: GoingRuns
 
 	@Autowired
 	private lateinit var runs: RunRepository
@@ -103,7 +108,7 @@ class StackAcceptanceTest {
 			val what = "$name ${mode.code()} ${heuristic.code()}"
 			val run = testRuns.started(owner, dataset.id, mode, heuristic)
 			// The app logs the time of each step
-			timed("$what: run in all") { executor.execute(run) }
+			timed("$what: run in all") { executor.execute(run, going) }
 			withClue(what) { runs.find(owner, run.id)?.status shouldBe RunStatus.SUCCEEDED }
 
 			val downloaded = timed("$what: download") { downloaded(run.id) }
