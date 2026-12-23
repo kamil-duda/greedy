@@ -10,6 +10,10 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.export.Condition
+import org.kduda.greedy.app.export.Position
+import org.kduda.greedy.app.export.Rule
+import org.kduda.greedy.app.export.RulePage
 import org.kduda.greedy.app.runs.RunStatistics
 import org.kduda.greedy.app.runs.RunStatus
 
@@ -32,6 +36,22 @@ class ResultControllerTest : PageTest() {
 		for (format in listOf("csv", "csvm", "rses")) page shouldContain "/results/${run.key}/download?format=$format"
 		page shouldNotContain "/stop"
 		InternalWords.shouldNotBeIn(page)
+	}
+
+	@Test
+	fun `the rules are on the page, and a wrong address is refused`() {
+		succeeded(listOf(RunStatistics(1, 1, 1, 1, 1, 1, 1, 1)))
+		val rule = Rule("d", listOf(Condition("a", "red"), Condition("b", "")), "<yes>", 3000)
+		every { listing.page(ewa.id, run.id, listOf("a", "d"), any()) } returns RulePage(listOf(rule), Position(3000, 9))
+
+		val page = page("/results/${run.key}")
+
+		for (part in listOf("red", "(empty)", "&lt;yes&gt;", "3,000", "/results/${run.key}?after=3000.9")) {
+			page shouldContain
+				part
+		}
+		InternalWords.shouldNotBeIn(page)
+		for (wrong in listOf("after=x", "sort=x", "column=x")) get("/results/${run.key}?$wrong").response.status shouldBe 400
 	}
 
 	@Test

@@ -78,6 +78,8 @@ data class ResultView(
 	val conditions: Int?,
 	val columns: List<ColumnLine>,
 	val formats: List<Choice>,
+	/** Null while there are none. */
+	val rules: RuleTable?,
 )
 
 /** What the pages show, in words and numbers for people. */
@@ -87,6 +89,7 @@ class Views(
 	private val runs: RunRepository,
 	private val texts: Texts,
 	private val choices: Choices,
+	private val tables: RuleTables,
 ) {
 	/** [owner]'s files, newest first. */
 	fun files(owner: OwnerId): List<FileView> {
@@ -103,7 +106,11 @@ class Views(
 		return file(dataset, results, runs.ruleCounts(dataset.owner), allColumns)
 	}
 
-	fun result(run: Run): ResultView {
+	/** The search [run], with those of its rules that [address] asks for. */
+	fun result(
+		run: Run,
+		address: RuleAddress,
+	): ResultView {
 		val dataset = dataset(run.owner, run.dataset)
 		val statistics = if (run.status == RunStatus.SUCCEEDED) runs.statistics(run.owner, run.id) else emptyList()
 		val rules = statistics.sumOf { it.rules }
@@ -119,6 +126,7 @@ class Views(
 			conditions = run.round.takeIf { run.status == RunStatus.RUNNING && it > 0 },
 			columns = statistics.map { line(it, dataset) },
 			formats = if (rules > 0) choices.formats() else emptyList(),
+			rules = if (rules > 0) tables.of(run, dataset, statistics, address) else null,
 		)
 	}
 

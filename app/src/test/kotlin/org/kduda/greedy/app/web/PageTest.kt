@@ -10,6 +10,8 @@ import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.export.RuleListing
+import org.kduda.greedy.app.export.RulePage
 import org.kduda.greedy.app.runs.RunRepository
 import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.runs.testDataset
@@ -34,6 +36,9 @@ abstract class PageTest : WithoutDatabase() {
 	@TestBean
 	protected lateinit var deletion: DatasetDeletion
 
+	@TestBean
+	protected lateinit var listing: RuleListing
+
 	protected val ewa = account(2, "ewa")
 	protected val file = testDataset(DatasetId(7), ewa.id, DatasetStatus.READY)
 	protected val run = testRun(5).copy(owner = ewa.id, dataset = file.id)
@@ -46,6 +51,7 @@ abstract class PageTest : WithoutDatabase() {
 		known(file)
 		known(run)
 		every { runs.ruleCounts(ewa.id) } returns emptyMap()
+		every { listing.page(any(), any(), any(), any()) } returns RulePage(emptyList(), null)
 	}
 
 	protected fun known(file: org.kduda.greedy.app.datasets.Dataset) {
@@ -87,5 +93,8 @@ abstract class PageTest : WithoutDatabase() {
 
 		@JvmStatic
 		fun deletion(): DatasetDeletion = mockk()
+
+		@JvmStatic
+		fun listing(): RuleListing = mockk()
 	}
 }

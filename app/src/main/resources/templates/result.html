@@ -62,6 +62,7 @@
 				</table>
 			</section>
 		</th:block>
+		<section th:if="${result.rules}" th:insert="~{rules :: table(${result.rules}, ${result.key})}"></section>
 	</div>
 </main>
 </body>

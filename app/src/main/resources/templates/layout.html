@@ -7,7 +7,7 @@
 	<!--/* No styles or code of htmx's own in the page, which the security policy forbids, and no copies of a user's pages in
 	       the browser's storage */-->
 	<meta name="htmx-config"
-		content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+		content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"historyCacheSize":0,"refreshOnHistoryMiss":true}'>
 	<title th:text="|${title} - Greedy|">Greedy</title>
 	<link rel="stylesheet" th:href="@{/assets/app.css}">
 	<script defer th:src="@{/assets/htmx.min.js}"></script>

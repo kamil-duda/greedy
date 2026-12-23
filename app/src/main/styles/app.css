@@ -130,6 +130,32 @@
 		@apply flex flex-col gap-1.5;
 	}
 
+	/* A rule: cells cut out of the table, and the decision is the one that stands out */
+	.rule {
+		@apply flex flex-wrap items-center gap-2;
+	}
+
+	.cell {
+		@apply max-w-full rounded-field border border-base-content/40 px-2.5 py-1 wrap-anywhere;
+	}
+
+	.cell-column {
+		@apply text-xs;
+		color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
+	}
+
+	.cell-value {
+		@apply font-semibold;
+	}
+
+	.cell-decision {
+		@apply border-primary bg-primary text-primary-content;
+	}
+
+	.cell-decision :is(.cell-column, .quiet) {
+		color: inherit;
+	}
+
 	.field > label {
 		@apply font-semibold;
 	}
@@ -149,6 +175,23 @@
 	/* A row of a list of things that become cards on a narrow screen: each cell says what it is */
 	@media (width < 48rem) {
 		.cards thead {
+			@apply sr-only;
+		}
+
+		/* A head one can sort by stays, without the column that cannot be sorted */
+		.cards thead.sorts {
+			@apply not-sr-only block;
+		}
+
+		.sorts tr {
+			@apply flex gap-5;
+		}
+
+		.sorts th {
+			@apply px-0;
+		}
+
+		.sorts th:first-child {
 			@apply sr-only;
 		}
 

@@ -11,6 +11,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
@@ -30,10 +31,11 @@ class ResultController(
 		@PathVariable key: String,
 		// the page asks for itself again and again, and must not forget that the search is to stop
 		@RequestParam(required = false) stopping: Boolean?,
+		@ModelAttribute address: RuleAddress,
 		model: Model,
 	): String {
 		if (stopping == true) model.addAttribute("stopping", true)
-		model.addAttribute("result", views.result(find(user.id, key)))
+		model.addAttribute("result", views.result(find(user.id, key), address))
 		return "result"
 	}
 

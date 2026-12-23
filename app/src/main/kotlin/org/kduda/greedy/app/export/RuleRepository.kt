@@ -50,21 +50,7 @@ class RuleRepository(
 			}
 		jdbc.query(
 			statement,
-			ResultSetExtractor { row -> read(generateSequence { if (row.next()) rule(row, columns) else null }) },
-		)
-	}
-
-	private fun rule(
-		row: ResultSet,
-		columns: List<String>,
-	): Rule {
-		val attributes = row.getArray("condition_attrs").array as Array<*>
-		val values = row.getArray("condition_values").array as Array<*>
-		return Rule(
-			columns[row.getInt("decision_attr")],
-			attributes.zip(values) { attribute, value -> Condition(columns[attribute as Int], value as String) },
-			row.getString("decision"),
-			row.getLong("support"),
+			ResultSetExtractor { row -> read(generateSequence { if (row.next()) row.rule(columns) else null }) },
 		)
 	}
 
@@ -74,4 +60,16 @@ class RuleRepository(
 				"where owner_id = ? and run_id = ? order by decision_attr, decision, condition_attrs, condition_values"
 		const val FETCH_SIZE = 10_000
 	}
+}
+
+/** The rule in this row of `rules`, with the names in [columns] for the stored positions. */
+internal fun ResultSet.rule(columns: List<String>): Rule {
+	val attributes = getArray("condition_attrs").array as Array<*>
+	val values = getArray("condition_values").array as Array<*>
+	return Rule(
+		columns[getInt("decision_attr")],
+		attributes.zip(values) { attribute, value -> Condition(columns[attribute as Int], value as String) },
+		getString("decision"),
+		getLong("support"),
+	)
 }

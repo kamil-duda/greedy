@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* A text from a file; a long one opens on demand. */-->
+<th:block th:fragment="excerpt(excerpt)">
+	<span class="quiet" th:if="${excerpt.text.empty}" th:text="#{rules.empty}">(empty)</span>
+	<th:block th:if="${excerpt.whole == null}" th:text="${excerpt.text}">red</th:block>
+	<details th:unless="${excerpt.whole == null}">
+		<summary class="cursor-pointer" th:text="${excerpt.text}">A long text…</summary>
+		<span th:text="${excerpt.whole}">A long text and its end</span>
+	</details>
+</th:block>
+
+<!--/* A cell cut out of the table: the column's name over the value. */-->
+<th:block th:fragment="cell(cell)">
+	<div class="cell-column" th:insert="~{:: excerpt(${cell.column})}">colour</div>
+	<span class="sr-only">=</span>
+	<div class="cell-value" th:insert="~{:: excerpt(${cell.value})}">red</div>
+</th:block>
+
+<!--/* The rules, a page of them. Its links and its form replace this section only, and keep the address in step. */-->
+<section th:fragment="table(rules, key)" id="rules" class="sheet" hx-boost="true" hx-target="#rules" hx-select="#rules" hx-swap="outerHTML show:top">
+	<h2 th:text="#{result.rules}">Rules</h2>
+	<form method="get" class="mt-3 flex flex-wrap items-end gap-3" th:action="@{/results/{key}(key=${key})}">
+		<input type="hidden" name="sort" value="length" th:if="${rules.byLength == null}">
+		<div class="field" th:unless="${rules.columns.empty}">
+			<label for="column" th:text="#{rules.column}">Rules for</label>
+			<select id="column" name="column" class="select max-w-xs">
+				<option value="" th:text="#{rules.column.all}">every column</option>
+				<option th:each="column : ${rules.columns}" th:value="${column.index}" th:selected="${column.chosen}" th:text="${column.name.text}">colour</option>
+			</select>
+		</div>
+		<div class="field">
+			<label for="text" th:text="#{rules.text}">Text in a value</label>
+			<input id="text" name="text" type="search" class="input" maxlength="200" th:value="${rules.text}">
+		</div>
+		<button id="show" type="submit" class="btn" th:text="#{rules.show}">Show</button>
+		<a id="all" class="btn btn-ghost" th:if="${rules.filtered}" th:href="${rules.all}" th:text="#{rules.all}">Show all rules</a>
+	</form>
+	<p class="mt-5" role="status" th:if="${rules.lines.empty}" th:text="#{rules.none}">No rule matches.</p>
+	<table class="cards mt-4 table" th:unless="${rules.lines.empty}">
+		<thead class="sorts">
+			<tr>
+				<th scope="col" th:text="#{rules.rule}">Rule</th>
+				<th scope="col" th:attr="aria-sort=${rules.byCoverage == null} ? 'descending'">
+					<a id="by-coverage" class="link" th:unless="${rules.byCoverage == null}" th:href="${rules.byCoverage}" th:text="#{result.coverage}">Coverage</a>
+					<span class="font-bold text-base-content" th:if="${rules.byCoverage == null}" th:text="#{result.coverage}">Coverage</span>
+				</th>
+				<th scope="col" th:attr="aria-sort=${rules.byLength == null} ? 'ascending'">
+					<a id="by-length" class="link" th:unless="${rules.byLength == null}" th:href="${rules.byLength}" th:text="#{result.length}">Length</a>
+					<span class="font-bold text-base-content" th:if="${rules.byLength == null}" th:text="#{result.length}">Length</span>
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="line : ${rules.lines}">
+				<td>
+					<div class="rule">
+						<span th:text="#{rules.if}">If</span>
+						<th:block th:each="condition, place : ${line.conditions}">
+							<span th:unless="${place.first}" th:text="#{rules.and}">and</span>
+							<div class="cell" th:insert="~{:: cell(${condition})}">colour = red</div>
+						</th:block>
+						<span th:text="#{rules.then}">then</span>
+						<div class="cell cell-decision" th:insert="~{:: cell(${line.decision})}">class = yes</div>
+					</div>
+				</td>
+				<td th:data-label="#{result.coverage}" th:text="${line.coverage}">42</td>
+				<td th:data-label="#{result.length}" th:text="${line.length}">2</td>
+			</tr>
+		</tbody>
+	</table>
+	<p class="mt-5 flex flex-wrap gap-3">
+		<a id="first" class="btn" th:if="${rules.first}" th:href="${rules.first}" th:text="#{rules.first}">Back to the first rules</a>
+		<a id="next" class="btn" th:if="${rules.next}" th:href="${rules.next}" th:text="#{rules.next}">More rules</a>
+	</p>
+</section>
+</body>
+</html>
