@@ -37,11 +37,17 @@ class UploadService(
 		// completed that no dataset follows
 		when (HttpMethod.getMethodIfSupported(request, tus.supportedHttpMethods)) {
 			HttpMethod.POST -> create(request, response, owner)
-			HttpMethod.PATCH -> append(request, response, owner)
+
+			// tus holds a chunk to the announced length only when the chunk says how long it is
+			HttpMethod.PATCH -> if (request.contentLengthLong < 0) refuseLength(response) else append(request, response, owner)
+
 			HttpMethod.DELETE -> terminate(request, response, owner)
+
 			else -> forward(request, response, owner)
 		}
 	}
+
+	private fun refuseLength(response: HttpServletResponse) = response.sendError(HttpServletResponse.SC_LENGTH_REQUIRED)
 
 	private fun forward(
 		request: HttpServletRequest,
@@ -57,7 +63,7 @@ class UploadService(
 		val length = request.getHeader("Upload-Length")?.toLongOrNull()
 		if (length == null) {
 			// tus lets a client tell the length later, but then the limits would be checked too late
-			response.sendError(HttpServletResponse.SC_LENGTH_REQUIRED)
+			refuseLength(response)
 		} else {
 			limits.adding(owner, length) { add(request, response, owner) }
 		}

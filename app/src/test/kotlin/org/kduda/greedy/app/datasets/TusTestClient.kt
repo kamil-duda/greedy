@@ -49,6 +49,18 @@ class TusTestClient(
 				.header("Content-Type", OFFSET_STREAM),
 		).statusCode()
 
+	/** A chunk that does not say its length. */
+	fun patchWithoutLength(
+		path: String,
+		bytes: ByteArray,
+	): Int =
+		send(
+			request(path)
+				.method("PATCH", HttpRequest.BodyPublishers.ofInputStream { bytes.inputStream() })
+				.header("Upload-Offset", "0")
+				.header("Content-Type", OFFSET_STREAM),
+		).statusCode()
+
 	/** The whole upload in one POST that says in a header which method it means. */
 	fun overridden(
 		method: String,

@@ -211,10 +211,24 @@ class UploadServiceTest {
 	private fun patch(offset: Long) =
 		request("PATCH", "/uploads/$UPLOAD").apply { addHeader("Upload-Offset", offset.toString()) }
 
+	@Test
+	fun `a chunk that does not say its length is refused before tus hears of it`() {
+		uploading(UploadState("x.csv", 10, 0), "")
+		val response = response(OK)
+
+		service.process(MockHttpServletRequest("PATCH", "/uploads/$UPLOAD"), response, owner)
+
+		response.status shouldBe LENGTH_REQUIRED
+		verify(exactly = 0) { tus.process(any(), any(), any<String>()) }
+	}
+
 	private fun request(
 		method: String,
 		uri: String,
-	) = MockHttpServletRequest(method, uri).apply { if (method == "POST") addHeader("Upload-Length", "10") }
+	) = MockHttpServletRequest(method, uri).apply {
+		if (method == "POST") addHeader("Upload-Length", "10")
+		setContent(ByteArray(0))
+	}
 
 	private fun response(answer: Int) =
 		MockHttpServletResponse().apply {

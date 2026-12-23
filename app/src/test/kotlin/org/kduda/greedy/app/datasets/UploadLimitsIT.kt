@@ -1,6 +1,7 @@
 package org.kduda.greedy.app.datasets
 
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
@@ -110,6 +111,35 @@ class UploadLimitsIT {
 		jdbc.queryForObject("select count(*) from datasets where owner_id = ?", Long::class.java, user.id.value) shouldBe 0
 	}
 
+	@Test
+	fun `a length below zero makes no room`() {
+		val before = uploads()
+
+		client.create(-1, "x.csv").statusCode() shouldBe BAD_REQUEST
+		client.create(-MIB * 1000, "x.csv").statusCode() shouldBe BAD_REQUEST
+
+		uploads() shouldBe before
+	}
+
+	@Test
+	fun `an upload takes no more bytes than it announced`() {
+		val path = client.created(100, "small.csv")
+		val csv = "a,d\n".repeat(100_000).toByteArray()
+
+		client.patch(path, 0, csv) shouldBe BAD_REQUEST
+		client.patchWithoutLength(path, csv) shouldBe LENGTH_REQUIRED
+
+		client.offset(path) shouldBe 0
+		Files.walk(directory).use { all ->
+			all
+				.filter(Files::isRegularFile)
+				.mapToLong(Files::size)
+				.max()
+				.asLong
+		} shouldBeLessThan
+			csv.size.toLong()
+	}
+
 	/** The directories of the uploads on the disk. */
 	private fun uploads(): Set<String> =
 		if (Files.notExists(directory.resolve("uploads"))) {
@@ -120,6 +150,7 @@ class UploadLimitsIT {
 
 	companion object {
 		private const val MIB = 1024 * 1024L
+		private const val BAD_REQUEST = 400
 		private const val TOO_LARGE = 413
 		private const val LENGTH_REQUIRED = 411
 		private const val ROUNDS = 20
