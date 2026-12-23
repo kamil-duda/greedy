@@ -128,9 +128,9 @@ class TextsTest {
 		texts.state(done, dataset, 1) shouldBe "Done: 1 rule found"
 		texts.state(done, dataset, 1234) shouldBe "Done: 1,234 rules found"
 		texts.state(done, dataset, 0) shouldBe
-			"Done: no rules found, because the last column has the same value in every row"
+			"Done: no rules found. The last column has only one value, or the other columns do not tell its values apart."
 		texts.state(everyColumn, dataset, 0) shouldBe
-			"Done: no rules found, because each column has the same value in every row"
+			"Done: no rules found. Each column has only one value, or the other columns do not tell its values apart."
 		texts.state(testRun(1, RunStatus.CANCELLED), dataset, 0) shouldBe "Stopped"
 		texts.state(testRun(1, RunStatus.CANCELLED).copy(errorCode = "empty-file"), refused, 0) shouldBe "The file is empty."
 		for (code in listOf("internal", "interrupted")) {

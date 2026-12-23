@@ -5,6 +5,7 @@ import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.NotFound
+import org.kduda.greedy.app.domain.NotReady
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.security.SignedIn
@@ -66,6 +67,9 @@ class FileController(
 			"redirect:/results/${run.key}"
 		} catch (e: LimitReached) {
 			next.addFlashAttribute("problem", texts.of(e))
+			"redirect:/files/${file.key}"
+		} catch (_: NotReady) {
+			// refused since the page was opened, which now says why
 			"redirect:/files/${file.key}"
 		}
 	}

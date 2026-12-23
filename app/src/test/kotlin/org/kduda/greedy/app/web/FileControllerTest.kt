@@ -119,9 +119,16 @@ class FileControllerTest : PageTest() {
 		post(path, "mode" to "dt", "heuristic" to "M").response.status shouldBe 400
 		post(path, "mode" to "dt").response.status shouldBe 400
 		verify(exactly = 0) { requests.submit(any(), any(), any(), any()) }
+	}
 
+	@Test
+	fun `a search in a file that was refused meanwhile leads to the file, which says why`() {
 		every { requests.submit(any(), any(), any(), any()) } throws NotReady()
-		post(path, "mode" to "dt", "heuristic" to "m").response.status shouldBe 409
+
+		val answer = post("/files/${file.key}/results", "mode" to "dt", "heuristic" to "m").response
+
+		answer.status shouldBe 303
+		answer.redirectedUrl shouldBe "/files/${file.key}"
 	}
 
 	@Test
