@@ -487,18 +487,18 @@ Watching and checking:
 - [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
 
 ### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
-An admin follows what Spark does without leaving the app: its logs live, and the plans of the searches that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
+An admin follows what Spark does without leaving the app: its logs live, and the plans of the jobs that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
 
-- [ ] A page for admins only: the searches going now and the last X, with their state, start and duration. X is a setting, 50 **(proposed)**. Spark's own words are allowed here; everywhere else the rule about internal terms stays
-- [ ] "Job" in the owner's request is read as one search **(proposed)**. A search is many Spark queries (one or more for every round), so its page lists them, with Spark's jobs and stages under each
+- [ ] A job is the way of the data from the upload to the rules: a file is brought in and the rules in it are found **(owner, 2026-12-23)**. Its page shows both parts. The app stores the file without Spark, so that part has steps and times but no plan; the search is many Spark queries (one or more for every round), listed with Spark's jobs and stages under each. A second search in the same file is a job of its own that starts from the stored data **(proposed)**
+- [ ] A page for admins only: the jobs going now and the last X, with their state, start and duration. X is a setting, 50 **(proposed)**. Spark's own words are allowed here; everywhere else the rule about internal terms stays
 - [ ] The plan of a query as a graph: operators, the way of the data, rows, sizes and times; it refreshes while the query runs. Source **(proposed)**: the driver's REST API (`/api/v1/applications/{app}/sql`), read by the app, so Spark's UIs still need not be reachable or linked
-- [ ] Spark's logs live: driver, worker and executors, the newest lines first in view, filtered by level and text; and the lines of one search where they can be told apart. The app gets them from rolling files on a volume it can only read **(proposed)**, never through the Docker socket, which would give it the whole machine
-- [ ] Graphs and log lines of a finished search are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries
-- [ ] "Save" keeps a search in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
-- [ ] The panel's deletion never touches the user's files and results. A search that its user deletes leaves the panel too, saved or not **(proposed)**
+- [ ] Spark's logs live: driver, worker and executors, the newest lines first in view, filtered by level and text; and the lines of one job where they can be told apart. The app gets them from rolling files on a volume it can only read **(proposed)**, never through the Docker socket, which would give it the whole machine
+- [ ] Graphs and log lines of a finished job are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries
+- [ ] "Save" keeps a job in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
+- [ ] The panel's deletion never touches the user's files and results. A job whose file its user deletes leaves the panel too, saved or not **(proposed)**
 - [ ] What an admin may see: logs and plans can contain names of files and columns, and values. Today the help page and `docs/operations.md` promise that an admin cannot see other users' files, so either the panel hides these, or the promise changes **(owner decides)**. Passwords stay masked
 - [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
-- [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a search followed live in the browser; the cost for a running search measured
+- [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
 
 ### Phase 11: Progress of a search, for the user **(owner, 2026-12-23)**
 Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far.
