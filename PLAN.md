@@ -394,7 +394,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [x] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
 
 ### Phase 5: App and security
-Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (its Decisions for the owner's review are open).
+Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's decisions of 2026-12-23 are at its top).
 
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
 - [ ] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**

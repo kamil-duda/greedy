@@ -16,9 +16,9 @@
 
 **Spec:** `PLAN.md`: Phase 5; Architecture (PostgreSQL data model, Upload and run flow, Downloads, Security); Testing strategy (security tests); UI principles; registry #6. Also `docs/plans/phase-4-notes.md` (Deferred minors, Open points for Phase 5 and later).
 
-## Decisions for the owner's review
+## Owner decisions
 
-`PLAN.md` leaves these open. Each has a default the plan is written for:
+`PLAN.md` left these open. The owner approved the plan with these answers on 2026-12-23, to be executed in the session itself with one review at the end:
 
 1. **Plain pages now, design later.** Phase 5 builds real pages with forms, unstyled. The alternatives are JSON routes, which Phase 6 would throw away, or no pages, which leaves nothing to test the authorization on. Uploading from a browser needs a script, so it comes with Phase 6; until then the tests upload.
 2. **Addresses hold random keys, not numbers.** Files and results are numbered for all users together, so `/files/57` would tell a user that others have files. `PLAN.md` forbids even that. Addresses use a random UUID (`/files/3f0c…`).
