@@ -53,11 +53,23 @@ class StorageLimitsTest {
 	@Test
 	fun `a length that would overflow does not slip through`() {
 		used(files = 0, bytes = 900)
-		refusal(Long.MAX_VALUE).limit shouldBe Limit.STORAGE
+		refusal(Long.MAX_VALUE).limit shouldBe Limit.FILE_SIZE
+	}
+
+	@Test
+	fun `a file that is too large is told so, however much room there is`() {
+		used(files = 0, bytes = 0)
+		val limits = limits(DataSize.ofTerabytes(1))
+
+		refusal(DataSize.ofGigabytes(4).toBytes() + 1, limits).run {
+			limit shouldBe Limit.FILE_SIZE
+			maximum shouldBe "4 GB"
+		}
+		limits.adding(owner, DataSize.ofGigabytes(4).toBytes()) { "added" } shouldBe "added"
 	}
 
 	@ParameterizedTest
-	@CsvSource("10GB,10 GB", "1536MB,1536 MB", "1MB,1 MB", "2KB,2 KB", "1000B,1000 B")
+	@CsvSource("3GB,3 GB", "1536MB,1536 MB", "1MB,1 MB", "2KB,2 KB", "1000B,1000 B")
 	fun `the limit is told in the unit that fits it`(
 		limit: String,
 		told: String,

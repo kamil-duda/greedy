@@ -7,7 +7,7 @@ class NotFound : RuntimeException()
 class NotReady : RuntimeException()
 
 /** What a user, or the app, may have only so many of. */
-enum class Limit { FILES, STORAGE, WAITING_SEARCHES, DOWNLOADS }
+enum class Limit { FILES, FILE_SIZE, STORAGE, WAITING_SEARCHES, DOWNLOADS }
 
 /** One more would be too many. [maximum] is the limit as the user reads it. */
 class LimitReached(

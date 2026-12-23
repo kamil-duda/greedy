@@ -16,6 +16,7 @@ class StorageLimits(
 	properties: GreedyProperties,
 ) {
 	private val limits = properties.limits
+	private val largest = properties.uploads.maxSize
 
 	/**
 	 * Runs [create], which adds a file of [bytes] bytes to [owner]'s, if it still fits. Two at once cannot both take the
@@ -38,10 +39,25 @@ class StorageLimits(
 		additionalBytes: Long,
 	) {
 		val used = datasets.usage(owner)
-		if (used.files >= limits.filesPerUser) throw LimitReached(Limit.FILES, "${limits.filesPerUser}")
-		if (additionalBytes > limits.storagePerUser.toBytes() - used.bytes) {
-			throw LimitReached(Limit.STORAGE, readable(limits.storagePerUser))
-		}
+		val refusal =
+			when {
+				additionalBytes > largest.toBytes() -> {
+					LimitReached(Limit.FILE_SIZE, readable(largest))
+				}
+
+				used.files >= limits.filesPerUser -> {
+					LimitReached(Limit.FILES, "${limits.filesPerUser}")
+				}
+
+				additionalBytes > limits.storagePerUser.toBytes() - used.bytes -> {
+					LimitReached(Limit.STORAGE, readable(limits.storagePerUser))
+				}
+
+				else -> {
+					null
+				}
+			}
+		if (refusal != null) throw refusal
 	}
 
 	/** In the largest unit that gives a whole number. */

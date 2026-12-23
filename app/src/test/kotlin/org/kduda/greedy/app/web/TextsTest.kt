@@ -95,6 +95,8 @@ class TextsTest {
 		refused(RaggedRow(2, 5, 1)) shouldBe "Row 2 has 5 values, but the header has 1 column."
 		refused(DuplicateColumns(listOf("a", "{0}"))) shouldBe
 			"Column names must be unique, but “a”, “{0}” appear more than once."
+		refused(DuplicateColumns(listOf(""))) shouldBe
+			"Column names must be unique, but an empty name appears more than once."
 		refused(DuplicateColumns(listOf("7"))) shouldBe "Column names must be unique, but “7” appears more than once."
 
 		LocaleContextHolder.setLocale(Language.POLISH.locale)

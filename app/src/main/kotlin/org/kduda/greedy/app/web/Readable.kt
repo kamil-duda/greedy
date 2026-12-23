@@ -1,5 +1,7 @@
 package org.kduda.greedy.app.web
 
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -36,7 +38,7 @@ object Readable {
 			size /= STEP
 			unit++
 		}
-		return "%.1f %s".format(locale(), size, UNITS[unit])
+		return "${DecimalFormat("0.#", DecimalFormatSymbols.getInstance(locale())).format(size)} ${UNITS[unit]}"
 	}
 
 	fun time(instant: Instant): String = TIME.format(instant.atZone(ZoneId.systemDefault()))

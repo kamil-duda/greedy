@@ -95,7 +95,7 @@ class HelpTest : PageTest() {
 	@Test
 	fun `the limits are the ones that are set`() {
 		val page = help(Language.ENGLISH)
-		for (limit in listOf("4.0 GB", "1.0 MB", "10.0 GB", "100 files", "24 hours", "5 of your searches")) {
+		for (limit in listOf("4 GB", "1 MB", "10 GB", "100 files", "24 hours", "5 of your searches")) {
 			withClue(limit) { page.replace(Regex("<[^>]+>"), "").replace(Regex("\\s+"), " ") shouldContain limit }
 		}
 	}

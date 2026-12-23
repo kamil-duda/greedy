@@ -195,7 +195,10 @@ class UploadProtocolIT {
 
 	@Test
 	fun `an upload over the limit is refused`() {
-		client.create(MAX_MIB * MIB + 1L, "huge.csv").statusCode() shouldBe TOO_LARGE
+		val answer = client.create(MAX_MIB * MIB + 1L, "huge.csv")
+
+		answer.statusCode() shouldBe TOO_LARGE
+		answer.body() shouldBe "The file is too large. A file may take $MAX_MIB MB at most."
 	}
 
 	@Test

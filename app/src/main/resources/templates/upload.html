@@ -25,7 +25,7 @@
 		th:data-columns="#{upload.columns('{0}')}"
 		th:data-logged-out="#{upload.logged-out}"
 		th:data-interrupted="#{upload.interrupted}"
-		th:data-too-large="#{upload.too-large(${largestReadable})}"
+		th:data-too-large="#{limit.file-size(${largestReadable})}"
 		th:data-unreadable="#{upload.unreadable}"
 		th:data-failed="#{error.other}"
 		th:data-problem="@{/files/problem}"

@@ -137,7 +137,7 @@ class UploadPageIT {
 			page.choose(file("semicolons.csv", "a;b\n1;2\n"))
 			page.says("#problem", "separated by “;”")
 			page.choose(file("large.csv", "x".repeat(MAX_KB * 1024 + 1)))
-			page.says("#problem", "The file is too large. A file may take 512.0 KB at most.")
+			page.says("#problem", "The file is too large. A file may take 512 KB at most.")
 			sent shouldHaveSize 0
 
 			page.choose(file("good.csv"))

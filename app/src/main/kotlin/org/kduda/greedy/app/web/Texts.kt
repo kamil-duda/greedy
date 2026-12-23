@@ -60,7 +60,12 @@ class Texts(
 		text(
 			"file.problem.$code",
 			if (code == NAMES) {
-				listOf(args.joinToString { text("file.problem.name", listOf(it)) }, args.size)
+				listOf(
+					args.joinToString {
+						if (it.isEmpty()) text("file.unnamed-column") else text("file.problem.name", listOf(it))
+					},
+					args.size,
+				)
 			} else {
 				args.map { it.toLongOrNull() ?: it }
 			},

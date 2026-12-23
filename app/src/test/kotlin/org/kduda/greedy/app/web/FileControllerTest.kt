@@ -39,7 +39,7 @@ class FileControllerTest : PageTest() {
 		for (code in listOf("dt", "is", "m", "rm", "maxCov", "poly", "log")) page shouldContain "value=\"$code\""
 		page shouldContain "data-search=\"/files/KEY/results\""
 		page shouldContain "data-largest=\"4294967296\""
-		page shouldContain "data-too-large=\"The file is too large. A file may take 4.0 GB at most.\""
+		page shouldContain "data-too-large=\"The file is too large. A file may take 4 GB at most.\""
 		page shouldContain "data-sending=\"Sent: {0}%, time left: {1}\""
 		InternalWords.shouldNotBeIn(page)
 		Regex("data-[a-z-]+=\"([^\"]*)\"").findAll(page).forEach { InternalWords.shouldNotBeIn(it.groupValues[1]) }
