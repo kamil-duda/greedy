@@ -15,13 +15,17 @@ class TusTestClient(
 	fun create(
 		length: Long,
 		name: String?,
-	): HttpResponse<Void> {
+	): HttpResponse<String> {
 		val request = request("/uploads").POST(HttpRequest.BodyPublishers.noBody()).header("Upload-Length", "$length")
 		if (name != null) {
 			request.header("Upload-Metadata", "filename ${Base64.getEncoder().encodeToString(name.toByteArray())}")
 		}
-		return send(request)
+		return browser.send(request, HttpResponse.BodyHandlers.ofString())
 	}
+
+	/** Asks for an upload whose length follows later, as tus allows. */
+	fun createWithoutLength(): Int =
+		send(request("/uploads").POST(HttpRequest.BodyPublishers.noBody()).header("Upload-Defer-Length", "1")).statusCode()
 
 	/** Creates an upload and returns its path. */
 	fun created(

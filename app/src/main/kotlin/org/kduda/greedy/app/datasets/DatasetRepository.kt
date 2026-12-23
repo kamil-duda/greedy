@@ -14,6 +14,12 @@ data class NewDataset(
 	val key: UUID,
 )
 
+/** What a user keeps: refused files count until they are deleted, those being deleted do not. */
+data class Usage(
+	val files: Int,
+	val bytes: Long,
+)
+
 /**
  * A user's datasets: every method takes their [OwnerId] and finds only their own. [DatasetProgress] is for the
  * background jobs.
@@ -39,6 +45,15 @@ class DatasetRepository(
 				sizeBytes,
 				status.name,
 				uploadId,
+			).single()
+
+	/** An upload under way counts with the length it announced. */
+	fun usage(owner: OwnerId): Usage =
+		jdbc
+			.query(
+				"select count(*), coalesce(sum(size_bytes), 0) from datasets where owner_id = ? and status <> 'DELETING'",
+				{ row, _ -> Usage(row.getInt(1), row.getLong(2)) },
+				owner.value,
 			).single()
 
 	fun find(

@@ -4,8 +4,8 @@ import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import me.desair.tus.server.HttpMethod
 import me.desair.tus.server.TusFileUploadService
-import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
 import org.springframework.dao.DataAccessException
 import org.springframework.stereotype.Service
@@ -19,13 +19,15 @@ class UploadService(
 	private val tus: TusFileUploadService,
 	private val parts: UploadParts,
 	private val datasets: DatasetRepository,
+	private val limits: StorageLimits,
 	private val progress: DatasetProgress,
 	private val jobs: StorageJobs,
-	properties: GreedyProperties,
 ) {
-	private val headerLimit = Math.toIntExact(properties.uploads.headerLimit.toBytes())
-
-	/** Answers a tus request of [owner]. Another owner's uploads are not found. */
+	/**
+	 * Answers a tus request of [owner]. Another owner's uploads are not found.
+	 *
+	 * @throws LimitReached for a new upload that does not fit; nothing is written then
+	 */
 	fun process(
 		request: HttpServletRequest,
 		response: HttpServletResponse,
@@ -48,6 +50,20 @@ class UploadService(
 	) = tus.process(request, response, owner.value.toString())
 
 	private fun create(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		val length = request.getHeader("Upload-Length")?.toLongOrNull()
+		if (length == null) {
+			// tus lets a client tell the length later, but then the limits would be checked too late
+			response.sendError(HttpServletResponse.SC_LENGTH_REQUIRED)
+		} else {
+			limits.adding(owner, length) { add(request, response, owner) }
+		}
+	}
+
+	private fun add(
 		request: HttpServletRequest,
 		response: HttpServletResponse,
 		owner: OwnerId,
@@ -78,7 +94,7 @@ class UploadService(
 		val state = parts.state(uploadId)
 		if (id == null || state == null) return
 		val startedAt = request.getHeader("Upload-Offset")?.toLongOrNull() ?: 0
-		val problem = if (startedAt < headerLimit) headerProblem(uploadId, state) else null
+		val problem = if (startedAt < parts.headerLimit) headerProblem(uploadId, state) else null
 		when {
 			problem != null -> refuse(id, uploadId, problem)
 
@@ -106,10 +122,10 @@ class UploadService(
 		uploadId: String,
 		state: UploadState,
 	): UploadProblem? {
-		val prefix = parts.prefix(uploadId, headerLimit)
+		val prefix = parts.header(uploadId)
 		return try {
 			HeaderChecks
-				.firstRecord(prefix, complete = state.isComplete && prefix.size.toLong() == state.offset, headerLimit)
+				.firstRecord(prefix, complete = state.isComplete && prefix.size.toLong() == state.offset, parts.headerLimit)
 				?.let(HeaderChecks::validate)
 			null
 		} catch (e: UploadRejected) {

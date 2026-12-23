@@ -33,6 +33,9 @@ class UploadParts(
 	/** Where tus's `DiskStorageService` keeps the uploads, each in a directory named by its id. */
 	private val directory: Path = properties.uploads.directory.resolve("uploads")
 	private val expiration = properties.uploads.expiration
+
+	/** The most a header row may take. */
+	val headerLimit: Int = Math.toIntExact(properties.uploads.headerLimit.toBytes())
 	private val log = LoggerFactory.getLogger(javaClass)
 
 	/** The id of [owner]'s upload at [uri] as tus reads it, which takes more than one spelling, or null. */
@@ -62,11 +65,9 @@ class UploadParts(
 		}
 	}
 
-	/** The first [limit] bytes, or all there are. */
-	fun prefix(
-		uploadId: String,
-		limit: Int,
-	): ByteArray = storage.getUploadedBytes(UploadId(uploadId)).use { it.readNBytes(limit) }
+	/** The first [headerLimit] bytes, or all there are. */
+	fun header(uploadId: String): ByteArray =
+		storage.getUploadedBytes(UploadId(uploadId)).use { it.readNBytes(headerLimit) }
 
 	/** The bytes of a complete upload, or null when it is gone. */
 	fun open(uploadId: String): InputStream? =

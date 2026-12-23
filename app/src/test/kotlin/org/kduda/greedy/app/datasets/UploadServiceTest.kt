@@ -11,11 +11,12 @@ import me.desair.tus.server.TusFileUploadService
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.domain.OwnerLocks
 import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
-import org.springframework.util.unit.DataSize
 import java.util.UUID
 
 class UploadServiceTest {
@@ -27,13 +28,16 @@ class UploadServiceTest {
 	private val datasets = mockk<DatasetRepository>(relaxed = true)
 	private val progress = mockk<DatasetProgress>(relaxed = true)
 	private val jobs = mockk<StorageJobs>(relaxed = true)
-	private val properties = GreedyProperties(uploads = GreedyProperties.Uploads(headerLimit = DataSize.ofBytes(LIMIT)))
-	private val service = UploadService(tus, parts, datasets, progress, jobs, properties)
+	private val limits =
+		StorageLimits(datasets, OwnerLocks(), GreedyProperties(limits = GreedyProperties.Limits(filesPerUser = 3)))
+	private val service = UploadService(tus, parts, datasets, limits, progress, jobs)
 
 	init {
 		every { tus.supportedHttpMethods } returns
 			setOf(HttpMethod.POST, HttpMethod.PATCH, HttpMethod.DELETE, HttpMethod.HEAD, HttpMethod.OPTIONS)
 		every { parts.find("/uploads/$UPLOAD", owner) } returns UPLOAD
+		every { parts.headerLimit } returns LIMIT
+		every { datasets.usage(owner) } returns Usage(files = 2, bytes = 0)
 	}
 
 	@Test
@@ -50,12 +54,35 @@ class UploadServiceTest {
 	}
 
 	@Test
-	fun `an upload without a name or a length gets both later`() {
-		created(UploadState(null, null, 0))
+	fun `an upload without a name gets one`() {
+		created(UploadState(null, 10, 0))
 
 		service.process(request("POST", "/uploads"), response(CREATED), owner)
 
-		verify { datasets.insert(owner, "upload", 0, DatasetStatus.UPLOADING, UPLOAD) }
+		verify { datasets.insert(owner, "upload", 10, DatasetStatus.UPLOADING, UPLOAD) }
+	}
+
+	@Test
+	fun `an upload that does not say its length is refused before tus hears of it`() {
+		for (length in listOf(null, "", "ten", "9223372036854775808")) {
+			val request = MockHttpServletRequest("POST", "/uploads").apply { addHeader("Upload-Defer-Length", "1") }
+			if (length != null) request.addHeader("Upload-Length", length)
+			val response = response(OK)
+
+			service.process(request, response, owner)
+
+			response.status shouldBe LENGTH_REQUIRED
+		}
+		verify(exactly = 0) { tus.process(any(), any(), any<String>()) }
+	}
+
+	@Test
+	fun `an upload over a limit is refused before tus hears of it`() {
+		every { datasets.usage(owner) } returns Usage(files = 3, bytes = 0)
+
+		shouldThrow<LimitReached> { service.process(request("POST", "/uploads"), response(OK), owner) }
+
+		verify(exactly = 0) { tus.process(any(), any(), any<String>()) }
 	}
 
 	@Test
@@ -124,7 +151,7 @@ class UploadServiceTest {
 	fun `a refused header ends the upload, a header checked before is not checked again`() {
 		uploading(UploadState("x.csv", 100, 8), "a,a\n1,2\n")
 
-		service.process(patch(LIMIT), response(NO_CONTENT), owner)
+		service.process(patch(LIMIT.toLong()), response(NO_CONTENT), owner)
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
 
 		service.process(patch(0), response(NO_CONTENT), owner)
@@ -178,7 +205,7 @@ class UploadServiceTest {
 	) {
 		every { datasets.uploading(owner, UPLOAD) } returns id
 		every { parts.state(UPLOAD) } returns state
-		every { parts.prefix(UPLOAD, LIMIT.toInt()) } returns content.toByteArray()
+		every { parts.header(UPLOAD) } returns content.toByteArray()
 	}
 
 	private fun patch(offset: Long) =
@@ -187,7 +214,7 @@ class UploadServiceTest {
 	private fun request(
 		method: String,
 		uri: String,
-	) = MockHttpServletRequest(method, uri)
+	) = MockHttpServletRequest(method, uri).apply { if (method == "POST") addHeader("Upload-Length", "10") }
 
 	private fun response(answer: Int) =
 		MockHttpServletResponse().apply {
@@ -197,11 +224,12 @@ class UploadServiceTest {
 
 	private companion object {
 		const val UPLOAD = "11111111-2222-3333-4444-555555555555"
-		const val LIMIT = 64L
+		const val LIMIT = 64
 		const val OK = 200
 		const val CREATED = 201
 		const val NO_CONTENT = 204
 		const val NOT_FOUND = 404
+		const val LENGTH_REQUIRED = 411
 		const val TOO_LARGE = 413
 	}
 }

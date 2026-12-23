@@ -11,6 +11,7 @@ data class GreedyProperties(
 	val spark: Spark = Spark(),
 	val uploads: Uploads = Uploads(),
 	val storage: Storage = Storage(),
+	val limits: Limits = Limits(),
 	val accounts: Accounts = Accounts(),
 	val web: Web = Web(),
 ) {
@@ -59,6 +60,13 @@ data class GreedyProperties(
 		val deleteBatchRows: Int = 100_000,
 	)
 
+	/** What one user may have at a time. */
+	data class Limits(
+		val filesPerUser: Int = 100,
+		/** The files as uploaded; stored and prepared they take about four times as much. */
+		val storagePerUser: DataSize = DataSize.ofGigabytes(STORAGE_GIGABYTES),
+	)
+
 	/** Who may sign in, and how. */
 	data class Accounts(
 		/** The admin a new installation starts with. */
@@ -91,6 +99,7 @@ data class GreedyProperties(
 	private companion object {
 		const val READ_PARTITION_MEGABYTES = 128L
 		const val MAX_UPLOAD_GIGABYTES = 4L
+		const val STORAGE_GIGABYTES = 10L
 		const val UPLOAD_EXPIRATION_HOURS = 24L
 	}
 }
