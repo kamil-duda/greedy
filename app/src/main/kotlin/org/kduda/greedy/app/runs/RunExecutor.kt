@@ -66,7 +66,7 @@ class RunExecutor(
 	/** The session is closed before anything else happens to the run, so that no task goes on writing its rules. */
 	private fun induce(run: Run): List<RunStatistics> {
 		val dataset = checkNotNull(datasets.find(run.owner, run.dataset)) { "dataset ${run.dataset.value} is gone" }
-		val session = sessions.open(run)
+		val session = sessions.open(run) { going.isWorking(run.id) }
 		going.opened(run, session)
 		val listener =
 			RoundListener { round, _ ->

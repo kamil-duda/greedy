@@ -38,7 +38,7 @@ class RunExecutorTest {
 		going.add(run.id)
 		every { progress.storedRules(run.id) } returns 3
 		every { datasets.find(owner, dataset.id) } returns dataset
-		every { sessions.open(run) } returns session
+		every { sessions.open(run, any()) } returns session
 		every { induction.induce(session, run, dataset, any(), any()) } returns statistics
 	}
 
@@ -47,7 +47,7 @@ class RunExecutorTest {
 		executor.execute(run)
 
 		verifyOrder {
-			sessions.open(run)
+			sessions.open(run, any())
 			induction.induce(session, run, dataset, any(), any())
 			sessions.close(run, session)
 			progress.storedRules(run.id)
@@ -72,7 +72,7 @@ class RunExecutorTest {
 
 	@Test
 	fun `a run whose session cannot be opened fails`() {
-		every { sessions.open(run) } throws IllegalStateException("unreachable")
+		every { sessions.open(run, any()) } throws IllegalStateException("unreachable")
 
 		executor.execute(run)
 

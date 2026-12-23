@@ -24,6 +24,9 @@ class GoingRuns(
 		/** What to interrupt; null before the run has a session and after it gives it up. */
 		@Volatile
 		var interrupt: (() -> Unit)? = null
+
+		@Volatile
+		var closing = false
 	}
 
 	private val going = ConcurrentHashMap<RunId, Going>()
@@ -45,6 +48,9 @@ class GoingRuns(
 
 	fun isStopped(id: RunId): Boolean = going[id]?.stopped == true
 
+	/** Whether what the run does in Spark still matters: it is not to stop, and its session not about to be closed. */
+	fun isWorking(id: RunId): Boolean = going[id]?.let { !it.stopped && !it.closing } == true
+
 	/** @throws Stopped when the run is to stop */
 	fun check(id: RunId) {
 		if (isStopped(id)) throw Stopped()
@@ -60,7 +66,10 @@ class GoingRuns(
 
 	/** The session of [run] is about to be closed. */
 	fun closing(run: Run) {
-		going[run.id]?.interrupt = null
+		going[run.id]?.apply {
+			interrupt = null
+			closing = true
+		}
 	}
 
 	/**

@@ -34,6 +34,8 @@ data class GreedyProperties(
 		/** Partitions, so parallel connections, that write a run's rules. */
 		val writePartitions: Int = 4,
 		val writeBatchSize: Int = 10_000,
+		/** For about this long a search tries to reach Spark again before it fails. */
+		val retryFor: Duration = Duration.ofMinutes(1),
 	) {
 		/** In how many parts, so parallel connections, a dataset of [sizeBytes] is read. */
 		fun readPartitions(sizeBytes: Long): Int =
@@ -43,7 +45,7 @@ data class GreedyProperties(
 		override fun toString(): String =
 			"Spark(connectUrl=$connectUrl, jdbcUrl=$jdbcUrl, jdbcUser=$jdbcUser, jdbcPassword=***, fetchSize=$fetchSize, " +
 				"bytesPerReadPartition=$bytesPerReadPartition, maxReadPartitions=$maxReadPartitions, " +
-				"writePartitions=$writePartitions, writeBatchSize=$writeBatchSize)"
+				"writePartitions=$writePartitions, writeBatchSize=$writeBatchSize, retryFor=$retryFor)"
 	}
 
 	/** Resumable uploads: their parts on disk until the upload completes. */

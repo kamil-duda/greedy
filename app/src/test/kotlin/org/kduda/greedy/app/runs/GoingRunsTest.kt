@@ -58,6 +58,19 @@ class GoingRunsTest {
 	}
 
 	@Test
+	fun `what a run does in Spark matters until it is stopped or its session is closed`() {
+		going.isWorking(run.id) shouldBe false
+		going.add(run.id)
+		going.isWorking(run.id) shouldBe true
+		going.closing(run)
+		going.isWorking(run.id) shouldBe false
+
+		going.add(run.id)
+		going.stop(run.id)
+		going.isWorking(run.id) shouldBe false
+	}
+
+	@Test
 	fun `a run stopped before it has a session is interrupted once it has one`() {
 		going.add(run.id)
 		going.stop(run.id)
