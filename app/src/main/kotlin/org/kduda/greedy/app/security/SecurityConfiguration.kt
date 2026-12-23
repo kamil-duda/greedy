@@ -2,6 +2,7 @@ package org.kduda.greedy.app.security
 
 import jakarta.servlet.DispatcherType
 import org.kduda.greedy.app.GreedyProperties
+import org.kduda.greedy.app.accounts.AccountRepository
 import org.kduda.greedy.app.accounts.Role
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -10,6 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
 import org.springframework.security.web.firewall.HttpFirewall
 import org.springframework.security.web.firewall.StrictHttpFirewall
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
@@ -23,7 +25,10 @@ import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatche
 class SecurityConfiguration {
 	/** CSRF tokens (in the session), a new session id at login and the other response headers are Spring's defaults. */
 	@Bean
-	fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+	fun securityFilterChain(
+		http: HttpSecurity,
+		accounts: AccountRepository,
+	): SecurityFilterChain {
 		val refusals = Refusals()
 		http {
 			authorizeHttpRequests {
@@ -34,6 +39,7 @@ class SecurityConfiguration {
 				authorize("/admin/**", hasRole(Role.ADMIN.name))
 				authorize(anyRequest, authenticated)
 			}
+			addFilterBefore<AnonymousAuthenticationFilter>(AccountFilter(accounts))
 			formLogin {
 				loginPage = Refusals.LOGIN
 				failureUrl = "${Refusals.LOGIN}?failed"

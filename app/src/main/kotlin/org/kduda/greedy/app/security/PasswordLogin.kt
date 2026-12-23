@@ -26,10 +26,9 @@ class PasswordLogin(
 	companion object {
 		/** The login of [account], as a session keeps it. */
 		fun authenticated(account: Account): Authentication =
-			UsernamePasswordAuthenticationToken.authenticated(
-				SignedIn(account.id, account.username, account.role, account.credentialsVersion),
-				null,
-				listOf(SimpleGrantedAuthority("ROLE_${account.role}")),
-			)
+			authenticated(SignedIn(account.id, account.username, account.role, account.credentialsVersion))
+
+		fun authenticated(user: SignedIn): Authentication =
+			UsernamePasswordAuthenticationToken.authenticated(user, null, listOf(SimpleGrantedAuthority("ROLE_${user.role}")))
 	}
 }

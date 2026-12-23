@@ -55,6 +55,11 @@ data object SamePassword : AccountProblem {
 	override val code = "same-password"
 }
 
+/** The new password was typed twice, and differently. */
+data object NotRepeated : AccountProblem {
+	override val code = "not-repeated"
+}
+
 data class PasswordTooShort(
 	val minimum: Int,
 ) : AccountProblem {

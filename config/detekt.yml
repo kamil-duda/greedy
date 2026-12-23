@@ -1,4 +1,7 @@
 # Overrides only: detekt runs with buildUponDefaultConfig = true, so everything else is detekt's default.
 style:
+  # A controller's method names its template
+  FunctionOnlyReturningConstant:
+    ignoreAnnotated: ['GetMapping']
   MaxLineLength:
     maxLineLength: 120

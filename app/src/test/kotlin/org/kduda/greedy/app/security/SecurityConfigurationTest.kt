@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.post
 import org.springframework.test.web.servlet.request
 
 class SecurityConfigurationTest : WithoutDatabase() {
-	private val ewa = signedIn(account(2, "ewa"))
+	private val ewa by lazy { signedIn(account(2, "ewa")) }
 
 	@Test
 	fun `every page forbids what the app does not use`() {

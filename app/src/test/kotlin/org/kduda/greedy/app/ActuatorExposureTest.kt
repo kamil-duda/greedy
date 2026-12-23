@@ -6,7 +6,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.kduda.greedy.app.accounts.Role
 import org.kduda.greedy.app.accounts.account
-import org.kduda.greedy.app.security.signedIn
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.core.env.Environment
 import org.springframework.test.json.JsonCompareMode
