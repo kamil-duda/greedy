@@ -21,6 +21,7 @@
 			<ul id="results" class="mt-2 flex flex-col gap-1">
 				<li th:each="result : ${file.results}" th:insert="~{result :: line(${result})}">Done: 42 rules found</li>
 			</ul>
+			<p class="mt-4" th:if="${file.comparable}"><a id="compare" class="btn" th:href="@{/files/{key}/compare(key=${file.key})}" th:text="#{file.compare}">Compare the results</a></p>
 		</th:block>
 	</div>
 

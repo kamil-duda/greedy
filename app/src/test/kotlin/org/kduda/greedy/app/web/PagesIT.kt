@@ -57,8 +57,9 @@ class PagesIT {
 		val file = store.store(admin.id, name, "colour,size,decision\nred,1,yes\nblue,2,no\nred,2,yes\n".byteInputStream())
 		val refused = store.store(admin.id, "refused.csv", "a\n1\n".byteInputStream())
 		val done = requests.submit(admin.id, file, Mode.INFORMATION_SYSTEM, Heuristic.M)
+		requests.submit(admin.id, file, Mode.INFORMATION_SYSTEM, Heuristic.MAX_COV)
 		SparkStack.eventually(WAIT_SECONDS) {
-			SparkStack.single("select count(*) from runs where id = ${done.id.value} and status = 'SUCCEEDED'") == 1L
+			SparkStack.single("select count(*) from runs where dataset_id = ${file.value} and status = 'SUCCEEDED'") == 2L
 		} shouldBe true
 		// its file never arrives
 		val arriving = store.create(admin.id, name, 1, null)
@@ -67,6 +68,7 @@ class PagesIT {
 			"upload" to "/",
 			"files" to "/files",
 			"file" to "/files/${key(file.value)}",
+			"comparison" to "/files/${key(file.value)}/compare",
 			"refused file" to "/files/${key(refused.value)}",
 			"result" to "/results/${done.key}",
 			"waiting result" to "/results/${waiting.key}",

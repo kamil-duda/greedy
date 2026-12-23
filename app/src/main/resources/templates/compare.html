@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{compare.title(${name})}, ~{::main})}">
+<body>
+<main>
+	<h1 class="wrap-anywhere" th:text="#{compare.title(${name})}">Results compared: data.csv</h1>
+	<p class="quiet"><a class="link break-all" th:href="@{/files/{key}(key=${key})}" th:text="#{result.back(${name})}">Back to data.csv</a></p>
+	<div class="mt-6 flex flex-col gap-6">
+		<p class="sheet" th:if="${comparisons.empty}" th:text="#{compare.none}">Nothing to compare yet.</p>
+		<p class="max-w-prose" th:unless="${comparisons.empty}" th:text="#{compare.explanation}">Short rules are easier to read.</p>
+		<section class="sheet" th:each="comparison : ${comparisons}">
+			<h2 th:text="${comparison.mode}">Predict the last column</h2>
+			<p class="mt-2" th:if="${comparison.results.size() == 1}" th:text="#{compare.single}">Only one result so far.</p>
+			<table class="cards mt-2 table">
+				<thead>
+					<tr>
+						<th scope="col" th:text="#{compare.heuristic}">Conditions chosen by</th>
+						<th scope="col" th:text="#{result.rules}">Rules</th>
+						<th scope="col" th:text="#{compare.length}">Average length</th>
+						<th scope="col" th:text="#{compare.coverage}">Average coverage</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="result : ${comparison.results}">
+						<th scope="row"><a class="link" th:id="|open-${result.key}|" th:href="@{/results/{key}(key=${result.key})}" th:text="${result.heuristic}">M</a></th>
+						<td colspan="3" th:if="${result.length == null}" th:text="#{compare.no-rules}">no rules found</td>
+						<th:block th:unless="${result.length == null}">
+							<td th:data-label="#{result.rules}"><span th:text="${result.rules}">42</span></td>
+							<td th:data-label="#{compare.length}" th:insert="~{:: bar(${result.length})}">2.5</td>
+							<td th:data-label="#{compare.coverage}" th:insert="~{:: bar(${result.coverage})}">12.0</td>
+						</th:block>
+					</tr>
+				</tbody>
+			</table>
+		</section>
+	</div>
+	<!--/* The number says it all; the bar is for the eye only */-->
+	<th:block th:remove="all">
+		<th:block th:fragment="bar(bar)">
+			<span th:text="${bar.text}">2.5</span>
+			<progress class="progress progress-neutral block max-w-48" aria-hidden="true" th:value="${bar.value}" th:attr="max=${bar.largest}"></progress>
+		</th:block>
+	</th:block>
+</main>
+</body>
+</html>

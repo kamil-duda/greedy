@@ -131,6 +131,40 @@ class ChangingPagesIT {
 	}
 
 	@Test
+	fun `results are compared as soon as there are two`() {
+		val file = file("compared.csv")
+		val found = search(file)
+		val other = checkNotNull(runs.create(user.id, file, Mode.DECISION_TABLE, Heuristic.LOG))
+
+		fun finish(
+			run: NewRun,
+			length: Int,
+		) {
+			jdbc.update(
+				"insert into run_statistics values (?, ?, 2, 2, 1, 3, 4, 1, ?, ?)",
+				run.id.value,
+				user.id.value,
+				length,
+				length + 1,
+			)
+			becomes(run.id, "SUCCEEDED")
+		}
+		finish(found, 2)
+		BrowserStack.page(port, user) { page ->
+			page.navigate(page(file))
+			assertThat(page.locator("#compare")).hasCount(0)
+			finish(other, 5)
+			page.locator("#compare").click()
+
+			assertThat(page.locator("tbody tr").first()).containsText("1.5")
+			assertThat(page.locator("tbody tr").last()).containsText("3.0")
+			assertThat(page.locator("tbody tr").last().locator("progress")).hasCount(2)
+			page.locator("#open-${other.key}").click()
+			page.waitForURL("**/results/${other.key}")
+		}
+	}
+
+	@Test
 	fun `thousands of columns do not flood the page`() {
 		val names = (1..COLUMNS).joinToString(",") { "column$it" }
 		val file = file("wide.csv", "$names\n${(1..COLUMNS).joinToString(",")}\n")

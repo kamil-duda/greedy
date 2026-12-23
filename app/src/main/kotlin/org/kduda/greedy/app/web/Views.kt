@@ -40,6 +40,7 @@ data class FileView(
 	val isUsable: Boolean,
 	val isReady: Boolean,
 	val results: List<ResultLine>,
+	val isComparable: Boolean,
 	/** Something here will change by itself, so the page asks again. */
 	val isChanging: Boolean,
 ) {
@@ -158,6 +159,7 @@ class Views(
 				val state = texts.state(it, dataset, found[it.id] ?: 0)
 				ResultLine(it.key, texts.name(it.mode), texts.name(it.heuristic), state, it.isActive())
 			},
+		isComparable = Comparisons.arePossible(results),
 		isChanging = dataset.status !in setOf(DatasetStatus.READY, DatasetStatus.FAILED) || results.any { it.isActive() },
 	)
 
