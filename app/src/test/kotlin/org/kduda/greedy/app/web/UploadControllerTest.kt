@@ -12,13 +12,12 @@ import org.kduda.greedy.app.domain.Limit
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.security.SignedIn
-import org.springframework.context.support.ResourceBundleMessageSource
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 
 class UploadControllerTest {
 	private val uploads = mockk<UploadService>(relaxed = true)
-	private val messages = ResourceBundleMessageSource().apply { setBasename("messages") }
+	private val messages = testMessages()
 	private val controller = UploadController(uploads, Texts(messages))
 	private val ewa = SignedIn(OwnerId(2), "ewa", Role.USER, 0)
 

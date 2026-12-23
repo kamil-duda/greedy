@@ -3,12 +3,11 @@ package org.kduda.greedy.app.web
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.export.FormatUnavailable
 import org.kduda.greedy.app.export.LegacyFormat
-import org.springframework.context.support.ResourceBundleMessageSource
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
 class ProblemsTest {
-	private val texts = Texts(ResourceBundleMessageSource().apply { setBasename("messages") })
+	private val texts = Texts(testMessages())
 	private val mockMvc = MockMvcBuilders.standaloneSetup(Failing()).setControllerAdvice(Problems(texts)).build()
 
 	@Test

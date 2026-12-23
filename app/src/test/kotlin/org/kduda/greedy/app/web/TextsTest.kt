@@ -45,11 +45,10 @@ import org.kduda.greedy.app.runs.testRun
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.springframework.context.i18n.LocaleContextHolder
-import org.springframework.context.support.ResourceBundleMessageSource
 import java.util.Properties
 
 class TextsTest {
-	private val texts = Texts(ResourceBundleMessageSource().apply { setBasename("messages") })
+	private val texts = Texts(testMessages())
 	private val dataset = testDataset(DatasetId(1), OwnerId(1), DatasetStatus.READY)
 
 	private fun refused(problem: UploadProblem) = refused(problem.code, problem.args)
