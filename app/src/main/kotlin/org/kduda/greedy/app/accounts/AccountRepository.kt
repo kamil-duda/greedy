@@ -42,20 +42,30 @@ class AccountRepository(
 				createdBy?.value,
 			).singleOrNull()
 
-	/** Ends the open sessions and any lock. Returns the new credentials version, or null when there is no such account. */
-	fun setPassword(
+	/** Sets a temporary password, which ends the open sessions and any lock. False when there is no such account. */
+	fun resetPassword(
 		id: OwnerId,
 		passwordHash: String,
-		mustChangePassword: Boolean,
+	): Boolean = jdbc.update("$NEW_PASSWORD where id = ? and not deleting", passwordHash, true, id.value) == 1
+
+	/**
+	 * Sets the user's own password, which ends the open sessions, and returns the new credentials version. Null, and
+	 * nothing changes, when the account is not as it was at [version]: an admin's reset is not overwritten.
+	 */
+	fun changePassword(
+		id: OwnerId,
+		version: Int,
+		passwordHash: String,
 	): Int? =
 		jdbc
 			.query(
-				"update users set password_hash = ?, must_change_password = ?, credentials_version = credentials_version + 1, " +
-					"failed_logins = 0, locked_until = null where id = ? and not deleting returning credentials_version",
+				"$NEW_PASSWORD where id = ? and credentials_version = ? and not disabled and not deleting " +
+					"returning credentials_version",
 				{ row, _ -> row.getInt(1) },
 				passwordHash,
-				mustChangePassword,
+				false,
 				id.value,
+				version,
 			).singleOrNull()
 
 	/** Ends the open sessions. False, and nothing changes, for the last admin who can sign in. */
@@ -82,4 +92,10 @@ class AccountRepository(
 				id.value,
 			) == 1
 		} == true
+
+	private companion object {
+		const val NEW_PASSWORD =
+			"update users set password_hash = ?, must_change_password = ?, credentials_version = credentials_version + 1, " +
+				"failed_logins = 0, locked_until = null"
+	}
 }

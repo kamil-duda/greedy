@@ -52,7 +52,7 @@ class Accounts(
 	): TemporaryPassword {
 		val account = other(admin, id)
 		val password = rules.temporary()
-		accounts.setPassword(id, hash(password), mustChangePassword = true) ?: throw NotFound()
+		if (!accounts.resetPassword(id, hash(password))) throw NotFound()
 		log.info("Admin {} reset the password of account {}", admin.value, id.value)
 		return TemporaryPassword(account.username, password)
 	}
@@ -76,12 +76,16 @@ class Accounts(
 		log.info("Admin {} enabled account {}", admin.value, id.value)
 	}
 
-	/** Sets a user's own password; [current] is checked as at a login. Returns the new credentials version. */
+	/**
+	 * Sets a user's own password; [current] is checked as at a login. Returns the new credentials version, or null when
+	 * the account has changed since [version], which is the session's: the password stays, and the session has ended.
+	 */
 	fun changePassword(
 		id: OwnerId,
+		version: Int,
 		current: String,
 		new: String,
-	): Int {
+	): Int? {
 		val account = existing(id)
 		val problem =
 			rules.problem(new) ?: when {
@@ -90,9 +94,7 @@ class Accounts(
 				else -> null
 			}
 		if (problem != null) throw AccountRefused(problem)
-		val version = accounts.setPassword(id, hash(new), mustChangePassword = false) ?: throw NotFound()
-		log.info("Account {} changed its password", id.value)
-		return version
+		return accounts.changePassword(id, version, hash(new))?.also { log.info("Account {} changed its password", id.value) }
 	}
 
 	/** The account an admin changes, which is never their own. */

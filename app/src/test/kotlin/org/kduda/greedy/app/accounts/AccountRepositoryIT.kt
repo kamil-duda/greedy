@@ -36,6 +36,9 @@ class AccountRepositoryIT {
 	): OwnerId = accounts.insert(unique(name), "hash", role, mustChangePassword = true, createdBy = null)!!
 
 	/** Seconds until the lock ends, or null. */
+	private fun hash(id: OwnerId) =
+		jdbc.queryForObject("select password_hash from users where id = ?", String::class.java, id.value)
+
 	private fun lock(id: OwnerId): Double? =
 		jdbc.queryForObject(
 			"select extract(epoch from locked_until - now())::float8 from users where id = ?",
@@ -106,14 +109,29 @@ class AccountRepositoryIT {
 		val id = inserted("changed")
 		repeat(5) { logins.countAttempt(id) }
 
-		accounts.setPassword(id, "other", mustChangePassword = false) shouldBe 1
+		accounts.changePassword(id, 0, "other") shouldBe 1
 		lock(id) shouldBe null
 		accounts.find(id)!!.mustChangePassword shouldBe false
 		accounts.disable(id) shouldBe true
 		accounts.find(id)!!.run { disabled to credentialsVersion } shouldBe (true to 2)
 		accounts.enable(id)
 		accounts.find(id)!!.isActive shouldBe true
-		accounts.setPassword(OwnerId(-1), "x", mustChangePassword = false) shouldBe null
+		accounts.changePassword(OwnerId(-1), 0, "x") shouldBe null
+		accounts.resetPassword(OwnerId(-1), "x") shouldBe false
+	}
+
+	@Test
+	fun `a user's change that comes after an admin's changes nothing`() {
+		val id = inserted("raced")
+
+		accounts.resetPassword(id, "the admin's") shouldBe true
+
+		accounts.changePassword(id, 0, "the user's") shouldBe null
+		accounts.find(id)!!.mustChangePassword shouldBe true
+		hash(id) shouldBe "the admin's"
+
+		accounts.disable(id)
+		accounts.changePassword(id, 2, "the user's") shouldBe null
 	}
 
 	@Test

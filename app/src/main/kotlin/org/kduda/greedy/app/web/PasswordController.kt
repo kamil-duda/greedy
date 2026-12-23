@@ -42,8 +42,9 @@ class PasswordController(
 	): String =
 		try {
 			if (form.new != form.repeated) throw AccountRefused(NotRepeated)
-			val version = accounts.changePassword(user.id, form.current, form.new)
-			sessions.renew(user.copy(credentialsVersion = version), request, response)
+			val version = accounts.changePassword(user.id, user.credentialsVersion, form.current, form.new)
+			// without one, the next request finds the session ended
+			if (version != null) sessions.renew(user.copy(credentialsVersion = version), request, response)
 			"redirect:/"
 		} catch (e: AccountRefused) {
 			response.status = HttpStatus.UNPROCESSABLE_CONTENT.value()

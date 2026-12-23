@@ -43,7 +43,7 @@ class PasswordControllerTest : WithoutDatabase() {
 		}.andReturn()
 
 	private fun refused(problem: AccountProblem): MockHttpServletResponse {
-		every { accounts.changePassword(ewa.id, any(), any()) } throws AccountRefused(problem)
+		every { accounts.changePassword(ewa.id, 0, any(), any()) } throws AccountRefused(problem)
 		return change().response
 	}
 
@@ -57,13 +57,24 @@ class PasswordControllerTest : WithoutDatabase() {
 
 	@Test
 	fun `after the change this session goes on, with the new version`() {
-		every { accounts.changePassword(ewa.id, "current password", "another password") } returns 4
+		every { accounts.changePassword(ewa.id, 0, "current password", "another password") } returns 4
 
 		val result = change()
 
 		result.response.redirectedUrl shouldBe "/"
 		val context = result.request.session.getAttribute("SPRING_SECURITY_CONTEXT") as SecurityContext
 		(context.authentication!!.principal as SignedIn).credentialsVersion shouldBe 4
+	}
+
+	@Test
+	fun `a session that an admin's reset has ended is not renewed`() {
+		every { accounts.changePassword(ewa.id, 0, any(), any()) } returns null
+
+		val result = change()
+
+		result.response.redirectedUrl shouldBe "/"
+		val context = result.request.session.getAttribute("SPRING_SECURITY_CONTEXT") as SecurityContext
+		(context.authentication!!.principal as SignedIn).credentialsVersion shouldBe 0
 	}
 
 	@Test
@@ -88,7 +99,7 @@ class PasswordControllerTest : WithoutDatabase() {
 
 		response.status shouldBe 422
 		response.contentAsString shouldContain "The two new passwords are not the same"
-		verify(exactly = 0) { accounts.changePassword(any(), any(), "typed once") }
+		verify(exactly = 0) { accounts.changePassword(any(), any(), any(), "typed once") }
 	}
 
 	@Test

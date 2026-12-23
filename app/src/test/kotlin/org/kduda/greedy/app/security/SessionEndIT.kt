@@ -58,7 +58,7 @@ class SessionEndIT {
 	fun `a reset, a disabled and a deleted account end the sessions, the one of an upload too`() {
 		val ends =
 			listOf<(TestUser) -> Unit>(
-				{ accounts.setPassword(it.id, "-", mustChangePassword = true) },
+				{ accounts.resetPassword(it.id, "-") },
 				{ accounts.disable(it.id) },
 				{ jdbc.update("update users set deleting = true where id = ?", it.id.value) },
 				{ jdbc.update("delete from users where id = ?", it.id.value) },

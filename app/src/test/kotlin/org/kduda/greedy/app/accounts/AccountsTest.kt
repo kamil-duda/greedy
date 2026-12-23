@@ -56,7 +56,7 @@ class AccountsTest {
 	@Test
 	fun `a reset password is a temporary one`() {
 		val hash = slot<String>()
-		every { repository.setPassword(ewa.id, capture(hash), true) } returns 1
+		every { repository.resetPassword(ewa.id, capture(hash)) } returns true
 
 		val reset = accounts.resetPassword(admin, ewa.id)
 
@@ -74,12 +74,12 @@ class AccountsTest {
 	@Test
 	fun `an account that does not exist, or goes meanwhile, is not found`() {
 		every { repository.find(OwnerId(9)) } returns null
-		every { repository.setPassword(ewa.id, any(), any()) } returns null
+		every { repository.resetPassword(ewa.id, any()) } returns false
 
 		shouldThrow<NotFound> { accounts.resetPassword(admin, OwnerId(9)) }
 		shouldThrow<NotFound> { accounts.disable(admin, OwnerId(9)) }
 		shouldThrow<NotFound> { accounts.enable(admin, OwnerId(9)) }
-		shouldThrow<NotFound> { accounts.changePassword(OwnerId(9), "x", NEW) }
+		shouldThrow<NotFound> { accounts.changePassword(OwnerId(9), 0, "x", NEW) }
 		shouldThrow<NotFound> { accounts.resetPassword(admin, ewa.id) }
 	}
 
@@ -98,15 +98,23 @@ class AccountsTest {
 	fun `users change their password with the current one`() {
 		every { check.check("ewa", CURRENT) } returns ewa
 		every { check.check("ewa", neq(CURRENT)) } returns null
-		every { repository.setPassword(ewa.id, any(), false) } returns 5
+		every { repository.changePassword(ewa.id, 4, any()) } returns 5
 
-		accounts.changePassword(ewa.id, CURRENT, NEW) shouldBe 5
+		accounts.changePassword(ewa.id, 4, CURRENT, NEW) shouldBe 5
 
-		refusal { accounts.changePassword(ewa.id, "wrong", NEW) } shouldBe WrongPassword
-		refusal { accounts.changePassword(ewa.id, CURRENT, CURRENT) } shouldBe SamePassword
-		refusal { accounts.changePassword(ewa.id, CURRENT, "short") } shouldBe PasswordTooShort(12)
-		refusal { accounts.changePassword(ewa.id, CURRENT, "ż".repeat(40)) } shouldBe PasswordTooLong
-		verify(exactly = 1) { repository.setPassword(any(), any(), any()) }
+		refusal { accounts.changePassword(ewa.id, 4, "wrong", NEW) } shouldBe WrongPassword
+		refusal { accounts.changePassword(ewa.id, 4, CURRENT, CURRENT) } shouldBe SamePassword
+		refusal { accounts.changePassword(ewa.id, 4, CURRENT, "short") } shouldBe PasswordTooShort(12)
+		refusal { accounts.changePassword(ewa.id, 4, CURRENT, "ż".repeat(40)) } shouldBe PasswordTooLong
+		verify(exactly = 1) { repository.changePassword(any(), any(), any()) }
+	}
+
+	@Test
+	fun `a password that an admin has reset meanwhile stays the admin's`() {
+		every { check.check("ewa", CURRENT) } returns ewa
+		every { repository.changePassword(ewa.id, 4, any()) } returns null
+
+		accounts.changePassword(ewa.id, 4, CURRENT, NEW) shouldBe null
 	}
 
 	@Test
