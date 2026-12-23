@@ -18,7 +18,7 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21.0.13), Gradle daemon warm
 | 13 | `19e4c7a` | Registry #5: download names |
 | 14 | `0af696b` | Registry #3: rule order; goldens byte for byte |
 | 15 | `6774b15` | `EndToEndGoldenIT` |
-| 16 | `c6dfebd` | `StackAcceptanceTest`; `make acceptance` starts PostgreSQL too |
+| 16 | `c6dfebd`, `9040d5f` | `StackAcceptanceTest`; `make acceptance` starts PostgreSQL too; UCI Mushroom |
 | 17 | `d40939b` | `legacy/` deleted; `c6dfebd` is the last commit that has it |
 
 There are no HTTP routes for users yet: the tests reach uploads and downloads through controllers that exist only in the test sources. Phase 5 adds the real ones, behind login.
@@ -39,10 +39,10 @@ There are no HTTP routes for users yet: the tests reach uploads and downloads th
 
 | What | Time |
 |---|---|
-| `build`, `integrationTest` and `:spark-rules:golden` in one Gradle call, `--parallel` | 10 min 46 s to 13 min 55 s |
+| `build`, `integrationTest` and `:spark-rules:golden` in one Gradle call, `--parallel` | 10 min 46 s to 14 min 7 s |
 | `build` and `integrationTest` in one call | 3 min 13 s |
 | `GoldenUploadsIT` (126 inputs) / `GoldenExportIT` (3,355 outputs) / `EndToEndGoldenIT` (10 cases) | 7–11 s / 34–41 s / 36 s |
-| `:spark-rules:acceptance` / `:app:acceptance` | about 5 min / 1 min 14 s |
+| `:spark-rules:acceptance` / `:app:acceptance` | about 5 min / 1 min 14 s; with Mushroom about 7 min / 4 min, `make acceptance` 12 min 24 s |
 | `:app:measureStorage` | 9 min 29 s |
 | Cancelling a run while Spark reads (`JdbcCancelIT`) | 1.2 s until the read ended and its database connections were gone |
 
@@ -54,6 +54,17 @@ There are no HTTP routes for users yet: the tests reach uploads and downloads th
 |---|---|---|---|---|---|
 | `dt` M, 950 rules | 10.9 s | 0.24 s | 0.23 s | 11.4 s | 9.2 s |
 | `is` maxCov, 9,094 rules | 18.6 s | 0.39 s | 0.24 s | 19.3 s | 18.5 s |
+
+Mushroom (8,124 rows, 22 attributes and the class), the same way:
+
+| Run | Read and induce | In all | Engine alone |
+|---|---|---|---|
+| `dt` M, 65 rules | 4.6 s | 4.9 s | 5.5 s |
+| `is` maxCov, 1,474 rules | 86.9 s | 87.7 s | 86.4 s |
+
+A second time, on the final code, `is` maxCov took 95.5 s in all and 83.8 s for the engine alone.
+
+In `AcceptanceSpec`, against the reference implementation (in memory, one thread): Mushroom `dt` takes 5.1 s (M), 5.2 s (RM), 14.9 s (maxCov), 11.5 s (poly) and 6.6 s (log), the reference at most 0.9 s; `is` takes 23.5 s (M) and 41.5 s (log), the reference 2.2 s and 4.0 s. maxCov is the slow one because it picks frequent values, so its rules need more rounds.
 
 Writing 1,000,000 generated rules over 4 connections took 5.9 s, about 170,000 rules a second; 9,094 rules went at about 23,000 a second, because starting the write dominates. Storing and preparing nursery took 0.1 s, downloading its rules at most 0.1 s.
 
@@ -68,7 +79,44 @@ A 4 GiB file (39.0 million rows, 20 columns): 112 s to store, 185 s to prepare, 
 - A tag in Spark Connect belongs to the thread that set it: `interruptTag` missed a query submitted from an older pool thread. A run is stopped with `interruptAll` on its own session.
 - Spark records the options of a JDBC read or write, password included, in its event log and, for an abandoned execution, in the server's log. The Spark image masks them; `RunExecutorIT` and `JdbcCancelIT` check it.
 - PostgreSQL's error details repeat the values of the row that failed. `logServerErrorDetail: false` keeps them out of the app's log.
-- `make golden` failed once on Spark's "Not enough memory to build and broadcast the table" (during the configuration cache trial). It has not come back in the runs since.
+- Mushroom in mode `is` failed every time in `AcceptanceSpec` with Spark's "Not enough memory to build and broadcast the table". Before a query runs, Spark estimates sizes, and it does not see that the engine multiplies rows: it took the 3.1 million cells of Mushroom's 23 decision tables for less than 10 MB and broadcast them through the 1 GB Connect driver. Only tables handed over from the client's memory were affected, as the acceptance tests do it. Through PostgreSQL Spark knows no size beforehand and waits for the measured ones: the same run worked in the app before the fix. Now `docker/spark/spark-defaults.conf` turns the early choice off for everyone (`spark.sql.autoBroadcastJoinThreshold=-1`, with `spark.sql.adaptive.autoBroadcastJoinThreshold=10MB`). A round then plans up to 42 Spark jobs instead of 33, at about the same time. `make golden` runs in a session of its own, without adaptive execution, and is not changed; the same error, seen there once on `public/monks-2 dt log`, has not come back, and its cause was not looked into.
+
+## Final review
+
+By a fresh reviewer (Opus 5.6) on `33c1909..958b8b1`: "With fixes", nothing critical. It confirmed most of its findings with probes against the code. Each fix has a test that fails without it. An automated security review of the fixes themselves added the limit in row 4.
+
+| Finding | Fix |
+|---|---|
+| 1. Recovery ran while the server already took requests; an upload that completed meanwhile was handed over twice, and the second hand-over failed it as `upload-lost` | `StartupRecovery` runs before the server starts. `StorageJobs.submit` keeps one job per dataset, which does what the dataset's status asks for |
+| 2. The parts of an upload stayed on the disk when the app stopped after storing it, or when PostgreSQL refused it | Parts go when an upload fails; the hourly clean-up removes complete uploads that no dataset waits for; a failed delete is logged and does not fail the dataset |
+| 3. Work interrupted by a failure waited for a restart of the app | `StorageJobs.recheck` takes unfinished datasets up again every 5 minutes (`greedy.storage.recheck`) |
+| 4. More than 16,384 columns were refused, as malformed CSV | as many columns as a header of 1 MiB can name; tested with 20,000. A row with more values than that is refused as malformed, so it cannot fill the memory |
+| 5. The app and tus read the method override and the upload id differently, so an upload could exist without a dataset | both come from tus's own functions |
+| 6. The broadcast failure on Mushroom | above, Found on the way. It did not reach runs in the app |
+| Test gap: a run that fails after its rules were written (Review Focus 4) | `RunExecutorIT`; the code was right |
+
+Deferred minors, none of them reachable by users yet:
+
+- A header that is not UTF-8 can be refused as `duplicate-column-names` when two names consist only of such letters (`ś`, `ć` in Windows-1250); ingestion would say `not-utf8`.
+- `fetchSize` is 10,000 rows whatever their width: thousands of columns with long values can run an executor out of memory.
+- `RunExecutor`, `Ingestion` and `StorageJobs` catch exceptions, not an `OutOfMemoryError`. In the container the app exits on one and recovers at the next start.
+- `GreedyProperties.Spark` would print its password in `toString`.
+- The original of a dataset in `DELETING` can still be opened.
+- An upload whose `info` file cannot be read counts as gone, and its data file stays.
+- The 4 GiB measurement starts after tus; the largest upload over HTTP in the tests is 5 MiB.
+
+## Decisions taken during the work
+
+Where the plan left something open or did not fit, beyond what the sections above say:
+
+- **Uploads.** Text after a closing quote, or a quote that is never closed, is refused as `malformed-csv` (approved by the owner as part of registry #14); so is a value over 16 Mi characters, which the parser cannot tell from an unclosed quote. A client may delete only an upload that is still going. A NUL in a file name becomes U+FFFD. An upload expires when tus drops it, so one that is still going after 24 hours survives.
+- **Files the app refuses on purpose.** `;`-separated files (as `too-few-columns`) and Windows-1250 (registry #19). The original of a refused file stays until its owner deletes the dataset. The header is checked early only between chunks: a file sent in one piece is checked at its end.
+- **Deleting.** A dataset's deletion waits for its running run, because a late commit of Spark's would break it. A run whose dataset is being deleted is not found any more, its downloads included.
+- **Runs.** The number of stored rules is compared with the engine's summary before a run succeeds. The Spark session's id comes from the run's id and its creation time, because the server never reopens an id and ids start over in a new database.
+- **Schema.** `users.must_change_password` defaults to true; `rules.owner_id` and `run_statistics.owner_id` have no foreign key.
+- **Download names** keep bidirectional and other invisible characters, encoded as RFC 5987 says: they cannot break the header, only look odd.
+- **Passwords.** The app knows the schema owner's password, because it runs the migrations when it starts. Separating the two is a question for Phase 5.
+- **Build.** `make test-it` always runs. Kover and scoverage count unit tests only.
 
 ## Open points for Phase 5 and later
 
@@ -78,7 +126,8 @@ A 4 GiB file (39.0 million rows, 20 columns): 112 s to store, 185 s to prepare, 
 - A download that fails half-way must break the connection, so that a browser does not keep a cut-off file as complete.
 - A limit on concurrent downloads: each holds a database connection for as long as the client reads.
 - Controllers for `UploadService`, `ExportService` and `DatasetDeletion`; error codes to messages; limits per user (datasets, storage, queued runs).
-- A deletion that fails is retried only at the next start of the app.
+- A run whose end cannot be written, because the database is away at that moment, stays `RUNNING` until the next start of the app, and the deletion of its dataset waits for it. The queue should end such runs.
+- One process runs the app: `StorageJobs` keeps in memory which datasets have a job.
 - The legacy csv formats write values as they are: no quoting, and a value that starts with `=` is a formula to a spreadsheet. That is registry #6, planned for Phase 7; better done before the download route is public.
 
 ## Gradle caches

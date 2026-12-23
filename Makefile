@@ -68,7 +68,7 @@ golden: ## Golden corpus: the engine and the reference implementation (one test 
 		:app:test --tests 'org.kduda.greedy.app.export.GoldenFormatsTest'
 
 # One after the other: both measure the same server
-acceptance: db-up spark-up ## Acceptance runs on the local stack (started first): the engine alone (job counts, speed, nursery, checkpoint release), then runs through PostgreSQL
+acceptance: db-up spark-up ## Acceptance runs on the local stack (started first): the engine alone (job counts, speed, nursery, mushroom, checkpoint release), then runs through PostgreSQL
 	set -a; . ./.env; set +a; $(GRADLE) :spark-rules:acceptance :app:acceptance
 
 golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 10-15), from the reference implementation; DRY=1 reports only
