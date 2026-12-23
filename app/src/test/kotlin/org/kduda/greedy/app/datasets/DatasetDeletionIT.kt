@@ -3,6 +3,7 @@ package org.kduda.greedy.app.datasets
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
@@ -10,7 +11,6 @@ import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.context.annotation.Import
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -19,7 +19,6 @@ import java.nio.file.Path
 
 /** Datasets deleted in the background, with everything that belongs to them and nothing that does not. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestUploadController::class)
 @DirtiesContext
 class DatasetDeletionIT {
 	@LocalServerPort
@@ -40,7 +39,8 @@ class DatasetDeletionIT {
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
 
-	private val owner by lazy { TestUsers.create(jdbc, "deletion") }
+	private val user by lazy { TestUsers.withPassword(jdbc, "deletion") }
+	private val owner by lazy { user.id }
 
 	@Test
 	fun `everything of a dataset goes, and nothing of another owner's`() {
@@ -106,7 +106,7 @@ class DatasetDeletionIT {
 
 	@Test
 	fun `deleting a dataset that is still uploading ends the upload`() {
-		val client = TusTestClient(port, owner)
+		val client = TusTestClient(Browser(port).signIn(user))
 		val path = client.created(1000, "partial.csv")
 		client.patch(path, 0, "a,d\n1,y\n".toByteArray())
 		val uploadId = path.substringAfterLast('/')

@@ -28,6 +28,14 @@ spring:
 server:
   port: 8081
   address: 127.0.0.1
+  servlet:
+    # Sessions live in memory: a restart ends them
+    session:
+      timeout: 2h
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: lax
 
 management:
   endpoints:
@@ -56,6 +64,9 @@ greedy:
     admin-password: ${GREEDY_ADMIN_PASSWORD:admin}
   uploads:
     directory: ${GREEDY_UPLOAD_DIR:${java.io.tmpdir}/greedy/uploads}
+  web:
+    # The host names in the app's address, separated by commas
+    allowed-hosts: ${GREEDY_ALLOWED_HOSTS:localhost,127.0.0.1,[::1]}
   storage:
     # How often datasets that a failure left unfinished are taken up again
     recheck: PT5M

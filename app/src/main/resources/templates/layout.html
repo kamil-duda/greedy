@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="csrf-token" th:content="${_csrf?.token}">
+	<title th:text="|${title} - Greedy|">Greedy</title>
+</head>
+<body>
+<header th:if="${user}">
+	<nav>
+		<a th:href="@{/}" th:text="#{nav.files}">Your files</a>
+		<a th:if="${user.admin}" th:href="@{/admin/users}" th:text="#{nav.users}">Users</a>
+		<a th:href="@{/account/password}" th:text="#{nav.password}">Change password</a>
+	</nav>
+	<form method="post" th:action="@{/logout}">
+		<button type="submit" th:text="#{nav.logout(${user.username})}">Log out</button>
+	</form>
+</header>
+<main th:replace="${content}"></main>
+</body>
+</html>

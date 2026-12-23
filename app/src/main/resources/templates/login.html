@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{login.title}, ~{::main})}">
+<body>
+<main>
+	<h1 th:text="#{login.title}">Log in</h1>
+	<p role="alert" th:if="${param.failed}" th:text="#{login.failed}">Wrong user name or password.</p>
+	<form method="post" th:action="@{/login}">
+		<label for="username" th:text="#{login.username}">User name</label>
+		<input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" required autofocus>
+		<label for="password" th:text="#{login.password}">Password</label>
+		<input id="password" name="password" type="password" autocomplete="current-password" required>
+		<button type="submit" th:text="#{login.submit}">Log in</button>
+	</form>
+</main>
+</body>
+</html>

@@ -150,6 +150,7 @@ services:
       # The first admin of a new database. Not in .env.example: make-env.sh would make up a password nobody sees
       GREEDY_ADMIN_USERNAME: ${GREEDY_ADMIN_USERNAME:-admin}
       GREEDY_ADMIN_PASSWORD: ${GREEDY_ADMIN_PASSWORD:-admin}
+      GREEDY_ALLOWED_HOSTS: ${GREEDY_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
       # Uploads in progress: kept over a restart, so that they can be resumed
       GREEDY_UPLOAD_DIR: /uploads
     volumes: ["uploads:/uploads"]

@@ -20,7 +20,8 @@ dependencies {
 	implementation(libs.spring.boot.starter.actuator)
 	implementation(libs.spring.boot.starter.jdbc)
 	implementation(libs.spring.boot.starter.flyway)
-	implementation(libs.spring.security.crypto)
+	implementation(libs.spring.boot.starter.security)
+	implementation(libs.spring.boot.starter.thymeleaf)
 	runtimeOnly(libs.flyway.database.postgresql)
 	implementation(libs.kotlin.reflect)
 	implementation(project(":spark-rules"))
@@ -41,6 +42,9 @@ dependencies {
 
 	testImplementation(libs.spring.boot.starter.webmvc.test) {
 		// MockK replaces Mockito in this project; without it no test JVM self-attaches Mockito's agent
+		exclude(group = "org.mockito")
+	}
+	testImplementation(libs.spring.boot.starter.security.test) {
 		exclude(group = "org.mockito")
 	}
 	testImplementation(libs.spring.boot.testcontainers)

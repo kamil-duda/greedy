@@ -1,20 +1,16 @@
 package org.kduda.greedy.app.datasets
 
-import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.Browser
 import java.net.Socket
 import java.net.URI
-import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.Base64
 
-/** A tus 1.0 client as [owner] against the test controller on [port], one request at a time. */
+/** A tus 1.0 client in the session of [browser], one request at a time. */
 class TusTestClient(
-	private val port: Int,
-	private val owner: OwnerId,
+	private val browser: Browser,
 ) {
-	private val http = HttpClient.newHttpClient()
-
 	/** Asks for an upload of [length] bytes; its path is in `Location`. */
 	fun create(
 		length: Long,
@@ -99,9 +95,10 @@ class TusTestClient(
 		offset: Long,
 		announced: Int,
 		bytes: ByteArray,
-	) = Socket("127.0.0.1", port).use { socket ->
+	) = Socket("127.0.0.1", browser.port).use { socket ->
 		val head =
-			"PATCH $path HTTP/1.1\r\nHost: 127.0.0.1\r\n${TestUploadController.OWNER}: ${owner.value}\r\n" +
+			"PATCH $path HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: JSESSIONID=${browser.session}\r\n" +
+				"$CSRF: ${browser.token}\r\n" +
 				"Tus-Resumable: 1.0.0\r\nUpload-Offset: $offset\r\nContent-Type: $OFFSET_STREAM\r\n" +
 				"Content-Length: $announced\r\n\r\n"
 		socket.getOutputStream().apply {
@@ -111,18 +108,16 @@ class TusTestClient(
 		}
 	}
 
-	private fun request(path: String) =
-		HttpRequest
-			.newBuilder(URI("http://127.0.0.1:$port$path"))
-			.header("Tus-Resumable", "1.0.0")
-			.header(TestUploadController.OWNER, "${owner.value}")
+	private fun request(path: String) = browser.request(path).header("Tus-Resumable", "1.0.0").header(CSRF, browser.token)
 
-	private fun send(request: HttpRequest.Builder) = http.send(request.build(), HttpResponse.BodyHandlers.discarding())
+	private fun send(request: HttpRequest.Builder) = browser.send(request, HttpResponse.BodyHandlers.discarding())
 
 	companion object {
 		const val CREATED = 201
 		const val NO_CONTENT = 204
+		const val UNAUTHORIZED = 401
 		const val NOT_FOUND = 404
+		private const val CSRF = "X-CSRF-TOKEN"
 		private const val LOCKED = 423
 		private const val ATTEMPTS = 100
 		private const val PAUSE = 100L

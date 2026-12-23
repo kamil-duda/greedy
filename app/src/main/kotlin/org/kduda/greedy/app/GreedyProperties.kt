@@ -12,6 +12,7 @@ data class GreedyProperties(
 	val uploads: Uploads = Uploads(),
 	val storage: Storage = Storage(),
 	val accounts: Accounts = Accounts(),
+	val web: Web = Web(),
 ) {
 	/**
 	 * Spark: the Connect server the app sends its plans to, and the database as Spark's executors reach it, as the
@@ -45,7 +46,6 @@ data class GreedyProperties(
 	/** Resumable uploads: their parts on disk until the upload completes. */
 	data class Uploads(
 		val directory: Path = Path.of(System.getProperty("java.io.tmpdir"), "greedy", "uploads"),
-		val uri: String = "/uploads",
 		val maxSize: DataSize = DataSize.ofGigabytes(MAX_UPLOAD_GIGABYTES),
 		/** An upload not completed within this time is removed with its parts. */
 		val expiration: Duration = Duration.ofHours(UPLOAD_EXPIRATION_HOURS),
@@ -81,6 +81,12 @@ data class GreedyProperties(
 			private const val MAX_LOCK_MINUTES = 15L
 		}
 	}
+
+	/** The app as a web site. */
+	data class Web(
+		/** The host names in the app's address; a request under any other name is refused. */
+		val allowedHosts: Set<String> = setOf("localhost", "127.0.0.1", "[::1]"),
+	)
 
 	private companion object {
 		const val READ_PARTITION_MEGABYTES = 128L

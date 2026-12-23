@@ -6,6 +6,13 @@ import org.kduda.greedy.app.domain.OwnerId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.sql.ResultSet
+import java.util.UUID
+
+/** What a dataset is known by: its id inside, its random key in addresses. */
+data class NewDataset(
+	val id: DatasetId,
+	val key: UUID,
+)
 
 /**
  * A user's datasets: every method takes their [OwnerId] and finds only their own. [DatasetProgress] is for the
@@ -22,20 +29,17 @@ class DatasetRepository(
 		sizeBytes: Long,
 		status: DatasetStatus,
 		uploadId: String?,
-	): DatasetId =
-		DatasetId(
-			checkNotNull(
-				jdbc.queryForObject(
-					"insert into datasets (owner_id, name, size_bytes, status, upload_id) values (?, ?, ?, ?, ?) returning id",
-					Long::class.java,
-					owner.value,
-					name,
-					sizeBytes,
-					status.name,
-					uploadId,
-				),
-			),
-		)
+	): NewDataset =
+		jdbc
+			.query(
+				"insert into datasets (owner_id, name, size_bytes, status, upload_id) values (?, ?, ?, ?, ?) returning id, key",
+				{ row, _ -> NewDataset(DatasetId(row.getLong("id")), row.getObject("key", UUID::class.java)) },
+				owner.value,
+				name,
+				sizeBytes,
+				status.name,
+				uploadId,
+			).single()
 
 	fun find(
 		owner: OwnerId,

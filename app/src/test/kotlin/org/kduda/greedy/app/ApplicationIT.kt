@@ -33,13 +33,15 @@ class ApplicationIT {
 	}
 
 	@Test
-	fun `env is not served`() {
+	fun `nothing else is served without a login`() {
 		client
 			.get()
 			.uri("/actuator/env")
 			.exchange()
 			.expectStatus()
-			.isNotFound
+			.isFound
+			.expectHeader()
+			.valueMatches("Location", "http://127.0.0.1:\\d+/login")
 	}
 
 	companion object {

@@ -56,14 +56,15 @@ class UploadService(
 		if (response.status != HttpServletResponse.SC_CREATED) return
 		val uploadId = checkNotNull(parts.find(response.getHeader("Location"), owner)) { "tus created no upload" }
 		val state = checkNotNull(parts.state(uploadId)) { "tus created upload $uploadId and does not know it" }
-		val id =
+		val dataset =
 			try {
 				datasets.insert(owner, displayName(state), state.length ?: 0, DatasetStatus.UPLOADING, uploadId)
 			} catch (e: DataAccessException) {
 				parts.delete(uploadId)
 				throw e
 			}
-		if (state.isComplete) refuse(id, uploadId, EmptyFile)
+		response.setHeader(FILE, "${dataset.key}")
+		if (state.isComplete) refuse(dataset.id, uploadId, EmptyFile)
 	}
 
 	private fun append(
@@ -127,4 +128,11 @@ class UploadService(
 
 	/** The name as sent, display text only; PostgreSQL text cannot hold a NUL. */
 	private fun displayName(state: UploadState): String = state.fileName?.replace('\u0000', '\uFFFD') ?: "upload"
+
+	companion object {
+		const val PATH = "/uploads"
+
+		/** The answer to a new upload names the file's key: a search may be started while the file is still arriving. */
+		private const val FILE = "Greedy-File"
+	}
 }

@@ -23,7 +23,7 @@ class DatasetStore(
 		uploadId: String?,
 	): DatasetId {
 		val status = if (uploadId == null) DatasetStatus.STORING else DatasetStatus.UPLOADING
-		return datasets.insert(owner, name, sizeBytes, status, uploadId)
+		return datasets.insert(owner, name, sizeBytes, status, uploadId).id
 	}
 
 	/**

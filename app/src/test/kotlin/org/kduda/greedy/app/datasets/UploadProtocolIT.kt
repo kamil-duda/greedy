@@ -5,6 +5,7 @@ import io.kotest.matchers.collections.shouldContainOnly
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.runs.SparkStack
@@ -22,7 +23,7 @@ import java.nio.file.Path
 
 /** Resumable uploads over HTTP, from the first request to a dataset that is READY or refused. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestUploadController::class, HandOverGate::class)
+@Import(HandOverGate::class)
 @DirtiesContext
 class UploadProtocolIT {
 	@LocalServerPort
@@ -40,8 +41,10 @@ class UploadProtocolIT {
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
 
-	private val owner by lazy { TestUsers.create(jdbc, "tus") }
-	private val client by lazy { TusTestClient(port, owner) }
+	private val user by lazy { TestUsers.withPassword(jdbc, "tus") }
+	private val owner by lazy { user.id }
+	private val browser by lazy { Browser(port).signIn(user) }
+	private val client by lazy { TusTestClient(browser) }
 
 	@Test
 	fun `a file sent in chunks becomes READY, its original unchanged (registry 16)`() {
@@ -134,15 +137,50 @@ class UploadProtocolIT {
 	fun `another owner's upload is not found`() {
 		val csv = csv(100)
 		val path = client.created(csv.size.toLong(), "mine.csv")
-		val other = TestUsers.create(jdbc, "tus-other")
-		val intruder = TusTestClient(port, other)
+		val other = TestUsers.withPassword(jdbc, "tus-other")
+		val intruder = TusTestClient(Browser(port).signIn(other))
 
 		intruder.offset(path) shouldBe null
 		intruder.patch(path, 0, csv) shouldBe TusTestClient.NOT_FOUND
 		intruder.delete(path) shouldBe TusTestClient.NOT_FOUND
 
-		store.find(other, dataset(path).id) shouldBe null
+		store.find(other.id, dataset(path).id) shouldBe null
 		client.offset(path) shouldBe 0
+	}
+
+	@Test
+	fun `nobody uploads without a login`() {
+		val stranger = TusTestClient(Browser(port))
+		val path = client.created(100, "mine.csv")
+
+		stranger.create(100, "x.csv").statusCode() shouldBe TusTestClient.UNAUTHORIZED
+		stranger.patch(path, 0, csv(100)) shouldBe TusTestClient.UNAUTHORIZED
+		stranger.delete(path) shouldBe TusTestClient.UNAUTHORIZED
+		client.offset(path) shouldBe 0
+	}
+
+	@Test
+	fun `an upload whose session ended goes on after the next login`() {
+		val csv = csv(2 * MIB)
+		val path = client.created(csv.size.toLong(), "long.csv")
+		client.patch(path, 0, csv.copyOf(MIB)) shouldBe TusTestClient.NO_CONTENT
+
+		browser.forgetSession()
+		client.patch(path, MIB.toLong(), csv.copyOfRange(MIB, csv.size)) shouldBe TusTestClient.UNAUTHORIZED
+		browser.signIn(user)
+
+		client.offset(path) shouldBe MIB
+		client.upload(path, csv, MIB, MIB)
+		settled(path).status shouldBe DatasetStatus.READY
+	}
+
+	@Test
+	fun `the answer to a new upload names the file it will be`() {
+		val created = client.create(100, "x.csv")
+		val path = created.headers().firstValue("Location").get()
+
+		created.headers().firstValue("Greedy-File").get() shouldBe
+			jdbc.queryForObject("select key::text from datasets where upload_id = ?", String::class.java, uploadId(path))
 	}
 
 	@Test

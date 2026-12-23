@@ -9,6 +9,7 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.springframework.transaction.TransactionStatus
 import java.time.Instant
+import java.util.UUID
 
 class DatasetStoreTest {
 	private val owner = OwnerId(1)
@@ -23,7 +24,7 @@ class DatasetStoreTest {
 
 	@Test
 	fun `a dataset with a tus upload starts UPLOADING, one without starts STORING`() {
-		every { datasets.insert(owner, "x.csv", 5, any(), any()) } returns id
+		every { datasets.insert(owner, "x.csv", 5, any(), any()) } returns NewDataset(id, UUID.randomUUID())
 
 		store.create(owner, "x.csv", 5, "upload-1") shouldBe id
 		store.create(owner, "x.csv", 5, null) shouldBe id
@@ -63,7 +64,7 @@ class DatasetStoreTest {
 		every { datasets.find(owner, id) } returns dataset
 		store.find(owner, id) shouldBe dataset
 
-		every { datasets.insert(owner, "x.csv", 0, DatasetStatus.STORING, null) } returns id
+		every { datasets.insert(owner, "x.csv", 0, DatasetStatus.STORING, null) } returns NewDataset(id, UUID.randomUUID())
 		every { largeObjects.create(any()) } returns LargeObjects.Stored(42, 3)
 		every { progress.stored(id, 42, 3) } returns true
 		store.store(owner, "x.csv", "abc".byteInputStream()) shouldBe id

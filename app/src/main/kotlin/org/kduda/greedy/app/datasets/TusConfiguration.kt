@@ -26,7 +26,7 @@ class TusConfiguration(
 	@Bean
 	fun tus(storage: UploadStorageService): TusFileUploadService =
 		TusFileUploadService()
-			.withUploadUri(properties.uploads.uri)
+			.withUploadUri(UploadService.PATH)
 			.withMaxUploadSize(properties.uploads.maxSize.toBytes())
 			.withUploadExpirationPeriod(properties.uploads.expiration.toMillis())
 			.withUploadStorageService(storage)

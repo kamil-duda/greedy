@@ -47,6 +47,8 @@ object TestStack {
 			"spring.flyway.placeholders.sparkPassword" to SPARK_PASSWORD,
 			"greedy.spark.jdbc-url" to "jdbc:postgresql://$POSTGRES_ALIAS:5432/${postgres.databaseName}",
 			"greedy.spark.jdbc-password" to SPARK_PASSWORD,
+			// Spring keeps the contexts of earlier tests, and each has a pool: an idle one holds a single connection
+			"spring.datasource.hikari.minimum-idle" to "1",
 			// The contexts of several tests share the database, but not the directory of the uploads
 			"greedy.storage.recheck" to "PT24H",
 		)

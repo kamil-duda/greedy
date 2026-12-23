@@ -5,11 +5,11 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.datasets.Dataset
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.DatasetStore
-import org.kduda.greedy.app.datasets.TestUploadController
 import org.kduda.greedy.app.datasets.TusTestClient
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.RunId
@@ -24,7 +24,6 @@ import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.context.annotation.Import
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
@@ -38,7 +37,6 @@ import java.nio.file.Path
  * downloaded, byte for byte the golden files.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestUploadController::class)
 @DirtiesContext
 class EndToEndGoldenIT {
 	@LocalServerPort
@@ -57,7 +55,9 @@ class EndToEndGoldenIT {
 	private lateinit var jdbc: JdbcTemplate
 
 	private val corpus = GoldenCorpus.fromSystemProperties()
-	private val owner by lazy { TestUsers.create(jdbc, "end-to-end") }
+	private val user by lazy { TestUsers.withPassword(jdbc, "end-to-end") }
+	private val owner by lazy { user.id }
+	private val browser by lazy { Browser(port).signIn(user) }
 
 	@Test
 	fun `an uploaded file gives its golden outputs, byte for byte`() {
@@ -109,7 +109,7 @@ class EndToEndGoldenIT {
 	/** The dataset of golden [input], uploaded in small chunks, once the background is done with it. */
 	private fun uploaded(input: String): Dataset {
 		val bytes = Files.readAllBytes(corpus.input(input))
-		val client = TusTestClient(port, owner)
+		val client = TusTestClient(browser)
 		val path = client.created(bytes.size.toLong(), "$input.csv")
 		if (jdbc.status(path) == "UPLOADING") client.uploadUntilRefused(path, bytes)
 

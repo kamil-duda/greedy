@@ -16,10 +16,12 @@ import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.util.unit.DataSize
+import java.util.UUID
 
 class UploadServiceTest {
 	private val owner = OwnerId(3)
 	private val id = DatasetId(7)
+	private val key = UUID.randomUUID()
 	private val tus = mockk<TusFileUploadService>(relaxed = true)
 	private val parts = mockk<UploadParts>(relaxed = true)
 	private val datasets = mockk<DatasetRepository>(relaxed = true)
@@ -38,8 +40,10 @@ class UploadServiceTest {
 	fun `a created upload gets a dataset with the name as sent`() {
 		created(UploadState("../../x.csv", 10, 0))
 
-		service.process(request("POST", "/uploads"), response(CREATED), owner)
+		val response = response(CREATED)
+		service.process(request("POST", "/uploads"), response, owner)
 
+		response.getHeader("Greedy-File") shouldBe "$key"
 		verify { tus.process(any(), any(), "3") }
 		verify { datasets.insert(owner, "../../x.csv", 10, DatasetStatus.UPLOADING, UPLOAD) }
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
@@ -165,7 +169,7 @@ class UploadServiceTest {
 
 	private fun created(state: UploadState) {
 		every { parts.state(UPLOAD) } returns state
-		every { datasets.insert(any(), any(), any(), any(), any()) } returns id
+		every { datasets.insert(any(), any(), any(), any(), any()) } returns NewDataset(id, key)
 	}
 
 	private fun uploading(
