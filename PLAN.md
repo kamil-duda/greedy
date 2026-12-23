@@ -500,6 +500,12 @@ An admin follows what Spark does without leaving the app: its logs live, and the
 - [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
 - [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a search followed live in the browser; the cost for a running search measured
 
+### Phase 11: Progress of a search, for the user **(owner, 2026-12-23)**
+Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far.
+
+- [ ] Brainstorming with the owner
+- [ ] A task plan from its outcome
+
 ### Later (not scheduled)
 - [ ] Single sign-on (OIDC) as an alternative to local accounts
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
