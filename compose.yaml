@@ -151,6 +151,8 @@ services:
       GREEDY_ADMIN_USERNAME: ${GREEDY_ADMIN_USERNAME:-admin}
       GREEDY_ADMIN_PASSWORD: ${GREEDY_ADMIN_PASSWORD:-admin}
       GREEDY_ALLOWED_HOSTS: ${GREEDY_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
+      # The pages show times; the Makefile passes the machine's zone
+      TZ: ${GREEDY_TIME_ZONE:-UTC}
       # Uploads in progress: kept over a restart, so that they can be resumed
       GREEDY_UPLOAD_DIR: /uploads
     volumes: ["uploads:/uploads"]

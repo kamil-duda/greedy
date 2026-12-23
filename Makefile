@@ -7,6 +7,8 @@
 GRADLE := ./gradlew
 # `docker compose` when the plugin works, otherwise the standalone docker-compose (the case on the author's machine).
 COMPOSE := $(shell docker compose version >/dev/null 2>&1 && echo 'docker compose' || echo docker-compose)
+# The time zone of this machine, for the app's container (compose.yaml): Europe/Warsaw from /…/zoneinfo/Europe/Warsaw
+export GREEDY_TIME_ZONE ?= $(shell readlink /etc/localtime | sed 's|.*/zoneinfo/||')
 DB_SERVICES    := postgres
 SPARK_SERVICES := spark-volumes spark-master spark-worker spark-connect spark-history
 # Written before `make test-one` runs; a test result newer than it shows that some test matched. Results go to one
