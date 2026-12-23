@@ -26,20 +26,21 @@
 					<button id="stop" type="submit" class="btn" th:text="#{result.stop}">Stop</button>
 				</form>
 			</th:block>
-		</section>
-
-		<th:block th:unless="${result.formats.empty}">
-			<section class="sheet">
-				<h2 th:text="#{result.save}">Save the rules</h2>
-				<ul id="formats" class="mt-3 flex flex-col gap-3">
-					<li class="flex flex-wrap items-center gap-x-4 gap-y-1" th:each="format : ${result.formats}">
-						<a class="btn btn-sm" th:href="@{/results/{key}/download(key=${result.key}, format=${format.code})}" th:text="${format.name}">CSV</a>
-						<span class="quiet" th:text="${format.explanation}">One rule per line, for spreadsheets.</span>
+			<div class="mt-5 border-t border-base-300 pt-5" th:unless="${result.formats.empty}">
+				<h2 class="sr-only" th:text="#{result.save}">Save the rules</h2>
+				<ul id="formats" class="grid gap-x-8 gap-y-4 md:grid-cols-3">
+					<li th:each="format : ${result.formats}">
+						<a class="btn" th:href="@{/results/{key}/download(key=${result.key}, format=${format.code})}" th:text="#{result.save.as(${format.name})}">Save as CSV</a>
+						<p class="quiet mt-2 text-sm" th:text="${format.explanation}">One rule per line, for spreadsheets.</p>
 					</li>
 				</ul>
-				<p class="quiet mt-4 max-w-text" th:text="#{result.save.semicolon}">Does your spreadsheet show a CSV file in a single column?</p>
-			</section>
-			<section class="sheet">
+				<p class="quiet mt-4 max-w-text text-sm" th:text="#{result.save.semicolon}">Does your spreadsheet show a CSV file in a single column?</p>
+			</div>
+		</section>
+
+		<th:block th:if="${result.rules}">
+			<section th:replace="~{rules :: table(${result.rules}, ${result.key})}"></section>
+			<section id="numbers" class="sheet">
 				<h2 th:text="#{result.numbers}">The rules in numbers</h2>
 				<p class="quiet mt-2 max-w-text" th:text="#{result.numbers.explanation}">Coverage is the number of rows a rule is right about.</p>
 				<table class="cards mt-3 table">
@@ -62,7 +63,6 @@
 				</table>
 			</section>
 		</th:block>
-		<section th:if="${result.rules}" th:insert="~{rules :: table(${result.rules}, ${result.key})}"></section>
 	</div>
 </main>
 </body>
