@@ -11,7 +11,7 @@
 - **Web.** Package `web`: controllers over the existing services, which take the owner from the session. Pages are plain Thymeleaf templates without styles or scripts. Phase 6 gives the same routes their design, htmx and the browser upload.
 
 **Tech Stack:**
-- Spring Boot 4.1.3 (from 4.1.2; same Kotlin 2.3.21, JUnit 6.0.3 and Flyway 12.4.0), Spring Security 7.1.3, Thymeleaf 3.1.7: `spring-boot-starter-security`, `spring-boot-starter-thymeleaf`, and `spring-boot-starter-security-test` for tests. Versions come from Boot's BOM.
+- Spring Boot 4.1.4 (from 4.1.2; same Kotlin 2.3.21, JUnit 6.0.3 and Flyway 12.4.0), Spring Security 7.1.4, Thymeleaf 3.1.7: `spring-boot-starter-security`, `spring-boot-starter-thymeleaf`, and `spring-boot-starter-security-test` for tests. Versions come from Boot's BOM.
 - Everything else as in Phase 4.
 
 **Spec:** `PLAN.md`: Phase 5; Architecture (PostgreSQL data model, Upload and run flow, Downloads, Security); Testing strategy (security tests); UI principles; registry #6. Also `docs/plans/phase-4-notes.md` (Deferred minors, Open points for Phase 5 and later).
@@ -38,7 +38,7 @@ Choices within "Left to the builder":
 
 ## Global Constraints
 
-- **Ownership.** Every route takes the owner from the session, never from the request. Someone else's file, result or upload answers 404, for admins too. A route that is missing from the authorization matrix fails the build (Task 12).
+- **Ownership.** Every route takes the owner from the session, never from the request. Someone else's file, result or upload answers 404, for admins too. A route that is missing from the authorization matrix fails the build (Task 13).
 - **No internals for users.** No page, message or address says Spark, job, run, dataset, table or database. Addresses use `files` and `results`. No stack trace and no exception text in any response.
 - **State changes only by POST** (and tus's PATCH and DELETE), always with a CSRF token.
 - **Files that must not change.** `golden/inputs/**`. `golden/outputs/**` changes only in Task 1, for `edge/quoted-values`.
@@ -52,11 +52,11 @@ Choices within "Left to the builder":
 
 ## Review Focus
 
-1. **A password longer than bcrypt takes.** 40 Polish letters are 80 bytes. Expected: setting it is refused with a message that says so; logging in with such a password is an ordinary failed login, not an error page. Pinned in Tasks 3 and 4.
-2. **The session ends in the middle of an upload** (2 hours idle, or the app restarts). Expected: the next chunk gets 401, and after logging in again the same upload goes on from its offset. Pinned in Task 4.
-3. **A file goes away while a search waits for it:** refused, given up by the client, or expired. Expected: a refused file cancels the search with the file's reason; a given-up or expired one takes the search with it. Nothing stays in the queue. Pinned in Task 8.
-4. **"Stop" hits the moment between two steps of a search, or its very end.** Expected: the search is stopped and leaves no rules, or it is complete; never failed, never stuck. Pinned in Task 9.
-5. **Deleting a user who is busy:** a search running, another waiting, an upload arriving. Expected: they are logged out, everything is gone after the background work, a restart in between does not matter, and the name can be used again. Pinned in Task 11.
+1. **A password longer than bcrypt takes.** 40 Polish letters are 80 bytes. Expected: setting it is refused with a message that says so; logging in with such a password is an ordinary failed login, not an error page. Pinned in Tasks 4 and 5.
+2. **The session ends in the middle of an upload** (2 hours idle, or the app restarts). Expected: the next chunk gets 401, and after logging in again the same upload goes on from its offset. Pinned in Task 5.
+3. **A file goes away while a search waits for it:** refused, given up by the client, or expired. Expected: a refused file cancels the search with the file's reason; a given-up or expired one takes the search with it. Nothing stays in the queue. Pinned in Task 9.
+4. **"Stop" hits the moment between two steps of a search, or its very end.** Expected: the search is stopped and leaves no rules, or it is complete; never failed, never stuck. Pinned in Task 10.
+5. **Deleting a user who is busy:** a search running, another waiting, an upload arriving. Expected: they are logged out, everything is gone after the background work, a restart in between does not matter, and the name can be used again. Pinned in Task 12.
 
 ---
 
@@ -106,11 +106,42 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build` and `make test-one T='*StorageRecoveryIT'`: PASS.
 - [ ] **Step 5: Commit** `fix(upload): name the encoding as the reason, and clean up unreadable uploads`; the properties and the deleted original in `fix(app): hide the password and originals of deleted files`.
 
-### Task 3: Accounts in the database
+### Task 3: `make deps-updates` says what is out of date
+
+The target exists and works, but its report is about 200 lines long, mostly libraries that plugins bring along, and it leaves out the Docker images, ktlint and scalafmt.
+
+**Files:**
+- Create: `build-logic/src/main/kotlin/org/kduda/greedy/build/PinnedVersions.kt` (the comparison and the table, no network) and `PinnedVersionsTask.kt` (reads the files, asks the registries).
+- Modify: `build.gradle.kts` (the task `pinnedVersions`; the JSON report next to the text one), `build-logic/build.gradle.kts` (the same JSON report), `Makefile`, `AGENTS.md`, `PLAN.md` (Makefile targets).
+- Test: `build-logic/src/test/kotlin/org/kduda/greedy/build/PinnedVersionsTest.kt` (runs in `make build`).
+
+**Interfaces:** `make deps-updates` runs `dependencyUpdates` of build-logic and of the build as today, with their output only on failure, then prints one line for each version this repository pins that has a newer one:
+
+```
+                 now      fix      newest
+Spring Boot      4.1.2    4.1.4    4.2.1
+Kotlin           2.3.21   -        2.5.0    set by Spring Boot
+OSV-Scanner      2.7.0    2.7.1    2.8.1    Makefile
+Up to date: 14. Not checked: 0. All libraries: build/dependencyUpdates/report.txt, build-logic/build/dependencyUpdates/report.txt
+```
+
+- `fix` is the newest version of the same line (the report's `patch`), `newest` the newest stable one. Pre-releases are never offered.
+- What is checked:
+  - every entry of `[versions]` in the catalog, through its libraries in the two JSON reports; ktlint and scalafmt, which have no library there, through Maven Central's `maven-metadata.xml`;
+  - the Gradle wrapper and the versions plugin, from the same reports;
+  - the images `postgres` and `apache/spark` (Docker Hub) and OSV-Scanner (`ghcr.io`), read from `compose.yaml`, `docker/spark/Dockerfile`, `Makefile` and `TestStack.kt`. The line names the files, because PostgreSQL's tag is written in two of them. Only tags of the same variant count: `18.6` is compared with `18.7`, not with `18.7-alpine`.
+- Kotlin and JUnit carry the remark that Spring Boot sets them. Scala is compared within 2.13 only, which Spark needs.
+- It is a report, not a gate: it exits 0 whatever it finds. A registry that does not answer within 10 seconds, or a library the reports do not mention, is listed as "not checked", never as up to date.
+
+- [ ] **Step 1: Write the tests** for `PinnedVersions`: a fix and a newer line; only a newer line (Kotlin); `18.10` is newer than `18.9`; variants and `4.2.0-preview5` are ignored; Scala 3 is not offered; a library missing from the reports and a silent registry are "not checked"; an image with different tags in two files gives two lines.
+- [ ] **Step 2: Run** `./gradlew -p build-logic test`. Expected: compile failure. **Step 3: Implement. Step 4: Run** `make build`: PASS; `make deps-updates` in 40 seconds at most, compared line by line with the full reports; once more with `ghcr.io` replaced by a host that does not exist: exit 0, OSV-Scanner "not checked".
+- [ ] **Step 5: Commit** `build(make): show outdated versions and images in deps-updates`. The versions it shows are not updated here: they go to the owner as a list.
+
+### Task 4: Accounts in the database
 
 **Files:**
 - Create: `app/src/main/resources/db/migration/V3__accounts_and_keys.sql`; under `app/src/main/kotlin/org/kduda/greedy/app/accounts/`: `Account.kt`, `AccountRepository.kt`, `PasswordRules.kt`, `Accounts.kt`, `FirstAdmin.kt`.
-- Modify: `GreedyProperties.kt`, `StartupRecovery.kt` (the first admin before anything else), `application.yml`, `compose.yaml`, `gradle/libs.versions.toml` (Boot 4.1.3), `app/build.gradle.kts` (`spring-security-crypto` for the hashes; Kover packages), lockfiles, `README.md` (versions).
+- Modify: `GreedyProperties.kt`, `StartupRecovery.kt` (the first admin before anything else), `application.yml`, `compose.yaml`, `gradle/libs.versions.toml` (Boot 4.1.4, and pgjdbc 42.7.15, which it manages), `app/build.gradle.kts` (`spring-security-crypto` for the hashes; Kover packages), lockfiles, `README.md` (versions).
 - Test: `accounts/{PasswordRulesTest,AccountsTest,FirstAdminTest,AccountRepositoryIT}.kt`, `SchemaIT.kt`, `TestUsers.kt`.
 
 **Interfaces:**
@@ -135,11 +166,11 @@ The deferred minors that a user or an operator could now meet; the other three s
   - `AccountRepositoryIT` (as `greedy_app`): the 4th failure does not lock, the 5th locks for 1 minute, the 6th for 2, the 20th for 15; a successful login clears both; two admins who disable each other at the same time leave one enabled (two threads, 50 rounds); a taken name gives null; `Jan` is refused by the check.
   - `FirstAdminTest`: created once; not created when any admin exists, disabled ones included; the warning; a short configured password stops the start without printing it.
 - [ ] **Step 2: Run.** Expected: compile failure.
-- [ ] **Step 3: Implement.** Only `spring-security-crypto` comes in here. The security starter closes every route the moment it is on the classpath, so it comes with the login (Task 4). `ActuatorExposureTest` and `StartupRecoveryTest` start the app without a database and replace `FirstAdmin` as they replace `StorageJobs`.
+- [ ] **Step 3: Implement.** Only `spring-security-crypto` comes in here. The security starter closes every route the moment it is on the classpath, so it comes with the login (Task 5). `ActuatorExposureTest` and `StartupRecoveryTest` start the app without a database and replace `FirstAdmin` as they replace `StorageJobs`.
 - [ ] **Step 4: Run** `make lock`, `make build`, `make test-it`: PASS. `make run` once against the owner's existing database: V3 applies, the first admin exists, the warning is logged.
-- [ ] **Step 5: Commit** `build: update Spring Boot to 4.1.3`, then `feat(accounts): add accounts and the first admin`.
+- [ ] **Step 5: Commit** `build: update Spring Boot to 4.1.4`, then `feat(accounts): add accounts and the first admin`.
 
-### Task 4: Login, and uploads behind it
+### Task 5: Login, and uploads behind it
 
 **Files:**
 - Create: `security/{SecurityConfiguration,SignedIn,PasswordLogin,Refusals}.kt`, `web/{LoginController,UploadController,Problems}.kt`, `app/src/main/resources/templates/{layout,login,error}.html`, `app/src/main/resources/messages.properties`.
@@ -171,7 +202,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(security)!: require a login`. Body: how to get in the first time.
 
-### Task 5: Sessions end with the account; changing the password
+### Task 6: Sessions end with the account; changing the password
 
 **Files:** create `security/AccountFilter.kt`, `web/PasswordController.kt`, `templates/password.html`; tests `security/AccountFilterTest.kt`, `web/PasswordControllerTest.kt`, `security/SessionEndIT.kt`.
 
@@ -185,20 +216,20 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(security): end sessions when an account changes`.
 
-### Task 6: User management
+### Task 7: User management
 
 **Files:** create `web/UserController.kt`, `templates/users.html`; tests `web/UserControllerTest.kt`, `web/UserAdminIT.kt`.
 
 **Interfaces:**
 - `GET /admin/users` lists name, role, state (active, temporary password, disabled, being deleted) and creation date. No file names, counts or sizes: admins manage accounts, not data.
 - `POST /admin/users` (`username`, `role`), `POST /admin/users/{id}/password`, `/disable`, `/enable`; each answers 303 to the list. A new temporary password is shown once, on the next page, through a flash attribute.
-- Task 11 adds `POST /admin/users/{id}/delete`.
+- Task 12 adds `POST /admin/users/{id}/delete`.
 
 - [ ] **Step 1: Write the tests.** The admin creates `ewa`, sees the password once (a reload does not show it), `ewa` signs in and must change it. A taken and a malformed name, and the admin's own row, give their sentences. A `USER` gets 403 on every `/admin` address, and the refusal does not say whether the id exists.
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(accounts): let admins manage accounts`.
 
-### Task 7: Limits on files and storage
+### Task 8: Limits on files and storage
 
 **Files:** create `datasets/StorageLimits.kt`, `domain/OwnerLocks.kt`; modify `UploadService.kt`, `DatasetRepository.kt` (`usage`), `GreedyProperties.kt`, `domain/Errors.kt`; tests `datasets/StorageLimitsTest.kt`, `UploadServiceTest.kt`, `UploadProtocolIT.kt`.
 
@@ -215,7 +246,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(upload): limit files and storage per user`.
 
-### Task 8: The queue
+### Task 9: The queue
 
 **Files:** create `runs/RunQueue.kt`; modify `RunRepository.kt`, `RunExecutor.kt` (`create` moves to the queue), `DatasetProgress.kt`, `StorageJobs.kt`, `DeletionRepository.kt`, `StartupRecovery.kt`, `GreedyProperties.kt`, `application.yml` (`spring.task.scheduling.pool.size: 3`); tests `runs/{RunQueueTest,RunQueueIT}.kt`, `datasets/StorageRecoveryIT.kt`.
 
@@ -235,7 +266,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(runs): queue searches, fairly across users`.
 
-### Task 9: Stopping a search, and progress
+### Task 10: Stopping a search, and progress
 
 **Files:** create `runs/GoingRuns.kt`; modify `RunQueue.kt`, `RunExecutor.kt`, `StoredInduction.kt`, `RunRepository.kt`, `DatasetDeletion.kt`; tests `runs/{GoingRunsTest,RunExecutorTest,RunExecutorIT}.kt`, `datasets/DatasetDeletionIT.kt`.
 
@@ -249,7 +280,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(runs): stop searches and report their progress`.
 
-### Task 10: Files, results and downloads
+### Task 11: Files, results and downloads
 
 **Files:** create `web/{FileController,ResultController,Downloads,Texts}.kt`, `templates/{files,file,result}.html`; modify `DatasetRepository.kt`, `RunRepository.kt` (`find(owner, key: UUID)`, lists), `ExportService.kt`, `messages.properties`, `application.yml` (`spring.datasource.hikari.maximum-pool-size: 20`); tests `web/{FileControllerTest,ResultControllerTest,DownloadsTest,TextsTest}.kt`, `web/DownloadIT.kt`, `golden/EndToEndGoldenIT.kt`.
 
@@ -279,12 +310,12 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(web): add files, results and downloads`.
 
-### Task 11: Deleting a user
+### Task 12: Deleting a user
 
 **Files:** create `accounts/AccountDeletion.kt`; modify `AccountRepository.kt`, `UserController.kt`, `users.html`, `DatasetRepository.kt` (`markAllDeleting`), `DeletionJob.kt`, `StartupRecovery.kt`; tests `accounts/{AccountDeletionTest,AccountDeletionIT}.kt`, `web/UserControllerTest.kt`.
 
 **Interfaces:**
-- `POST /admin/users/{id}/delete` (`confirmation`): the name typed once more, or a sentence and nothing happens. Not the admin's own account; one working admin remains (Task 3's lock).
+- `POST /admin/users/{id}/delete` (`confirmation`): the name typed once more, or a sentence and nothing happens. Not the admin's own account; one working admin remains (Task 4's lock).
 - `AccountDeletion.request(admin, id, confirmation)` sets `deleting` and raises `credentials_version`, which ends the sessions; then `advance(id)`.
 - `advance(id)`, repeatable: marks all the user's datasets `DELETING`, stops their runs, submits them to `StorageJobs`, and deletes the `users` row once no dataset refers to it. Called by the request, by the event `DatasetDeleted(owner)` that `DeletionJob` publishes, at the start and every 5 minutes. A dataset inserted by a request that was already under way is caught by the next pass.
 - The name is free again when the row is gone; until then the list shows "being deleted".
@@ -293,7 +324,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(accounts): delete a user with all their data`.
 
-### Task 12: The authorization matrix
+### Task 13: The authorization matrix
 
 **Files:** create `security/AuthorizationMatrixIT.kt`; modify whatever it finds.
 
@@ -304,7 +335,7 @@ The deferred minors that a user or an operator could now meet; the other three s
 - [ ] **Step 3: Run** `make audit` and `make trivy`; report what this phase's dependencies added.
 - [ ] **Step 4: Commit** `test(security): pin who may use which route`.
 
-### Task 13: Docs and final verification
+### Task 14: Docs and final verification
 
 **Files:** create `docs/plans/phase-5-notes.md`; modify `PLAN.md`, `README.md`, `AGENTS.md`, `docs/operations.md`, `golden/README.md`.
 
