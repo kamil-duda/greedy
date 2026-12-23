@@ -50,6 +50,10 @@ greedy:
     # The database as Spark's executors reach it: by its Compose name, from inside the stack's network
     jdbc-url: ${GREEDY_SPARK_JDBC_URL:jdbc:postgresql://postgres:5432/greedy}
     jdbc-password: ${GREEDY_SPARK_DB_PASSWORD:}
+  accounts:
+    # The admin a new installation starts with; the app warns at every start while the default password works
+    admin-username: ${GREEDY_ADMIN_USERNAME:admin}
+    admin-password: ${GREEDY_ADMIN_PASSWORD:admin}
   uploads:
     directory: ${GREEDY_UPLOAD_DIR:${java.io.tmpdir}/greedy/uploads}
   storage:

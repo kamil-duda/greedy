@@ -5,6 +5,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.runs.RunExecutor
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,6 +39,11 @@ class ActuatorExposureTest {
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
 	private lateinit var runExecutor: RunExecutor
+
+	/** The real one looks for an admin when the app starts. */
+	@Suppress("UnusedPrivateProperty")
+	@TestBean
+	private lateinit var firstAdmin: FirstAdmin
 
 	@Test
 	fun `health is up and shows only the status`() {
@@ -76,5 +82,8 @@ class ActuatorExposureTest {
 
 		@JvmStatic
 		fun runExecutor(): RunExecutor = mockk(relaxed = true)
+
+		@JvmStatic
+		fun firstAdmin(): FirstAdmin = mockk(relaxed = true)
 	}
 }

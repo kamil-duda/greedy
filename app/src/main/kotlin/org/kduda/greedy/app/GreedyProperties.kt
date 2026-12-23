@@ -11,6 +11,7 @@ data class GreedyProperties(
 	val spark: Spark = Spark(),
 	val uploads: Uploads = Uploads(),
 	val storage: Storage = Storage(),
+	val accounts: Accounts = Accounts(),
 ) {
 	/**
 	 * Spark: the Connect server the app sends its plans to, and the database as Spark's executors reach it, as the
@@ -57,6 +58,29 @@ data class GreedyProperties(
 		val workers: Int = 2,
 		val deleteBatchRows: Int = 100_000,
 	)
+
+	/** Who may sign in, and how. */
+	data class Accounts(
+		/** The admin a new installation starts with. */
+		val adminUsername: String = DEFAULT_ADMIN,
+		val adminPassword: String = DEFAULT_ADMIN,
+		val minPasswordLength: Int = 12,
+		/** From this many wrong passwords in a row on, the account is locked: for [lock], then twice as long each time. */
+		val lockAfter: Int = 5,
+		val lock: Duration = Duration.ofMinutes(1),
+		val maxLock: Duration = Duration.ofMinutes(MAX_LOCK_MINUTES),
+	) {
+		/** Without the password. */
+		override fun toString(): String =
+			"Accounts(adminUsername=$adminUsername, adminPassword=***, minPasswordLength=$minPasswordLength, " +
+				"lockAfter=$lockAfter, lock=$lock, maxLock=$maxLock)"
+
+		companion object {
+			/** Name and password of the first admin unless the settings say otherwise; the password is only for the start. */
+			const val DEFAULT_ADMIN = "admin"
+			private const val MAX_LOCK_MINUTES = 15L
+		}
+	}
 
 	private companion object {
 		const val READ_PARTITION_MEGABYTES = 128L

@@ -20,6 +20,7 @@ dependencies {
 	implementation(libs.spring.boot.starter.actuator)
 	implementation(libs.spring.boot.starter.jdbc)
 	implementation(libs.spring.boot.starter.flyway)
+	implementation(libs.spring.security.crypto)
 	runtimeOnly(libs.flyway.database.postgresql)
 	implementation(libs.kotlin.reflect)
 	implementation(project(":spark-rules"))
@@ -115,11 +116,13 @@ kover {
 		filters {
 			includes {
 				packages(
+					"org.kduda.greedy.app.accounts",
 					"org.kduda.greedy.app.domain",
 					"org.kduda.greedy.app.datasets",
 					"org.kduda.greedy.app.runs",
 					"org.kduda.greedy.app.export",
 					"org.kduda.greedy.app.security",
+					"org.kduda.greedy.app.web",
 				)
 			}
 			excludes {

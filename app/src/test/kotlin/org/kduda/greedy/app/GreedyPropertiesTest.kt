@@ -13,4 +13,12 @@ class GreedyPropertiesTest {
 		printed shouldContain "jdbcPassword=***"
 		printed shouldContain "jdbcUser=greedy_spark"
 	}
+
+	@Test
+	fun `nor is the first admin's`() {
+		val printed = GreedyProperties(accounts = GreedyProperties.Accounts(adminPassword = "secret-value")).toString()
+
+		printed shouldNotContain "secret-value"
+		printed shouldContain "adminUsername=admin, adminPassword=***"
+	}
 }

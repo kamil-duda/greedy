@@ -4,6 +4,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
+import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.runs.RunExecutor
 import org.springframework.boot.test.context.SpringBootTest
@@ -29,6 +30,10 @@ class StartupRecoveryTest {
 	@TestBean
 	private lateinit var runExecutor: RunExecutor
 
+	@Suppress("UnusedPrivateProperty")
+	@TestBean
+	private lateinit var firstAdmin: FirstAdmin
+
 	class Server {
 		@EventListener(WebServerInitializedEvent::class)
 		fun started() {
@@ -37,12 +42,15 @@ class StartupRecoveryTest {
 	}
 
 	@Test
-	fun `runs are recovered first, then datasets, then the server starts`() {
-		order shouldBe listOf("runs", "datasets", "server")
+	fun `there is an admin, runs are recovered, then datasets, then the server starts`() {
+		order shouldBe listOf("admin", "runs", "datasets", "server")
 	}
 
 	companion object {
 		private val order = mutableListOf<String>()
+
+		@JvmStatic
+		fun firstAdmin(): FirstAdmin = mockk(relaxed = true) { every { ensure() } answers { order.add("admin") } }
 
 		@JvmStatic
 		fun storageJobs(): StorageJobs = mockk(relaxed = true) { every { recover() } answers { order.add("datasets") } }
