@@ -1,5 +1,6 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
 import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+import org.kduda.greedy.build.PinnedVersionsTask
 
 // Modules: spark-rules (Scala), test-support and app (Kotlin), conventions in build-logic.
 
@@ -44,4 +45,21 @@ tasks.named("check") {
 // build inherits the setting
 tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
 	rejectPreReleases = true
+	outputFormatter = "json,plain"
+}
+
+// The short answer: of the versions written down in this repository, those with a newer one. build-logic is a build of
+// its own, so `make deps-updates` writes its report first.
+tasks.register<PinnedVersionsTask>("pinnedVersions") {
+	group = "help"
+	description = "Lists the pinned versions, Docker images included, that have a newer one"
+	dependsOn("dependencyUpdates")
+	catalog = layout.projectDirectory.file("gradle/libs.versions.toml")
+	reports.from("build/dependencyUpdates/report.json", "build-logic/build/dependencyUpdates/report.json")
+	imageFiles.from(
+		"compose.yaml",
+		"docker/spark/Dockerfile",
+		"Makefile",
+		"test-support/src/main/kotlin/org/kduda/greedy/testing/containers/TestStack.kt",
+	)
 }

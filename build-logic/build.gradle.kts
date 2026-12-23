@@ -25,6 +25,10 @@ dependencies {
 
 tasks.test {
 	useJUnitPlatform()
+	// PinnedVersionsTest reads it
+	val catalog = file("../gradle/libs.versions.toml")
+	inputs.file(catalog).withPathSensitivity(PathSensitivity.NONE)
+	systemProperty("greedy.catalog", catalog.path)
 }
 
 dependencyLocking {
@@ -46,4 +50,5 @@ tasks.register("resolveAndLockAll") {
 // `make deps-updates`: stable releases only, as in the root build
 tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
 	rejectPreReleases = true
+	outputFormatter = "json,plain"
 }

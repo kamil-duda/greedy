@@ -95,9 +95,11 @@ trivy: env-file ## Trivy scans (local trivy): repository dependencies, secrets a
 		fi; \
 	done
 
-deps-updates: ## Report newer stable versions of the dependencies and plugins (the build, then build-logic)
-	$(GRADLE) dependencyUpdates
-	$(GRADLE) -p build-logic dependencyUpdates
+# A report, never a gate. The full reports, with the libraries that others bring along, are in build/dependencyUpdates and
+# build-logic/build/dependencyUpdates.
+deps-updates: ## List the pinned versions (libraries, plugins, Gradle, Docker images) that have a newer stable one
+	@$(GRADLE) -q -p build-logic dependencyUpdates
+	@$(GRADLE) -q pinnedVersions
 
 # .env is sourced in the recipe's shell, so bootRun (through the Gradle daemon) gets GREEDY_DB_PASSWORD
 run: db-up spark-up ## Run the app on http://127.0.0.1:8081 against the local stack (started first)

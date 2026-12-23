@@ -289,7 +289,7 @@ New registry entries are proposed by the builder and approved by the owner befor
 | `run` / `run-dev` | Run the app from Gradle against the local PostgreSQL and Spark services (started if not running); `run-dev` uses the dev profile. |
 | `image` | App Docker image via `bootBuildImage`. |
 | `up` / `down` | Whole stack (app, PostgreSQL, Spark services) via Docker Compose. |
-| `deps-updates` | Report available dependency updates (Gradle versions plugin); from Phase 5 on, a short table of the versions this repository pins, Docker images included. |
+| `deps-updates` | Lists the versions this repository pins (libraries, plugins, Gradle, Docker images) that have a newer stable one; the full reports of the Gradle versions plugin are in `build/dependencyUpdates`. |
 | `clean` | Clean all build outputs. |
 
 ## UI (Option B)
@@ -398,7 +398,7 @@ Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's 
 
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
 - [x] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**
-- [ ] `make deps-updates`: a short table of the pinned versions that have a newer one, with the Docker images, ktlint and scalafmt, which the report leaves out today **(owner, 2026-12-23)**
+- [x] `make deps-updates`: a short table of the pinned versions that have a newer one, with the Docker images, ktlint and scalafmt, which the full report leaves out **(owner, 2026-12-23)**
 - [ ] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
 - [ ] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling
 - [ ] Disabling a user, resetting a password or changing it ends the user's open sessions at once (a role or a disabled flag read only at login would leave them working)

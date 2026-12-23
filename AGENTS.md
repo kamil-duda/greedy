@@ -68,7 +68,7 @@ make coverage                 # scoverage (spark-rules) and Kover (app): reports
 make lock                     # rewrite the lockfiles after a dependency or plugin change
 make audit                    # OSV-Scanner over the lockfiles (Docker); fails on findings
 make trivy                    # Trivy on the host: repository, then the stack's images; a report, exits 0 with findings
-make deps-updates             # newer stable versions, for the build and for build-logic
+make deps-updates             # the pinned versions, Docker images included, that have a newer stable one; about 10 s; a report, exits 0
 make db-up spark-up           # local stack; make stack-check checks it, make spark-down db-down stops it
 make run                      # the app from Gradle against the local stack (started first); make run-dev: profile dev
 make up                       # the whole stack with the app image (make image builds it); make down stops it
