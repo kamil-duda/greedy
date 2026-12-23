@@ -1,7 +1,9 @@
 package org.kduda.greedy.app.export
 
+import org.kduda.greedy.app.datasets.Dataset
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.datasets.LargeObjects
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
@@ -15,6 +17,7 @@ class ExportService(
 	private val runs: RunRepository,
 	private val datasets: DatasetRepository,
 	private val rules: RuleRepository,
+	private val largeObjects: LargeObjects,
 ) {
 	/**
 	 * The rules of [owner]'s run [run] as a file in [format], read from the database while it is written.
@@ -41,6 +44,20 @@ class ExportService(
 			val writer = out.bufferedWriter()
 			rules.stream(owner, run, checkNotNull(dataset.columns)) { LegacyFormats.write(format, it, writer) }
 			writer.flush()
+		}
+	}
+
+	/**
+	 * The file as it was uploaded, under its own name.
+	 *
+	 * @throws NotFound when it is not stored (yet), also while it is written
+	 */
+	fun original(dataset: Dataset): Download {
+		fun oid() = datasets.original(dataset.owner, dataset.id) ?: throw NotFound()
+		oid()
+		val fileName = DownloadNames.safe(dataset.name)
+		return Download(fileName, "application/octet-stream", DownloadNames.contentDisposition(fileName)) { out ->
+			largeObjects.open(oid()).use { it.transferTo(out) }
 		}
 	}
 }

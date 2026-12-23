@@ -61,8 +61,33 @@ class DatasetRepository(
 		id: DatasetId,
 	): Dataset? =
 		jdbc
-			.query("select * from datasets where id = ? and owner_id = ?", { row, _ -> dataset(row) }, id.value, owner.value)
-			.singleOrNull()
+			.query(
+				"select * from datasets where id = ? and owner_id = ?",
+				{ row, _ -> DatasetRow.read(row) },
+				id.value,
+				owner.value,
+			).singleOrNull()
+
+	/** Dataset [key] as an address names it: not one that is being deleted, which is gone for its user. */
+	fun find(
+		owner: OwnerId,
+		key: UUID,
+	): Dataset? =
+		jdbc
+			.query(
+				"select * from datasets where key = ? and owner_id = ? and status <> 'DELETING'",
+				{ row, _ -> DatasetRow.read(row) },
+				key,
+				owner.value,
+			).singleOrNull()
+
+	/** All that are not being deleted, newest first. */
+	fun all(owner: OwnerId): List<Dataset> =
+		jdbc.query(
+			"select * from datasets where owner_id = ? and status <> 'DELETING' order by uploaded_at desc, id desc",
+			{ row, _ -> DatasetRow.read(row) },
+			owner.value,
+		)
 
 	/** [owner]'s dataset whose tus upload [uploadId] still runs. */
 	fun uploading(
@@ -102,25 +127,6 @@ class DatasetRepository(
 				id.value,
 				owner.value,
 			).singleOrNull()
-
-	private fun dataset(row: ResultSet) =
-		Dataset(
-			id = DatasetId(row.getLong("id")),
-			owner = OwnerId(row.getLong("owner_id")),
-			name = row.getString("name"),
-			status = DatasetStatus.valueOf(row.getString("status")),
-			sizeBytes = row.getLong("size_bytes"),
-			columns = strings(row, "columns"),
-			rowCount = row.getLong("row_count").takeUnless { row.wasNull() },
-			errorCode = row.getString("error_code"),
-			errorArgs = strings(row, "error_args").orEmpty(),
-			uploadedAt = row.getTimestamp("uploaded_at").toInstant(),
-		)
-
-	private fun strings(
-		row: ResultSet,
-		column: String,
-	): List<String>? = row.getArray(column)?.let { array -> (array.array as Array<*>).map { it as String } }
 
 	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
 }

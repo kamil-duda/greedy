@@ -3,14 +3,15 @@ package org.kduda.greedy.app.export
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 
-/** The rule-file formats of the legacy app: the end of their file name and their content type. */
+/** The rule-file formats of the legacy app: their code in forms, the end of their file name and their content type. */
 enum class LegacyFormat(
+	val code: String,
 	val suffix: String,
 	val contentType: String,
 ) {
-	CSV(".csv", "text/csv"),
-	CSV_WITH_METADATA("-wmetadata.csv", "text/csv"),
-	RSES(".rul", "text/plain"),
+	CSV("csv", ".csv", "text/csv"),
+	CSV_WITH_METADATA("csvm", "-wmetadata.csv", "text/csv"),
+	RSES("rses", ".rul", "text/plain"),
 	;
 
 	/**

@@ -6,6 +6,7 @@ import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import java.time.Instant
+import java.util.UUID
 
 /** Where a run is (`runs.status`). */
 enum class RunStatus {
@@ -25,9 +26,17 @@ enum class RunStatus {
 	CANCELLED,
 }
 
+/** What a run is known by: its id inside, its random key in addresses. */
+data class NewRun(
+	val id: RunId,
+	val key: UUID,
+)
+
 /** A search for rules in a dataset with one heuristic. Only a SUCCEEDED run has rules to show. */
 data class Run(
 	val id: RunId,
+	/** Stands for it in addresses: ids are numbered for all users together. */
+	val key: UUID,
 	val owner: OwnerId,
 	val dataset: DatasetId,
 	val mode: Mode,

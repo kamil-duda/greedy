@@ -6,52 +6,28 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
-import org.kduda.greedy.app.datasets.Dataset
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.datasets.LargeObjects
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
-import org.kduda.greedy.app.runs.Run
 import org.kduda.greedy.app.runs.RunRepository
 import org.kduda.greedy.app.runs.RunStatus
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
+import org.kduda.greedy.app.runs.testDataset
+import org.kduda.greedy.app.runs.testRun
 import java.io.ByteArrayOutputStream
-import java.time.Instant
 
 class ExportServiceTest {
 	private val owner = OwnerId(3)
-	private val dataset =
-		Dataset(
-			id = DatasetId(7),
-			owner = owner,
-			name = "żół/w.csv",
-			status = DatasetStatus.READY,
-			sizeBytes = 10,
-			columns = listOf("a", "d"),
-			rowCount = 2,
-			errorCode = null,
-			errorArgs = emptyList(),
-			uploadedAt = Instant.EPOCH,
-		)
-	private val run =
-		Run(
-			RunId(5),
-			owner,
-			dataset.id,
-			Mode.DECISION_TABLE,
-			Heuristic.M,
-			RunStatus.SUCCEEDED,
-			null,
-			0,
-			Instant.EPOCH,
-		)
+	private val dataset = testDataset(DatasetId(7), owner, DatasetStatus.READY).copy(name = "żół/w.csv")
+	private val run = testRun(5, RunStatus.SUCCEEDED).copy(owner = owner, dataset = dataset.id)
 	private val runs = mockk<RunRepository>()
 	private val datasets = mockk<DatasetRepository>()
 	private val rules = mockk<RuleRepository>()
-	private val exports = ExportService(runs, datasets, rules)
+	private val largeObjects = mockk<LargeObjects>()
+	private val exports = ExportService(runs, datasets, rules, largeObjects)
 
 	init {
 		every { runs.find(owner, run.id) } returns run
@@ -111,6 +87,29 @@ class ExportServiceTest {
 			.format shouldBe LegacyFormat.CSV_WITH_METADATA
 		content(exports.download(owner, run.id, LegacyFormat.CSV)) shouldBe ""
 		content(exports.download(owner, run.id, LegacyFormat.RSES)) shouldBe ""
+	}
+
+	@Test
+	fun `the original keeps its bytes and its name, made safe`() {
+		every { datasets.original(owner, dataset.id) } returns 77
+		every { largeObjects.open(77) } answers { "a,d\n1,y".byteInputStream() }
+
+		val original = exports.original(dataset)
+
+		original.fileName shouldBe "żół_w.csv"
+		original.contentType shouldBe "application/octet-stream"
+		original.contentDisposition shouldBe DownloadNames.contentDisposition("żół_w.csv")
+		content(original) shouldBe "a,d\n1,y"
+	}
+
+	@Test
+	fun `an original that is not stored, or goes before it is read, is not found`() {
+		every { datasets.original(owner, dataset.id) } returns null
+		shouldThrow<NotFound> { exports.original(dataset) }
+
+		every { datasets.original(owner, dataset.id) } returnsMany listOf(77, null)
+		val original = exports.original(dataset)
+		shouldThrow<NotFound> { content(original) }
 	}
 
 	private fun content(download: Download): String =

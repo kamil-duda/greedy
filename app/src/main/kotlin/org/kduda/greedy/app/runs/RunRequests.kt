@@ -38,15 +38,15 @@ class RunRequests(
 		dataset: DatasetId,
 		mode: Mode,
 		heuristic: Heuristic,
-	): RunId {
-		val id =
+	): NewRun {
+		val run =
 			locks.withLock(owner) {
 				if (runs.waiting(owner) >= limit) throw LimitReached(Limit.WAITING_SEARCHES, "$limit")
 				runs.create(owner, dataset, mode, heuristic)
 			}
-		if (id == null) throw if (datasets.find(owner, dataset)?.status == DatasetStatus.FAILED) NotReady() else NotFound()
+		if (run == null) throw if (datasets.find(owner, dataset)?.status == DatasetStatus.FAILED) NotReady() else NotFound()
 		queue.dispatch()
-		return id
+		return run
 	}
 
 	/**

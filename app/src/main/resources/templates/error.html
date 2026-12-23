@@ -3,7 +3,7 @@
 <body>
 <main>
 	<h1 th:text="#{error.title}">That did not work</h1>
-	<p th:text="${#messages.msgOrNull('error.' + status)} ?: #{error.other}">Something went wrong.</p>
+	<p th:text="${sentence} ?: (${#messages.msgOrNull('error.' + status)} ?: #{error.other})">Something went wrong.</p>
 	<a th:href="@{/}" th:text="#{error.back}">Back to your files</a>
 </main>
 </body>

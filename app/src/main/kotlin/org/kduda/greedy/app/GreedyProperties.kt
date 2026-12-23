@@ -13,6 +13,7 @@ data class GreedyProperties(
 	val storage: Storage = Storage(),
 	val searches: Searches = Searches(),
 	val limits: Limits = Limits(),
+	val downloads: Downloads = Downloads(),
 	val accounts: Accounts = Accounts(),
 	val web: Web = Web(),
 ) {
@@ -74,6 +75,12 @@ data class GreedyProperties(
 		val storagePerUser: DataSize = DataSize.ofGigabytes(STORAGE_GIGABYTES),
 		/** Searches that have not started yet. */
 		val waitingSearchesPerUser: Int = 5,
+	)
+
+	/** Downloads at the same time. Each holds a database connection until its client has read it all. */
+	data class Downloads(
+		val atOnce: Int = 5,
+		val perUser: Int = 2,
 	)
 
 	/** Who may sign in, and how. */

@@ -7,6 +7,7 @@ import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import java.sql.ResultSet
+import java.util.UUID
 
 /** A row of `runs`, for the repositories that read it. */
 @CoveredByIntegrationTests
@@ -14,6 +15,7 @@ internal object RunRow {
 	fun read(row: ResultSet) =
 		Run(
 			id = RunId(row.getLong("id")),
+			key = row.getObject("key", UUID::class.java),
 			owner = OwnerId(row.getLong("owner_id")),
 			dataset = DatasetId(row.getLong("dataset_id")),
 			mode = Mode.fromCode(row.getString("mode")),

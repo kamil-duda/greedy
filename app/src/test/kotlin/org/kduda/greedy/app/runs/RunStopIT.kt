@@ -61,7 +61,7 @@ class RunStopIT {
 	private fun stored(input: String): DatasetId =
 		GoldenCorpus.fromSystemProperties().input(input).let { store.store(owner, "x.csv", Files.newInputStream(it)) }
 
-	private fun search(dataset: DatasetId) = requests.submit(owner, dataset, Mode.INFORMATION_SYSTEM, Heuristic.M)
+	private fun search(dataset: DatasetId) = requests.submit(owner, dataset, Mode.INFORMATION_SYSTEM, Heuristic.M).id
 
 	private fun run(id: RunId) = checkNotNull(runs.find(owner, id))
 

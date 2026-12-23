@@ -1,8 +1,8 @@
 package org.kduda.greedy.app.golden
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.kduda.greedy.app.Browser
@@ -12,13 +12,7 @@ import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.DatasetStore
 import org.kduda.greedy.app.datasets.TusTestClient
 import org.kduda.greedy.app.domain.DatasetId
-import org.kduda.greedy.app.domain.RunId
-import org.kduda.greedy.app.export.ExportService
-import org.kduda.greedy.app.export.FormatUnavailable
-import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.runs.SparkStack
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.springframework.beans.factory.annotation.Autowired
@@ -28,13 +22,12 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
-import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Golden cases through the whole app: uploaded over HTTP, stored in PostgreSQL, induced by Spark, stored again and
- * downloaded, byte for byte the golden files.
+ * Golden cases through the whole app, as a user goes: signed in, uploaded, stored in PostgreSQL, searched by Spark from
+ * the file's page, stored again and downloaded from the result's, byte for byte the golden files.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext
@@ -44,12 +37,6 @@ class EndToEndGoldenIT {
 
 	@Autowired
 	private lateinit var store: DatasetStore
-
-	@Autowired
-	private lateinit var requests: RunRequests
-
-	@Autowired
-	private lateinit var exports: ExportService
 
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
@@ -67,10 +54,10 @@ class EndToEndGoldenIT {
 			val dataset = uploaded(case.input)
 			withClue(id) { dataset.status shouldBe DatasetStatus.READY }
 
-			val run = requests.submit(owner, dataset.id, Mode.fromCode(case.mode), Heuristic.fromCode(case.heuristic))
-			SparkStack.eventually(WAIT_SECONDS) { jdbc.status(run) == "SUCCEEDED" } shouldBe true
+			val result = searched(dataset, case)
 
-			sameAsGolden(case, run)
+			withClue(id) { browser.get(result).body shouldContain "Done: " }
+			sameAsGolden(case, result)
 		}
 	}
 
@@ -88,21 +75,33 @@ class EndToEndGoldenIT {
 		}
 	}
 
+	/** Asks for the rules of [case] on the page of [dataset] and waits for them; returns the address of the result. */
+	private fun searched(
+		dataset: Dataset,
+		case: GoldenCase,
+	): String {
+		val page = "/files/${dataset.key}"
+		browser.get(page).status shouldBe 200
+		val started = browser.post("$page/results", "mode" to case.mode, "heuristic" to case.heuristic)
+		started.status shouldBe SEE_OTHER
+		val result = checkNotNull(started.location)
+		SparkStack.eventually(WAIT_SECONDS) { "/stop" !in browser.get(result).body } shouldBe true
+		return result
+	}
+
 	private fun sameAsGolden(
 		case: GoldenCase,
-		run: RunId,
+		result: String,
 	) {
 		for (code in case.outputs.keys) {
 			withClue("${case.id} $code") {
-				val out = ByteArrayOutputStream()
-				exports.download(owner, run, GoldenRules.format(code)).writeTo(out)
-				out.toString(Charsets.UTF_8) shouldBe Files.readString(corpus.output(case, code))
+				val download = browser.get("$result/download?format=$code")
+				download.status shouldBe 200
+				download.body shouldBe Files.readString(corpus.output(case, code))
 			}
 		}
 		for (code in case.formatErrors.keys) {
-			withClue("${case.id} $code") {
-				shouldThrow<FormatUnavailable> { exports.download(owner, run, GoldenRules.format(code)) }
-			}
+			withClue("${case.id} $code") { browser.get("$result/download?format=$code").status shouldBe CONFLICT }
 		}
 	}
 
@@ -132,14 +131,13 @@ class EndToEndGoldenIT {
 	private fun JdbcTemplate.status(path: String): String? =
 		queryForObject("select status from datasets where upload_id = ?", String::class.java, uploadId(path))
 
-	private fun JdbcTemplate.status(run: RunId): String? =
-		queryForObject("select status from runs where id = ?", String::class.java, run.value)
-
 	private fun uploadId(path: String) = path.substringAfterLast('/')
 
 	companion object {
 		private const val CHUNK = 1024
 		private const val WAIT_SECONDS = 60
+		private const val SEE_OTHER = 303
+		private const val CONFLICT = 409
 
 		/** One case per way a file can be unusual, and one of each heuristic. */
 		private val CASES =

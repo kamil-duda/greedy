@@ -9,6 +9,7 @@ import org.kduda.greedy.testing.containers.SparkConnectContainer
 import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.test.context.DynamicPropertyRegistry
 import java.time.Instant
+import java.util.UUID
 
 /** The settings of an app on this JVM's PostgreSQL and Spark Connect containers. */
 object SparkStack {
@@ -21,6 +22,7 @@ object SparkStack {
 	fun looseRun() =
 		Run(
 			RunId(-System.nanoTime()),
+			UUID.randomUUID(),
 			OwnerId(0),
 			DatasetId(0),
 			Mode.DECISION_TABLE,

@@ -8,6 +8,7 @@ import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import java.time.Instant
+import java.util.UUID
 
 /** A run that is going, as the queue hands it to the executor. */
 class TestRuns(
@@ -19,7 +20,7 @@ class TestRuns(
 		dataset: DatasetId,
 		mode: Mode,
 		heuristic: Heuristic,
-	): RunId = checkNotNull(runs.create(owner, dataset, mode, heuristic)) { "dataset ${dataset.value} takes no runs" }
+	): RunId = checkNotNull(runs.create(owner, dataset, mode, heuristic)) { "dataset ${dataset.value} takes no runs" }.id
 
 	fun started(
 		owner: OwnerId,
@@ -40,6 +41,7 @@ fun testDataset(
 	status: DatasetStatus,
 ) = Dataset(
 	id = id,
+	key = UUID.randomUUID(),
 	owner = owner,
 	name = "x.csv",
 	status = status,
@@ -57,6 +59,7 @@ fun testRun(
 	status: RunStatus = RunStatus.RUNNING,
 ) = Run(
 	id = RunId(id),
+	key = UUID.randomUUID(),
 	owner = OwnerId(1),
 	dataset = DatasetId(1),
 	mode = Mode.DECISION_TABLE,

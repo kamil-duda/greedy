@@ -102,7 +102,7 @@ class RunQueueIT {
 	private fun search(
 		owner: OwnerId,
 		dataset: DatasetId,
-	) = requests.submit(owner, dataset, Mode.DECISION_TABLE, Heuristic.M)
+	) = requests.submit(owner, dataset, Mode.DECISION_TABLE, Heuristic.M).id
 
 	private fun status(id: RunId): String? =
 		jdbc.queryForList("select status from runs where id = ?", String::class.java, id.value).singleOrNull()

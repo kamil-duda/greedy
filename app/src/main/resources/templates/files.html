@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{files.title}, ~{::main})}">
+<body>
+<main>
+	<h1 th:text="#{files.title}">Your files</h1>
+	<p th:if="${files.empty}" th:text="#{files.none}">You have no files yet.</p>
+	<ul th:unless="${files.empty}">
+		<li th:each="file : ${files}" th:id="|file-${file.key}|">
+			<a th:href="@{/files/{key}(key=${file.key})}" th:text="${file.name}">data.csv</a>
+			<p th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
+			<ul th:unless="${file.results.empty}">
+				<li th:each="result : ${file.results}" th:insert="~{result :: line(${result})}">Done: 42 rules found</li>
+			</ul>
+		</li>
+	</ul>
+</main>
+</body>
+</html>

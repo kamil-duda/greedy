@@ -20,6 +20,7 @@ import org.kduda.greedy.app.domain.OwnerLocks
 import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
+import java.util.UUID
 
 class RunRequestsTest {
 	private val owner = OwnerId(3)
@@ -36,14 +37,16 @@ class RunRequestsTest {
 			GreedyProperties(limits = GreedyProperties.Limits(waitingSearchesPerUser = 2)),
 		)
 
+	private val new = NewRun(RunId(8), UUID.randomUUID())
+
 	private fun submit() = requests.submit(owner, dataset, Mode.DECISION_TABLE, Heuristic.LOG)
 
 	@Test
 	fun `a search is queued, then the queue looks whether it can start`() {
 		every { runs.waiting(owner) } returns 1
-		every { runs.create(owner, dataset, Mode.DECISION_TABLE, Heuristic.LOG) } returns RunId(8)
+		every { runs.create(owner, dataset, Mode.DECISION_TABLE, Heuristic.LOG) } returns new
 
-		submit() shouldBe RunId(8)
+		submit() shouldBe new
 
 		verifyOrder {
 			runs.create(owner, dataset, Mode.DECISION_TABLE, Heuristic.LOG)

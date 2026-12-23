@@ -7,8 +7,8 @@ import io.mockk.verify
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.runs.testDataset
 import org.springframework.transaction.TransactionStatus
-import java.time.Instant
 import java.util.UUID
 
 class DatasetStoreTest {
@@ -59,8 +59,7 @@ class DatasetStoreTest {
 	fun `find and store go through the owner`() {
 		every { datasets.find(owner, id) } returns null
 		store.find(owner, id) shouldBe null
-		val dataset =
-			Dataset(id, owner, "x.csv", DatasetStatus.READY, 3, listOf("a", "d"), 1, null, emptyList(), Instant.EPOCH)
+		val dataset = testDataset(id, owner, DatasetStatus.READY)
 		every { datasets.find(owner, id) } returns dataset
 		store.find(owner, id) shouldBe dataset
 

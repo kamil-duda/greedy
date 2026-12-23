@@ -11,6 +11,8 @@ spring:
     hikari:
       data-source-properties:
         logServerErrorDetail: false
+      # Of these, downloads take up to 5 and the background work about as many
+      maximum-pool-size: 20
   # The schema owner migrates at startup and then gives the runtime roles their passwords (afterMigrate.sql)
   flyway:
     user: ${GREEDY_DB_USER:greedy}

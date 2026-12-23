@@ -22,12 +22,7 @@ object GoldenRules {
 
 	/** The format with this code in the manifest. */
 	fun format(code: String): LegacyFormat =
-		when (code) {
-			"csv" -> LegacyFormat.CSV
-			"csvm" -> LegacyFormat.CSV_WITH_METADATA
-			"rses" -> LegacyFormat.RSES
-			else -> throw IllegalArgumentException("unknown golden format: $code")
-		}
+		checkNotNull(LegacyFormat.entries.find { it.code == code }) { "unknown golden format: $code" }
 
 	/** Legacy printed an empty cell as `null`; the new code holds it as `""`. */
 	private fun toRule(rule: LegacyRule): Rule =

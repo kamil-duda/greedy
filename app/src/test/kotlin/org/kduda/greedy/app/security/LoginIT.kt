@@ -101,6 +101,8 @@ class LoginIT {
 				"/no-such-page" to (404 to "There is nothing at this address"),
 				"/failing/not-found" to (404 to "There is nothing at this address"),
 				"/failing/not-ready" to (409 to "This is not possible now"),
+				"/failing/no-statistics" to (409 to "There are no rules, so there are no statistics to save"),
+				"/failing/busy" to (503 to "Only a few files can be saved at the same time"),
 				"/failing/x?number=y" to (400 to "This address is not complete or not right"),
 				"/failing/badly" to (500 to "Something went wrong on our side"),
 				"/error" to (999 to "Something went wrong"),

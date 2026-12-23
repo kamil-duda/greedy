@@ -3,6 +3,7 @@ package org.kduda.greedy.app.datasets
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import java.time.Instant
+import java.util.UUID
 
 /** Where an upload is on its way to being usable (`datasets.status`). */
 enum class DatasetStatus {
@@ -28,6 +29,8 @@ enum class DatasetStatus {
 /** An uploaded file. [columns] and [rowCount] are known once it is READY. */
 data class Dataset(
 	val id: DatasetId,
+	/** Stands for it in addresses: ids are numbered for all users together. */
+	val key: UUID,
 	val owner: OwnerId,
 	/** The file's name as uploaded: display text, never a path. */
 	val name: String,
