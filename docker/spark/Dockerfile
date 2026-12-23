@@ -4,11 +4,11 @@
 FROM apache/spark:4.3.0-scala2.13-java21-ubuntu
 
 USER root
-ADD https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.14/postgresql-42.7.14.jar /opt/spark/jars/
-RUN echo "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c  /opt/spark/jars/postgresql-42.7.14.jar" \
+ADD https://repo1.maven.org/maven2/org/postgresql/postgresql/42.7.15/postgresql-42.7.15.jar /opt/spark/jars/
+RUN echo "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881  /opt/spark/jars/postgresql-42.7.15.jar" \
 		| sha256sum -c - \
-	&& chown spark:spark /opt/spark/jars/postgresql-42.7.14.jar \
-	&& chmod 644 /opt/spark/jars/postgresql-42.7.14.jar
+	&& chown spark:spark /opt/spark/jars/postgresql-42.7.15.jar \
+	&& chmod 644 /opt/spark/jars/postgresql-42.7.15.jar
 # The Spark processes read both from here
 COPY spark-defaults.conf log4j2.properties /opt/spark/conf/
 USER spark

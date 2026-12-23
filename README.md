@@ -33,15 +33,15 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Apache Spark (spark-core, spark-sql) | Framework | 2.1.0 | 4.3.0 |
 | Spark runtime | Infrastructure | embedded in the app, `local[4]` | separate local Spark services (standalone master, worker, Spark Connect server, History Server), official `apache/spark` image |
 | Spark Connect client | Library | — (app was the Spark driver) | 4.3.0 |
-| Spring Boot | Framework | 1.4.3.RELEASE | 4.1.2 |
-| Spring Framework | Framework | 4.3.5.RELEASE | 7.0.10 |
+| Spring Boot | Framework | 1.4.3.RELEASE | 4.1.4 |
+| Spring Framework | Framework | 4.3.5.RELEASE | 7.0.12 |
 | Spring Data MongoDB | Library | 1.9.6.RELEASE | — (replaced by PostgreSQL access through Spring's `JdbcClient` and `JdbcTemplate`) |
 | Spring Data REST | Library | 2.5.6.RELEASE | — (removed) |
-| Spring Security | Library | — (no security) | managed by Spring Boot 4.1.2 |
-| Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.1.2 (health only) |
-| Embedded Tomcat | Server | 8.5.6 | 11.0.27 |
+| Spring Security | Library | — (no security) | managed by Spring Boot 4.1.4 |
+| Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.1.4 (health only) |
+| Embedded Tomcat | Server | 8.5.6 | 11.0.30 |
 | Servlet API | API | javax.servlet 3.1 | jakarta.servlet 6.1.0 |
-| Thymeleaf | Template engine | 2.1.5.RELEASE | 3.1.5.RELEASE |
+| Thymeleaf | Template engine | 2.1.5.RELEASE | 3.1.7.RELEASE |
 | Bootstrap (WebJar) | Frontend library | 3.3.7-1 | — (replaced by Tailwind CSS + daisyUI) |
 | jQuery (WebJar) | Frontend library | 3.1.1-1 | — (replaced by htmx + Alpine.js) |
 | Tailwind CSS | Frontend library | — | 4.x (TBD) |
@@ -54,14 +54,14 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
 | PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |
-| PostgreSQL JDBC driver | Database driver | — | 42.7.14 |
+| PostgreSQL JDBC driver | Database driver | — | 42.7.15 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |
-| Flyway | Library | — | 12.4.0 (managed by Spring Boot 4.1.2) |
+| Flyway | Library | — | 12.4.0 (managed by Spring Boot 4.1.4) |
 | Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table (Phase 1) |
 | tus (resumable uploads) | Library | — (single multipart request) | tus-java-server 1.0.0-3.3 |
 | FastCSV | Library | — (Spark's CSV reader) | 4.4.0 |
 | Hadoop client | Library | 2.2.0 | 3.5.0 (as bundled by Spark 4.3.0) |
-| Jackson | Library | 2.6.7 (forced for Spark) | 3.1.7 (app) + 2.x required by Spark |
+| Jackson | Library | 2.6.7 (forced for Spark) | 3.1.9 (app) + 2.x required by Spark |
 | Janino | Library | 3.0.6 (forced for Spark) | as required by Spark 4.3 |
 | Logback | Library | 1.1.8 | 1.5.38 |
 | SLF4J | Library | 1.7.22 | 2.0.20 |

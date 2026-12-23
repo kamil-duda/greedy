@@ -1,8 +1,8 @@
-# Versions as pinned in the Tech Stack of docs/plans/phase-2.md. Kotlin and JUnit are the versions Spring Boot 4.1.2
+# Versions as pinned in the Tech Stack of docs/plans/phase-2.md. Kotlin and JUnit are the versions Spring Boot 4.1.4
 # manages; libraries without a version here get theirs from a BOM (Spring Boot in app, JUnit in test-support).
 [versions]
 kotlin = "2.3.21"
-spring-boot = "4.1.2"
+spring-boot = "4.1.4"
 scala = "2.13.18"
 spark = "4.3.0"
 scalatest = "3.2.19"
@@ -14,7 +14,7 @@ kotest = "6.2.6"
 mockk = "1.14.13"
 tus = "1.0.0-3.3"
 jackson = "2.21.2"
-postgresql = "42.7.14"
+postgresql = "42.7.15"
 testcontainers = "2.0.5"
 fastcsv = "4.4.0"
 spotless = "8.11.0"

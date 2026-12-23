@@ -6,7 +6,7 @@ cd "$(dirname "$0")/../.."
 if [ -z "${COMPOSE:-}" ]; then
 	if docker compose version >/dev/null 2>&1; then COMPOSE="docker compose"; else COMPOSE="docker-compose"; fi
 fi
-JAR=/opt/spark/jars/postgresql-42.7.14.jar
+JAR=/opt/spark/jars/postgresql-42.7.15.jar
 failed=0
 
 report() { # name, command...
@@ -46,7 +46,7 @@ report "spark-worker UI http://127.0.0.1:8091" http_ok http://127.0.0.1:8091
 report "spark-connect driver UI http://127.0.0.1:4040" http_ok http://127.0.0.1:4040
 report "spark-history UI http://127.0.0.1:18080" http_ok http://127.0.0.1:18080
 report "spark-connect gRPC 127.0.0.1:15002" tcp_ok 15002
-report "spark-worker  has postgresql-42.7.14.jar" has_jar spark-worker
-report "spark-connect has postgresql-42.7.14.jar" has_jar spark-connect
+report "spark-worker  has postgresql-42.7.15.jar" has_jar spark-worker
+report "spark-connect has postgresql-42.7.15.jar" has_jar spark-connect
 report "spark-connect FAIR scheduler and rolling event logs (driver REST API)" driver_conf
 exit $failed
