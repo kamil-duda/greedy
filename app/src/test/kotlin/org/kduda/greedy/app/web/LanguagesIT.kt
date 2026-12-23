@@ -50,10 +50,10 @@ class LanguagesIT {
 
 		browser.post("/settings", "language" to "pl").status shouldBe 303
 		browser.get("/login").body shouldContain "<h1>Zaloguj się</h1>"
-		browser.signIn(user).get("/").body shouldContain "<h1>Twoje pliki</h1>"
+		browser.signIn(user).get("/files").body shouldContain "<h1>Twoje pliki</h1>"
 
 		browser.post("/settings", "language" to "en")
-		browser.get("/").body shouldContain "<h1>Your files</h1>"
+		browser.get("/files").body shouldContain "<h1>Your files</h1>"
 	}
 
 	@Test

@@ -20,11 +20,11 @@ import java.util.UUID
 
 class FileControllerTest : PageTest() {
 	@Test
-	fun `the first page lists the files with their state and results`() {
+	fun `the page of files lists them with their state and results`() {
 		known(run.copy(status = RunStatus.SUCCEEDED))
 		every { runs.ruleCounts(ewa.id) } returns mapOf(run.id to 42)
 
-		val page = page("/")
+		val page = page("/files")
 
 		for (part in listOf(file.name, "Ready", "Done: 42 rules found", "/files/${file.key}", "/results/${run.key}")) {
 			page shouldContain part
@@ -33,11 +33,37 @@ class FileControllerTest : PageTest() {
 	}
 
 	@Test
+	fun `the first page has all it takes to find rules, and its script all it says`() {
+		val page = page("/")
+
+		for (code in listOf("dt", "is", "m", "rm", "maxCov", "poly", "log")) page shouldContain "value=\"$code\""
+		page shouldContain "data-search=\"/files/KEY/results\""
+		page shouldContain "data-largest=\"4294967296\""
+		page shouldContain "data-too-large=\"The file is too large. A file may take 4.0 GB at most.\""
+		page shouldContain "data-sending=\"Sent: {0}%, time left: {1}\""
+		InternalWords.shouldNotBeIn(page)
+		Regex("data-[a-z-]+=\"([^\"]*)\"").findAll(page).forEach { InternalWords.shouldNotBeIn(it.groupValues[1]) }
+	}
+
+	@Test
+	fun `what the script finds wrong with a file is told as the server tells it`() {
+		get("/files/problem?code=ragged-row&args=3&args=1&args=2").response.run {
+			contentAsString shouldBe "Row 3 has 1 value, but the header has 2 columns."
+			contentType shouldBe "text/plain;charset=UTF-8"
+		}
+		get("/files/problem?code=duplicate-column-names&args=a,b&args=<b>").response.contentAsString shouldBe
+			"Column names must be unique, but “a,b”, “<b>” appear more than once."
+		get("/files/problem?code=none").response.status shouldBe 404
+		get("/files/problem?code=ragged-row&args=x&args=y&args=z").response.status shouldBe 404
+		get("/files/problem").response.status shouldBe 400
+	}
+
+	@Test
 	fun `someone without files is told so`() {
 		every { datasets.all(ewa.id) } returns emptyList()
 		every { runs.all(ewa.id) } returns emptyList()
 
-		page("/") shouldContain "You have no files yet."
+		page("/files") shouldContain "You have no files yet."
 	}
 
 	@Test
@@ -81,7 +107,7 @@ class FileControllerTest : PageTest() {
 		val names = listOf("<script>alert(1)</script>", "\"><img src=x>", "\${7*7}", "__\${7*7}__")
 		known(file.copy(name = names[0], columns = names))
 
-		for (path in listOf("/", "/files/${file.key}", "/results/${run.key}")) {
+		for (path in listOf("/", "/files", "/files/${file.key}", "/results/${run.key}")) {
 			val page = page(path)
 			page shouldNotContain "<script>"
 			page shouldNotContain "<img"
@@ -137,7 +163,7 @@ class FileControllerTest : PageTest() {
 
 		val answer = post("/files/${file.key}/delete").response
 		answer.status shouldBe 303
-		answer.redirectedUrl shouldBe "/"
+		answer.redirectedUrl shouldBe "/files"
 		// it went meanwhile
 		post("/files/${file.key}/delete").response.status shouldBe 404
 	}

@@ -32,7 +32,11 @@ class Texts(
 
 	/** Where the file is on its way, or why it was refused. */
 	fun state(dataset: Dataset): String =
-		if (dataset.status == DatasetStatus.FAILED) problem(dataset) else text("file.state.${dataset.status}")
+		if (dataset.status == DatasetStatus.FAILED) {
+			problem(checkNotNull(dataset.errorCode), dataset.errorArgs)
+		} else {
+			text("file.state.${dataset.status}")
+		}
 
 	/** Where the search [run] in [dataset] is, or how it ended: with [rules] rules, or why without. */
 	fun state(
@@ -48,19 +52,19 @@ class Texts(
 			RunStatus.CANCELLED -> if (run.errorCode == null) text("result.stopped") else state(dataset)
 		}
 
-	/** What was wrong with the file. Numbers come as text, but for the plural they must be numbers. */
-	private fun problem(dataset: Dataset): String {
-		val code = checkNotNull(dataset.errorCode)
-		val args = dataset.errorArgs
-		return text(
+	/** What is wrong with a file. Numbers come as text, but for the plural they must be numbers. */
+	fun problem(
+		code: String,
+		args: List<String>,
+	): String =
+		text(
 			"file.problem.$code",
 			if (code == NAMES) {
 				listOf(args.joinToString { text("file.problem.name", listOf(it)) }, args.size)
 			} else {
-				args.map(String::toLong)
+				args.map { it.toLongOrNull() ?: it }
 			},
 		)
-	}
 
 	private fun key(choice: Enum<*>): String =
 		when (choice) {

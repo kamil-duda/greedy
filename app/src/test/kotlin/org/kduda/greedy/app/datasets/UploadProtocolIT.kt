@@ -184,6 +184,16 @@ class UploadProtocolIT {
 	}
 
 	@Test
+	fun `whoever goes on with an upload learns which file it is, and nobody else`() {
+		val path = client.created(100, "again.csv")
+		val other = TusTestClient(Browser(port).signIn(TestUsers.withPassword(jdbc, "tus-other")))
+
+		client.fileOf(path) shouldBe
+			jdbc.queryForObject("select key::text from datasets where upload_id = ?", String::class.java, uploadId(path))
+		other.fileOf(path) shouldBe null
+	}
+
+	@Test
 	fun `an upload over the limit is refused`() {
 		client.create(MAX_MIB * MIB + 1L, "huge.csv").statusCode() shouldBe TOO_LARGE
 	}

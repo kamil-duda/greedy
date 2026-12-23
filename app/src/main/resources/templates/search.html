@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* What to look for and how: the fields of every form that starts a search. */-->
+<th:block th:fragment="choices">
+	<fieldset>
+		<legend class="font-serif text-xl font-bold" th:text="#{file.mode}">What to look for</legend>
+		<div class="mt-3 flex flex-col gap-3">
+			<div class="flex gap-3" th:each="mode : ${modes}">
+				<input type="radio" name="mode" class="radio radio-primary mt-1 radio-sm" th:id="|mode-${mode.code}|" th:value="${mode.code}" th:checked="${mode.default}" th:aria-describedby="|mode-${mode.code}-more|">
+				<div>
+					<label class="font-semibold" th:for="|mode-${mode.code}|" th:text="${mode.name}">Predict the last column</label>
+					<p class="quiet" th:id="|mode-${mode.code}-more|" th:text="${mode.explanation}">Rules that tell the value of the last column from the others.</p>
+				</div>
+			</div>
+		</div>
+	</fieldset>
+	<fieldset>
+		<legend class="font-serif text-xl font-bold" th:text="#{file.heuristic}">How to choose the conditions of a rule</legend>
+		<div class="mt-3 flex flex-col gap-3">
+			<div class="flex gap-3" th:each="heuristic : ${heuristics}">
+				<input type="radio" name="heuristic" class="radio radio-primary mt-1 radio-sm" th:id="|heuristic-${heuristic.code}|" th:value="${heuristic.code}" th:checked="${heuristic.default}" th:aria-describedby="|heuristic-${heuristic.code}-more|">
+				<div>
+					<label class="font-semibold" th:for="|heuristic-${heuristic.code}|" th:text="${heuristic.name}">M</label>
+					<p class="quiet" th:id="|heuristic-${heuristic.code}-more|" th:text="${heuristic.explanation}">Each condition leaves the fewest rows that contradict the rule.</p>
+				</div>
+			</div>
+		</div>
+	</fieldset>
+</th:block>
+</body>
+</html>

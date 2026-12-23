@@ -43,6 +43,8 @@ class UploadService(
 
 			HttpMethod.DELETE -> terminate(request, response, owner)
 
+			HttpMethod.HEAD -> resume(request, response, owner)
+
 			else -> forward(request, response, owner)
 		}
 	}
@@ -80,7 +82,7 @@ class UploadService(
 		val state = checkNotNull(parts.state(uploadId)) { "tus created upload $uploadId and does not know it" }
 		val dataset =
 			try {
-				datasets.insert(owner, displayName(state), state.length ?: 0, DatasetStatus.UPLOADING, uploadId)
+				datasets.insert(owner, state.displayName(), state.length ?: 0, DatasetStatus.UPLOADING, uploadId)
 			} catch (e: DataAccessException) {
 				parts.delete(uploadId)
 				throw e
@@ -107,6 +109,21 @@ class UploadService(
 			// a conditional change: of several requests that see the upload complete, one hands it over
 			state.isComplete -> if (progress.uploaded(id)) jobs.submit(id)
 		}
+	}
+
+	/**
+	 * A client that goes on with an upload learns which file it is, as it did when the upload was new. tus answers first:
+	 * while another request writes the upload, only tus can tell so.
+	 */
+	private fun resume(
+		request: HttpServletRequest,
+		response: HttpServletResponse,
+		owner: OwnerId,
+	) {
+		forward(request, response, owner)
+		if (response.status >= HttpServletResponse.SC_BAD_REQUEST) return
+		val id = parts.find(request.requestURI, owner)?.let { datasets.uploading(owner, it) }
+		id?.let { datasets.find(owner, it) }?.let { response.setHeader(FILE, "${it.key}") }
 	}
 
 	/** An upload that is complete is the app's: its bytes are being stored. */
@@ -148,9 +165,6 @@ class UploadService(
 		parts.delete(uploadId)
 	}
 
-	/** The name as sent, display text only; PostgreSQL text cannot hold a NUL. */
-	private fun displayName(state: UploadState): String = state.fileName?.replace('\u0000', '\uFFFD') ?: "upload"
-
 	companion object {
 		const val PATH = "/uploads"
 
@@ -158,3 +172,6 @@ class UploadService(
 		private const val FILE = "Greedy-File"
 	}
 }
+
+/** The name as sent, display text only; PostgreSQL text cannot hold a NUL. */
+private fun UploadState.displayName(): String = fileName?.replace('\u0000', '\uFFFD') ?: "upload"

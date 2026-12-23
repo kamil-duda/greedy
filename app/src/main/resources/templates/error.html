@@ -4,7 +4,7 @@
 <main class="sheet mx-auto max-w-lg">
 	<h1 th:text="#{error.title}">That did not work</h1>
 	<p class="my-4" th:text="${sentence} ?: (${#messages.msgOrNull('error.' + status)} ?: #{error.other})">Something went wrong.</p>
-	<a class="btn btn-primary" th:href="@{/}" th:text="#{error.back}">Back to your files</a>
+	<a class="btn btn-primary" th:href="@{/files}" th:text="#{error.back}">Back to your files</a>
 </main>
 </body>
 </html>

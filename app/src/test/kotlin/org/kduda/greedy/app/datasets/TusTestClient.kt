@@ -88,6 +88,12 @@ class TusTestClient(
 		error("$path is still locked")
 	}
 
+	/** The key of the file an upload will be, as the answer to where it stands names it. */
+	fun fileOf(path: String): String? =
+		send(
+			request(path).method("HEAD", HttpRequest.BodyPublishers.noBody()),
+		).headers().firstValue("Greedy-File").orElse(null)
+
 	fun delete(path: String): Int = send(request(path).DELETE()).statusCode()
 
 	/** Uploads [bytes] from [offset] to their end in chunks of [chunk]; returns the last answer. */

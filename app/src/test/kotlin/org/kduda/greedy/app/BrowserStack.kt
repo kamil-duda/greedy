@@ -70,7 +70,10 @@ object BrowserStack {
 			val problems = mutableListOf<String>()
 			context.onConsoleMessage { if (it.type() == "error") problems += it.text() }
 			context.onWebError { problems += it.error() }
-			val result = look(context.newPage())
+			val result =
+				runCatching { look(context.newPage()) }
+					.onFailure { if (problems.isNotEmpty()) it.addSuppressed(AssertionError("the page reported $problems")) }
+					.getOrThrow()
 			problems.filterNot { expected != null && expected in it }.shouldBeEmpty()
 			result
 		}

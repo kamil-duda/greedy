@@ -52,6 +52,8 @@ data class GreedyProperties(
 	data class Uploads(
 		val directory: Path = Path.of(System.getProperty("java.io.tmpdir"), "greedy", "uploads"),
 		val maxSize: DataSize = DataSize.ofGigabytes(MAX_UPLOAD_GIGABYTES),
+		/** How much of a file the browser sends in one request. */
+		val chunkSize: DataSize = DataSize.ofMegabytes(CHUNK_MEGABYTES),
 		/** An upload not completed within this time is removed with its parts. */
 		val expiration: Duration = Duration.ofHours(UPLOAD_EXPIRATION_HOURS),
 		/** The most a header row may take. */
@@ -117,6 +119,7 @@ data class GreedyProperties(
 	private companion object {
 		const val READ_PARTITION_MEGABYTES = 128L
 		const val MAX_UPLOAD_GIGABYTES = 4L
+		const val CHUNK_MEGABYTES = 32L
 		const val STORAGE_GIGABYTES = 10L
 		const val UPLOAD_EXPIRATION_HOURS = 24L
 	}

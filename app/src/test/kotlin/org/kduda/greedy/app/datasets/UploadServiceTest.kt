@@ -14,6 +14,7 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.OwnerLocks
+import org.kduda.greedy.app.runs.testDataset
 import org.springframework.dao.DataAccessResourceFailureException
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
@@ -188,10 +189,21 @@ class UploadServiceTest {
 	}
 
 	@Test
-	fun `a HEAD goes to tus only`() {
-		service.process(request("HEAD", "/uploads/$UPLOAD"), response(OK), owner)
-		verify { tus.process(any(), any(), "3") }
-		verify(exactly = 0) { datasets.uploading(any(), any()) }
+	fun `a HEAD is answered by tus, and names the file while it is arriving`() {
+		every { datasets.uploading(owner, UPLOAD) } returnsMany listOf(id, null)
+		every { datasets.find(owner, id) } returns testDataset(id, owner, DatasetStatus.UPLOADING).copy(key = key)
+
+		val answers = List(2) { response(OK).also { service.process(request("HEAD", "/uploads/$UPLOAD"), it, owner) } }
+
+		answers.map { it.getHeader("Greedy-File") } shouldBe listOf("$key", null)
+		verify(exactly = 2) { tus.process(any(), any(), "3") }
+	}
+
+	@Test
+	fun `an upload that another request holds is left to tus`() {
+		service.process(request("HEAD", "/uploads/$UPLOAD"), response(LOCKED), owner)
+
+		verify(exactly = 0) { parts.find(any(), any()) }
 	}
 
 	private fun created(state: UploadState) {
@@ -245,5 +257,6 @@ class UploadServiceTest {
 		const val NOT_FOUND = 404
 		const val LENGTH_REQUIRED = 411
 		const val TOO_LARGE = 413
+		const val LOCKED = 423
 	}
 }

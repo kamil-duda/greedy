@@ -9,10 +9,14 @@ import org.kduda.greedy.app.domain.NotReady
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.security.SignedIn
+import org.springframework.context.NoSuchMessageException
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
+import org.springframework.util.MultiValueMap
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -30,7 +34,7 @@ class FileController(
 	private val choices: Choices,
 	private val texts: Texts,
 ) {
-	@GetMapping("/")
+	@GetMapping(PATH)
 	fun files(
 		@AuthenticationPrincipal user: SignedIn,
 		model: Model,
@@ -81,11 +85,32 @@ class FileController(
 		@PathVariable key: String,
 	): String {
 		if (!deletion.request(user.id, find(user.id, key).id)) throw NotFound()
-		return "redirect:/"
+		return "redirect:$PATH"
 	}
+
+	/** The sentence for what is wrong with a file, for the script that has looked into it before it is sent. */
+	@Suppress("SwallowedException") // an address somebody has made up
+	@GetMapping("$PATH/problem")
+	fun problem(
+		@RequestParam code: String,
+		// not a list, which Spring would split at the commas in a name
+		@RequestParam all: MultiValueMap<String, String>,
+	): ResponseEntity<String> =
+		try {
+			ResponseEntity.ok().contentType(SENTENCE).body(texts.problem(code, all["args"].orEmpty()))
+		} catch (_: NoSuchMessageException) {
+			throw NotFound()
+		} catch (_: IllegalArgumentException) {
+			throw NotFound()
+		}
 
 	private fun find(
 		owner: OwnerId,
 		key: String,
 	): Dataset = datasets.find(owner, Keys.parse(key)) ?: throw NotFound()
+
+	private companion object {
+		const val PATH = "/files"
+		val SENTENCE = MediaType(MediaType.TEXT_PLAIN, Charsets.UTF_8)
+	}
 }

@@ -1,0 +1,253 @@
+// The first page: a file is checked and sent as soon as it is chosen, and the search starts when "Find rules" is pressed,
+// be the file complete or not. Whatever is written on the page comes from the server, in the form's data- attributes.
+(() => {
+	"use strict";
+
+	const PREVIEWED_COLUMNS = 20;
+	const UNAUTHORIZED = 401;
+	const FORBIDDEN = 403;
+	const NOT_FOUND = 404;
+	const TOO_LARGE = 413;
+
+	const form = document.getElementById("upload");
+	const part = (name) => document.getElementById(name);
+	const input = part("file");
+	const say = form.dataset;
+
+	/** The file on its way: its upload, its key at the server, whether it has arrived, and the search that waits for it. */
+	let current = null;
+
+	const show = (name, visible = true) => {
+		part(name).hidden = !visible;
+	};
+
+	const tell = (name, text) => {
+		part(name).textContent = text;
+		show(name, text !== "");
+	};
+
+	// ---- The token and the login
+
+	const token = () => document.querySelector("meta[name=csrf-token]").content;
+
+	/** Asks for this page again and takes the token of the session there is now. False when nobody is signed in. */
+	const renewToken = async () => {
+		const answer = await fetch(window.location.pathname, { headers: { "HX-Request": "true" } });
+		if (!answer.ok) return false;
+		const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+		const renewed = page.querySelector("meta[name=csrf-token]").content;
+		document.querySelector("meta[name=csrf-token]").content = renewed;
+		for (const field of document.querySelectorAll("input[name=_csrf]")) field.value = renewed;
+		return true;
+	};
+
+	// ---- What is in the file
+
+	const row = (cells, tag) => {
+		const line = document.createElement("tr");
+		for (const text of cells.slice(0, PREVIEWED_COLUMNS)) {
+			const cell = document.createElement(tag);
+			cell.textContent = text;
+			line.append(cell);
+		}
+		if (cells.length > PREVIEWED_COLUMNS) line.append(document.createElement(tag));
+		if (cells.length > PREVIEWED_COLUMNS) line.lastChild.textContent = "…";
+		return line;
+	};
+
+	const showPreview = ({ columns, rows }) => {
+		part("preview-head").replaceChildren(row(columns, "th"));
+		part("preview-body").replaceChildren(...rows.map((cells) => row(cells, "td")));
+		tell("preview-columns", say.columns.replace("{0}", new Intl.NumberFormat(document.documentElement.lang).format(columns.length)));
+		show("preview", columns.length > 0);
+	};
+
+	/** The sentence for a problem that was found here, as the server would say it. */
+	const sentence = async ({ problem, args }) => {
+		const query = new URLSearchParams([["code", problem], ...args.slice(0, 3).map((value) => ["args", value.slice(0, 100)])]);
+		const answer = await fetch(`${say.problem}?${query}`, { headers: { "HX-Request": "true" } });
+		return answer.ok ? answer.text() : say.failed;
+	};
+
+	// ---- Sending
+
+	const timeLeft = (seconds) => {
+		if (seconds < 60) return `${Math.max(1, Math.round(seconds))} s`;
+		if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+		return `${(seconds / 3600).toFixed(1)} h`;
+	};
+
+	const progress = (file, sent, total) => {
+		const now = performance.now();
+		file.since ??= { time: now, sent };
+		const speed = (sent - file.since.sent) / (now - file.since.time);
+		const percent = total === 0 ? 100 : Math.floor((sent / total) * 100);
+		part("progress").value = percent;
+		const left = speed > 0 ? timeLeft((total - sent) / speed / 1000) : "…";
+		part("state").textContent = say.sending.replace("{0}", percent).replace("{1}", left);
+	};
+
+	const pause = (text, login) => {
+		tell("paused-text", text);
+		show("login", login);
+		show("paused");
+		show("sending", false);
+	};
+
+	const refuse = (text) => {
+		current = null;
+		tell("problem", text);
+		show("sending", false);
+		show("paused", false);
+		show("preview", false);
+		show("chosen", false);
+		show("choose");
+		part("find").disabled = true;
+		input.value = "";
+	};
+
+	const failed = async (file, error) => {
+		if (file !== current) return;
+		const status = file.refusal ?? error.originalResponse?.getStatus();
+		file.refusal = null;
+		file.since = null;
+		if (status === UNAUTHORIZED) pause(say.loggedOut, true);
+		else if (status === FORBIDDEN && !file.renewed && (await renewToken())) {
+			// another login in this browser has made a new token
+			file.renewed = true;
+			send(file);
+		} else if (status === TOO_LARGE) refuse(error.originalResponse.getBody() || say.tooLarge);
+		// the server has read the header and refused it: its page says why
+		else if (status === NOT_FOUND && file.key) window.location.assign(say.file.replace("KEY", file.key));
+		else pause(say.interrupted, false);
+	};
+
+	const arrived = (file) => {
+		if (file !== current) return;
+		file.arrived = true;
+		part("progress").value = 100;
+		part("state").textContent = say.arrived;
+		if (file.result) window.location.assign(file.result);
+	};
+
+	const send = (file) => {
+		show("paused", false);
+		show("sending");
+		file.upload.options.headers = { "X-CSRF-TOKEN": token() };
+		file.upload.start();
+	};
+
+	const start = async (chosen) => {
+		const file = { arrived: false, key: null, refusal: null, result: null };
+		file.upload = new tus.Upload(chosen, {
+			endpoint: say.endpoint,
+			chunkSize: Number(say.chunk),
+			metadata: { filename: chosen.name },
+			removeFingerprintOnSuccess: true,
+			onShouldRetry: () => file.refusal === null && navigator.onLine,
+			onAfterResponse: (_, response) => {
+				file.key = response.getHeader("Greedy-File") ?? file.key;
+				// from now on a search has a file to be about
+				if (file.key && file === current && !file.result) part("find").disabled = false;
+				const status = response.getStatus();
+				if (status === UNAUTHORIZED || status === FORBIDDEN) {
+					file.refusal = status;
+					// the library would forget the upload and begin a new one
+					throw new Error("signed out");
+				}
+				file.renewed &&= status >= 400;
+			},
+			onProgress: (sent, total) => file === current && progress(file, sent, total),
+			onSuccess: () => arrived(file),
+			onError: (error) => failed(file, error),
+		});
+		current = file;
+		const [previous] = await file.upload.findPreviousUploads();
+		if (previous) file.upload.resumeFromPreviousUpload(previous);
+		if (file === current) send(file);
+	};
+
+	const choose = async (chosen) => {
+		tell("problem", "");
+		show("choose", false);
+		show("chosen");
+		part("chosen-name").textContent = chosen.name;
+		part("state").textContent = say.checking;
+		show("sending");
+		if (chosen.size > Number(say.largest)) return refuse(say.tooLarge);
+		let found;
+		try {
+			found = await Csv.preview(chosen);
+		} catch {
+			return refuse(say.unreadable);
+		}
+		if (found.problem) return refuse(await sentence(found));
+		showPreview(found);
+		return start(chosen);
+	};
+
+	const discard = () => {
+		current?.upload.abort(!current.arrived).catch(() => {});
+		refuse("");
+	};
+
+	// ---- Finding rules
+
+	/** Asks for the search, which waits at the server until the file has arrived. */
+	const find = async () => {
+		const file = current;
+		const post = () =>
+			fetch(say.search.replace("KEY", file.key), {
+				method: "POST",
+				headers: { "X-CSRF-TOKEN": token(), "HX-Request": "true" },
+				body: new URLSearchParams({ mode: form.elements.mode.value, heuristic: form.elements.heuristic.value }),
+			});
+		let answer = await post();
+		if (answer.status === FORBIDDEN && (await renewToken())) answer = await post();
+		if (answer.status === UNAUTHORIZED) return pause(say.loggedOut, true);
+		if (answer.ok && new URL(answer.url).pathname.startsWith("/results/")) {
+			file.result = answer.url;
+			if (file.arrived) return window.location.assign(file.result);
+			return tell("waiting", say.waiting);
+		}
+		// a limit: the page it leads to says which
+		const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+		return tell("problem", page.querySelector("[role=alert]")?.textContent.trim() || say.failed);
+	};
+
+	form.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		if (!current?.key || current.result) return;
+		tell("problem", "");
+		part("find").disabled = true;
+		try {
+			await find();
+		} catch {
+			tell("problem", say.failed);
+		}
+		part("find").disabled = Boolean(!current || current.result);
+	});
+
+	input.addEventListener("change", () => input.files[0] && choose(input.files[0]));
+	part("other").addEventListener("click", discard);
+	part("continue").addEventListener("click", async () => {
+		if (!(await renewToken().catch(() => false))) return pause(say.loggedOut, true);
+		return send(current);
+	});
+
+	// A file can be dropped on the field; elsewhere the browser would open it instead of this page
+	const area = part("choose");
+	for (const type of ["dragover", "drop"]) window.addEventListener(type, (event) => event.preventDefault());
+	area.addEventListener("dragover", () => area.classList.add("border-primary"));
+	area.addEventListener("dragleave", () => area.classList.remove("border-primary"));
+	area.addEventListener("drop", (event) => {
+		area.classList.remove("border-primary");
+		const [dropped] = event.dataTransfer.files;
+		if (dropped) choose(dropped);
+	});
+
+	// Leaving stops the sending; it goes on when the same file is chosen again
+	window.addEventListener("beforeunload", (event) => {
+		if (current && !current.arrived) event.preventDefault();
+	});
+})();

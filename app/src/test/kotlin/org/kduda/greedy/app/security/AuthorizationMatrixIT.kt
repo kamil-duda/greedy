@@ -105,6 +105,8 @@ class AuthorizationMatrixIT {
 				{ "/settings" },
 			) { mapOf("theme" to "dark") },
 			Line("GET /", "GET", signedIn("200"), { "/" }),
+			Line("GET /files", "GET", signedIn("200"), { "/files" }),
+			Line("GET /files/problem", "GET", signedIn("200"), { "/files/problem?code=empty-file" }),
 			Line("GET /files/{key}", "GET", own("200"), { "/files/${it.file}" }),
 			Line("GET /files/{key}/original", "GET", own("200"), { "/files/${it.file}/original" }),
 			Line("POST /files/{key}/results", "POST", own("303"), { "/files/${it.file}/results" }) {

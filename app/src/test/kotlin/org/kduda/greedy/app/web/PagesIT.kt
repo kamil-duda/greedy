@@ -61,7 +61,8 @@ class PagesIT {
 			SparkStack.single("select count(*) from runs where id = ${done.id.value} and status = 'SUCCEEDED'") == 1L
 		} shouldBe true
 		mapOf(
-			"files" to "/",
+			"upload" to "/",
+			"files" to "/files",
 			"file" to "/files/${key(file.value)}",
 			"refused file" to "/files/${key(refused.value)}",
 			"result" to "/results/${done.key}",
