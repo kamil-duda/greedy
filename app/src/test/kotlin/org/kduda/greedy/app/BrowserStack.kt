@@ -79,7 +79,7 @@ object BrowserStack {
 		chromium.newContext(options.setBaseURL("http://localhost:$port")).use { context ->
 			if (user != null) {
 				val session = checkNotNull(Browser(port).signIn(user).session)
-				context.addCookies(listOf(Cookie("JSESSIONID", session).setDomain("localhost").setPath("/")))
+				context.addCookies(listOf(Cookie("greedy-session", session).setDomain("localhost").setPath("/")))
 			}
 			val problems = mutableListOf<String>()
 			context.onConsoleMessage { if (it.type() == "error") problems += it.text() }

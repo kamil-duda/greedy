@@ -55,6 +55,8 @@ server:
       timeout: 2h
       tracking-modes: cookie
       cookie:
+        # Of its own: another app on the same host may also use the usual JSESSIONID
+        name: greedy-session
         http-only: true
         same-site: lax
 

@@ -157,7 +157,7 @@ class LoginIT {
 
 	/** What a request with the cookie of [session] gets. */
 	private fun statusWith(session: String): Int {
-		val cookie = "Cookie: JSESSIONID=$session"
+		val cookie = "Cookie: greedy-session=$session"
 		val answer = raw("GET /no-such-page HTTP/1.1\r\nHost: 127.0.0.1\r\n$cookie\r\nConnection: close\r\n\r\n")
 		return answer.split(' ')[1].toInt()
 	}

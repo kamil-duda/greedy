@@ -119,7 +119,7 @@ class TusTestClient(
 		bytes: ByteArray,
 	) = Socket("127.0.0.1", browser.port).use { socket ->
 		val head =
-			"PATCH $path HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: JSESSIONID=${browser.session}\r\n" +
+			"PATCH $path HTTP/1.1\r\nHost: 127.0.0.1\r\nCookie: greedy-session=${browser.session}\r\n" +
 				"$CSRF: ${browser.token}\r\n" +
 				"Tus-Resumable: 1.0.0\r\nUpload-Offset: $offset\r\nContent-Type: $OFFSET_STREAM\r\n" +
 				"Content-Length: $announced\r\n\r\n"

@@ -52,7 +52,7 @@ class Browser(
 	/** The id of the session, or null. */
 	val session: String? get() =
 		cookies.cookieStore.cookies
-			.firstOrNull { it.name == "JSESSIONID" }
+			.firstOrNull { it.name == "greedy-session" }
 			?.value
 
 	fun get(path: String): Page {
