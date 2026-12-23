@@ -486,6 +486,20 @@ Watching and checking:
 - [ ] Backup and restore of PostgreSQL: decide whether it joins the scope (now it does not), including who may read the backups
 - [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
 
+### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
+An admin follows what Spark does without leaving the app: its logs live, and the plans of the searches that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
+
+- [ ] A page for admins only: the searches going now and the last X, with their state, start and duration. X is a setting, 50 **(proposed)**. Spark's own words are allowed here; everywhere else the rule about internal terms stays
+- [ ] "Job" in the owner's request is read as one search **(proposed)**. A search is many Spark queries (one or more for every round), so its page lists them, with Spark's jobs and stages under each
+- [ ] The plan of a query as a graph: operators, the way of the data, rows, sizes and times; it refreshes while the query runs. Source **(proposed)**: the driver's REST API (`/api/v1/applications/{app}/sql`), read by the app, so Spark's UIs still need not be reachable or linked
+- [ ] Spark's logs live: driver, worker and executors, the newest lines first in view, filtered by level and text; and the lines of one search where they can be told apart. The app gets them from rolling files on a volume it can only read **(proposed)**, never through the Docker socket, which would give it the whole machine
+- [ ] Graphs and log lines of a finished search are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries
+- [ ] "Save" keeps a search in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
+- [ ] The panel's deletion never touches the user's files and results. A search that its user deletes leaves the panel too, saved or not **(proposed)**
+- [ ] What an admin may see: logs and plans can contain names of files and columns, and values. Today the help page and `docs/operations.md` promise that an admin cannot see other users' files, so either the panel hides these, or the promise changes **(owner decides)**. Passwords stay masked
+- [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
+- [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a search followed live in the browser; the cost for a running search measured
+
 ### Later (not scheduled)
 - [ ] Single sign-on (OIDC) as an alternative to local accounts
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
