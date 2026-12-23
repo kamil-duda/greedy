@@ -1103,7 +1103,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1116,7 +1116,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1129,7 +1129,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1142,7 +1142,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "dt",
@@ -1155,7 +1155,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1168,7 +1168,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1181,7 +1181,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1194,7 +1194,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1207,7 +1207,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/quoted-values",
     "mode" : "is",
@@ -1220,7 +1220,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 14, 3 ]
+    "registry" : [ 14, 3, 6 ]
   }, {
     "input" : "edge/single-condition",
     "mode" : "dt",

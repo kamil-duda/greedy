@@ -1,8 +1,9 @@
 package org.kduda.greedy.app.export
 
 /**
- * Writes rules in the legacy formats, byte for byte as the legacy app did: an empty value is printed as `null`, and
- * nothing is quoted. Rules are written as they come, so a file of any size takes no memory.
+ * Writes rules in the legacy formats, byte for byte as the legacy app did, except that the csv formats quote a rule
+ * that holds a comma, a quote or a line break (RFC 4180, registry #6). An empty value is printed as `null`. Rules are
+ * written as they come, so a file of any size takes no memory.
  */
 object LegacyFormats {
 	/**
@@ -36,9 +37,8 @@ object LegacyFormats {
 	) {
 		var index = 0L
 		for (rule in rules) {
-			out.append("${index++},")
-			rule.conditions.joinTo(out, "") { "(${it.attribute} = ${printed(it.value)})" }
-			out.append(" -> ${printed(rule.decision)},${rule.conditions.size}\n")
+			val conditions = rule.conditions.joinToString("") { "(${it.attribute} = ${printed(it.value)})" }
+			out.append("${index++},${cell("$conditions -> ${printed(rule.decision)}")},${rule.conditions.size}\n")
 		}
 	}
 
@@ -50,9 +50,9 @@ object LegacyFormats {
 		val length = Summary()
 		for (rule in rules) {
 			if (coverage.count == 0L) out.append("index,rule,coverage,length\n")
-			out.append("${coverage.count},")
-			rule.conditions.joinTo(out, " & ") { "(${it.attribute} = ${printed(it.value)})" }
-			out.append(" -> (${rule.decisionAttribute} = ${printed(rule.decision)}),${rule.support},${rule.conditions.size}\n")
+			val conditions = rule.conditions.joinToString(" & ") { "(${it.attribute} = ${printed(it.value)})" }
+			val text = "$conditions -> (${rule.decisionAttribute} = ${printed(rule.decision)})"
+			out.append("${coverage.count},${cell(text)},${rule.support},${rule.conditions.size}\n")
 			coverage.add(rule.support)
 			length.add(rule.conditions.size.toLong())
 		}
@@ -62,6 +62,11 @@ object LegacyFormats {
 	}
 
 	private fun printed(value: String): String = value.ifEmpty { "null" }
+
+	/** [text] as one csv cell. */
+	private fun cell(text: String): String = if (text.any { it in SPECIAL }) "\"${text.replace("\"", "\"\"")}\"" else text
+
+	private const val SPECIAL = ",\"\r\n"
 
 	/** Minimum, average and maximum of the values added; the average is a Float, as legacy computed it. */
 	private class Summary {

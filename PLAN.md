@@ -397,7 +397,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's decisions of 2026-12-23 are at its top).
 
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
-- [ ] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**
+- [x] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**
 - [ ] `make deps-updates`: a short table of the pinned versions that have a newer one, with the Docker images, ktlint and scalafmt, which the report leaves out today **(owner, 2026-12-23)**
 - [ ] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
 - [ ] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling

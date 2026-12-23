@@ -2,7 +2,8 @@ package org.kduda.greedy.testing.golden
 
 /**
  * The legacy output formats, a port of legacy `ToStringParser` over [LegacyRule]s: values are printed verbatim, so an
- * empty value is already `null`. Indices count from 0 in the order given, across decision attributes.
+ * empty value is already `null`. Indices count from 0 in the order given, across decision attributes. The csv formats
+ * put a rule that holds a comma, a quote or a line break in quotes (registry #6).
  */
 object LegacyOutputs {
 	/** `.rul` rule lines, as [LegacyRul.render]. */
@@ -13,7 +14,7 @@ object LegacyOutputs {
 		rules
 			.mapIndexed { index, rule ->
 				val conditions = rule.conditions.joinToString("") { "(${it.attribute} = ${it.value})" }
-				"$index,$conditions -> ${rule.decision},${rule.conditions.size}\n"
+				"$index,${quoted("$conditions -> ${rule.decision}")},${rule.conditions.size}\n"
 			}.joinToString("")
 
 	/**
@@ -27,12 +28,18 @@ object LegacyOutputs {
 		val lines =
 			rules.mapIndexed { index, rule ->
 				val conditions = rule.conditions.joinToString(" & ") { "(${it.attribute} = ${it.value})" }
-				"$index,$conditions -> (${rule.decisionAttribute} = ${rule.decision}),${rule.support},${rule.conditions.size}\n"
+				val text = quoted("$conditions -> (${rule.decisionAttribute} = ${rule.decision})")
+				"$index,$text,${rule.support},${rule.conditions.size}\n"
 			}
 		return "index,rule,coverage,length\n" + lines.joinToString("") +
 			statistics("coverage", rules.map { it.support }) +
 			statistics("length", rules.map { it.conditions.size.toLong() })
 	}
+
+	private val needsQuotes = Regex("[,\"\r\n]")
+
+	private fun quoted(cell: String): String =
+		if (needsQuotes.containsMatchIn(cell)) cell.split('"').joinToString("\"\"", "\"", "\"") else cell
 
 	private fun statistics(
 		name: String,

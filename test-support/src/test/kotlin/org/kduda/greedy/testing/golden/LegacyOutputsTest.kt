@@ -65,9 +65,14 @@ class LegacyOutputsTest {
 	}
 
 	@Test
-	fun `csv does not quote values containing commas`() {
-		LegacyOutputs.csv(listOf(LegacyRule(listOf(LegacyCondition("A", "a,b")), "D", "y", 1))) shouldBe
-			"0,(A = a,b) -> y,1\n"
+	fun `the csv formats quote a rule that holds a comma, a quote or a line break (registry #6)`() {
+		val rules =
+			listOf("a,b", "say \"hi\"", "two\nlines", "a;b").map { LegacyRule(listOf(LegacyCondition("A", it)), "D", "y", 1) }
+
+		LegacyOutputs.csv(rules) shouldBe
+			"0,\"(A = a,b) -> y\",1\n1,\"(A = say \"\"hi\"\") -> y\",1\n2,\"(A = two\nlines) -> y\",1\n3,(A = a;b) -> y,1\n"
+		LegacyOutputs.csvWithMetadata(rules.take(2)).lines().subList(1, 3) shouldBe
+			listOf("0,\"(A = a,b) -> (D = y)\",1,1", "1,\"(A = say \"\"hi\"\") -> (D = y)\",1,1")
 	}
 
 	@Test

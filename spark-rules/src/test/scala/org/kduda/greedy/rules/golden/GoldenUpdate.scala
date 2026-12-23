@@ -29,8 +29,9 @@ import scala.jdk.CollectionConverters._
   * the rules under `Semantics.Target` of the input as it is read now, or the upload problem that rejects it
   * ([[Rejections]]).
   *
-  * Registry #3 changes no rule, only their order: [[reorder]] sorts the rules of every golden, and refuses to write
-  * unless each output holds the same lines as before.
+  * Registry #3 and #6 change no rule, only how the rules are written: [[rewrite]] writes the rules of every golden
+  * again, sorted for #3, and refuses to write unless each output holds the same lines as before (#3), or the same but
+  * for the quotes around a csv cell (#6).
   */
 object GoldenUpdate {
 
@@ -42,6 +43,9 @@ object GoldenUpdate {
 
   /** The registry change that orders the rules. */
   private val OrderChange = 3
+
+  /** The registry change that quotes csv cells. */
+  private val QuotingChange = 6
 
   /** Inputs each registry change to reading uploads reads differently. */
   val ReadingChanges: Map[Int, Set[String]] = Map(
@@ -66,7 +70,10 @@ object GoldenUpdate {
       case _ => throw new IllegalArgumentException("usage: GoldenUpdate <registry number> [--dry-run]")
     }
     val corpus = GoldenCorpus.Companion.fromSystemProperties()
-    if (registry == OrderChange) reorder(corpus, dryRun) else update(corpus, registry, dryRun)
+    registry match {
+      case OrderChange | QuotingChange => rewrite(corpus, registry, dryRun)
+      case _                           => update(corpus, registry, dryRun)
+    }
   }
 
   private def update(corpus: GoldenCorpus, registry: Int, dryRun: Boolean): Unit = {
@@ -96,32 +103,51 @@ object GoldenUpdate {
       }
   }
 
-  private def reorder(corpus: GoldenCorpus, dryRun: Boolean): Unit = {
+  private def rewrite(corpus: GoldenCorpus, registry: Int, dryRun: Boolean): Unit = {
     val cases = corpus.cases().asScala.toSeq.filterNot(_.getOutputs.isEmpty)
     val changes = cases.flatMap { goldenCase =>
       val columns = InputTables.INSTANCE.read(corpus.input(goldenCase.getInput)).getColumns.asScala.toSeq
       val rules = LegacyRul.INSTANCE.parse(Files.readString(corpus.output(goldenCase, "rses"))).asScala.toSeq
-      val sorted = rules.sorted(order(columns)).asJava
+      val written = (if (registry == OrderChange) rules.sorted(order(columns)) else rules).asJava
       val rewritten = goldenCase.getOutputs.asScala.toSeq.filter { case (format, fileName) =>
         val before = Files.readString(corpus.output(goldenCase, format))
         val after = format match {
-          case "rses" => LegacyOutputs.INSTANCE.rses(sorted)
-          case "csv"  => LegacyOutputs.INSTANCE.csv(sorted)
-          case "csvm" => LegacyOutputs.INSTANCE.csvWithMetadata(sorted)
+          case "rses" => LegacyOutputs.INSTANCE.rses(written)
+          case "csv"  => LegacyOutputs.INSTANCE.csv(written)
+          case "csvm" => LegacyOutputs.INSTANCE.csvWithMetadata(written)
         }
-        if (GoldenFiles.INSTANCE.normalize(fileName, after) != GoldenFiles.INSTANCE.normalize(fileName, before)) {
+        val same =
+          if (registry == OrderChange)
+            GoldenFiles.INSTANCE.normalize(fileName, after) == GoldenFiles.INSTANCE.normalize(fileName, before)
+          else before == (if (format == "rses") after else unquoted(after))
+        if (!same) {
           throw new IllegalStateException(
-            s"${goldenCase.getId} $format: more than the order changes; nothing was written"
+            s"${goldenCase.getId} $format: more than registry #$registry changes; nothing was written"
           )
         }
         after != before
       }
-      if (rewritten.isEmpty) None else Some((goldenCase, sorted, rewritten.size))
+      if (rewritten.isEmpty) None else Some((goldenCase, written, rewritten.size))
     }
-    println(s"registry #$OrderChange reorders ${changes.size} of ${cases.size} cases, ${changes.map(_._3).sum} files")
+    println(s"registry #$registry rewrites ${changes.size} of ${cases.size} cases, ${changes.map(_._3).sum} files")
+    changes.groupBy(_._1.getInput).toSeq.sortBy(_._1).filter(_ => registry == QuotingChange).foreach {
+      case (input, cases) => println(s"  $input: ${cases.size}")
+    }
     if (dryRun) println("dry run: nothing written")
-    else changes.foreach { case (goldenCase, sorted, _) => corpus.update(goldenCase, sorted, OrderChange) }
+    else changes.foreach { case (goldenCase, written, _) => corpus.update(goldenCase, written, registry) }
   }
+
+  /** A csv output without the quotes of registry #6: the rule cell of each line as it was before the change. */
+  private def unquoted(csv: String): String =
+    csv
+      .split("\n", -1)
+      .map {
+        case QuotedRule(index, rule, numbers) => s"$index,${rule.replace("\"\"", "\"")}$numbers"
+        case line                             => line
+      }
+      .mkString("\n")
+
+  private val QuotedRule = "(\\d+),\"(.*)\"((?:,\\d+)+)".r
 
   /** The order of downloaded rules: the decision attribute's position in the file, the decision, the positions of the
     * conditions' attributes, their values. Text compares by code point, a shorter list comes before one it begins.

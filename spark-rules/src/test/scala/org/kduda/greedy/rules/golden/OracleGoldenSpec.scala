@@ -103,8 +103,8 @@ object OracleGoldenSpec {
   /** Registry changes to the semantics whose goldens are compared under `Semantics.afterRegistry` of the latest. */
   val Rewriting: Set[Int] = Set(2, 10, 12)
 
-  /** Registry changes to reading uploads: their goldens come from the rules under `Semantics.Target`. Entries 3, 5 and
-    * 21 change no rule set and are ignored.
+  /** Registry changes to reading uploads: their goldens come from the rules under `Semantics.Target`. Entries 3, 5, 6
+    * and 21 change no rule set and are ignored.
     */
   val ReadingChanges: Set[Int] = Set(11, 13, 14)
 
