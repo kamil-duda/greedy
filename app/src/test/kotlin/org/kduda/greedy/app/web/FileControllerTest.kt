@@ -85,9 +85,9 @@ class FileControllerTest : PageTest() {
 			val page = page(path)
 			page shouldNotContain "<script>"
 			page shouldNotContain "<img"
-			page shouldNotContain "49"
 		}
-		page("/files/${file.key}") shouldContain "&quot;&gt;&lt;img src=x&gt;"
+		val columns = page("/files/${file.key}")
+		for (text in listOf("&quot;&gt;&lt;img src=x&gt;", names[2], names[3])) columns shouldContain "<li>$text</li>"
 	}
 
 	@Test
