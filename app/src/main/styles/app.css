@@ -78,8 +78,9 @@
 
 @theme {
 	--font-sans: system-ui, sans-serif;
-	/* The transitional faces that come with macOS, Windows and Office: a textbook's headings */
-	--font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+	/* The old-style faces that come with macOS and Windows: a textbook's headings. Each has the Polish letters of its
+	   own; for a face without them a browser puts them together or takes them from another one */
+	--font-serif: "Iowan Old Style", "Sitka Text", Georgia, serif;
 	--container-text: 46rem;
 	--container-page: 72rem;
 }

@@ -1,5 +1,6 @@
 package org.kduda.greedy.app.web
 
+import com.google.gson.JsonObject
 import com.microsoft.playwright.Browser.NewContextOptions
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
@@ -142,6 +143,37 @@ class PagesIT {
 		}
 	}
 
+	/** The faces that the letters of the page come from. */
+	private fun Page.faces(): Set<String> {
+		val browser = context().newCDPSession(this)
+		listOf("DOM.enable", "CSS.enable").forEach(browser::send)
+		val document = browser.send("DOM.getDocument").getAsJsonObject("root").get("nodeId")
+		val everything =
+			JsonObject().apply {
+				add("nodeId", document)
+				addProperty("selector", "body *")
+			}
+		return browser
+			.send("DOM.querySelectorAll", everything)
+			.getAsJsonArray("nodeIds")
+			.flatMap { node ->
+				browser.send("CSS.getPlatformFontsForNode", JsonObject().apply { add("nodeId", node) }).getAsJsonArray("fonts")
+			}.map { it.asJsonObject.get("familyName").asString }
+			.toSet()
+	}
+
+	@Test
+	fun `Polish letters come from the same face as the letters around them`() {
+		open(1280, "LIGHT", "pl") { page ->
+			assertSoftly {
+				for ((name, path) in pages) {
+					page.navigate(path)
+					withClue(name) { (page.faces() - FACES).shouldBeEmpty() }
+				}
+			}
+		}
+	}
+
 	@Test
 	fun `the keyboard reaches everything, and shows where it is`() {
 		open(1280, "LIGHT") { page ->
@@ -203,6 +235,9 @@ class PagesIT {
 	}
 
 	companion object {
+		/** What the browser's container has for text, for headings and for what is in files. */
+		private val FACES = setOf("Liberation Sans", "Liberation Serif", "Liberation Mono")
+
 		private const val HEIGHT = 800
 		private const val WAIT_SECONDS = 90
 

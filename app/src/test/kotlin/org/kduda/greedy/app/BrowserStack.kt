@@ -22,12 +22,26 @@ object BrowserStack {
 
 	private const val PORT = 3000
 
+	/** Which of the fonts in the image stand for the system's own. */
+	private val FONTS =
+		mapOf(
+			"system-ui" to "Liberation Sans",
+			"sans-serif" to "Liberation Sans",
+			"serif" to "Liberation Serif",
+			"monospace" to "Liberation Mono",
+		).entries.joinToString("", "<fontconfig>", "</fontconfig>") { (name, font) ->
+			"<match target=\"pattern\"><test name=\"family\"><string>$name</string></test>" +
+				"<edit name=\"family\" mode=\"assign\" binding=\"strong\"><string>$font</string></edit></match>"
+		}
+
 	/** Microsoft's image has the browsers but not the server that drives them. Built once per version and kept. */
 	private val image by lazy {
 		ImageFromDockerfile("greedy-browser:$version-test", false).withDockerfileFromBuilder {
 			it
 				.from("mcr.microsoft.com/playwright:v$version-noble")
 				.run("npm install --global --ignore-scripts playwright@$version")
+				// its first choice for any text is a Chinese font without Polish letters, which no user's computer does
+				.run("echo '$FONTS' > /etc/fonts/local.conf")
 				.user("pwuser")
 				.workDir("/home/pwuser")
 				.cmd("playwright", "run-server", "--port", "$PORT", "--host", "0.0.0.0")
