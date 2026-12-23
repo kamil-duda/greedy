@@ -21,6 +21,7 @@
 		<nav th:if="${user}" class="flex flex-wrap gap-x-5 gap-y-1" th:attr="aria-label=#{nav.pages}">
 			<a class="link-hover link" th:href="@{/}" th:text="#{nav.search}">Find rules</a>
 			<a class="link-hover link" th:href="@{/files}" th:text="#{nav.files}">Your files</a>
+			<a class="link-hover link" th:href="@{/help}" th:text="#{nav.help}">Help</a>
 			<a class="link-hover link" th:if="${user.admin}" th:href="@{/admin/users}" th:text="#{nav.users}">Users</a>
 		</nav>
 		<div class="ml-auto flex flex-wrap items-center gap-2">

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* The example's rows */-->
+<div th:fragment="rows" class="sheet overflow-x-auto" tabindex="0" role="region" th:aria-label="#{help.example}">
+	<table class="table table-sm">
+		<thead>
+			<tr><th scope="col" th:each="column : ${example.columns}" th:text="${column}">weather</th></tr>
+		</thead>
+		<tbody>
+			<tr th:each="row : ${example.rows}">
+				<td th:each="value, place : ${row}" th:text="${value}" th:classappend="${place.last} ? 'font-semibold'">rain</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<!--/* The decisions of the rows while a rule is built; those that the conditions have removed are struck out */-->
+<ol th:fragment="left(step)" class="rows-left">
+	<li th:each="row : ${example.steps.get(step)}">
+		<th:block th:if="${row.left}" th:text="${row.decision}">yes</th:block>
+		<del th:unless="${row.left}" th:text="${row.decision}">no</del>
+	</li>
+</ol>
+
+<div th:fragment="rule(line)" class="rule" th:insert="~{rules :: rule(${line})}">If weather = rain then trip = no</div>
+
+<!--/* The rules that a way to choose conditions finds in the example, those with the most coverage first */-->
+<ul th:fragment="found(code)" class="flex flex-col gap-3">
+	<li th:each="line : ${example.results.get(code).rules}"><div class="rule" th:insert="~{rules :: rule(${line})}">If weather = rain then trip = no</div></li>
+</ul>
+
+<table th:fragment="numbers" class="cards mt-3 table">
+	<thead>
+		<tr>
+			<th scope="col" th:text="#{compare.heuristic}">Conditions chosen by</th>
+			<th scope="col" th:text="#{result.rules}">Rules</th>
+			<th scope="col" th:text="#{compare.length}">Average length</th>
+			<th scope="col" th:text="#{compare.coverage}">Average coverage</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr th:each="heuristic : ${heuristics}" th:with="result=${example.results.get(heuristic.code)}">
+			<th scope="row" th:text="${heuristic.name}">M</th>
+			<td th:data-label="#{result.rules}" th:text="${result.count}">5</td>
+			<td th:data-label="#{compare.length}" th:text="${result.length}">1.4</td>
+			<td th:data-label="#{compare.coverage}" th:text="${result.coverage}">2.2</td>
+		</tr>
+	</tbody>
+</table>
+
+<!--/* The example's rules as they are saved */-->
+<pre th:fragment="saved(code)" tabindex="0" th:text="${example.saved.get(code)}">0,(weather = rain) -> no,1</pre>
+</body>
+</html>

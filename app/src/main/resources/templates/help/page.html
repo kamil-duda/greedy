@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{help.title}, ~{::main})}">
+<body>
+<main>
+	<h1 th:text="#{help.title}">How it works</h1>
+	<!--/* The text is a template for each language, en.html and pl.html; what they show of the example is in parts.html */-->
+	<div class="help" th:insert="~{${text} :: text}">The text</div>
+</main>
+</body>
+</html>

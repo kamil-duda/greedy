@@ -73,6 +73,7 @@ class PagesIT {
 			"refused file" to "/files/${key(refused.value)}",
 			"result" to "/results/${done.key}",
 			"waiting result" to "/results/${waiting.key}",
+			"help" to "/help",
 			"users" to "/admin/users",
 			"password" to "/account/password",
 			"error" to "/results/none",
@@ -257,7 +258,7 @@ class PagesIT {
 
 		/** How many places the keyboard should stop at: each control, but one for each group of radio buttons. */
 		private const val REACHABLE = """() => {
-			const controls = [...document.querySelectorAll("a, button, summary, select, textarea, input")]
+			const controls = [...document.querySelectorAll("a, button, summary, select, textarea, input, [tabindex='0']")]
 				.filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.disabled && e.type !== "radio");
 			return controls.length + document.querySelectorAll("input[type=radio]:checked").length;
 		}"""

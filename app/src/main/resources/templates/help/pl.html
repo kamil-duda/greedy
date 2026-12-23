@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="text">
+<nav id="contents" aria-label="Na tej stronie">
+	<ul>
+		<li><a href="#start">Co można tu zrobić</a></li>
+		<li><a href="#rule">Czym jest reguła</a></li>
+		<li><a href="#file">Plik, który wysyłasz</a></li>
+		<li><a href="#goal">Czego szukać</a></li>
+		<li><a href="#methods">Jak dobierane są warunki</a></li>
+		<li><a href="#result">Jak czytać wynik</a></li>
+		<li><a href="#formats">Zapisywanie reguł</a></li>
+		<li><a href="#time">Czekanie, zatrzymywanie, usuwanie</a></li>
+		<li><a href="#words">Używane słowa</a></li>
+	</ul>
+</nav>
+<div class="help-text">
+	<section id="start">
+		<h2>Co można tu zrobić</h2>
+		<p>Masz plik z przykładami: pacjentów i ich diagnozy, dni i pogodę, klientów i ich zakupy. Greedy znajduje w nim reguły, czyli krótkie zdania, które mówią, kiedy coś zachodzi:</p>
+		<div class="sheet" th:insert="~{help/parts :: rule(${example.rule})}"></div>
+		<p>Wybierasz plik, aplikacja szuka reguł, a Ty czytasz je tutaj albo zapisujesz do innego programu.</p>
+		<p>Ta strona wyjaśnia wszystko na jednym małym przykładzie: osiem dni i to, czy udała się w nie wycieczka. Zapisz go i wypróbuj: wybierz go na stronie <a class="link" href="/">Znajdź reguły</a> i porównaj wynik z tym, co jest tutaj.</p>
+		<p><a id="example" class="btn btn-outline btn-primary" download="przykład.csv" th:href="@{${example.address}}">Zapisz plik z przykładem</a></p>
+	</section>
+
+	<section id="rule">
+		<h2>Czym jest reguła</h2>
+		<p>Oto osiem dni z przykładu. Każdy wiersz to jeden dzień. Ostatnia kolumna, <b>wycieczka</b>, to coś, co chcemy wiedzieć, a pozostałe to coś, co wiemy wcześniej.</p>
+		<div th:replace="~{help/parts :: rows}"></div>
+		<p>Reguła łączy jedno z drugim. Jej <b>warunki</b> to wartości z pozostałych kolumn, a jej <b>decyzja</b> to wartość z ostatniej.</p>
+
+		<h3>Jak powstaje reguła</h3>
+		<p>Weźmy trzeci wiersz: deszcz, ciepło, słaby wiatr, weekend, a wycieczka się udała. Dlaczego? Aplikacja dodaje warunki, jeden po drugim, aż wszystkie wiersze, które zostały, mają tę samą decyzję.</p>
+		<ol class="building">
+			<li>
+				<p>Bez warunków zostaje wszystkie osiem wierszy, a pięć z nich mówi <b>nie</b>.</p>
+				<div th:replace="~{help/parts :: left(0)}"></div>
+			</li>
+			<li>
+				<p>Pierwszy warunek to <b>dzień = weekend</b>. Zostają cztery wiersze i już tylko jeden mówi <b>nie</b>.</p>
+				<div th:replace="~{help/parts :: left(1)}"></div>
+			</li>
+			<li>
+				<p>Drugi warunek to <b>wiatr = słaby</b>. Zostają trzy wiersze i wszystkie mówią <b>tak</b>. Reguła jest gotowa.</p>
+				<div th:replace="~{help/parts :: left(2)}"></div>
+				<div class="sheet mt-4" th:insert="~{help/parts :: rule(${example.rule})}"></div>
+			</li>
+		</ol>
+		<p>Aplikacja robi to dla każdego wiersza. Różne wiersze często prowadzą do tej samej reguły i wtedy jest ona podana raz.</p>
+
+		<h3>Pokrycie i długość</h3>
+		<p><b>Pokrycie</b> to liczba wierszy, które potwierdzają regułę: tutaj 3. <b>Długość</b> to liczba jej warunków: tutaj 2. Krótką regułę łatwo zapamiętać, a reguła o dużym pokryciu nie opiera się na pojedynczym przypadku. Wiersze takie same w każdej kolumnie liczą się jako jeden.</p>
+
+		<h3>Gdy wiersze sobie przeczą</h3>
+		<p>Dwa wiersze mogą mieć te same warunki i różne decyzje, na przykład dwa jednakowe dni, a wycieczka udana tylko w jednym. Żadna reguła nie odróżni takich wierszy. Dlatego przed szukaniem wszystkie dostają jedną ze swoich decyzji: tę, którą ma więcej wierszy pliku, a przy remisie tę, która jest pierwsza w porządku alfabetycznym.</p>
+
+		<h3>Czego reguła nie mówi</h3>
+		<p>Reguła opisuje wiersze Twojego pliku. Przeczyć mogą jej tylko te, które przeczą sobie nawzajem. Czy sprawdzi się też w nowym przykładzie, tego z pliku nie wiadomo. Im większe pokrycie, tym więcej za nią przemawia.</p>
+	</section>
+
+	<section id="file">
+		<h2>Plik, który wysyłasz</h2>
+		<p>Aplikacja czyta pliki CSV, które potrafi zapisać każdy arkusz kalkulacyjny. Przykład wygląda w środku tak:</p>
+		<pre tabindex="0" th:text="${example.file}">pogoda,temperatura,wiatr,dzień,wycieczka</pre>
+		<ul>
+			<li>Pierwszy wiersz zawiera nazwy kolumn i żadne dwie nie są takie same.</li>
+			<li>Każdy następny wiersz to jeden przykład, z wartością w każdej kolumnie.</li>
+			<li>Wartości rozdzielają przecinki. Wartość, która sama zawiera przecinek, jest w cudzysłowie: <code>"Warszawa, Polska"</code>.</li>
+			<li>Kolumny są co najmniej dwie. Reguły mówią o ostatniej, więc przenieś na koniec tę, o którą pytasz.</li>
+			<li>Tekst jest zapisany jako UTF-8, żeby polskie litery dotarły bez zmian.</li>
+		</ul>
+
+		<h3>Zapisywanie z arkusza kalkulacyjnego</h3>
+		<p>W Excelu wybierz Plik, Zapisz jako i typ „CSV UTF-8 (rozdzielany przecinkami)”. Mimo tej nazwy polski Excel wstawia między wartości średniki, bo przecinek oddziela u nas ułamki. Aplikacja to zauważy i powie. Użyj wtedy Arkuszy Google (Plik, Pobierz, Wartości rozdzielane przecinkami) albo LibreOffice (Zapisz jako, Tekst CSV), który pyta o znak rozdzielający.</p>
+
+		<h3>Liczby są porównywane jak tekst</h3>
+		<p>Aplikacja pyta tylko, czy dwie wartości są takie same, litera po literze. Dla niej <code>5</code>, <code>5.0</code> i <code>05</code> to trzy różne wartości, tak samo jak <code>tak</code> i <code>Tak</code>. Kolumna z pomiarami, w której prawie żadna wartość się nie powtarza, daje więc reguły pasujące do jednego wiersza. Zamień najpierw pomiary na przedziały, na przykład <code>poniżej 18</code>, <code>18 do 65</code> i <code>powyżej 65</code>.</p>
+
+		<h3>Puste wartości</h3>
+		<p>Pusta wartość liczy się jak każda inna, więc reguła może mówić, że coś jest puste. Jeśli w Twoim pliku puste znaczy „nie wiadomo”, zastanów się, czy nie pominąć takich wierszy.</p>
+
+		<h3>Jak duży może być plik</h3>
+		<p>Plik może zajmować <span th:text="${limits.file}">4 GB</span>, a jego pierwszy wiersz <span th:text="${limits.header}">1 MB</span>. Plików może być najwyżej <span th:text="${limits.files}">100</span>, a razem mogą zajmować <span th:text="${limits.storage}">10 GB</span>. Jeśli wysyłanie się przerwie, wybierz ten sam plik ponownie w ciągu <span th:text="${limits.hours}">24</span> godzin, a ruszy od miejsca, w którym stanęło.</p>
+
+		<h3 id="refused">Gdy plik zostaje odrzucony</h3>
+		<dl>
+			<dt id="refused-other-separator">Inny znak rozdzielający</dt>
+			<dd>Wartości rozdzielają średniki albo tabulatory. Zapisz plik ponownie, z przecinkami.</dd>
+			<dt id="refused-too-few-columns">Mniej niż dwie kolumny</dt>
+			<dd>Reguła potrzebuje kolumny, o której mówi, i innej, z której to odczyta. Jeśli Twój plik ma ich więcej, to nie rozdzielają ich przecinki.</dd>
+			<dt id="refused-duplicate-column-names">Dwie kolumny o tej samej nazwie</dt>
+			<dd>Zmień nazwę jednej z nich albo ją usuń, jeśli obie zawierają to samo.</dd>
+			<dt id="refused-header-too-long">Za długie nazwy</dt>
+			<dd>Skróć je. Jeśli w pierwszym wierszu w ogóle nie ma nazw, dodaj je.</dd>
+			<dt id="refused-empty-file">Pusty plik</dt>
+			<dd>Sprawdź, czy to właściwy plik i czy został zapisany.</dd>
+			<dt id="refused-header-only">Nazwy bez przykładów</dt>
+			<dd>Dodaj pod nazwami wiersze z przykładami.</dd>
+			<dt id="refused-ragged-row">Za dużo lub za mało wartości w wierszu</dt>
+			<dd>Zajrzyj do wiersza, który podaje komunikat. Często jakaś wartość zawiera przecinek i trzeba ją ująć w cudzysłów.</dd>
+			<dt id="refused-malformed-csv">Niezamknięty cudzysłów</dt>
+			<dd>Zamknij go. Cudzysłów wewnątrz wartości w cudzysłowie zapisuje się podwójnie: <code>"ten ""duży"" pies"</code>.</dd>
+			<dt id="refused-not-utf8">Nieczytelne litery</dt>
+			<dd>Plik ma inne kodowanie. Zapisz go ponownie jako CSV UTF-8.</dd>
+			<dt id="refused-nul-character">Znaki, których nie ma w żadnym tekście</dt>
+			<dd>To nie jest plik CSV, choć tak się nazywa. Otwórz go w programie, z którego pochodzi, i zapisz jako CSV UTF-8.</dd>
+		</dl>
+	</section>
+
+	<section id="goal">
+		<h2>Czego szukać</h2>
+		<h3 id="goal-dt" th:text="${modes[0].name}">Przewiduj ostatnią kolumnę</h3>
+		<p>Wybierz to, gdy pytasz o jedną kolumnę: czy wycieczka się udała, jaka jest diagnoza, czy doszło do zakupu. Takie są wszystkie reguły na tej stronie oprócz następnej.</p>
+		<h3 id="goal-is" th:text="${modes[1].name}">Znajdź reguły dla każdej kolumny</h3>
+		<p>Teraz o każdą kolumnę pytasz po kolei i widać też, jak pozostałe zależą od siebie. W przykładzie:</p>
+		<div class="sheet" th:insert="~{help/parts :: rule(${example.otherColumn})}"></div>
+		<p>Reguł jest znacznie więcej, a szukanie trwa dłużej.</p>
+	</section>
+
+	<section id="methods">
+		<h2>Jak dobierane są warunki</h2>
+		<p>Gdy powstawała reguła o weekendzie, pierwsza mogła być dowolna wartość z tego wiersza. Aplikacja ocenia wszystkie, bierze najlepszą i już do tego nie wraca. Takie postępowanie nazywa się zachłannym, po angielsku „greedy”, i stąd nazwa aplikacji.</p>
+		<p>Co to jednak znaczy: najlepsza? Dobry warunek usuwa wiersze, które przeczą regule, a zachowuje te, które ją potwierdzają. Często nie da się mieć jednego i drugiego. Jest pięć sposobów, żeby to wyważyć. Pod każdym widać, co znajduje w przykładzie.</p>
+
+		<h3>M</h3>
+		<div id="method-m">
+			<p>Zostawia jak najmniej wierszy, które przeczą regule. Reguła szybko jest gotowa, więc reguły są krótkie. Nie liczy się, ile potwierdzających wierszy ginie po drodze, więc pokrycie bywa małe.</p>
+			<div th:replace="~{help/parts :: found('m')}"></div>
+		</div>
+		<h3>RM</h3>
+		<div id="method-rm">
+			<p>Jak M, ale patrzy na udział wierszy, które przeczą regule, a nie na ich liczbę. Jeden na dziesięć jest lepszy niż jeden na dwa.</p>
+			<div th:replace="~{help/parts :: found('rm')}"></div>
+		</div>
+		<h3>maxCov</h3>
+		<div id="method-maxCov">
+			<p>Traci jak najmniej wierszy, które potwierdzają regułę, byle zniknął choć jeden, który jej przeczy. Pokrycie zostaje duże, ale trzeba do tego więcej warunków.</p>
+			<div th:replace="~{help/parts :: found('maxCov')}"></div>
+		</div>
+		<h3>poly</h3>
+		<div id="method-poly">
+			<p>Waży jedno i drugie: liczbę usuniętych wierszy, które przeczą regule, dzieli przez liczbę utraconych, które ją potwierdzają, powiększoną o jeden.</p>
+			<div th:replace="~{help/parts :: found('poly')}"></div>
+		</div>
+		<h3>log</h3>
+		<div id="method-log">
+			<p>Waży jak poly, ale dzieli przez logarytm z liczby utraconych wierszy powiększonej o dwa. Dziesiąty utracony wiersz znaczy mniej niż pierwszy.</p>
+			<div th:replace="~{help/parts :: found('log')}"></div>
+		</div>
+
+		<h3>Od czego zacząć</h3>
+		<p>Zacznij od M. Jeśli jego reguły obejmują za mało wierszy, spróbuj log i poly, a potem maxCov. Różnicę widać już w przykładzie:</p>
+		<div class="sheet"><table th:replace="~{help/parts :: numbers}"></table></div>
+		<p>Żaden sposób nie jest najlepszy dla każdego pliku. Gdy plik ma dwa wyniki, na jego stronie można je porównać.</p>
+	</section>
+
+	<section id="result">
+		<h2>Jak czytać wynik</h2>
+		<p>Najpierw są reguły o największym pokryciu. Wybierz <b>Długość</b>, żeby zacząć od najkrótszych. Możesz zostawić tylko reguły dla jednej kolumny albo te, które mają w wartości podany tekst. Wszystko to jest w adresie strony, więc taki widok można dodać do zakładek.</p>
+		<p><b>Reguły w liczbach</b> podają dla każdej kolumny, o której mówią reguły, ile ich jest oraz najmniejsze, największe i średnie pokrycie i długość.</p>
+		<p>Czasem reguł nie ma. Wtedy ostatnia kolumna ma w każdym wierszu tę samą wartość albo pozostałe kolumny nie pozwalają odróżnić jej wartości.</p>
+	</section>
+
+	<section id="formats">
+		<h2>Zapisywanie reguł</h2>
+		<p>Formaty są trzy. Oto pięć reguł, które M znajduje w przykładzie.</p>
+		<h3 th:text="${formats[0].name}">CSV</h3>
+		<div id="format-csv">
+			<p>Do arkusza kalkulacyjnego albo własnego skryptu: numer reguły, licząc od 0, potem reguła i jej długość. Brakuje nazwy kolumny, o której reguła mówi. Jeśli szukasz reguł dla każdej kolumny, wybierz następny format.</p>
+			<div th:replace="~{help/parts :: saved('csv')}"></div>
+		</div>
+		<h3 th:text="${formats[1].name}">CSV ze statystykami</h3>
+		<div id="format-csvm">
+			<p>Wszystko, co wiadomo o regule: także jej pokrycie i kolumna, o której mówi. W ostatnich wierszach są najmniejsze, średnie i największe pokrycie oraz długość.</p>
+			<div th:replace="~{help/parts :: saved('csvm')}"></div>
+		</div>
+		<h3 th:text="${formats[2].name}">RSES</h3>
+		<div id="format-rses">
+			<p>Tak zapisuje reguły RSES, program do analizy danych za pomocą zbiorów przybliżonych. Obie liczby na końcu wiersza to pokrycie. W pliku są same reguły, bez nagłówka, od którego zaczynają się pliki programu RSES.</p>
+			<div th:replace="~{help/parts :: saved('rses')}"></div>
+		</div>
+		<p>We wszystkich trzech pusta wartość jest zapisana jako <code>null</code>. W formatach CSV reguła, która zawiera przecinek, cudzysłów albo nowy wiersz, jest w cudzysłowie, tak jak oczekują tego arkusze.</p>
+	</section>
+
+	<section id="time">
+		<h2>Czekanie, zatrzymywanie, usuwanie</h2>
+		<h3>Ile to trwa</h3>
+		<p>Mały plik zajmuje sekundy, duży minuty albo więcej. Dłużej trwa, gdy jest dużo kolumn i gdy reguły potrzebują wielu warunków. Nie zamykaj strony, dopóki plik nie dotrze. Potem możesz ją zamknąć: szukanie trwa dalej, a wynik będzie na stronie <a class="link" href="/files">Twoje pliki</a>.</p>
+		<p>Wszyscy korzystają z tego samego komputera, więc szukanie czasem czeka na swoją kolej. Twoich może naraz czekać najwyżej <span th:text="${limits.waiting}">5</span>.</p>
+		<h3>Zatrzymywanie i usuwanie</h3>
+		<p>Szukanie możesz w każdej chwili zatrzymać na jego stronie. Pliki i wyniki zostają, dopóki ich nie usuniesz. Plik znika razem ze wszystkimi wynikami i nie da się go przywrócić.</p>
+		<h3>Kto widzi Twoje pliki</h3>
+		<p>W aplikacji Twoje pliki i wyniki widzisz tylko Ty, nawet administrator ich nie widzi. Kto opiekuje się serwerem, może przeczytać wszystko, co jest na nim zapisane. Administrator może usunąć Twoje konto, a wtedy znikają też Twoje pliki i wyniki.</p>
+	</section>
+
+	<section id="words">
+		<h2>Używane słowa</h2>
+		<dl>
+			<dt>CSV</dt>
+			<dd>Plik tekstowy z wartościami rozdzielonymi przecinkami. Czyta go i zapisuje każdy arkusz kalkulacyjny.</dd>
+			<dt>decyzja</dt>
+			<dd>To, co mówi reguła, gdy jej warunki są spełnione: kolumna i jej wartość.</dd>
+			<dt>długość</dt>
+			<dd>Liczba warunków reguły.</dd>
+			<dt>kolumna</dt>
+			<dd>To, co wiadomo o każdym przykładzie, na przykład pogoda. Jej nazwa jest w pierwszym wierszu pliku.</dd>
+			<dt>pokrycie</dt>
+			<dd>Liczba wierszy, które potwierdzają regułę.</dd>
+			<dt>reguła</dt>
+			<dd>Zdanie „jeśli warunki, to decyzja”, które zgadza się z Twoim plikiem.</dd>
+			<dt>warunek</dt>
+			<dd>Kolumna i wartość, którą musi mieć, żeby reguła miała zastosowanie.</dd>
+			<dt>wiersz</dt>
+			<dd>Jeden przykład, na przykład dzień. Potwierdza regułę, jeśli spełnia warunki i ma tę decyzję, a przeczy jej, jeśli spełnia je i ma inną.</dd>
+		</dl>
+	</section>
+</div>
+</th:block>
+</body>
+</html>

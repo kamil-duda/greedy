@@ -1,0 +1,9 @@
+weather,temperature,wind,day,trip
+sunny,warm,weak,weekend,yes
+cloudy,warm,weak,weekend,yes
+rain,warm,weak,weekend,yes
+rain,warm,strong,weekend,no
+rain,warm,strong,weekday,no
+cloudy,cold,weak,weekday,no
+rain,cold,weak,weekday,no
+rain,cold,strong,weekday,no

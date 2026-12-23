@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="text">
+<nav id="contents" aria-label="On this page">
+	<ul>
+		<li><a href="#start">What you can do here</a></li>
+		<li><a href="#rule">What a rule is</a></li>
+		<li><a href="#file">The file you upload</a></li>
+		<li><a href="#goal">What to look for</a></li>
+		<li><a href="#methods">How conditions are chosen</a></li>
+		<li><a href="#result">Reading the result</a></li>
+		<li><a href="#formats">Saving the rules</a></li>
+		<li><a href="#time">Waiting, stopping, deleting</a></li>
+		<li><a href="#words">The words used here</a></li>
+	</ul>
+</nav>
+<div class="help-text">
+	<section id="start">
+		<h2>What you can do here</h2>
+		<p>You have a file of examples: patients and their diagnoses, days and their weather, customers and what they bought. Greedy finds rules in it, short sentences that say when something is the case:</p>
+		<div class="sheet" th:insert="~{help/parts :: rule(${example.rule})}"></div>
+		<p>You choose the file, the application looks for the rules, and you read them here or save them for another program.</p>
+		<p>This page explains everything with one small example: eight days, and whether they were good for a trip. Save it and try it out: choose it under <a class="link" href="/">Find rules</a> and compare what you get with this page.</p>
+		<p><a id="example" class="btn btn-outline btn-primary" download="example.csv" th:href="@{${example.address}}">Save the example file</a></p>
+	</section>
+
+	<section id="rule">
+		<h2>What a rule is</h2>
+		<p>These are the eight days of the example. Every row is one day. The last column, <b>trip</b>, is what we would like to know; the other columns are what we know beforehand.</p>
+		<div th:replace="~{help/parts :: rows}"></div>
+		<p>A rule joins the two. Its <b>conditions</b> are values from the other columns, and its <b>decision</b> is a value from the last one.</p>
+
+		<h3>How a rule is built</h3>
+		<p>Take the third row: rain, warm, weak wind, weekend, and there was a trip. Why? The application adds conditions, one at a time, until all rows that are left have the same decision.</p>
+		<ol class="building">
+			<li>
+				<p>Without a condition all eight rows are left, and five of them say <b>no</b>.</p>
+				<div th:replace="~{help/parts :: left(0)}"></div>
+			</li>
+			<li>
+				<p>The first condition is <b>day = weekend</b>. Four rows are left, and only one of them still says <b>no</b>.</p>
+				<div th:replace="~{help/parts :: left(1)}"></div>
+			</li>
+			<li>
+				<p>The second condition is <b>wind = weak</b>. Three rows are left, and they all say <b>yes</b>. The rule is ready.</p>
+				<div th:replace="~{help/parts :: left(2)}"></div>
+				<div class="sheet mt-4" th:insert="~{help/parts :: rule(${example.rule})}"></div>
+			</li>
+		</ol>
+		<p>The application does this for every row. Rows often lead to the same rule, which is then listed once.</p>
+
+		<h3>Coverage and length</h3>
+		<p><b>Coverage</b> is the number of rows that confirm a rule: here 3. <b>Length</b> is the number of its conditions: here 2. A short rule is easy to remember, and a rule with much coverage does not rest on a single case. Rows that are the same in every column count as one.</p>
+
+		<h3>When rows contradict one another</h3>
+		<p>Two rows can have the same conditions and different decisions, such as two equal days with a trip on only one of them. No rule can tell such rows apart. Before the search they all get one of their decisions: the one that more rows of the file have, and if that is a tie, the one that comes first in alphabetical order.</p>
+
+		<h3>What a rule is not</h3>
+		<p>A rule describes the rows of your file. Only rows that contradict one another can contradict it. Whether the rule is also right about a new example, the file cannot say. The more coverage a rule has, the more there is to support it.</p>
+	</section>
+
+	<section id="file">
+		<h2>The file you upload</h2>
+		<p>The application reads CSV files, which every spreadsheet can save. The example looks like this inside:</p>
+		<pre tabindex="0" th:text="${example.file}">weather,temperature,wind,day,trip</pre>
+		<ul>
+			<li>The first row has the names of the columns, and no two names are the same.</li>
+			<li>Every other row is one example, with a value for every column.</li>
+			<li>Commas separate the values. A value with a comma in it is in quotes: <code>"Warsaw, Poland"</code>.</li>
+			<li>There are at least two columns. The last one is the one that rules decide, so move the column that you ask about to the end.</li>
+			<li>The text is saved as UTF-8, so that all letters arrive as they are.</li>
+		</ul>
+
+		<h3>Saving it from a spreadsheet</h3>
+		<p>In Excel, choose File, Save As and the type “CSV UTF-8 (Comma delimited)”. Where people write 1,5 and not 1.5, Excel puts semicolons between the values all the same. The application notices and tells you. Then use Google Sheets (File, Download, Comma-separated values) or LibreOffice (Save As, Text CSV), which asks for the separator.</p>
+
+		<h3>Numbers are compared as text</h3>
+		<p>The application only asks whether two values are the same, letter by letter. To it, <code>5</code>, <code>5.0</code> and <code>05</code> are three different values, and so are <code>yes</code> and <code>Yes</code>. A column of measurements, in which hardly any value occurs twice, therefore gives rules that fit a single row. Replace measurements by ranges first, such as <code>under 18</code>, <code>18 to 65</code> and <code>over 65</code>.</p>
+
+		<h3>Empty values</h3>
+		<p>An empty value counts as a value like any other, so a rule may say that something is empty. If empty means “not known” in your file, think about leaving such rows out.</p>
+
+		<h3>How large it may be</h3>
+		<p>A file may take <span th:text="${limits.file}">4 GB</span>, and its first row <span th:text="${limits.header}">1 MB</span>. You can keep <span th:text="${limits.files}">100</span> files that take <span th:text="${limits.storage}">10 GB</span> together. If an upload is interrupted, choose the same file again within <span th:text="${limits.hours}">24</span> hours, and it goes on where it stopped.</p>
+
+		<h3 id="refused">When a file is refused</h3>
+		<dl>
+			<dt id="refused-other-separator">Another separator</dt>
+			<dd>Semicolons or tabs separate the values. Save the file again with commas.</dd>
+			<dt id="refused-too-few-columns">Fewer than two columns</dt>
+			<dd>A rule needs a column to decide and one to decide it from. If your file has more, they are not separated by commas.</dd>
+			<dt id="refused-duplicate-column-names">Two columns with the same name</dt>
+			<dd>Rename one, or delete it if both hold the same.</dd>
+			<dt id="refused-header-too-long">Names that are too long</dt>
+			<dd>Shorten them. If the names are not in the first row at all, add them.</dd>
+			<dt id="refused-empty-file">An empty file</dt>
+			<dd>Check that you have chosen the right file, and that it was saved.</dd>
+			<dt id="refused-header-only">Names without examples</dt>
+			<dd>Add the rows with your examples below the names.</dd>
+			<dt id="refused-ragged-row">A row with too many or too few values</dt>
+			<dd>Look at the row that the message names. Often a value has a comma in it and needs quotes around it.</dd>
+			<dt id="refused-malformed-csv">A quote that is not closed</dt>
+			<dd>Close it. A quote within a quoted value is written twice: <code>"the ""big"" one"</code>.</dd>
+			<dt id="refused-not-utf8">Letters that cannot be read</dt>
+			<dd>The file is in another encoding. Save it again as CSV UTF-8.</dd>
+			<dt id="refused-nul-character">Characters that no text has</dt>
+			<dd>This is not a CSV file, whatever its name says. Open it in the program it comes from and save it as CSV UTF-8.</dd>
+		</dl>
+	</section>
+
+	<section id="goal">
+		<h2>What to look for</h2>
+		<h3 id="goal-dt" th:text="${modes[0].name}">Predict the last column</h3>
+		<p>Choose this when one column is your question: trip or no trip, ill or healthy, bought or not. All rules on this page but the next one are of this kind.</p>
+		<h3 id="goal-is" th:text="${modes[1].name}">Find rules for every column</h3>
+		<p>Now every column takes its turn as the question, and you also see how the others depend on each other. In the example:</p>
+		<div class="sheet" th:insert="~{help/parts :: rule(${example.otherColumn})}"></div>
+		<p>There are many more rules, and it takes longer.</p>
+	</section>
+
+	<section id="methods">
+		<h2>How conditions are chosen</h2>
+		<p>When the rule about the weekend was built, any value of the row could have come first. The application weighs them all, takes the best and never goes back on it. That is what greedy means, and where the application has its name from.</p>
+		<p>But what is best? A good condition removes rows that contradict the rule and keeps rows that confirm it. Often it cannot do both. There are five ways to weigh the two, and below each is what it finds in the example.</p>
+
+		<h3>M</h3>
+		<div id="method-m">
+			<p>Leaves as few contradicting rows as possible. A rule is soon ready, so rules are short. How many confirming rows get lost on the way does not matter, and coverage may be small.</p>
+			<div th:replace="~{help/parts :: found('m')}"></div>
+		</div>
+		<h3>RM</h3>
+		<div id="method-rm">
+			<p>Like M, but looks at the share of contradicting rows, not at their number. One among ten is better than one among two.</p>
+			<div th:replace="~{help/parts :: found('rm')}"></div>
+		</div>
+		<h3>maxCov</h3>
+		<div id="method-maxCov">
+			<p>Loses as few confirming rows as possible, as long as at least one contradicting row goes. Coverage stays high, and it takes more conditions to get there.</p>
+			<div th:replace="~{help/parts :: found('maxCov')}"></div>
+		</div>
+		<h3>poly</h3>
+		<div id="method-poly">
+			<p>Weighs both: the number of contradicting rows removed, divided by the number of confirming rows lost plus one.</p>
+			<div th:replace="~{help/parts :: found('poly')}"></div>
+		</div>
+		<h3>log</h3>
+		<div id="method-log">
+			<p>Weighs both like poly, but divides by the logarithm of the number lost plus two. The tenth row lost matters less than the first.</p>
+			<div th:replace="~{help/parts :: found('log')}"></div>
+		</div>
+
+		<h3>Which one to begin with</h3>
+		<p>Begin with M. If its rules cover too few rows for you, try log and poly, and then maxCov. In the example the difference already shows:</p>
+		<div class="sheet"><table th:replace="~{help/parts :: numbers}"></table></div>
+		<p>No way is the best for every file. When a file has two results, its page offers to compare them.</p>
+	</section>
+
+	<section id="result">
+		<h2>Reading the result</h2>
+		<p>The rules with the most coverage come first. Choose <b>Length</b> to begin with the shortest instead. You can keep to the rules for one column, or to those with a certain text in a value. All this is in the address of the page, so you can bookmark what you see.</p>
+		<p><b>The rules in numbers</b> has, for every column that rules decide, how many there are, and the smallest, the largest and the average coverage and length.</p>
+		<p>Sometimes there are no rules. Then the last column has the same value in every row, or the other columns do not tell its values apart.</p>
+	</section>
+
+	<section id="formats">
+		<h2>Saving the rules</h2>
+		<p>There are three formats. These are the five rules that M finds in the example.</p>
+		<h3 th:text="${formats[0].name}">CSV</h3>
+		<div id="format-csv">
+			<p>For a spreadsheet or a script of your own: the number of the rule, counted from 0, then the rule and its length. The name of the column that is decided is missing. If you looked for rules for every column, take the next format.</p>
+			<div th:replace="~{help/parts :: saved('csv')}"></div>
+		</div>
+		<h3 th:text="${formats[1].name}">CSV with statistics</h3>
+		<div id="format-csvm">
+			<p>Everything there is to know about a rule: also its coverage and the column it decides. The last lines have the smallest, the average and the largest coverage and length.</p>
+			<div th:replace="~{help/parts :: saved('csvm')}"></div>
+		</div>
+		<h3 th:text="${formats[2].name}">RSES</h3>
+		<div id="format-rses">
+			<p>The way in which RSES writes rules, a program for the analysis of data with rough sets. Both numbers at the end of a line are the coverage. The file has only the rules, without the header with which files of RSES begin.</p>
+			<div th:replace="~{help/parts :: saved('rses')}"></div>
+		</div>
+		<p>In all three an empty value is written as <code>null</code>. In the CSV formats, a rule that has a comma, a quote or a line break in it is in quotes, as spreadsheets expect.</p>
+	</section>
+
+	<section id="time">
+		<h2>Waiting, stopping, deleting</h2>
+		<h3>How long it takes</h3>
+		<p>A small file takes seconds, a large one minutes or more. More columns take longer, and so do rules that need many conditions. Keep the page open until the file has arrived. After that you can close it: the search goes on, and you find its result under <a class="link" href="/files">Your files</a>.</p>
+		<p>All users share the computer that does the work, so a search may have to wait for its turn. Up to <span th:text="${limits.waiting}">5</span> of your searches can wait at the same time.</p>
+		<h3>Stopping and deleting</h3>
+		<p>You can stop a search on its page at any time. Files and results stay until you delete them. A file is deleted with all its results, and nothing brings them back.</p>
+		<h3>Who sees your files</h3>
+		<p>In the application only you see your files and results, not even an admin does. Whoever looks after the server can read everything that is stored there. An admin can delete your account, and your files and results go with it.</p>
+	</section>
+
+	<section id="words">
+		<h2>The words used here</h2>
+		<dl>
+			<dt>column</dt>
+			<dd>What is known about every example, such as the weather. Its name is in the first row of the file.</dd>
+			<dt>condition</dt>
+			<dd>A column and the value it has to have for a rule to apply.</dd>
+			<dt>coverage</dt>
+			<dd>The number of rows that confirm a rule.</dd>
+			<dt>CSV</dt>
+			<dd>A text file with values separated by commas. Every spreadsheet can read and save it.</dd>
+			<dt>decision</dt>
+			<dd>What a rule says when its conditions are met: a column and its value.</dd>
+			<dt>length</dt>
+			<dd>The number of conditions of a rule.</dd>
+			<dt>row</dt>
+			<dd>One example, such as a day. It confirms a rule if it meets the conditions and has the decision, and contradicts it if it meets them and has another.</dd>
+			<dt>rule</dt>
+			<dd>A sentence “if conditions, then decision” that holds in your file.</dd>
+		</dl>
+	</section>
+</div>
+</th:block>
+</body>
+</html>

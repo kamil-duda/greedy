@@ -13,9 +13,20 @@
 
 <!--/* A cell cut out of the table: the column's name over the value. */-->
 <th:block th:fragment="cell(cell)">
-	<div class="cell-column" th:insert="~{:: excerpt(${cell.column})}">colour</div>
+	<div class="cell-column" th:insert="~{rules :: excerpt(${cell.column})}">colour</div>
 	<span class="sr-only">=</span>
-	<div class="cell-value" th:insert="~{:: excerpt(${cell.value})}">red</div>
+	<div class="cell-value" th:insert="~{rules :: excerpt(${cell.value})}">red</div>
+</th:block>
+
+<!--/* A rule, in an element of the class "rule" */-->
+<th:block th:fragment="rule(line)">
+		<span th:text="#{rules.if}">If</span>
+		<th:block th:each="condition, place : ${line.conditions}">
+			<span th:unless="${place.first}" th:text="#{rules.and}">and</span>
+			<div class="cell" th:insert="~{rules :: cell(${condition})}">colour = red</div>
+		</th:block>
+		<span th:text="#{rules.then}">then</span>
+		<div class="cell cell-decision" th:insert="~{rules :: cell(${line.decision})}">class = yes</div>
 </th:block>
 
 <!--/* The rules, a page of them. Its links and its form replace this section only, and keep the address in step. */-->
@@ -55,15 +66,7 @@
 		<tbody>
 			<tr th:each="line : ${rules.lines}">
 				<td>
-					<div class="rule">
-						<span th:text="#{rules.if}">If</span>
-						<th:block th:each="condition, place : ${line.conditions}">
-							<span th:unless="${place.first}" th:text="#{rules.and}">and</span>
-							<div class="cell" th:insert="~{:: cell(${condition})}">colour = red</div>
-						</th:block>
-						<span th:text="#{rules.then}">then</span>
-						<div class="cell cell-decision" th:insert="~{:: cell(${line.decision})}">class = yes</div>
-					</div>
+					<div class="rule" th:insert="~{rules :: rule(${line})}">If colour = red then class = yes</div>
 				</td>
 				<td th:data-label="#{result.coverage}" th:text="${line.coverage}">42</td>
 				<td th:data-label="#{result.length}" th:text="${line.length}">2</td>

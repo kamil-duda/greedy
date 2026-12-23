@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping
 @Controller
 class UploadPageController(
 	private val choices: Choices,
+	private val examples: HelpExamples,
 	private val properties: GreedyProperties,
 ) {
 	@GetMapping("/")
@@ -17,6 +18,7 @@ class UploadPageController(
 		model.addAttribute("largest", largest)
 		model.addAttribute("chunk", properties.uploads.chunkSize.toBytes())
 		model.addAttribute("largestReadable", Readable.size(largest))
+		model.addAttribute("example", examples.current().rule)
 		model.addAttribute("modes", choices.modes())
 		model.addAttribute("heuristics", choices.heuristics())
 		return "upload"

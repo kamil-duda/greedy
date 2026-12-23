@@ -160,6 +160,85 @@
 	.field > label {
 		@apply font-semibold;
 	}
+
+	/* The help page is for reading: its text lies on the page itself, and a sheet is what comes from the application */
+	.help {
+		@apply mt-6 gap-12 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)];
+	}
+
+	.help > nav {
+		@apply mb-8 self-start lg:sticky lg:top-6 lg:mb-0;
+	}
+
+	.help > nav li {
+		@apply border-l-2 border-base-300;
+	}
+
+	.help > nav a {
+		@apply block py-1.5 pl-4 hover:underline;
+	}
+
+	.help-text {
+		@apply max-w-text;
+	}
+
+	.help-text section {
+		@apply flex flex-col gap-4 pb-12;
+	}
+
+	.help-text :is(section, h3) {
+		@apply scroll-mt-6;
+	}
+
+	.help-text h2 {
+		@apply text-2xl;
+	}
+
+	.help-text h3 {
+		@apply mt-4;
+	}
+
+	.help-text ul:not(.flex) {
+		@apply flex list-disc flex-col gap-1.5 pl-5;
+	}
+
+	.help-text section div[id] {
+		@apply flex flex-col gap-4;
+	}
+
+	.help-text code {
+		@apply rounded-field bg-base-300/60 px-1.5 py-0.5 text-sm;
+	}
+
+	.help-text pre {
+		@apply overflow-x-auto rounded-box border border-base-300 bg-base-100 p-4 text-sm;
+	}
+
+	.help-text dt {
+		@apply font-semibold;
+	}
+
+	.help-text dd {
+		@apply mb-3;
+	}
+
+	/* The steps of a rule are a sequence, so they are numbered */
+	.building {
+		@apply flex list-decimal flex-col gap-6 pl-6 marker:font-serif marker:font-bold;
+	}
+
+	/* One mark for each row, so that a person sees them become fewer */
+	.rows-left {
+		@apply mt-2 flex flex-wrap gap-1.5;
+	}
+
+	.rows-left li {
+		@apply min-w-11 rounded-field border border-base-content/40 bg-base-100 px-2 py-0.5 text-center text-sm font-semibold;
+	}
+
+	.rows-left li:has(del) {
+		@apply border-dashed bg-transparent font-normal;
+	}
 }
 
 /* Stronger than daisyUI's own classes, which are utilities too */

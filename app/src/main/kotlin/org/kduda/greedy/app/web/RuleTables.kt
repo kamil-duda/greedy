@@ -92,7 +92,17 @@ class RuleLine(
 	val decision: Cell,
 	val coverage: String,
 	val length: String,
-)
+) {
+	companion object {
+		fun of(rule: Rule) =
+			RuleLine(
+				conditions = rule.conditions.map { Cell(it.attribute, it.value) },
+				decision = Cell(rule.decisionAttribute, rule.decision),
+				coverage = Readable.number(rule.support),
+				length = Readable.number(rule.conditions.size.toLong()),
+			)
+	}
+}
 
 /** A column that rules can be listed for. */
 class ColumnOption(
@@ -134,7 +144,7 @@ class RuleTables(
 		val start = query.copy(after = null)
 		val link = { other: RuleQuery -> RuleAddress.of(run.key, other) }
 		return RuleTable(
-			lines = page.rules.map(::line),
+			lines = page.rules.map(RuleLine::of),
 			columns =
 				statistics
 					.map { it.decisionAttribute }
@@ -150,12 +160,4 @@ class RuleTables(
 			next = page.next?.let { link(query.copy(after = it)) },
 		)
 	}
-
-	private fun line(rule: Rule) =
-		RuleLine(
-			conditions = rule.conditions.map { Cell(it.attribute, it.value) },
-			decision = Cell(rule.decisionAttribute, rule.decision),
-			coverage = Readable.number(rule.support),
-			length = Readable.number(rule.conditions.size.toLong()),
-		)
 }

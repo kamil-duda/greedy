@@ -1,0 +1,9 @@
+pogoda,temperatura,wiatr,dzień,wycieczka
+słońce,ciepło,słaby,weekend,tak
+chmury,ciepło,słaby,weekend,tak
+deszcz,ciepło,słaby,weekend,tak
+deszcz,ciepło,silny,weekend,nie
+deszcz,ciepło,silny,roboczy,nie
+chmury,zimno,słaby,roboczy,nie
+deszcz,zimno,słaby,roboczy,nie
+deszcz,zimno,silny,roboczy,nie
