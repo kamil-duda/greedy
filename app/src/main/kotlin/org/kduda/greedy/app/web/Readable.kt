@@ -3,9 +3,8 @@ package org.kduda.greedy.app.web
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-/** Numbers, sizes and times as people read them. */
+/** Numbers, sizes and times as people read them, in the language of the request. */
 object Readable {
 	private const val STEP = 1024.0
 
@@ -14,7 +13,9 @@ object Readable {
 	private val UNITS = listOf("KB", "MB", "GB")
 	private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
-	fun number(value: Long): String = "%,d".format(Locale.ENGLISH, value)
+	fun number(value: Long): String = "%,d".format(locale(), value)
+
+	fun decimal(value: Double): String = "%,.1f".format(locale(), value)
 
 	/** The smallest and largest of [count] values and their average. */
 	fun range(
@@ -22,18 +23,23 @@ object Readable {
 		max: Long,
 		sum: Long,
 		count: Long,
-	): String = "${number(min)} – ${number(max)}, ${"%,.1f".format(Locale.ENGLISH, sum.toDouble() / count)}"
+	): String {
+		val separator = if (Language.current() == Language.POLISH) "; " else ", "
+		return "${number(min)} – ${number(max)}$separator${decimal(sum.toDouble() / count)}"
+	}
 
 	fun size(bytes: Long): String {
-		if (bytes < STEP) return if (bytes == 1L) "1 byte" else "$bytes bytes"
+		if (bytes < STEP) return "$bytes B"
 		var size = bytes / STEP
 		var unit = 0
 		while (size >= NEXT_UNIT && unit < UNITS.lastIndex) {
 			size /= STEP
 			unit++
 		}
-		return "%.1f %s".format(Locale.ENGLISH, size, UNITS[unit])
+		return "%.1f %s".format(locale(), size, UNITS[unit])
 	}
 
 	fun time(instant: Instant): String = TIME.format(instant.atZone(ZoneId.systemDefault()))
+
+	private fun locale() = Language.current().locale
 }

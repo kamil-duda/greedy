@@ -40,6 +40,8 @@ class Page(
  */
 class Browser(
 	val port: Int,
+	/** What the browser is set to, as in `Accept-Language`. */
+	private val languages: String = "en",
 ) {
 	private val cookies = CookieManager(null, CookiePolicy.ACCEPT_ALL)
 	private val http = HttpClient.newBuilder().cookieHandler(cookies).build()
@@ -92,7 +94,8 @@ class Browser(
 	/** As if the browser were closed and opened again. */
 	fun forgetSession() = cookies.cookieStore.removeAll()
 
-	fun request(path: String): HttpRequest.Builder = HttpRequest.newBuilder(URI("http://127.0.0.1:$port$path"))
+	fun request(path: String): HttpRequest.Builder =
+		HttpRequest.newBuilder(URI("http://127.0.0.1:$port$path")).header("Accept-Language", languages)
 
 	private fun page(path: String) = request(path).header("Accept", "text/html")
 

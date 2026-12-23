@@ -46,7 +46,7 @@ class StorageLimits(
 
 	/** In the largest unit that gives a whole number. */
 	private fun readable(size: DataSize): String {
-		val (unit, bytes) = UNITS.firstOrNull { (_, bytes) -> size.toBytes() % bytes == 0L } ?: ("bytes" to 1L)
+		val (unit, bytes) = UNITS.firstOrNull { (_, bytes) -> size.toBytes() % bytes == 0L } ?: ("B" to 1L)
 		return "${size.toBytes() / bytes} $unit"
 	}
 

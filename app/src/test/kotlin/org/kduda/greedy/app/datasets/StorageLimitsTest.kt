@@ -57,7 +57,7 @@ class StorageLimitsTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource("10GB,10 GB", "1536MB,1536 MB", "1MB,1 MB", "2KB,2 KB", "1000B,1000 bytes")
+	@CsvSource("10GB,10 GB", "1536MB,1536 MB", "1MB,1 MB", "2KB,2 KB", "1000B,1000 B")
 	fun `the limit is told in the unit that fits it`(
 		limit: String,
 		told: String,

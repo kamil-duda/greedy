@@ -33,7 +33,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.nio.file.Path
 
-/** Every page as people see it: on a phone and on a desk, light and dark, with a mouse or only a keyboard. */
+/** Every page as people see it: on a phone and on a desk, light and dark, in both languages, with only a keyboard. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @DirtiesContext
 class PagesIT {
@@ -77,10 +77,15 @@ class PagesIT {
 	private fun <T> open(
 		width: Int,
 		scheme: String,
+		language: String = "en",
 		user: TestUser? = admin,
 		look: (Page) -> T,
 	): T {
-		val options = NewContextOptions().setViewportSize(width, HEIGHT).setColorScheme(ColorScheme.valueOf(scheme))
+		val options =
+			NewContextOptions()
+				.setViewportSize(width, HEIGHT)
+				.setColorScheme(ColorScheme.valueOf(scheme))
+				.setLocale(language)
 		return BrowserStack.page(port, user, options, expected = Regex("status of 40[04]"), look = look)
 	}
 
@@ -103,17 +108,18 @@ class PagesIT {
 	private fun Page.wrong(): List<String> = (evaluate(CHECKS) as List<*>).map { "$it" }
 
 	@ParameterizedTest
-	@CsvSource("375,LIGHT", "375,DARK", "1280,LIGHT", "1280,DARK")
+	@CsvSource("375,LIGHT,en", "375,DARK,pl", "1280,LIGHT,pl", "1280,DARK,en")
 	fun `every page fits, says what its controls are and can be read`(
 		width: Int,
 		scheme: String,
+		language: String,
 	) {
-		open(width, scheme, user = null) { page ->
+		open(width, scheme, language, user = null) { page ->
 			page.navigate("/login?failed")
 			page.keep("login", width, scheme)
 			withClue("login") { page.wrong().shouldBeEmpty() }
 		}
-		open(width, scheme) { page ->
+		open(width, scheme, language) { page ->
 			assertSoftly {
 				for ((name, path) in pages) {
 					page.navigate(path)

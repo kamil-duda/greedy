@@ -25,6 +25,9 @@ spring:
     scheduling:
       pool:
         size: 3
+  # Without a sentence in the language asked for it is English, whatever this machine speaks
+  messages:
+    fallback-to-system-locale: false
   # What a page loads has a hash of its content in its address, so a browser may keep it for good
   web:
     resources:

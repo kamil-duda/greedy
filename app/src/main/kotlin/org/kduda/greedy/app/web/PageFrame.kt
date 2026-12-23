@@ -21,4 +21,7 @@ class PageFrame {
 
 	@ModelAttribute("themes")
 	fun themes(): List<Theme> = Theme.entries
+
+	@ModelAttribute("otherLanguages")
+	fun otherLanguages(): List<Language> = Language.entries - Language.current()
 }

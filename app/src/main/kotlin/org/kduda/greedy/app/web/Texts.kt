@@ -12,9 +12,8 @@ import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.springframework.context.MessageSource
 import org.springframework.stereotype.Component
-import java.util.Locale
 
-/** The sentences of `messages.properties` for what the app has codes for. */
+/** The sentences for what the app has codes for, in the language of the request. */
 @Component
 class Texts(
 	private val messages: MessageSource,
@@ -55,7 +54,11 @@ class Texts(
 		val args = dataset.errorArgs
 		return text(
 			"file.problem.$code",
-			if (code == NAMES) listOf(args.joinToString { "“$it”" }, args.size) else args.map(String::toLong),
+			if (code == NAMES) {
+				listOf(args.joinToString { text("file.problem.name", listOf(it)) }, args.size)
+			} else {
+				args.map(String::toLong)
+			},
 		)
 	}
 
@@ -70,7 +73,7 @@ class Texts(
 	private fun text(
 		key: String,
 		args: List<Any> = emptyList(),
-	): String = messages.getMessage(key, args.toTypedArray(), Locale.ENGLISH)
+	): String = messages.getMessage(key, args.toTypedArray(), Language.current().locale)
 
 	private companion object {
 		/** The problem whose arguments are column names. */

@@ -30,19 +30,21 @@ enum class Theme(
 }
 
 /**
- * How the pages look, for everyone and before the login too. It is kept in the browser, not in the account, because it
- * suits the device.
+ * How the pages look and which language they speak, for everyone and before the login too. It is kept in the browser,
+ * not in the account, because it suits the device and the login page needs it as well.
  */
 @Controller
 class SettingsController {
 	@PostMapping(AccountFilter.SETTINGS)
 	@ResponseStatus(HttpStatus.SEE_OTHER)
 	fun change(
-		@RequestParam theme: String,
+		@RequestParam(required = false) theme: String?,
+		@RequestParam(required = false) language: String?,
 		request: HttpServletRequest,
 		response: HttpServletResponse,
 	): String {
-		keep(Theme.COOKIE, Theme.of(theme).code, request, response)
+		if (theme != null) keep(Theme.COOKIE, Theme.of(theme).code, request, response)
+		Language.of(language)?.let { keep(Language.COOKIE, it.code, request, response) }
 		return "redirect:${pageBefore(request)}"
 	}
 

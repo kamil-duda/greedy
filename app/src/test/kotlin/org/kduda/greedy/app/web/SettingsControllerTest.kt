@@ -51,6 +51,50 @@ class SettingsControllerTest : WithoutDatabase() {
 		choose("pink").getHeader("Set-Cookie")!! shouldContain "theme=system;"
 	}
 
+	@ParameterizedTest
+	@CsvSource(
+		delimiter = '|',
+		nullValues = ["-"],
+		value = [
+			"-|-|en",
+			"de, pl;q=0.8, en;q=0.5|-|pl",
+			"pl-PL|-|pl",
+			"de, fr|-|en",
+			"pl|en|en",
+			"en|pl|pl",
+			"en|de|en",
+		],
+	)
+	fun `a page speaks the language that was chosen, otherwise the browser's`(
+		asked: String?,
+		chosen: String?,
+		spoken: String,
+	) {
+		val page =
+			mockMvc
+				.get("/login") {
+					if (asked != null) header("Accept-Language", asked)
+					if (chosen != null) cookie(Cookie("language", chosen))
+				}.andReturn()
+				.response.contentAsString
+
+		page shouldContain "lang=\"$spoken\""
+		page shouldContain "<h1>${if (spoken == "pl") "Zaloguj się" else "Log in"}</h1>"
+	}
+
+	@Test
+	fun `a stranger chooses the language, which stays for a year`() {
+		val answer =
+			mockMvc
+				.post("/settings") {
+					with(csrf())
+					param("language", "pl")
+				}.andReturn()
+				.response
+
+		answer.getHeaders("Set-Cookie").single() shouldContain Regex("^language=pl; Path=/; Max-Age=31536000;")
+	}
+
 	@Test
 	fun `it needs a token, and works with a temporary password`() {
 		mockMvc.post("/settings") { param("theme", "dark") }.andExpect { redirectedUrl("/login?expired") }
