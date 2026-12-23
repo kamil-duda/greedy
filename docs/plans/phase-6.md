@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** written on 2026-12-23, waits for the owner's review. No code before Phase 5 is closed: its final review may still change the same pages.
+**Status:** approved by the owner on 2026-12-23, to be executed in the session itself with one review at the end, as Phases 4 and 5. No code before Phase 5 is closed.
 
 **Goal:** Turn the plain pages of Phase 5 into an app one can use without instructions: choose a file, see what is in it, click "Find rules", watch the progress, read the rules and save them.
 
@@ -16,9 +16,9 @@
 
 **Spec:** `PLAN.md`: UI (Option B) with its user experience principles and screens; Phase 6. Also `docs/plans/phase-5-notes.md`, Open points for Phase 6.
 
-## Decisions for the owner's review
+## Owner decisions
 
-Each has a default. "Yes, start" accepts them all.
+Decided on 2026-12-23; the owner changed 6 and 7 and accepted the rest as proposed:
 
 1. **Fewer libraries than `PLAN.md` proposes: no Alpine.js, Tabulator or ECharts.**
    - Tabulator pages by number ("page 7 of 40,000"), which needs a count and large offsets; `PLAN.md` asks for paging by position because of runs with a million rules. A plain table with htmx does that, works with the strict Content-Security-Policy and can be read by a screen reader.
@@ -28,20 +28,22 @@ Each has a default. "Yes, start" accepts them all.
 3. **Gradle downloads the Tailwind program:** `tailwindcss-macos-arm64` (84 MB, or the Linux build of about the same size) and `daisyui.mjs` from their GitHub releases, version and SHA-256 written in the build, kept under `~/.gradle`. The alternative without a downloaded program is Bootstrap 5.3 as a WebJar, which looks more ordinary.
 4. **The test browser runs in Docker:** the image `mcr.microsoft.com/playwright:v1.66.0-noble` (about 1 GB to download) and the library `com.microsoft.playwright` (231 MB, tests only). Nothing is installed on the Mac.
 5. **The upload starts as soon as the file is chosen** and has passed the first checks. "Find rules" can be clicked at any time; "Choose another file" removes the one that is arriving.
-6. **The interface is in English only,** as now. All sentences are in `messages.properties`, so a Polish version can follow without touching the pages.
-7. **The look:** light and dark as the system says, one accent colour, system fonts, no pictures. Screenshots of the login, the upload and a result go to the owner after Task 2 and Task 5; the work does not wait for an answer.
+6. **The interface is in Polish and in English (owner).** It speaks the browser's language, English when that is neither, and has a switch in the header, on the login page too. The files with rules are the same in both languages.
+7. **The look: a light and a dark style (owner),** as the system says, with a switch in the header. One accent colour, system fonts, no pictures. Screenshots of the login, the upload and a result go to the owner after Task 2 and Task 6; the work does not wait for an answer.
 
 Choices within "Left to the builder":
 - `/` becomes the upload page and the files move to `/files`. After a login one lands on the upload.
 - Pages that wait for something ask every 2 seconds and stop asking when it is over.
 - The rule table shows 50 rules at a time, the ones that cover most rows first. It sorts by coverage and by length, and searches for a text in the predicted value or in a value of a condition; with rules for every column it also filters by column.
+- The language and the style are kept in two cookies, not in the account: the login page needs them as well, and they fit the device.
+- Polish sentences avoid forms that depend on a number ("Znalezione reguły: 42"): Java's messages know no Polish plurals, and a library for them would weigh more than it gives.
 - Results are compared within one mode: rules for the last column and rules for every column are different questions.
 
 ## Global Constraints
 
 - **The Content-Security-Policy of Phase 5 stays as it is:** `default-src 'none'`, everything from the app itself, no inline script or style, no `eval`. A library that cannot live with it is not used.
 - **Without JavaScript** everything works but uploading and the pages that refresh themselves.
-- **No internals for users,** in scripts, titles and `aria-label`s too (`InternalWords`). All sentences come from `messages.properties`; a script gets its sentences from `data-` attributes.
+- **No internals for users,** in scripts, titles and `aria-label`s too (`InternalWords`). All sentences come from `messages.properties` and `messages_pl.properties`, written together from Task 3 on; a script gets its sentences from `data-` attributes.
 - **Accessible:** every control works with the keyboard and has a label, changes are announced (`role="status"`), contrast meets WCAG 2.1 AA in both themes, nothing is said by colour alone.
 - **Text from files is text:** `th:text` in templates, `textContent` in scripts; `th:utext` and `innerHTML` with data are not used.
 - **Ownership and routes:** every new route gets its line in `AuthorizationMatrixIT`; static files are the only addition to what a stranger may read.
@@ -56,7 +58,8 @@ Choices within "Left to the builder":
 2. **The page is closed during the upload.** Expected: the browser asks first; choosing the same file again goes on where it stopped, also for a search already asked for.
 3. **A file the browser and the server judge differently** (a letter cut in half at the end of the part that was read, a quoted line break in the header, a header longer than the part). Expected: the browser never refuses a file the server would take.
 4. **A result with a million rules, or with values of 10,000 letters.** Expected: the page opens in about a second and stays readable.
-5. **Names and values made to break pages** (`<script>`, quotes, very long words, right-to-left letters) in the preview, which a script draws. Expected: text, inside its cell.
+5. **A sentence that stays in the other language,** or loses its number: an error page, the answer of a refused upload, a reason stored with a file before the language was switched. Expected: everything on a page is in the language chosen now.
+6. **Names and values made to break pages** (`<script>`, quotes, very long words, right-to-left letters) in the preview, which a script draws. Expected: text, inside its cell.
 
 ---
 
@@ -78,7 +81,7 @@ Choices within "Left to the builder":
 
 **Files:** modify `layout.html`, `login.html`, `password.html`, `users.html`, `error.html`, `app.css`, `messages.properties`; tests `web/PagesIT.kt`.
 
-**Interfaces:** theme tokens (colours, spacing, type) in `app.css`; template fragments `field`, `problem`, `dialog` that the later tasks use. Use the skill `frontend-design` for the direction, once, before the first page.
+**Interfaces:** theme tokens (colours, spacing, type) for both styles in `app.css`; template fragments `field`, `problem`, `dialog` that the later tasks use; `POST /settings` (`theme` = `system`, `light` or `dark`), open to strangers, sets a cookie for a year and leads back to the page it came from (only an address of this app). The server writes the style into `<html data-theme>`, so a page never flashes in the other one. Use the skill `frontend-design` for the direction, once, before the first page.
 
 - Users: a temporary password with a button that copies it; deleting in a `<dialog>`; a narrow screen shows the list as cards.
 
@@ -86,12 +89,27 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS. Send screenshots to the owner.
 - [ ] **Step 5: Commit** `feat(web): give the pages a design`.
 
-### Task 3: Choosing and uploading a file
+### Task 3: Polish and English
+
+**Files:** create `messages_pl.properties`, `web/Languages.kt` (the `LocaleResolver`); modify `Texts.kt`, `Readable.kt`, `Choices.kt`, `Problems.kt`, `UploadController.kt`, `layout.html`, `SettingsController.kt`; tests `web/{TextsTest,ReadableTest,LanguagesIT}.kt`.
+
+**Interfaces:**
+- The language of a request: the cookie, else the first of `Accept-Language` that is `pl` or `en`, else English. `POST /settings` takes `language` too.
+- `Texts` and `Readable` take the language of the request instead of English: numbers as `1 234,5` and `1,234.5`, sizes and dates to match.
+- What is stored stays a code with its arguments, so an old problem is shown in the language chosen now.
+- `<html lang>` follows the language.
+
+- [ ] **Step 1: Write the tests.** `TextsTest`, for both languages: the same keys with the same arguments, no sentence with a hole, no internal word (in Polish also `zadanie`, `kolejka`, `zbiór danych`, `tabela`, `baza danych`), and no Polish sentence equal to the English one but for names. `LanguagesIT`: a browser set to `de, pl;q=0.8` gets Polish; the switch works on the login page and lasts after the login; the error page, a refused upload and a file refused earlier speak the chosen language; the downloaded rules are the same bytes in both.
+- [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS. Send the Polish sentences to the owner as a list.
+- [ ] **Step 5: Commit** `feat(web): speak Polish and English`.
+
+### Task 4: Choosing and uploading a file
 
 **Files:** create `templates/upload.html`, `static/js/{csv,upload}.js`, `web/UploadPageController.kt` (`GET /`); move the list to `GET /files`; tests `web/{CsvPreviewIT,UploadPageIT}.kt`.
 
 **Interfaces:**
 - `csv.js`: `preview(file: Blob): Promise<{columns: string[], rows: string[][]} | {problem: string, args: string[]}>`. It reads at most the first 1 MB, with the problem codes of `UploadProblem`, and reports only what the server would refuse too. Whatever it cannot decide from that part it leaves to the server.
+- Tomcat reads only 2 MB of a request it refuses and then closes the connection, so a browser may see a broken connection instead of the 401 for a chunk (`docs/plans/phase-5-notes.md`, Final review). If the test shows it, `server.tomcat.max-swallow-size` becomes the size of a chunk. Also to check: whether tus-js-client starts a new upload when its `HEAD` gets a 401.
 - `upload.js`: chunks of 32 MB, `removeFingerprintOnSuccess`, retries as tus-js-client does by default but never on 401 and 403. States: checking, sending (percent and time left), paused (Continue), refused (the sentence from the server's 413), done.
 - After a 401 or 403 it asks for a page again and takes the new token from it; if that is the login page, it pauses and offers the login in a new tab.
 - "Find rules" sends the form by `fetch` to `/files/{key}/results`, with the key from the header `Greedy-File`, and opens the address of the answer once the last chunk has been taken. A search refused by a limit says why and leaves the upload alone.
@@ -102,7 +120,7 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(web): upload files in the browser`.
 
-### Task 4: My files
+### Task 5: My files
 
 **Files:** modify `files.html`, `file.html`, `Views.kt`; tests `web/{FileControllerTest,FilesPageIT}.kt`.
 
@@ -113,7 +131,7 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(web): show files as they change`.
 
-### Task 5: The result
+### Task 6: The result
 
 **Files:** modify `result.html`, `Views.kt`, `messages.properties`; tests `web/{ResultControllerTest,ResultPageIT}.kt`.
 
@@ -124,7 +142,7 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS. Send screenshots to the owner.
 - [ ] **Step 5: Commit** `feat(web): show how a search is going and what it found`.
 
-### Task 6: The rule table
+### Task 7: The rule table
 
 **Files:** create `V4__rule_listing.sql`, `export/RuleListing.kt`, `measure/RuleListingMeasurement.kt`; modify `ResultController.kt`, `result.html`; tests `export/RuleListingIT.kt`, `web/RuleTableIT.kt`.
 
@@ -139,7 +157,7 @@ Choices within "Left to the builder":
 - [ ] **Step 4: Measure** on 1,000,000 generated rules: the first page, a page in the middle, a search that finds nothing, and what the new column and indexes cost while Spark writes. Aim: a page within 100 ms, a search within 1 s. If a search takes longer, add a trigram index and measure again.
 - [ ] **Step 5: Run** `make build`, `make test-it`, `make acceptance`: PASS. **Commit** `feat(web): list rules, sorted and searchable`.
 
-### Task 7: Comparing results
+### Task 8: Comparing results
 
 **Files:** create `web/CompareController.kt`, `templates/compare.html`; modify `file.html`; tests `web/{CompareControllerTest,ComparePageIT}.kt`.
 
@@ -149,19 +167,21 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(web): compare the results of a file`.
 
-### Task 8: The whole way, and every sentence
+### Task 9: The whole way, and every sentence
 
-**Files:** create `web/JourneyIT.kt`; modify `messages.properties`, `TextsTest.kt`.
+**Files:** create `web/JourneyIT.kt`; modify `messages.properties`, `TextsTest.kt`, `StorageLimits.kt`, `application.yml`.
 
-- [ ] **Step 1: Write `JourneyIT`:** an admin creates a user; the user logs in, changes the temporary password, uploads `public/lenses`, finds rules with the defaults, reads them, saves the CSV (byte for byte the golden file), compares two heuristics and deletes the file. With the keyboard only, and with no CSP violation anywhere.
-- [ ] **Step 2: Review every sentence** with the skill `design:ux-copy`: what happened, what to do next, no internal words. A key in `messages.properties` that nothing uses fails `TextsTest`.
+Deferred minors of Phase 5 that belong here: a file over 4 GB is refused with a sentence, as the other limits are; a header with empty names says that columns have no name; the session cookie gets a name of its own, because another app on `localhost` may also use `JSESSIONID`.
+
+- [ ] **Step 1: Write `JourneyIT`:** an admin creates a user; the user logs in, changes the temporary password, uploads `public/lenses`, finds rules with the defaults, reads them, saves the CSV (byte for byte the golden file), compares two heuristics and deletes the file. Once in English and light, once in Polish and dark; with the keyboard only, and with no CSP violation anywhere.
+- [ ] **Step 2: Review every sentence** in both languages with the skill `design:ux-copy`: what happened, what to do next, no internal words. A key that nothing uses fails `TextsTest`.
 - [ ] **Step 3: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 4: Commit** `test(web): walk the whole way through the app in a browser`.
 
-### Task 9: Docs and final verification
+### Task 10: Docs and final verification
 
 **Files:** create `docs/plans/phase-6-notes.md`; modify `PLAN.md`, `README.md` (directories, versions), `AGENTS.md`, `docs/operations.md`.
 
-- [ ] **Step 1: Docs,** with the measurements of Tasks 1 and 6 and the open points for Phase 7.
+- [ ] **Step 1: Docs,** with the measurements of Tasks 1 and 7 and the open points for Phase 7.
 - [ ] **Step 2: Final verification,** each in its own invocation: `make clean build`; `make test-it`; `make golden` with 0 failures; `make lint`; `make coverage`; `make acceptance`; `make audit` and `make trivy`; `make up` and the way of `JourneyIT` by hand in a real browser. No orphaned `caffeinate`, no `greedy-` containers.
 - [ ] **Step 3: Commit** `docs(plan): record Phase 6`.
