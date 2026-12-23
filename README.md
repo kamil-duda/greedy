@@ -3,19 +3,19 @@
 #### Directories
 
 * `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`.
-* `app/` – Kotlin Spring Boot web app: UI, security, uploads, PostgreSQL access, exports. No pages or routes for users yet, only `/actuator/health`. Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
+* `app/` – Kotlin Spring Boot web app: accounts and login, uploads, the queue of searches, results and downloads, PostgreSQL access. The pages are plain HTML until Phase 6, and uploading needs a tus client until then. Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
 * `app/src/main/resources/db/migration/` – the PostgreSQL schema as Flyway migrations, run by the app at startup as the schema owner; `afterMigrate.sql` sets the passwords of the runtime roles `greedy_app` and `greedy_spark`.
 * `test-support/` – Kotlin library used only by the other modules' tests (the `@Pending` marker for tests whose code arrives in a later phase; `testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server and PostgreSQL (`TestStack`) in Testcontainers containers, for the integration tests).
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
 * `config/` – linter configuration: `detekt.yml` (overrides of detekt's defaults); scalafmt, scalafix and ktlint settings are the dotfiles in the repo root (`.scalafmt.conf`, `.scalafix.conf`, `.editorconfig`).
 * `gradle/` – Gradle version catalog (`libs.versions.toml`) and wrapper.
-* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified, and the settings that keep the database password out of Spark's logs) and `stack/` (`make-env.sh` writes `.env` and appends keys it lacks, `check.sh` is `make stack-check`).
+* `docker/` – the local stack behind `compose.yaml` (`make db-up spark-up`; `make up` also starts the app, from its image): `spark/` (Spark 4.3 image with the PostgreSQL JDBC driver, checksum-verified, and the settings that keep the database password out of Spark's logs) and `stack/` (`make-env.sh` writes `.env` and appends keys it lacks, `check.sh` is `make stack-check`, `smoke.sh` is `make smoke`).
 * `golden/` – the golden corpus: what the 2017 code produces, which every new implementation is checked against (see `golden/README.md`).
 * `golden/inputs/` – input CSV files: legacy test fixtures, public UCI datasets, seeded random tables, edge cases.
 * `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`, `uci/mushroom.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
-* `docs/operations.md` – how much disk uploaded datasets take in PostgreSQL, and what happens to it after they are deleted.
+* `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
 
@@ -43,13 +43,10 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Servlet API | API | javax.servlet 3.1 | jakarta.servlet 6.1.0 |
 | Thymeleaf | Template engine | 2.1.5.RELEASE | 3.1.7.RELEASE |
 | Bootstrap (WebJar) | Frontend library | 3.3.7-1 | — (replaced by Tailwind CSS + daisyUI) |
-| jQuery (WebJar) | Frontend library | 3.1.1-1 | — (replaced by htmx + Alpine.js) |
+| jQuery (WebJar) | Frontend library | 3.1.1-1 | — (replaced by htmx and small scripts of our own) |
 | Tailwind CSS | Frontend library | — | 4.x (TBD) |
 | daisyUI | Frontend library | — | 5.x (TBD) |
 | htmx | Frontend library | — | 2.x (TBD) |
-| Alpine.js | Frontend library | — | 3.x (TBD) |
-| Tabulator | Frontend library | — | TBD |
-| Apache ECharts | Frontend library | — | TBD |
 | WebJars locator | Library | webjars-locator 0.32 | webjars-locator-lite 1.1.5 |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
 | PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |

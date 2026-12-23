@@ -1,10 +1,59 @@
-# Operations: disk use of PostgreSQL
+# Operations
+
+For whoever runs the app on their machine (`make up`, or `make run` from the sources).
+
+## Accounts
+
+**The first admin.** On a new database the app creates the account `admin` with the password `admin`, and warns in its log at every start until that password is changed (Change password, after the login). `GREEDY_ADMIN_USERNAME` and `GREEDY_ADMIN_PASSWORD` in `.env` choose others; they count only while there is no admin at all. A password of your own needs at least 12 characters.
+
+**Users.** An admin creates them under Users and passes on the temporary password, which is shown once and has to be changed at the first login. Disabling keeps a user's files and lets their started searches finish; deleting removes the user with everything they have. Admins cannot see other users' files.
+
+**Failed logins.** After 5 wrong passwords in a row the account is locked for 1 minute, then twice as long each time, up to 15 minutes. Resetting the password or enabling the account ends the lock.
+
+**An admin's password is lost.** Another admin can reset it. When there is none, give the account the password `admin` again, as the database's owner; the hash below is that password's:
+
+```bash
+docker-compose exec -T postgres psql -U greedy -d greedy <<'SQL'
+update users set password_hash = '$2y$10$Ki6.nGwwnNLy..T.Xjsns.jCWY7AYMWmSAMO/DWZrFNXsi1W/gxZC', must_change_password = true, disabled = false,
+    failed_logins = 0, locked_until = null, credentials_version = credentials_version + 1
+where username = 'admin';
+SQL
+```
+
+The next login with it asks for a new password at once, and sessions that were open have ended.
+
+## Limits
+
+| Setting | Default | What it limits |
+|---|---|---|
+| `greedy.uploads.max-size` | 4 GB | one file |
+| `greedy.limits.files-per-user` | 100 | files a user has, with those arriving and those refused |
+| `greedy.limits.storage-per-user` | 10 GB | their size as uploaded; on the disk they take about four times as much (below) |
+| `greedy.limits.waiting-searches-per-user` | 5 | searches of a user that have not started |
+| `greedy.searches.at-once` | 2 | searches going at the same time, for all users together; users take turns |
+| `greedy.downloads.at-once`, `per-user` | 5, 2 | downloads at the same time: each holds a database connection until its client has read it all |
+
+Any of them can come from the environment, for example `GREEDY_LIMITS_STORAGEPERUSER=20GB` for `make run`; for `make up` add the variable to the service `app` in `compose.yaml`.
+
+## A restart
+
+- Everyone has to sign in again: sessions live in the app's memory.
+- Searches that were going end as failed, "cut short on our side", and have to be started again. Those that wait stay in line.
+- When only Spark is restarted, a search that is going fails after about a minute, and the next one starts.
+- An upload goes on where it stopped, once its user has signed in again. Uploads not completed within 24 hours are removed.
+- Files being read and files or users being deleted are taken up again.
+
+## The address
+
+The app answers only under the names in `GREEDY_ALLOWED_HOSTS` (by default `localhost`, `127.0.0.1` and `[::1]`) and listens on this machine only. Before it is reachable from other machines, do what "Beyond one machine" in [PLAN.md](../PLAN.md) lists.
+
+## Disk use of PostgreSQL
 
 Uploaded files live in PostgreSQL twice: the original as a large object (`pg_largeobject`) and its rows in the table `dataset_rows`, which Spark reads. Rules are in `rules`. This page says how much disk that takes and what happens to it after a dataset is deleted.
 
 The figures come from `./gradlew :app:measureStorage` (2026-12-22, owner's MacBook, local stack: PostgreSQL 18.6 in a 4 CPU / 8 GB Docker VM, `shared_buffers=512MB`, `max_wal_size=1GB`): generated CSV files with 20 columns, values of 3 to 6 letters.
 
-## What a dataset takes
+### What a dataset takes
 
 | | 4 GiB file (39.0 M rows) | 512 MiB file (4.9 M rows) |
 |---|---|---|
@@ -22,7 +71,7 @@ The figures come from `./gradlew :app:measureStorage` (2026-12-22, owner's MacBo
 - The write-ahead log is written, not kept: PostgreSQL removes or reuses its files after a checkpoint. `max_wal_size` (1 GB in `compose.yaml`) is the size it aims for, not a hard limit, so leave a few GB for it.
 - PostgreSQL stops when its disk is full. Check before large uploads: `docker-compose exec postgres df -h /var/lib/postgresql`.
 
-## After a deletion
+### After a deletion
 
 Deleting a dataset frees space inside PostgreSQL's files; the files do not shrink at once. In the measurement the sizes were the same just after the deletion as before it.
 
@@ -32,7 +81,7 @@ Deleting a dataset frees space inside PostgreSQL's files; the files do not shrin
 
 Nothing has to be done as long as uploads and deletions balance.
 
-## Giving space back to the disk
+### Giving space back to the disk
 
 Worth it only after much has been deleted for good. Run as the schema owner `greedy`, by hand, never on a schedule:
 

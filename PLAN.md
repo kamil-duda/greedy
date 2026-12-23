@@ -56,7 +56,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |
 | Uploads | tus 1.0 via tus-java-server 1.0.0-3.x | **(proposed, Phase 1)** Resumable chunked uploads. |
 | CSV parsing in the app | FastCSV 4.x | **(proposed, Phase 1)** RFC 4180, streaming. |
-| Templates / UI | Thymeleaf + htmx 2 + Alpine.js + Tailwind CSS 4 + daisyUI 5, Tabulator, Apache ECharts | **(owner)** Option B; library picks **(proposed)**. |
+| Templates / UI | Thymeleaf + htmx 2 + Tailwind CSS 4 + daisyUI 5 | **(owner)** Option B; Alpine.js, Tabulator and Apache ECharts dropped **(owner, 2026-12-23)**. |
 
 ## Architecture
 
@@ -93,11 +93,11 @@ Nothing assumes that the app, PostgreSQL and Spark share a machine **(owner)**: 
 ### PostgreSQL data model
 Built in Phase 4: `app/src/main/resources/db/migration`. Flyway migrations, run by the app at startup as the schema owner **(owner, 2026-12-12)**, manage the schema and two roles without DDL rights: `greedy_app` (the app at runtime) and `greedy_spark` (Spark's executors). Every table that holds user data has `owner_id`; repository methods take the current user and always filter by it, so an unscoped query cannot be written by accident. No PostgreSQL row-level security **(owner, 2026-12-12)**: ownership is enforced by the repositories, and the authorization matrix (Phase 5) tests it. Exception: `dataset_rows` has no `owner_id`. Its rows are reached only through their dataset, whose ownership the app checks before any read or run; Spark reads by the dataset id the app hands it after that check and connects with its own role `greedy_spark`, limited to reading `dataset_rows`, inserting into `rules` and reading `rules` (Spark's JDBC writer reads the target table's schema before it appends; `docs/plans/phase-4.md`).
 
-- `users`: `id, username (unique), password_hash, role (ADMIN|USER), must_change_password, disabled, failed_logins, locked_until, created_at, created_by`.
-- `datasets`: `id, owner_id, name, source_format (csv|tab), columns (ordered column names), row_count, size_bytes, status (UPLOADING|STORING|PREPARING|READY|FAILED|DELETING), error_code, error_args, upload_id, uploaded_at`. Column names are kept exactly as uploaded and never used as SQL identifiers.
+- `users`: `id, username (unique, lower case), password_hash, role (ADMIN|USER), must_change_password, disabled, deleting, credentials_version (goes up when the user's open sessions must end), failed_logins, locked_until, created_at, created_by`.
+- `datasets`: `id, key (a random UUID, which stands for the file in addresses), owner_id, name, source_format (csv|tab), columns (ordered column names), row_count, size_bytes, status (UPLOADING|STORING|PREPARING|READY|FAILED|DELETING), error_code, error_args, upload_id, uploaded_at`. Column names are kept exactly as uploaded and never used as SQL identifiers.
 - `datasets` also holds `original_oid`, the large object with the uploaded file as received, used for "download original" and for preparation.
 - `dataset_rows(dataset_id, row_no, vals text[], primary key (dataset_id, row_no))`: every upload's rows in one table **(owner, Phase 1)**, values as text in column order, empty cells as empty strings.
-- `runs`: `id, owner_id, dataset_id, heuristic, mode (dt|is), status (QUEUED|RUNNING|SUCCEEDED|FAILED|CANCELLED), progress, error_code, created_at, started_at, finished_at`; the statistics per decision attribute (rule count, coverage and length min/max/sum) are in the child table `run_statistics`.
+- `runs`: `id, key (as for datasets), owner_id, dataset_id, heuristic, mode (dt|is), status (QUEUED|RUNNING|SUCCEEDED|FAILED|CANCELLED), progress, error_code, created_at, started_at, finished_at`; the statistics per decision attribute (rule count, coverage and length min/max/sum) are in the child table `run_statistics`.
 - `rules`: `run_id, owner_id, decision_attr, condition_attrs int[], condition_values text[], decision, support, length`, attributes as column positions and texts compared by code point (collation `C`), written by Spark over JDBC. Indexed on `owner_id, run_id, decision_attr`. Values and decisions stay out of the index: a B-tree entry holds at most 2,704 bytes, so a longer value would fail the run. PostgreSQL sorts a run's rules when they are read (5,000 rules in 16 ms among 2 million).
 - Deleting a dataset removes its runs, rules, rows and original in a background job: the rows with an explicit `DELETE` on `dataset_rows` (a cascade over millions of rows would run inside the user's request), the original with `lo_unlink`. A 4 GiB dataset takes 14.4 GiB of disk and 2 minutes to delete (`docs/operations.md`).
 
@@ -118,13 +118,13 @@ Retention **(proposed)**: datasets and results are kept until their owner delete
 2. Preparation, in the background: stream-parse the large object (CSV now, RSES `.tab` in Phase 7), validate, and bulk-load the rows into `dataset_rows` with `COPY`. Progress is shown in plain steps; validation errors point at the offending row.
 3. Run: the user picks heuristic and mode; the app creates a `runs` row and queues it. Output format is **not** chosen here any more (see registry).
 4. Execution: the app opens a Spark Connect session of the run's own and calls `spark-rules`, which reads the dataset over JDBC in parallel row-number ranges, prepares decision tables, induces rules, writes them to `rules` over JDBC, and computes stats with a Spark aggregation (a single result row, read on the driver, which is allowed). The app stores the stats with the run.
-5. Queue **(proposed)**: global concurrency 2 by default; fair round-robin across users; a per-user cap on queued runs; users can cancel their own runs. Progress is reported per induction round. On app restart, runs left in `RUNNING` are interrupted on the Spark side and marked `FAILED`. The session id is derived from the run's id and creation time, because a new session cannot interrupt another one's work: the restarted app ends the old session by its id (built in Phase 4, because deleting a dataset waits for its running run).
+5. Queue: the `runs` rows in `QUEUED`. 2 runs at once for the whole installation, users take turns, at most 5 waiting runs per user **(owner, 2026-12-23)**. A run on a file that is not ready waits without taking a place, and is cancelled with the file's error if the file is refused. Users can stop their own runs; a stopped run leaves no rules. Progress is reported per induction round. On app restart, runs left in `RUNNING` are interrupted on the Spark side and marked `FAILED`. The session id is derived from the run's id and creation time, because a new session cannot interrupt another one's work: the restarted app ends the old session by its id (built in Phase 4, because deleting a dataset waits for its running run).
 
 ### Downloads
-Formats are generated on request from the `rules` table, only for the run's owner: the app queries a run's rules in a fixed order and streams them through a formatter into the HTTP response (`Content-Disposition: attachment` with an RFC 6266-encoded file name, correct `Content-Type`). Memory use is constant regardless of rule count. RSES header data (attributes, decision values, rule count) comes from `datasets` and `runs`. Formats: legacy CSV, legacy CSV with metadata, legacy RSES (rule lines only) until Phase 7, then full RSES `.rul`; in `is` mode RSES export is a `.zip` with one `.rul` per decision attribute. Caching generated files is not planned; add it only if exports prove slow.
+Formats are generated on request from the `rules` table, only for the run's owner: the app queries a run's rules in a fixed order and streams them through a formatter into the HTTP response (`Content-Disposition: attachment` with an RFC 6266-encoded file name, correct `Content-Type`). Memory use is constant regardless of rule count. RSES header data (attributes, decision values, rule count) comes from `datasets` and `runs`. Formats: legacy CSV, legacy CSV with metadata, legacy RSES (rule lines only) until Phase 7, then full RSES `.rul`; in `is` mode RSES export is a `.zip` with one `.rul` per decision attribute. Caching generated files is not planned; add it only if exports prove slow. 5 downloads at once, 2 per user, because each holds a database connection while the client reads; a failure half-way breaks the connection off, so that no cut-off file looks complete.
 
 ### Security
-Required by the owner; mechanisms **(proposed)**:
+Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
 - Spring Security: everything except the login page and static assets requires login. Local accounts in `users`, passwords hashed with Spring Security's default encoder.
 - Accounts are created by an admin, no self sign-up. A user is just a username and a password, stored locally; no email, no other profile data; the app never sends email **(owner)**.
 - First admin: username `admin`, password `admin`, created on first start if no admin exists; acceptable because the app runs locally only **(owner)**. Overridable with `GREEDY_ADMIN_USERNAME` / `GREEDY_ADMIN_PASSWORD`; the app logs a warning at startup while the default password is in use, and the app port is bound to `127.0.0.1` by default **(proposed)**.
@@ -132,12 +132,13 @@ Required by the owner; mechanisms **(proposed)**:
   - Roles `ADMIN` and `USER`.
   - Admins create users with a temporary password that must be changed at first login, and can disable/enable users, reset passwords and delete users. Deleting a user deletes all their data after explicit confirmation; disabling keeps it.
   - Admins manage accounts, not data: they cannot open other users' files or results.
-  - Users can change their own password. Passwords set in the app must meet a configurable minimum length (default 12); the default bootstrap admin is exempt. Repeated failed logins are throttled.
+  - Users can change their own password. Passwords set in the app must meet a configurable minimum length (default 12); the default bootstrap admin is exempt. The 5th wrong password in a row locks the account for 1 minute, each further one twice as long, up to 15 minutes; the message is the same for every reason.
 - Authorization: an ownership check on every dataset, run, rule, download and delete. Other users' resources answer 404, not 403, so their existence is not revealed.
 - CSRF protection on every state-changing request; htmx sends the token in a header.
-- Session cookie `HttpOnly`, `SameSite=Lax`, `Secure` behind HTTPS; session fixation protection (Spring default).
-- Security headers: Content-Security-Policy without inline scripts (Alpine.js CSP build), `X-Content-Type-Options`, `frame-ancestors 'none'`, `Referrer-Policy`.
-- Uploads: size limit 4 GB per file **(owner)** (configurable; legacy: 128 MB) and per-user limits on datasets, storage and queued runs. tus upload URLs are scoped to their owner. The uploaded file name is display text only, never used as a path.
+- Sessions live in the app's memory and end after 2 hours without a request. The account is read again on every request, so a new password, disabling or deleting ends its sessions at once. Session cookie `HttpOnly`, `SameSite=Lax`, `Secure` behind HTTPS; session fixation protection (Spring default).
+- Only requests under a host name of the app are answered (`GREEDY_ALLOWED_HOSTS`, by default the names of this machine), which stops DNS rebinding.
+- Security headers: Content-Security-Policy without inline scripts, `X-Content-Type-Options`, `frame-ancestors 'none'`, `Referrer-Policy`.
+- Uploads: size limit 4 GB per file **(owner)** (configurable; legacy: 128 MB) and per-user limits: 100 files, 10 GB of files as uploaded, 5 waiting searches **(owner, 2026-12-23)**, settings under `greedy.limits`. tus upload URLs are scoped to their owner. The uploaded file name is display text only, never used as a path.
 - Actuator: only `/actuator/health`, without details for anonymous callers; everything else off. Error pages never show stack traces.
 - Infrastructure: PostgreSQL with password authentication and a least-privilege role for the app (no superuser, no DDL at runtime); PostgreSQL, Spark Connect (no authentication of its own) and the Spark UIs bound to `127.0.0.1` / the internal Docker network only. The Spark UIs are tools for whoever runs the machine and are never linked from the app. Secrets come from environment variables.
 - `make audit`: dependency vulnerability scan (OSV-Scanner against Gradle lockfiles).
@@ -294,7 +295,7 @@ New registry entries are proposed by the builder and approved by the owner befor
 
 ## UI (Option B)
 
-Server-rendered Thymeleaf pages; htmx for partial updates (run status via polling or the SSE extension); Alpine.js (CSP build) for small client state; Tailwind CSS 4 + daisyUI 5 built with the Tailwind standalone CLI from a Gradle task, so no Node toolchain **(proposed)**; fallback Bootstrap 5.3 if the standalone CLI cannot load daisyUI. Tabulator for the rule table (remote paging/sorting backed by PostgreSQL queries), Apache ECharts for heuristic comparison. Browser libraries come from WebJars (`org.webjars.npm`) with pinned versions **(proposed)**.
+Server-rendered Thymeleaf pages; htmx for partial updates (run status via polling or the SSE extension); no Alpine.js, small scripts of our own **(owner, 2026-12-23)**; Tailwind CSS 4 + daisyUI 5 built with the Tailwind standalone CLI from a Gradle task, so no Node toolchain **(proposed)**; fallback Bootstrap 5.3 if the standalone CLI cannot load daisyUI. The rule table and the comparison are rendered by the server, without Tabulator and ECharts **(owner, 2026-12-23)**. Browser libraries come from WebJars (`org.webjars.npm`) with pinned versions **(proposed)**.
 
 ### User experience principles **(owner)**
 - For users the app does one thing: **upload data, get rules back.** Spark, background jobs, the database and the like never appear in the UI, in messages or in errors. "Run" in this document is an internal term; the UI talks about "results".
@@ -308,6 +309,7 @@ Server-rendered Thymeleaf pages; htmx for partial updates (run status via pollin
 - Upload validation happens immediately, before any work starts: file present and non-empty, header row, unique column names, at least two columns. For big files **(proposed)**: these header checks run on the first bytes (in the browser, then again on the server); checks on every row (consistent column count and the like) run during background preparation and name the offending row. "Find rules" can be clicked while the upload is still running; the search waits until the data is ready, and if preparation fails the waiting search is cancelled with that message.
 - A decision column with a single value is not an upload error **(proposed)**: in "find rules for every column" mode such a file still yields rules for the other columns, as legacy does; a "predict the last column" search on it finishes with no rules and a plain explanation.
 - Login and account screens follow the same plain-language rules.
+- The interface is in Polish and English, with a light and a dark style; both follow the browser and can be switched **(owner, 2026-12-23)**. The rule files are the same in both languages.
 
 ### Screens
 1. Login, and change password (forced at first login). Admins also get user management: list users, create a user with a temporary password, disable/enable, reset password, delete (with a clear warning that the user's data goes too).
@@ -394,35 +396,39 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [x] Delete `legacy/` (golden corpus stays) once the `KnownDifferences` goldens are updated: the `legacy-*` Make targets, the legacy Docker images and volume, and the docs that describe them; `golden/README.md` keeps how the outputs were generated **(owner, 2026-12-12)**
 
 ### Phase 5: App and security
-Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's decisions of 2026-12-23 are at its top).
+Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's decisions of 2026-12-23 are at its top). What was built, measured and decided, and the open points for Phase 6: [docs/plans/phase-5-notes.md](docs/plans/phase-5-notes.md).
 
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
 - [x] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**
 - [x] `make deps-updates`: a short table of the pinned versions that have a newer one, with the Docker images, ktlint and scalafmt, which the full report leaves out **(owner, 2026-12-23)**
-- [ ] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
-- [ ] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling
-- [ ] Disabling a user, resetting a password or changing it ends the user's open sessions at once (a role or a disabled flag read only at login would leave them working)
-- [ ] Deleting a user: login is refused at once, their runs are cancelled, their datasets go through the background deletion, and the `users` row goes last (`datasets` and `runs` refer to it); resumed after a restart
-- [ ] Ownership checks on every route, download and delete (404 for others' data)
-- [ ] CSRF incl. htmx, session cookie settings, security headers / CSP
-- [ ] Upload size limit and per-user limits (datasets, storage, queued runs)
-- [ ] Run queue: global concurrency, fairness across users, cancellation (`interruptAll` on the run's session; tags belong to threads, `docs/plans/phase-4-notes.md`), restart handling, progress
-- [ ] A search started while its file is still uploading or being prepared waits in the queue without taking a place in the concurrency limit, and is cancelled with the file's error when preparation fails (UX principles; Phase 4's `RunExecutor.create` accepts only `READY` datasets)
-- [ ] tus requests behind login: the CSRF token on every request, and a session that stays valid through an upload that takes hours
-- [ ] Controllers with proper 404 / validation errors, no stack traces
-- [ ] Actuator health only
-- [ ] Authorization matrix and other security tests; coverage thresholds met
+- [x] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
+- [x] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling
+- [x] Disabling a user, resetting a password or changing it ends the user's open sessions at once (a role or a disabled flag read only at login would leave them working)
+- [x] Deleting a user: login is refused at once, their runs are cancelled, their datasets go through the background deletion, and the `users` row goes last (`datasets` and `runs` refer to it); resumed after a restart
+- [x] Ownership checks on every route, download and delete (404 for others' data)
+- [x] CSRF incl. htmx, session cookie settings, security headers / CSP
+- [x] Upload size limit and per-user limits (datasets, storage, queued runs)
+- [x] Run queue: global concurrency, fairness across users, cancellation (`interruptAll` on the run's session; tags belong to threads, `docs/plans/phase-4-notes.md`), restart handling, progress
+- [x] A search started while its file is still uploading or being prepared waits in the queue without taking a place in the concurrency limit, and is cancelled with the file's error when preparation fails (UX principles; Phase 4's `RunExecutor.create` accepts only `READY` datasets)
+- [x] tus requests behind login: the CSRF token on every request, and a session that stays valid through an upload that takes hours
+- [x] Controllers with proper 404 / validation errors, no stack traces
+- [x] Actuator health only
+- [x] Authorization matrix and other security tests; coverage thresholds met
 
 ### Phase 6: Frontend (Option B)
+Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's decisions of 2026-12-23 are at its top).
+
 - [ ] Tailwind standalone CLI + daisyUI build wired into Gradle (or Bootstrap fallback)
 - [ ] Resumable upload in the browser with tus-js-client (WebJar)
-- [ ] The Content-Security-Policy checked with the real libraries before screens are built on them: htmx (its inline indicator styles and `eval`-based features off), Alpine.js CSP build, Tabulator, ECharts
+- [ ] The Content-Security-Policy checked with the real libraries before screens are built on them: htmx (its inline indicator styles and `eval`-based features off) and tus-js-client
 - [ ] Login, change-password and admin user-management screens
 - [ ] Home / upload screen (immediate validation with actionable messages, preview, options with plain-language explanations and defaults)
 - [ ] Results screen (plain-language progress, stop button, summary, readable rule table, downloads)
 - [ ] My data screen (history, download original, delete with confirmation, new search)
 - [ ] Rule table on large results: the sortable and searchable columns fixed, their queries measured on a run with a million rules, indexes added by migration where needed, keyset paging instead of large offsets
 - [ ] Compare screen (table + charts)
+- [ ] Polish and English, light and dark, each with a switch **(owner, 2026-12-23)**
+- [ ] A help page: rules, the file to upload, the choices, the results and the formats, with examples that a test compares with the application **(owner, 2026-12-23)**
 - [ ] UI copy review: no internal terms (Spark, job, run, table, database) anywhere users can see, incl. error pages
 - [ ] MockMvc tests for pages and htmx fragments
 - [ ] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
