@@ -18,7 +18,7 @@
 
 ## Owner decisions
 
-Decided on 2026-12-23; the owner changed 6 and 7 and accepted the rest as proposed:
+Decided on 2026-12-23; the owner changed 6 and 7, added 8 and accepted the rest as proposed:
 
 1. **Fewer libraries than `PLAN.md` proposes: no Alpine.js, Tabulator or ECharts.**
    - Tabulator pages by number ("page 7 of 40,000"), which needs a count and large offsets; `PLAN.md` asks for paging by position because of runs with a million rules. A plain table with htmx does that, works with the strict Content-Security-Policy and can be read by a screen reader.
@@ -30,6 +30,7 @@ Decided on 2026-12-23; the owner changed 6 and 7 and accepted the rest as propos
 5. **The upload starts as soon as the file is chosen** and has passed the first checks. "Find rules" can be clicked at any time; "Choose another file" removes the one that is arriving.
 6. **The interface is in Polish and in English (owner).** It speaks the browser's language, English when that is neither, and has a switch in the header, on the login page too. The files with rules are the same in both languages.
 7. **The look: a light and a dark style (owner),** as the system says, with a switch in the header. One accent colour, system fonts, no pictures. Screenshots of the login, the upload and a result go to the owner after Task 2 and Task 6; the work does not wait for an answer.
+8. **A help page in the application (owner, added on 2026-12-23)** explains rules, the file to upload, the choices, the results and the formats (Task 9).
 
 Choices within "Left to the builder":
 - `/` becomes the upload page and the files move to `/files`. After a login one lands on the upload.
@@ -167,7 +168,31 @@ Choices within "Left to the builder":
 - [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 5: Commit** `feat(web): compare the results of a file`.
 
-### Task 9: The whole way, and every sentence
+### Task 9: The help page
+
+**Files:** create `templates/help/{page,en,pl}.html`, `web/HelpController.kt`, `static/assets/example.csv`; modify `layout.html`, `files.html`, `file.html`, `result.html`, both message files, `AuthorizationMatrixIT.kt`; tests `web/{HelpTest,HelpIT}.kt`.
+
+A person who has never heard of decision rules can read it from top to bottom, and one who has finds a single answer in it (owner, 2026-12-23).
+
+**Interfaces:** `GET /help`, for everyone who is signed in, linked in the header of every page. The text is one template for each language, not hundreds of messages. Every section has an address (`/help#formats`), the same in both languages, and the pages link to the section that explains them: the choice of a heuristic, a refused file, the formats, the numbers of a result.
+
+Sections, in this order, with the contents always in view on a wide screen:
+
+1. What the application does, in three sentences, and a small example file to save and try.
+2. What a rule is: the example's table, and one rule built from it condition by condition, with the rows that are left after each. Coverage and length are explained there. What happens when rows contradict one another.
+3. The file you upload: what it must look like, an example, how to save one from Excel; that numbers are compared as text, so a column of measurements needs ranges first; empty values; the limits; every reason to refuse a file with its remedy.
+4. What to look for: the last column, or every column.
+5. The heuristics: what each prefers, on the example's table; which to begin with.
+6. The result: the numbers, the table of rules, comparing.
+7. The formats, each with the example's rules as they are in the file, and which program reads it.
+8. How long it takes, waiting, stopping, what is deleted and when, who sees what.
+9. The words used, in alphabetical order.
+
+- [ ] **Step 1: Write the tests.** `HelpTest`: both languages have the same sections, the same examples and no internal word; every heuristic, mode, format and reason to refuse a file is on the page, so a new one cannot be forgotten; the limits are the ones that are set. `HelpIT`: the example file goes through the application, and the rules, numbers and files on the page are what comes out; every link to a section leads to one; the page works at 375 pixels and with the keyboard, as in Task 2.
+- [ ] **Step 2: Run.** Expected: FAIL. **Step 3: Implement. Step 4: Run** `make build`, `make test-it`: PASS. Review the text with the skill `design:ux-copy`; send screenshots to the owner.
+- [ ] **Step 5: Commit** `feat(web): explain rules, files and formats on a help page`.
+
+### Task 10: The whole way, and every sentence
 
 **Files:** create `web/JourneyIT.kt`; modify `messages.properties`, `TextsTest.kt`, `StorageLimits.kt`, `application.yml`.
 
@@ -178,7 +203,7 @@ Deferred minors of Phase 5 that belong here: a file over 4 GB is refused with a 
 - [ ] **Step 3: Run** `make build`, `make test-it`: PASS.
 - [ ] **Step 4: Commit** `test(web): walk the whole way through the app in a browser`.
 
-### Task 10: Docs and final verification
+### Task 11: Docs and final verification
 
 **Files:** create `docs/plans/phase-6-notes.md`; modify `PLAN.md`, `README.md` (directories, versions), `AGENTS.md`, `docs/operations.md`.
 
