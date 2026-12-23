@@ -4,52 +4,42 @@
 <main class="flex flex-col gap-6">
 	<h1 class="break-all" th:text="${file.name}">data.csv</h1>
 	<p th:replace="~{fragments :: problem(${problem})}">You have 5 searches waiting.</p>
-	<p id="state" th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
-	<th:block th:if="${file.ready}">
-		<p th:text="#{file.content(${file.rows}, ${file.columns.size()})}">1,000 rows, 3 columns:</p>
-		<ol id="columns" class="list-inside list-decimal">
-			<li th:each="column : ${file.columns}" th:text="${column}">age</li>
-		</ol>
-		<p><a class="link" th:href="@{/files/{key}/original(key=${file.key})}" th:text="#{file.original}">Save the file as you uploaded it</a></p>
-	</th:block>
+	<!--/* Asks for itself again while something in it will change. Forms are outside, so that nobody loses what they chose */-->
+	<div id="live" class="sheet"
+		th:attr="hx-get=${file.changing} ? @{/files/{key}(key=${file.key}, columns=${shown})}, hx-trigger=${file.changing} ? 'every 2s', hx-select=${file.changing} ? '#live', hx-swap=${file.changing} ? 'outerHTML'">
+		<p id="state" role="status" th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
+		<th:block th:if="${file.ready}">
+			<p class="mt-3" th:text="#{file.content(${file.rows}, ${file.columnCount})}">Rows: 1,000, columns: 3.</p>
+			<ol id="columns" class="mt-2 flex flex-wrap gap-2">
+				<li class="rounded-field border border-base-300 px-2 break-all" th:each="column : ${file.columns}" th:text="${column}">age</li>
+			</ol>
+			<p class="mt-2" th:if="${file.hasMoreColumns}"><a class="link" th:href="@{/files/{key}(key=${file.key}, columns='all')}" th:text="#{file.columns.all}">Show all columns</a></p>
+			<p class="mt-4"><a class="link" th:href="@{/files/{key}/original(key=${file.key})}" th:text="#{file.original}">Save the file as you uploaded it</a></p>
+		</th:block>
+		<th:block th:unless="${file.results.empty}">
+			<h2 class="mt-6" th:text="#{file.results}">Results</h2>
+			<ul id="results" class="mt-2 flex flex-col gap-1">
+				<li th:each="result : ${file.results}" th:insert="~{result :: line(${result})}">Done: 42 rules found</li>
+			</ul>
+		</th:block>
+	</div>
 
-	<section class="sheet" th:if="${file.usable}">
-		<h2 th:text="#{file.search}">Find rules</h2>
-		<form method="post" class="mt-4 flex flex-col gap-5" th:action="@{/files/{key}/results(key=${file.key})}">
-			<fieldset>
-				<legend class="font-semibold" th:text="#{file.mode}">What to look for</legend>
-				<p th:each="mode : ${modes}">
-					<input type="radio" class="radio radio-sm" name="mode" th:id="|mode-${mode.code}|" th:value="${mode.code}" th:checked="${mode.default}">
-					<label th:for="|mode-${mode.code}|" th:text="${mode.name}">Predict the last column</label>
-					<span class="quiet block" th:text="${mode.explanation}">Rules that tell the value of the last column from the others.</span>
-				</p>
-			</fieldset>
-			<fieldset>
-				<legend class="font-semibold" th:text="#{file.heuristic}">How to choose the conditions of a rule</legend>
-				<p th:each="heuristic : ${heuristics}">
-					<input type="radio" class="radio radio-sm" name="heuristic" th:id="|heuristic-${heuristic.code}|" th:value="${heuristic.code}" th:checked="${heuristic.default}">
-					<label th:for="|heuristic-${heuristic.code}|" th:text="${heuristic.name}">M</label>
-					<span class="quiet block" th:text="${heuristic.explanation}">Each condition leaves the fewest rows that contradict the rule.</span>
-				</p>
-			</fieldset>
-			<button type="submit" class="btn btn-primary self-start" th:text="#{file.search}">Find rules</button>
-		</form>
-	</section>
+	<form method="post" class="sheet flex flex-col gap-6" th:if="${file.usable}" th:action="@{/files/{key}/results(key=${file.key})}">
+		<th:block th:insert="~{search :: choices}"></th:block>
+		<div><button type="submit" class="btn btn-primary" th:text="#{file.search}">Find rules</button></div>
+	</form>
 
-	<section class="sheet" th:unless="${file.results.empty}">
-		<h2 th:text="#{file.results}">Results</h2>
-		<ul id="results">
-			<li th:each="result : ${file.results}" th:insert="~{result :: line(${result})}">Done: 42 rules found</li>
-		</ul>
-	</section>
-
-	<details class="sheet">
-		<summary class="cursor-pointer font-semibold" th:text="#{file.delete}">Delete this file</summary>
-		<p class="my-3" th:text="#{file.delete.warning}">The file and all its results will be gone for good.</p>
-		<form method="post" th:action="@{/files/{key}/delete(key=${file.key})}">
-			<button type="submit" class="btn btn-error" th:text="#{file.delete.confirm}">Delete the file and its results</button>
-		</form>
-	</details>
+	<div>
+		<button type="button" class="btn btn-outline btn-error" command="show-modal" commandfor="delete" th:text="#{file.delete}">Delete this file</button>
+		<dialog th:replace="~{fragments :: dialog('delete', #{file.delete}, ~{::question})}">
+			<div th:fragment="question">
+				<p class="my-3" th:text="#{file.delete.warning}">The file and all its results will be gone for good.</p>
+				<form method="post" th:action="@{/files/{key}/delete(key=${file.key})}">
+					<button type="submit" class="btn btn-error w-full" th:text="#{file.delete.confirm}">Delete the file and its results</button>
+				</form>
+			</div>
+		</dialog>
+	</div>
 </main>
 </body>
 </html>

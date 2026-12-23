@@ -13,6 +13,7 @@ import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.servlet.mvc.support.RedirectAttributes
 
@@ -27,8 +28,11 @@ class ResultController(
 	fun result(
 		@AuthenticationPrincipal user: SignedIn,
 		@PathVariable key: String,
+		// the page asks for itself again and again, and must not forget that the search is to stop
+		@RequestParam(required = false) stopping: Boolean?,
 		model: Model,
 	): String {
+		if (stopping == true) model.addAttribute("stopping", true)
 		model.addAttribute("result", views.result(find(user.id, key)))
 		return "result"
 	}

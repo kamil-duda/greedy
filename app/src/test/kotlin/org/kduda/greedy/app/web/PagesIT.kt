@@ -60,12 +60,16 @@ class PagesIT {
 		SparkStack.eventually(WAIT_SECONDS) {
 			SparkStack.single("select count(*) from runs where id = ${done.id.value} and status = 'SUCCEEDED'") == 1L
 		} shouldBe true
+		// its file never arrives
+		val arriving = store.create(admin.id, name, 1, null)
+		val waiting = requests.submit(admin.id, arriving, Mode.DECISION_TABLE, Heuristic.LOG)
 		mapOf(
 			"upload" to "/",
 			"files" to "/files",
 			"file" to "/files/${key(file.value)}",
 			"refused file" to "/files/${key(refused.value)}",
 			"result" to "/results/${done.key}",
+			"waiting result" to "/results/${waiting.key}",
 			"users" to "/admin/users",
 			"password" to "/account/password",
 			"error" to "/results/none",

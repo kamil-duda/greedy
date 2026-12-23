@@ -47,9 +47,11 @@ class FileController(
 	fun file(
 		@AuthenticationPrincipal user: SignedIn,
 		@PathVariable key: String,
+		@RequestParam(defaultValue = "") columns: String,
 		model: Model,
 	): String {
-		model.addAttribute("file", views.file(find(user.id, key)))
+		model.addAttribute("file", views.file(find(user.id, key), allColumns = columns == ALL))
+		model.addAttribute("shown", columns.takeIf { it == ALL })
 		model.addAttribute("modes", choices.modes())
 		model.addAttribute("heuristics", choices.heuristics())
 		return "file"
@@ -111,6 +113,9 @@ class FileController(
 
 	private companion object {
 		const val PATH = "/files"
+
+		/** Shows a file with all its columns, which may be tens of thousands. */
+		const val ALL = "all"
 		val SENTENCE = MediaType(MediaType.TEXT_PLAIN, Charsets.UTF_8)
 	}
 }

@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{files.title}, ~{::main})}">
 <body>
-<main class="flex flex-col gap-6">
+<main>
 	<h1 th:text="#{files.title}">Your files</h1>
-	<p th:if="${files.empty}" th:text="#{files.none}">You have no files yet.</p>
-	<ul class="flex flex-col gap-4" th:unless="${files.empty}">
+	<div class="sheet mt-6" th:if="${files.empty}">
+		<p th:text="#{files.none}">You have no files yet.</p>
+		<a class="btn btn-primary mt-4" th:href="@{/}" th:text="#{files.first}">Find rules in your first file</a>
+	</div>
+	<!--/* Asks for itself again while something in it will change; the answer that has nothing to wait for asks no more */-->
+	<ul id="live" class="mt-6 flex flex-col gap-4" th:unless="${files.empty}"
+		th:with="changing=${!files.?[changing].empty}"
+		th:attr="hx-get=${changing} ? @{/files}, hx-trigger=${changing} ? 'every 2s', hx-select=${changing} ? '#live', hx-swap=${changing} ? 'outerHTML'">
 		<li class="sheet" th:each="file : ${files}" th:id="|file-${file.key}|">
-			<a class="link font-semibold break-all" th:href="@{/files/{key}(key=${file.key})}" th:text="${file.name}">data.csv</a>
-			<p th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
-			<ul class="mt-3" th:unless="${file.results.empty}">
+			<a class="link font-serif text-lg font-bold break-all" th:id="|open-${file.key}|" th:href="@{/files/{key}(key=${file.key})}" th:text="${file.name}">data.csv</a>
+			<p class="quiet" th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
+			<ul class="mt-3 flex flex-col gap-1" th:unless="${file.results.empty}">
 				<li th:each="result : ${file.results}" th:insert="~{result :: line(${result})}">Done: 42 rules found</li>
 			</ul>
 		</li>

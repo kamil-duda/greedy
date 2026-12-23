@@ -70,9 +70,9 @@ class FileControllerTest : PageTest() {
 	fun `a file shows what is in it, what can be looked for and what was found`() {
 		val page = page("/files/${file.key}")
 
-		page shouldContain "2 rows, 2 columns"
+		page shouldContain "Rows: 2, columns: 2."
 		for (code in listOf("dt", "is", "m", "rm", "maxCov", "poly", "log")) page shouldContain "value=\"$code\""
-		Regex("""value="(\w+)" checked""").findAll(page).map { it.groupValues[1] }.toList() shouldBe listOf("dt", "m")
+		Regex("""value="(\w+)"[^>]* checked""").findAll(page).map { it.groupValues[1] }.toList() shouldBe listOf("dt", "m")
 		page shouldContain "/files/${file.key}/original"
 		page shouldContain "Reading your data"
 		InternalWords.shouldNotBeIn(page)
@@ -113,7 +113,7 @@ class FileControllerTest : PageTest() {
 			page shouldNotContain "<img"
 		}
 		val columns = page("/files/${file.key}")
-		for (text in listOf("&quot;&gt;&lt;img src=x&gt;", names[2], names[3])) columns shouldContain "<li>$text</li>"
+		for (text in listOf("&quot;&gt;&lt;img src=x&gt;", names[2], names[3])) columns shouldContain ">$text</li>"
 	}
 
 	@Test

@@ -2,48 +2,67 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(#{result.title(${result.fileName})}, ~{::main})}">
 <body>
 <th:block th:fragment="line(result)">
-	<a class="link" th:href="@{/results/{key}(key=${result.key})}" th:text="|${result.mode}, ${result.heuristic}|">Predict the last column, M</a>:
+	<a class="link" th:id="|open-${result.key}|" th:href="@{/results/{key}(key=${result.key})}" th:text="|${result.mode}, ${result.heuristic}|">Predict the last column, M</a>:
 	<span th:text="${result.state}">Done: 42 rules found</span>
 </th:block>
-<main class="flex flex-col gap-6">
+<main>
 	<h1 class="break-all" th:text="#{result.title(${result.fileName})}">Rules in data.csv</h1>
-	<p th:text="|${result.mode}, ${result.heuristic}|">Predict the last column, M</p>
-	<p id="state" role="status" th:text="${result.state}">Done: 42 rules found</p>
-	<p th:if="${stopping != null and result.active}" th:text="#{result.stopping}">It stops within a few seconds.</p>
-	<form method="post" th:if="${result.active}" th:action="@{/results/{key}/stop(key=${result.key})}">
-		<button type="submit" class="btn" th:text="#{result.stop}">Stop</button>
-	</form>
+	<p class="quiet mt-2">
+		<span th:text="|${result.mode}, ${result.heuristic}|">Predict the last column, M</span>.
+		<a class="link break-all" th:href="@{/files/{key}(key=${result.fileKey})}" th:text="#{result.back(${result.fileName})}">Back to data.csv</a>
+	</p>
+	<!--/* Asks for itself again until the search has ended */-->
+	<div id="live" class="mt-6 flex flex-col gap-6"
+		th:attr="hx-get=${result.active} ? @{/results/{key}(key=${result.key}, stopping=${stopping})}, hx-trigger=${result.active} ? 'every 2s', hx-select=${result.active} ? '#live', hx-swap=${result.active} ? 'outerHTML'">
+		<section class="sheet">
+			<p id="state" role="status" class="font-serif text-xl font-bold" th:text="${result.state}">Done: 42 rules found</p>
+			<th:block th:if="${result.active}">
+				<ol class="steps steps-vertical mt-3 sm:steps-horizontal">
+					<li class="step" th:each="step : ${result.steps}" th:classappend="${step.done or step.current} ? 'step-primary'" th:attr="aria-current=${step.current} ? 'step'" th:text="${step.name}">Reading your data</li>
+				</ol>
+				<p class="mt-3" th:if="${result.conditions}" th:text="#{result.conditions(${result.conditions})}">Conditions in a rule so far: 3</p>
+				<p class="mt-3" th:if="${stopping != null}" th:text="#{result.stopping}">It stops within a few seconds.</p>
+				<form method="post" class="mt-4" th:if="${stopping == null}" th:action="@{/results/{key}/stop(key=${result.key})}">
+					<button id="stop" type="submit" class="btn" th:text="#{result.stop}">Stop</button>
+				</form>
+			</th:block>
+		</section>
 
-	<th:block th:unless="${result.formats.empty}">
-		<h2 th:text="#{result.save}">Save the rules</h2>
-		<ul id="formats">
-			<li th:each="format : ${result.formats}">
-				<a class="link font-semibold" th:href="@{/results/{key}/download(key=${result.key}, format=${format.code})}" th:text="${format.name}">CSV</a>
-				<span class="quiet" th:text="${format.explanation}">One rule per line, for spreadsheets.</span>
-			</li>
-		</ul>
-		<h2 th:text="#{result.numbers}">The rules in numbers</h2>
-		<p th:text="#{result.numbers.explanation}">Coverage is the number of rows a rule is right about.</p>
-		<table class="cards table">
-			<thead>
-				<tr>
-					<th scope="col" th:text="#{result.column}">Column</th>
-					<th scope="col" th:text="#{result.rules}">Rules</th>
-					<th scope="col" th:text="#{result.coverage}">Coverage</th>
-					<th scope="col" th:text="#{result.length}">Length</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr th:each="line : ${result.columns}">
-					<td class="font-semibold break-all" th:text="${line.column}">class</td>
-					<td th:data-label="#{result.rules}" th:text="${line.rules}">42</td>
-					<td th:data-label="#{result.coverage}" th:text="${line.coverage}">1 – 20, 7.5</td>
-					<td th:data-label="#{result.length}" th:text="${line.length}">1 – 4, 2.1</td>
-				</tr>
-			</tbody>
-		</table>
-	</th:block>
-	<p><a class="link break-all" th:href="@{/files/{key}(key=${result.fileKey})}" th:text="#{result.back(${result.fileName})}">Back to data.csv</a></p>
+		<th:block th:unless="${result.formats.empty}">
+			<section class="sheet">
+				<h2 th:text="#{result.save}">Save the rules</h2>
+				<ul id="formats" class="mt-3 flex flex-col gap-3">
+					<li class="flex flex-wrap items-center gap-x-4 gap-y-1" th:each="format : ${result.formats}">
+						<a class="btn btn-sm" th:href="@{/results/{key}/download(key=${result.key}, format=${format.code})}" th:text="${format.name}">CSV</a>
+						<span class="quiet" th:text="${format.explanation}">One rule per line, for spreadsheets.</span>
+					</li>
+				</ul>
+				<p class="quiet mt-4 max-w-text" th:text="#{result.save.semicolon}">Does your spreadsheet show a CSV file in a single column?</p>
+			</section>
+			<section class="sheet">
+				<h2 th:text="#{result.numbers}">The rules in numbers</h2>
+				<p class="quiet mt-2 max-w-text" th:text="#{result.numbers.explanation}">Coverage is the number of rows a rule is right about.</p>
+				<table class="cards mt-3 table">
+					<thead>
+						<tr>
+							<th scope="col" th:text="#{result.column}">Column</th>
+							<th scope="col" th:text="#{result.rules}">Rules</th>
+							<th scope="col" th:text="#{result.coverage}">Coverage</th>
+							<th scope="col" th:text="#{result.length}">Length</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="line : ${result.columns}">
+							<td class="font-semibold break-all" th:text="${line.column}">class</td>
+							<td th:data-label="#{result.rules}" th:text="${line.rules}">42</td>
+							<td th:data-label="#{result.coverage}" th:text="${line.coverage}">1 – 20, 7.5</td>
+							<td th:data-label="#{result.length}" th:text="${line.length}">1 – 4, 2.1</td>
+						</tr>
+					</tbody>
+				</table>
+			</section>
+		</th:block>
+	</div>
 </main>
 </body>
 </html>
