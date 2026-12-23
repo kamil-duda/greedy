@@ -3,6 +3,7 @@ package org.kduda.greedy.app.web
 import com.google.gson.JsonObject
 import com.microsoft.playwright.Browser.NewContextOptions
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.assertions.LocatorAssertions.IsVisibleOptions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.ColorScheme
 import com.microsoft.playwright.options.ScreenshotAnimations
@@ -32,6 +33,7 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import java.nio.file.Files
 import java.nio.file.Path
 
 /** Every page as people see it: on a phone and on a desk, light and dark, in both languages, with only a keyboard. */
@@ -95,7 +97,7 @@ class PagesIT {
 				.setViewportSize(width, HEIGHT)
 				.setColorScheme(ColorScheme.valueOf(scheme))
 				.setLocale(language)
-		return BrowserStack.page(port, user, options, expected = Regex("status of 40[04]"), look = look)
+		return BrowserStack.page(port, user, options, expected = Regex("status of 40[04]|ERR_FAILED"), look = look)
 	}
 
 	/** A picture of the page in `app/build/pages`, for people. */
@@ -140,6 +142,32 @@ class PagesIT {
 				page.locator("button[command=show-modal]").first().click()
 				page.keep("deleting a user", width, scheme)
 				withClue("deleting a user") { page.wrong() shouldBe emptyList() }
+			}
+		}
+	}
+
+	@ParameterizedTest
+	@CsvSource("375,LIGHT,pl", "1280,DARK,en")
+	fun `the upload page lines up and can be read with a file, a problem and a pause`(
+		width: Int,
+		scheme: String,
+		language: String,
+	) {
+		val good = Files.writeString(directory.resolve("states-$width.csv"), "name,decision\n${"long ".repeat(60)},yes\n")
+		val bad = Files.writeString(directory.resolve("states-bad-$width.csv"), "a,b\n1,2\n3\n")
+		assertSoftly {
+			open(width, scheme, language) { page ->
+				page.navigate("/")
+				page.locator("#file").setInputFiles(bad)
+				assertThat(page.locator("#problem")).isVisible()
+				page.keep("upload refused", width, scheme)
+				withClue("a problem") { page.wrong() shouldBe emptyList() }
+
+				page.route("**/uploads") { it.abort() }
+				page.locator("#file").setInputFiles(good)
+				assertThat(page.locator("#paused")).isVisible(IsVisibleOptions().setTimeout(WAIT_SECONDS * 1_000.0))
+				page.keep("upload paused", width, scheme)
+				withClue("a file and a pause") { page.wrong() shouldBe emptyList() }
 			}
 		}
 	}

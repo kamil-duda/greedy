@@ -7,11 +7,15 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.mockk.every
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
+import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.UploadProblem
 import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.runs.RunStatistics
+import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.springframework.core.io.ClassPathResource
@@ -103,11 +107,16 @@ class HelpTest : PageTest() {
 	@Test
 	fun `pages lead to the section that explains them`() {
 		val sections = help(Language.ENGLISH).ids().toSet()
-		val leading =
-			listOf("/", "/files/${file.key}").flatMap { path ->
-				Regex("""href="/help#([^"]+)"""").findAll(page(path)).map { it.groupValues[1] }.toList()
-			}
-		leading.toSet() shouldBe setOf("file", "methods")
-		sections shouldContainAll leading
+
+		fun leading(path: String) = Regex("""href="/help#([^"]+)"""").findAll(page(path)).map { it.groupValues[1] }.toSet()
+
+		leading("/") shouldBe setOf("file", "methods")
+		leading("/files/${file.key}") shouldBe setOf("methods")
+		known(file.copy(status = DatasetStatus.FAILED, errorCode = "empty-file"))
+		leading("/files/${file.key}") shouldBe setOf("refused")
+		known(run.copy(status = RunStatus.SUCCEEDED))
+		every { runs.statistics(ewa.id, run.id) } returns listOf(RunStatistics(1, 1, 1, 1, 1, 1, 1, 1))
+		leading("/results/${run.key}") shouldBe setOf("formats", "result")
+		sections shouldContainAll setOf("file", "methods", "refused", "formats", "result")
 	}
 }

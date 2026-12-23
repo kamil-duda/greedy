@@ -9,6 +9,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.BrowserStack
 import org.kduda.greedy.app.TestUser
 import org.kduda.greedy.app.TestUsers
@@ -137,7 +138,7 @@ class UploadPageIT {
 			page.choose(file("semicolons.csv", "a;b\n1;2\n"))
 			page.says("#problem", "separated by “;”")
 			page.choose(file("large.csv", "x".repeat(MAX_KB * 1024 + 1)))
-			page.says("#problem", "The file is too large. A file may take 512 KB at most.")
+			page.says("#problem", "The file is too large. A file may take 2 MB at most.")
 			sent shouldHaveSize 0
 
 			page.choose(file("good.csv"))
@@ -149,16 +150,19 @@ class UploadPageIT {
 	@Test
 	fun `a file that no longer fits is refused with the server's words`() {
 		val full = TestUsers.withPassword(jdbc, "full")
+		var asked = 0
 		open(expected = Regex("status of 413"), user = full) { page ->
 			repeat(FILES) {
 				page.choose(file("$it.csv"))
 				page.says("#state", "The file has arrived.")
 				page.locator("#other").click()
 			}
+			page.onRequest { if (it.method() == "POST" && it.url().endsWith("/uploads")) asked++ }
 			page.choose(file("one too many.csv"))
 
 			page.says("#problem", "You have $FILES files, and you cannot have more.")
 		}
+		asked shouldBe 1
 	}
 
 	@Test
@@ -196,11 +200,7 @@ class UploadPageIT {
 			page.locator("#continue").click()
 			page.says("#paused-text", "You were logged out")
 
-			val login = page.waitForPopup { page.locator("#login").click() }
-			login.getByLabel("User name").fill(user.username)
-			login.getByLabel("Password").fill(user.password)
-			login.locator("form[action='/login'] button").click()
-			login.waitForURL("**/")
+			logInAgain(page)
 			page.locator("#continue").click()
 
 			page.says("#state", "The file has arrived.")
@@ -219,6 +219,10 @@ class UploadPageIT {
 			page.context().setOffline(true)
 			gate.release()
 			page.says("#paused-text", "The connection was lost.")
+			page.locator("#continue").click()
+			page.waitForTimeout(A_MOMENT)
+			page.says("#paused-text", "The connection was lost.")
+			assertThat(page.locator("#login")).isHidden()
 
 			page.context().setOffline(false)
 			page.locator("#continue").click()
@@ -234,19 +238,118 @@ class UploadPageIT {
 			page.choose(large("dropped.csv"))
 			page.says("#state", "Sent: ")
 			gate.reached()
+			page.find()
+			page.says("#waiting", "as soon as the file has arrived")
 			page.locator("#other").click()
 			gate.release()
 			page.choose(file("kept.csv"))
 
 			page.says("#state", "The file has arrived.")
+			assertThat(page.locator("#waiting")).isHidden()
 			page.waitForCondition { uploads("dropped.csv").isEmpty() }
+		}
+	}
+
+	/** Logs in again in the tab that [page] offers. */
+	private fun logInAgain(page: Page) {
+		val login = page.waitForPopup { page.locator("#login").click() }
+		login.getByLabel("User name").fill(user.username)
+		login.getByLabel("Password").fill(user.password)
+		login.locator("form[action='/login'] button").click()
+		login.waitForURL("**/")
+	}
+
+	@Test
+	fun `a file deleted while it arrives does not come back`() {
+		val questions = mutableListOf<String>()
+		open(expected = Regex("status of 404")) { page ->
+			page.onDialog {
+				questions += it.type()
+				it.accept()
+			}
+			val gate = Gate(page)
+			page.choose(large("deleted.csv"))
+			page.locator("#chosen-name").click()
+			gate.reached()
+			val key = jdbc.queryForObject("select key::text from datasets where owner_id = ?", String::class.java, user.id.value)
+			Browser(port).signIn(user).post("/files/$key/delete")
+			page.waitForCondition { uploads("deleted.csv").isEmpty() }
+			gate.release()
+
+			page.waitForURL("**/files/$key")
+			assertThat(page.locator("main")).containsText("It may have been deleted.")
+		}
+		uploads("deleted.csv") shouldHaveSize 0
+		questions shouldHaveSize 0
+	}
+
+	@Test
+	fun `a search asked for after the session has ended starts after the next login, and nothing is sent again`() {
+		val sent = mutableListOf<String>()
+		open(expected = Regex("status of 40[13]")) { page ->
+			page.choose(file("idle.csv"))
+			page.says("#state", "The file has arrived.")
+			page.context().clearCookies()
+			page.find()
+			page.says("#paused-text", "You were logged out")
+
+			logInAgain(page)
+			page.onRequest { if ("/uploads" in it.url()) sent += it.method() }
+			page.locator("#continue").click()
+			page.waitForURL("**/results/*")
+		}
+		sent shouldHaveSize 0
+		uploads("idle.csv") shouldHaveSize 1
+	}
+
+	@Test
+	fun `a search in a file that was refused after it arrived leads to the reason`() {
+		val rows = "1234567890,yes\n".repeat(PREVIEWED_BYTES / 15 + 1)
+		open { page ->
+			page.choose(file("late.csv", "number,decision\n${rows}only one value\n"))
+			page.says("#state", "The file has arrived.")
+			page.waitForCondition { uploads("late.csv").single()["status"] == "FAILED" }
+			page.find()
+
+			page.waitForURL("**/files/*")
+			assertThat(page.locator("#state")).containsText("has 1 value, but the header has 2 columns.")
+		}
+	}
+
+	@Test
+	fun `a verdict that comes late does not touch the file chosen meanwhile`() {
+		open { page ->
+			val held = mutableListOf<Route>()
+			page.route("**/files/problem*") { held += it }
+			page.choose(file("ragged.csv", "a,b\n1,2\n3\n"))
+			page.waitForCondition { held.isNotEmpty() }
+			page.locator("#other").click()
+			page.choose(file("second.csv"))
+			page.says("#state", "The file has arrived.")
+			page.waitForResponse("**/files/problem*") { held.forEach(Route::resume) }
+			page.waitForTimeout(A_MOMENT)
+
+			assertThat(page.locator("#problem")).isHidden()
+			assertThat(page.locator("#chosen-name")).hasText("second.csv")
+		}
+	}
+
+	@Test
+	fun `a very long value is cut in the preview`() {
+		open { page ->
+			page.choose(file("long.csv", "a,b\n${"x".repeat(10_000)},short\n"))
+
+			assertThat(page.locator("#preview-body td").first()).hasText("x".repeat(200) + "…")
+			assertThat(page.locator("#preview-body td").last()).hasText("short")
 		}
 	}
 
 	companion object {
 		private const val CHUNK = 64 * 1024
 		private const val ROWS = 20_000
-		private const val MAX_KB = 512
+		private const val MAX_KB = 2048
+		private const val PREVIEWED_BYTES = 1024 * 1024
+		private const val A_MOMENT = 500.0
 		private const val FILES = 3
 		private val LONG_TEXT = LocatorAssertions.ContainsTextOptions().setTimeout(20_000.0)
 

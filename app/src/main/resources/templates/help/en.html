@@ -54,7 +54,7 @@
 		<p><b>Coverage</b> is the number of rows that confirm a rule: here 3. <b>Length</b> is the number of its conditions: here 2. A short rule is easy to remember, and a rule with much coverage does not rest on a single case. Rows that are the same in every column count as one.</p>
 
 		<h3>When rows contradict one another</h3>
-		<p>Two rows can have the same conditions and different decisions, such as two equal days with a trip on only one of them. No rule can tell such rows apart. Before the search they all get one of their decisions: the one that more rows of the file have, and if that is a tie, the one that comes first in alphabetical order.</p>
+		<p>Two rows can have the same conditions and different decisions, such as two equal days with a trip on only one of them. No rule can tell such rows apart. Before the search they all get one of their decisions: the one that more rows of the file have. An empty decision is passed over. If that is a tie, the one that comes first wins: digits before letters, capital letters before small ones, letters with accents last.</p>
 
 		<h3>What a rule is not</h3>
 		<p>A rule describes the rows of your file. Only rows that contradict one another can contradict it. Whether the rule is also right about a new example, the file cannot say. The more coverage a rule has, the more there is to support it.</p>
@@ -79,7 +79,7 @@
 		<p>The application only asks whether two values are the same, letter by letter. To it, <code>5</code>, <code>5.0</code> and <code>05</code> are three different values, and so are <code>yes</code> and <code>Yes</code>. A column of measurements, in which hardly any value occurs twice, therefore gives rules that fit a single row. Replace measurements by ranges first, such as <code>under 18</code>, <code>18 to 65</code> and <code>over 65</code>.</p>
 
 		<h3>Empty values</h3>
-		<p>An empty value counts as a value like any other, so a rule may say that something is empty. If empty means “not known” in your file, think about leaving such rows out.</p>
+		<p>An empty value counts as a value like any other, so a rule may say that something is empty. Only where rows contradict one another does an empty decision give way. If empty means “not known” in your file, think about leaving such rows out.</p>
 
 		<h3>How large it may be</h3>
 		<p>A file may take <span th:text="${limits.file}">4 GB</span>, and its first row <span th:text="${limits.header}">1 MB</span>. You can keep <span th:text="${limits.files}">100</span> files that take <span th:text="${limits.storage}">10 GB</span> together. If an upload is interrupted, choose the same file again within <span th:text="${limits.hours}">24</span> hours, and it goes on where it stopped.</p>

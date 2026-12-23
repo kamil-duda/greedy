@@ -8,14 +8,14 @@
 	<div id="live" class="sheet"
 		th:attr="hx-get=${file.changing} ? @{/files/{key}(key=${file.key}, columns=${shown})}, hx-trigger=${file.changing} ? 'every 2s', hx-select=${file.changing} ? '#live', hx-swap=${file.changing} ? 'outerHTML'">
 		<p id="state" role="status" th:text="#{files.line(${file.uploaded}, ${file.size}, ${file.state})}">2026-12-23 12:00, 1.2 MB. Ready</p>
-		<p class="mt-2" th:unless="${file.usable}"><a class="link" href="/help#file" th:text="#{help.file}">What the file has to look like</a></p>
+		<p class="mt-2" th:unless="${file.usable}"><a id="why" class="link" href="/help#refused" th:text="#{help.refused}">What to do about it</a></p>
 		<th:block th:if="${file.ready}">
 			<p class="mt-3" th:text="#{file.content(${file.rows}, ${file.columnCount})}">Rows: 1,000, columns: 3.</p>
 			<ol id="columns" class="mt-2 flex flex-wrap gap-2">
 				<li class="rounded-field border border-base-300 px-2 break-all" th:each="column : ${file.columns}" th:text="${column}">age</li>
 			</ol>
-			<p class="mt-2" th:if="${file.hasMoreColumns}"><a class="link" th:href="@{/files/{key}(key=${file.key}, columns='all')}" th:text="#{file.columns.all}">Show all columns</a></p>
-			<p class="mt-4"><a class="link" th:href="@{/files/{key}/original(key=${file.key})}" th:text="#{file.original}">Save the file as you uploaded it</a></p>
+			<p class="mt-2" th:if="${file.hasMoreColumns}"><a id="all-columns" class="link" th:href="@{/files/{key}(key=${file.key}, columns='all')}" th:text="#{file.columns.all}">Show all columns</a></p>
+			<p class="mt-4"><a id="original" class="link" th:href="@{/files/{key}/original(key=${file.key})}" th:text="#{file.original}">Save the file as you uploaded it</a></p>
 		</th:block>
 		<th:block th:unless="${file.results.empty}">
 			<h2 class="mt-6" th:text="#{file.results}">Results</h2>

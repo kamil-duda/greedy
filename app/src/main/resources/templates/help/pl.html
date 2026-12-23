@@ -54,7 +54,7 @@
 		<p><b>Pokrycie</b> to liczba wierszy, które potwierdzają regułę: tutaj 3. <b>Długość</b> to liczba jej warunków: tutaj 2. Krótką regułę łatwo zapamiętać, a reguła o dużym pokryciu nie opiera się na pojedynczym przypadku. Wiersze takie same w każdej kolumnie liczą się jako jeden.</p>
 
 		<h3>Gdy wiersze sobie przeczą</h3>
-		<p>Dwa wiersze mogą mieć te same warunki i różne decyzje, na przykład dwa jednakowe dni, a wycieczka udana tylko w jednym. Żadna reguła nie odróżni takich wierszy. Dlatego przed szukaniem wszystkie dostają jedną ze swoich decyzji: tę, którą ma więcej wierszy pliku, a przy remisie tę, która jest pierwsza w porządku alfabetycznym.</p>
+		<p>Dwa wiersze mogą mieć te same warunki i różne decyzje, na przykład dwa jednakowe dni, a wycieczka udana tylko w jednym. Żadna reguła nie odróżni takich wierszy. Dlatego przed szukaniem wszystkie dostają jedną ze swoich decyzji: tę, którą ma więcej wierszy pliku. Pusta decyzja jest pomijana. Przy remisie wygrywa pierwsza w kolejności: cyfry przed literami, wielkie litery przed małymi, a litery takie jak ą czy ł na końcu.</p>
 
 		<h3>Czego reguła nie mówi</h3>
 		<p>Reguła opisuje wiersze Twojego pliku. Przeczyć mogą jej tylko te, które przeczą sobie nawzajem. Czy sprawdzi się też w nowym przykładzie, tego z pliku nie wiadomo. Im większe pokrycie, tym więcej za nią przemawia.</p>
@@ -79,7 +79,7 @@
 		<p>Aplikacja pyta tylko, czy dwie wartości są takie same, litera po literze. Dla niej <code>5</code>, <code>5.0</code> i <code>05</code> to trzy różne wartości, tak samo jak <code>tak</code> i <code>Tak</code>. Kolumna z pomiarami, w której prawie żadna wartość się nie powtarza, daje więc reguły pasujące do jednego wiersza. Zamień najpierw pomiary na przedziały, na przykład <code>poniżej 18</code>, <code>18 do 65</code> i <code>powyżej 65</code>.</p>
 
 		<h3>Puste wartości</h3>
-		<p>Pusta wartość liczy się jak każda inna, więc reguła może mówić, że coś jest puste. Jeśli w Twoim pliku puste znaczy „nie wiadomo”, zastanów się, czy nie pominąć takich wierszy.</p>
+		<p>Pusta wartość liczy się jak każda inna, więc reguła może mówić, że coś jest puste. Tylko gdy wiersze sobie przeczą, pusta decyzja ustępuje innym. Jeśli w Twoim pliku puste znaczy „nie wiadomo”, zastanów się, czy nie pominąć takich wierszy.</p>
 
 		<h3>Jak duży może być plik</h3>
 		<p>Plik może zajmować <span th:text="${limits.file}">4 GB</span>, a jego pierwszy wiersz <span th:text="${limits.header}">1 MB</span>. Plików może być najwyżej <span th:text="${limits.files}">100</span>, a razem mogą zajmować <span th:text="${limits.storage}">10 GB</span>. Jeśli wysyłanie się przerwie, wybierz ten sam plik ponownie w ciągu <span th:text="${limits.hours}">24</span> godzin, a ruszy od miejsca, w którym stanęło.</p>

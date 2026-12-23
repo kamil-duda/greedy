@@ -34,7 +34,10 @@
 						<p class="quiet mt-2 text-sm" th:text="${format.explanation}">One rule per line, for spreadsheets.</p>
 					</li>
 				</ul>
-				<p class="quiet mt-4 max-w-text text-sm" th:text="#{result.save.semicolon}">Does your spreadsheet show a CSV file in a single column?</p>
+				<p class="quiet mt-4 max-w-text text-sm">
+					<span th:text="#{result.save.semicolon}">Does your spreadsheet show a CSV file in a single column?</span>
+					<a class="link" href="/help#formats" th:text="#{help.formats}">What the files look like</a>
+				</p>
 			</div>
 		</section>
 
@@ -42,7 +45,10 @@
 			<section th:replace="~{rules :: table(${result.rules}, ${result.key})}"></section>
 			<section id="numbers" class="sheet">
 				<h2 th:text="#{result.numbers}">The rules in numbers</h2>
-				<p class="quiet mt-2 max-w-text" th:text="#{result.numbers.explanation}">Coverage is the number of rows a rule is right about.</p>
+				<p class="quiet mt-2 max-w-text">
+					<span th:text="#{result.numbers.explanation}">Coverage is the number of rows a rule is right about.</span>
+					<a class="link" href="/help#result" th:text="#{help.result}">How to read the result</a>
+				</p>
 				<table class="cards mt-3 table">
 					<thead>
 						<tr>
