@@ -10,6 +10,7 @@ import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
+import org.springframework.context.ApplicationEventPublisher
 
 class DatasetDeletionTest {
 	private val owner = OwnerId(3)
@@ -23,11 +24,13 @@ class DatasetDeletionTest {
 	fun `a dataset is marked, then submitted, another owner's is not touched`() {
 		val datasets = mockk<DatasetRepository>()
 		val jobs = mockk<StorageJobs>(relaxed = true)
-		val deletion = DatasetDeletion(datasets, jobs)
+		val events = mockk<ApplicationEventPublisher>(relaxed = true)
+		val deletion = DatasetDeletion(datasets, jobs, events)
 		every { datasets.markDeleting(owner, id) } returns DatasetStatus.READY
 		deletion.request(owner, id) shouldBe true
 		verifyOrder {
 			datasets.markDeleting(owner, id)
+			events.publishEvent(DatasetDeleting(id))
 			jobs.submit(id)
 		}
 

@@ -27,6 +27,7 @@ object SparkStack {
 			Heuristic.M,
 			RunStatus.RUNNING,
 			null,
+			0,
 			Instant.now(),
 		)
 

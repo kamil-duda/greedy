@@ -21,7 +21,7 @@ enum class RunStatus {
 	/** Ended without a result; [Run.errorCode] says why. */
 	FAILED,
 
-	/** Called off before it had a result. */
+	/** Stopped, or called off with its dataset; then [Run.errorCode] is the dataset's. */
 	CANCELLED,
 }
 
@@ -34,6 +34,8 @@ data class Run(
 	val heuristic: Heuristic,
 	val status: RunStatus,
 	val errorCode: String?,
+	/** The last finished round, in each of which every unfinished rule gained a condition; 0 before the first. */
+	val round: Int,
 	val createdAt: Instant,
 )
 

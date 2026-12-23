@@ -45,6 +45,7 @@ class ExportServiceTest {
 			Heuristic.M,
 			RunStatus.SUCCEEDED,
 			null,
+			0,
 			Instant.EPOCH,
 		)
 	private val runs = mockk<RunRepository>()

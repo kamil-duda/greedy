@@ -48,4 +48,15 @@ class RunRequests(
 		queue.dispatch()
 		return id
 	}
+
+	/**
+	 * Stops a run that waits or is going, for which it may take some seconds. It ends without rules, unless it was
+	 * complete first. One that has ended stays as it is.
+	 *
+	 * @throws NotFound when [owner] has no such run
+	 */
+	fun stop(
+		owner: OwnerId,
+		id: RunId,
+	) = queue.stop((runs.find(owner, id) ?: throw NotFound()).id)
 }

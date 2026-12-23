@@ -50,3 +50,19 @@ fun testDataset(
 	errorArgs = emptyList(),
 	uploadedAt = Instant.EPOCH,
 )
+
+/** A run of owner 1 on dataset 1. */
+fun testRun(
+	id: Long,
+	status: RunStatus = RunStatus.RUNNING,
+) = Run(
+	id = RunId(id),
+	owner = OwnerId(1),
+	dataset = DatasetId(1),
+	mode = Mode.DECISION_TABLE,
+	heuristic = Heuristic.M,
+	status = status,
+	errorCode = null,
+	round = 0,
+	createdAt = Instant.EPOCH,
+)

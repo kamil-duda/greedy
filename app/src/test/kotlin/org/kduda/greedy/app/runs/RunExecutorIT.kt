@@ -7,7 +7,6 @@ import io.kotest.matchers.shouldBe
 import org.apache.spark.sql.Row
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.TestUsers
-import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.datasets.DatasetStore
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
@@ -51,9 +50,6 @@ class RunExecutorIT {
 
 	@Autowired
 	private lateinit var store: DatasetStore
-
-	@Autowired
-	private lateinit var deletion: DatasetDeletion
 
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
@@ -140,23 +136,6 @@ class RunExecutorIT {
 		val ended = runs.find(owner, run.id).shouldNotBeNull()
 		ended.status shouldBe RunStatus.FAILED
 		ended.errorCode shouldBe "interrupted"
-		stored(run.id).shouldBeEmpty()
-	}
-
-	@Test
-	fun `a dataset deleted while its run is going is gone once the run has ended, with its rules`() {
-		// Large enough to be going for seconds
-		val dataset = stored(GoldenCorpus.fromSystemProperties().input("fixtures/tic-tac-toe"))
-		val run = testRuns.started(owner, dataset, Mode.INFORMATION_SYSTEM, Heuristic.M)
-		val going = CompletableFuture.runAsync { executor.execute(run) }
-		SparkStack.eventually(WAIT_SECONDS) { runs.find(owner, run.id)?.status == RunStatus.RUNNING } shouldBe true
-
-		deletion.request(owner, dataset) shouldBe true
-		runs.find(owner, run.id)?.status shouldBe RunStatus.RUNNING
-		going.get(WAIT_SECONDS.toLong(), TimeUnit.SECONDS)
-
-		SparkStack.eventually(WAIT_SECONDS) { store.find(owner, dataset) == null } shouldBe true
-		runs.find(owner, run.id) shouldBe null
 		stored(run.id).shouldBeEmpty()
 	}
 

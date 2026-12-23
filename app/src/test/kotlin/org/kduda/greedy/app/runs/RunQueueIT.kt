@@ -242,6 +242,26 @@ class RunQueueIT {
 			.shouldBeEmpty()
 	}
 
+	@Test
+	fun `a search that waits is stopped at once, one that is going at its next step`() {
+		val file = ready(ewa)
+		val going = search(ewa, file)
+		val other = search(ewa, file)
+		val waiting = search(ewa, file)
+		startedSoon(listOf(going, other))
+
+		requests.stop(ewa, waiting)
+		status(waiting) shouldBe "CANCELLED"
+		shouldThrow<NotFound> { requests.stop(jan, going) }
+		requests.stop(ewa, going)
+		open(going.value)
+		open(other.value)
+
+		SparkStack.eventually(WAIT_SECONDS) { status(going) == "CANCELLED" && status(other) == "SUCCEEDED" } shouldBe true
+		requests.stop(ewa, other)
+		status(other) shouldBe "SUCCEEDED"
+	}
+
 	private fun inserted(
 		dataset: DatasetId,
 		status: String,
@@ -280,7 +300,7 @@ class RunQueueIT {
 		@JvmStatic
 		fun storedInduction(): StoredInduction =
 			mockk {
-				every { induce(any(), any(), any()) } answers {
+				every { induce(any(), any(), any(), any(), any()) } answers {
 					val id = secondArg<Run>().id.value
 					started += id
 					gate(id).await(WAIT_SECONDS.toLong(), TimeUnit.SECONDS)

@@ -2,6 +2,7 @@ package org.kduda.greedy.app.datasets
 
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 
 /** Deletes datasets in the background: millions of rows are too much for a user's request. */
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service
 class DatasetDeletion(
 	private val datasets: DatasetRepository,
 	private val jobs: StorageJobs,
+	private val events: ApplicationEventPublisher,
 ) {
 	/** Marks [owner]'s dataset as DELETING and submits it; false when there is no such dataset of theirs. */
 	fun request(
@@ -16,6 +18,7 @@ class DatasetDeletion(
 		id: DatasetId,
 	): Boolean {
 		if (datasets.markDeleting(owner, id) == null) return false
+		events.publishEvent(DatasetDeleting(id))
 		jobs.submit(id)
 		return true
 	}

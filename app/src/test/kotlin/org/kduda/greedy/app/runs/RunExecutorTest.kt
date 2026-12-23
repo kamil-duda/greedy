@@ -7,23 +7,21 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import org.apache.spark.sql.SparkSession
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
-import org.kduda.greedy.app.domain.RunId
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
+import org.kduda.greedy.rules.RoundListener
 import org.springframework.util.unit.DataSize
-import java.time.Instant
 
 class RunExecutorTest {
 	private val owner = OwnerId(3)
 	private val dataset = dataset(DatasetStatus.READY)
-	private val run =
-		Run(RunId(5), owner, dataset.id, Mode.DECISION_TABLE, Heuristic.M, RunStatus.RUNNING, null, Instant.EPOCH)
+	private val run = testRun(5).copy(owner = owner, dataset = dataset.id)
 	private val statistics =
 		listOf(RunStatistics(1, 2, 1, 4, 5, 1, 3, 4), RunStatistics(0, 1, 7, 7, 7, 2, 2, 2))
 
@@ -33,13 +31,15 @@ class RunExecutorTest {
 	private val session = mockk<SparkSession>()
 	private val induction = mockk<StoredInduction>()
 	private val jobs = mockk<StorageJobs>(relaxed = true)
-	private val executor = RunExecutor(progress, datasets, sessions, induction, jobs)
+	private val going = GoingRuns(sessions)
+	private val executor = RunExecutor(progress, datasets, sessions, induction, going, jobs)
 
 	init {
+		going.add(run.id)
 		every { progress.storedRules(run.id) } returns 3
 		every { datasets.find(owner, dataset.id) } returns dataset
 		every { sessions.open(run) } returns session
-		every { induction.induce(session, run, dataset) } returns statistics
+		every { induction.induce(session, run, dataset, any(), any()) } returns statistics
 	}
 
 	@Test
@@ -48,25 +48,24 @@ class RunExecutorTest {
 
 		verifyOrder {
 			sessions.open(run)
-			induction.induce(session, run, dataset)
+			induction.induce(session, run, dataset, any(), any())
 			sessions.close(run, session)
 			progress.storedRules(run.id)
 			progress.succeeded(run.id, statistics)
 		}
-		verify(exactly = 0) { progress.failed(any(), any()) }
+		verify(exactly = 0) { progress.ended(any(), any(), any()) }
 		verify(exactly = 0) { jobs.submit(any()) }
 	}
 
 	@Test
 	fun `a run that fails while its rules are written stops Spark, then deletes the rules, then says so`() {
-		every { induction.induce(session, run, dataset) } throws IllegalStateException("no space left")
+		every { induction.induce(session, run, dataset, any(), any()) } throws IllegalStateException("no space left")
 
 		executor.execute(run)
 
 		verifyOrder {
 			sessions.close(run, session)
-			progress.discard(run.id)
-			progress.failed(run.id, "internal")
+			progress.ended(run.id, RunStatus.FAILED, "internal")
 		}
 		verify(exactly = 0) { progress.succeeded(any(), any()) }
 	}
@@ -77,7 +76,7 @@ class RunExecutorTest {
 
 		executor.execute(run)
 
-		verify { progress.failed(run.id, "internal") }
+		verify { progress.ended(run.id, RunStatus.FAILED, "internal") }
 	}
 
 	@Test
@@ -87,8 +86,7 @@ class RunExecutorTest {
 		executor.execute(run)
 
 		verifyOrder {
-			progress.discard(run.id)
-			progress.failed(run.id, "internal")
+			progress.ended(run.id, RunStatus.FAILED, "internal")
 		}
 		verify(exactly = 0) { progress.succeeded(any(), any()) }
 	}
@@ -104,12 +102,77 @@ class RunExecutorTest {
 			jobs.submit(dataset.id)
 		}
 
-		every { induction.induce(session, run, dataset) } throws IllegalStateException("stopped")
+		every { induction.induce(session, run, dataset, any(), any()) } throws IllegalStateException("stopped")
 		executor.execute(run)
 		verifyOrder {
-			progress.failed(run.id, "internal")
+			progress.ended(run.id, RunStatus.FAILED, "internal")
 			jobs.submit(dataset.id)
 		}
+	}
+
+	/** The engine as it calls back: two rounds, then before the rules are written, then before they are counted. */
+	private fun inducing(
+		stopAt: String?,
+		end: () -> List<RunStatistics> = { statistics },
+	) {
+		fun step(name: String) {
+			if (name == stopAt) going.stop(run.id)
+		}
+		every { induction.induce(session, run, dataset, any(), any()) } answers {
+			val listener = arg<RoundListener>(3)
+			val check = arg<() -> Unit>(4)
+			listener.roundFinished(1, 5)
+			step("round")
+			listener.roundFinished(2, 0)
+			step("write")
+			check()
+			step("summarize")
+			check()
+			end().also { step("end") }
+		}
+	}
+
+	@Test
+	fun `every round is stored`() {
+		inducing(stopAt = null)
+
+		executor.execute(run)
+
+		verifyOrder {
+			progress.round(run.id, 1)
+			progress.round(run.id, 2)
+			progress.succeeded(run.id, statistics)
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = ["round", "write", "summarize", "end"])
+	fun `a run that is stopped ends at its next step, without rules`(step: String) {
+		inducing(stopAt = step)
+
+		executor.execute(run)
+
+		verifyOrder {
+			sessions.close(run, session)
+			progress.ended(run.id, RunStatus.CANCELLED, null)
+		}
+		verify(exactly = 0) { progress.succeeded(any(), any()) }
+	}
+
+	@Test
+	fun `whatever an interrupt makes Spark throw, a run that was stopped has not failed`() {
+		inducing(stopAt = "summarize") { error("[INTERRUPTED] whatever") }
+		executor.execute(run)
+		verify { progress.ended(run.id, RunStatus.CANCELLED, null) }
+	}
+
+	@Test
+	fun `a run stopped after it was complete has succeeded`() {
+		every { progress.succeeded(run.id, statistics) } answers { going.stop(run.id) }
+
+		executor.execute(run)
+
+		verify(exactly = 0) { progress.ended(any(), any(), any()) }
 	}
 
 	@Test
@@ -118,8 +181,7 @@ class RunExecutorTest {
 
 		verifyOrder {
 			sessions.release(run)
-			progress.discard(run.id)
-			progress.failed(run.id, "interrupted")
+			progress.ended(run.id, RunStatus.FAILED, "interrupted")
 		}
 		verify(exactly = 0) { jobs.submit(any()) }
 

@@ -37,6 +37,12 @@ class SparkSessions(
 		session.use { it.interruptAll() }
 	}
 
+	/** Stops what [session] does right now. */
+	fun interrupt(
+		run: Run,
+		session: SparkSession,
+	) = quietly(run) { session.interruptAll() }
+
 	/** Ends the run's session as another process left it. Tries once: at startup an unreachable server must not block. */
 	fun release(run: Run) =
 		quietly(run) {
@@ -61,7 +67,7 @@ class SparkSessions(
 	) = try {
 		action()
 	} catch (e: Exception) {
-		log.warn("The Spark session of run {} could not be ended", run.id.value, e)
+		log.warn("The Spark session of run {} could not be interrupted or ended", run.id.value, e)
 	}
 
 	private companion object {

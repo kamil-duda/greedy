@@ -20,6 +20,7 @@ internal object RunRow {
 			heuristic = Heuristic.fromCode(row.getString("heuristic")),
 			status = RunStatus.valueOf(row.getString("status")),
 			errorCode = row.getString("error_code"),
+			round = row.getInt("progress"),
 			createdAt = row.getTimestamp("created_at").toInstant(),
 		)
 }

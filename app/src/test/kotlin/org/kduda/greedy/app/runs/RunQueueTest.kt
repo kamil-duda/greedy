@@ -10,14 +10,11 @@ import io.mockk.verify
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.GreedyProperties
+import org.kduda.greedy.app.datasets.DatasetDeleting
 import org.kduda.greedy.app.datasets.DatasetReady
 import org.kduda.greedy.app.domain.DatasetId
-import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
 import org.springframework.dao.DataAccessResourceFailureException
-import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.concurrent.CopyOnWriteArrayList
@@ -53,12 +50,13 @@ class RunQueueTest {
 			}
 			every { abandon(any()) } answers { }
 		}
-	private val queue = RunQueue(progress, executor, GreedyProperties(searches = GreedyProperties.Searches(atOnce = 2)))
+	private val going = GoingRuns(mockk(relaxed = true))
+	private val queue =
+		RunQueue(progress, executor, going, GreedyProperties(searches = GreedyProperties.Searches(atOnce = 2)))
 
 	private fun gate(id: Long) = gates.computeIfAbsent(id) { CountDownLatch(1) }
 
-	private fun run(id: Long) =
-		Run(RunId(id), OwnerId(1), DatasetId(1), Mode.DECISION_TABLE, Heuristic.M, RunStatus.QUEUED, null, Instant.EPOCH)
+	private fun run(id: Long) = testRun(id, RunStatus.QUEUED)
 
 	private fun eventually(condition: () -> Boolean) = SparkStack.eventually(WAIT_SECONDS.toInt(), condition) shouldBe true
 
@@ -158,9 +156,37 @@ class RunQueueTest {
 	}
 
 	@Test
+	fun `a run that waits is called off, one that is going is marked`() {
+		waiting += listOf(run(1), run(2), run(3))
+		queue.dispatch()
+		eventually { started.size == 2 }
+		every { progress.callOff(any()) } answers { firstArg<Long>() == 3L }
+
+		queue.stop(RunId(3))
+		queue.stop(RunId(1))
+
+		going.isStopped(RunId(3)) shouldBe false
+		going.isStopped(RunId(1)) shouldBe true
+		going.isStopped(RunId(2)) shouldBe false
+	}
+
+	@Test
+	fun `when a file is deleted its runs stop, not those of others`() {
+		waiting += listOf(run(1), run(2).copy(dataset = DatasetId(2)))
+		queue.dispatch()
+		eventually { started.size == 2 }
+		every { progress.running() } returns listOf(testRun(1), testRun(2).copy(dataset = DatasetId(2)))
+
+		queue.on(DatasetDeleting(DatasetId(1)))
+
+		going.isStopped(RunId(1)) shouldBe true
+		going.isStopped(RunId(2)) shouldBe false
+	}
+
+	@Test
 	fun `with no places nothing starts`() {
 		waiting += run(1)
-		RunQueue(progress, executor, GreedyProperties(searches = GreedyProperties.Searches(atOnce = 0))).dispatch()
+		RunQueue(progress, executor, going, GreedyProperties(searches = GreedyProperties.Searches(atOnce = 0))).dispatch()
 		started.shouldBeEmpty()
 	}
 

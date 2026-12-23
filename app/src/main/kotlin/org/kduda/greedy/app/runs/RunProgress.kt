@@ -44,6 +44,14 @@ class RunProgress(
 			id.value,
 		) == 1
 
+	/** The run has finished [round]. */
+	fun round(
+		id: RunId,
+		round: Int,
+	) {
+		jdbc.update("update runs set progress = ? where id = ? and status = 'RUNNING'", round, id.value)
+	}
+
 	/** How many rules are stored for a run. */
 	fun storedRules(id: RunId): Long =
 		checkNotNull(jdbc.queryForObject("select count(*) from rules where run_id = ?", Long::class.java, id.value))
@@ -77,22 +85,30 @@ class RunProgress(
 		)
 	}
 
-	/** RUNNING to FAILED. */
-	fun failed(
+	/** RUNNING to FAILED with [code], or to CANCELLED; what the run has stored so far goes. */
+	@Transactional
+	fun ended(
 		id: RunId,
-		code: String,
+		status: RunStatus,
+		code: String?,
 	) {
-		jdbc.update(
-			"update runs set status = 'FAILED', error_code = ?, finished_at = now() where id = ? and status = 'RUNNING'",
-			code,
-			id.value,
-		)
+		val ended =
+			jdbc.update(
+				"update runs set status = ?, error_code = ?, finished_at = now() where id = ? and status = 'RUNNING'",
+				status.name,
+				code,
+				id.value,
+			) == 1
+		if (ended) {
+			jdbc.update("delete from rules where run_id = ?", id.value)
+			jdbc.update("delete from run_statistics where run_id = ?", id.value)
+		}
 	}
 
-	/** Deletes what a run has stored so far. */
-	@Transactional
-	fun discard(id: RunId) {
-		jdbc.update("delete from rules where run_id = ?", id.value)
-		jdbc.update("delete from run_statistics where run_id = ?", id.value)
-	}
+	/** QUEUED to CANCELLED; false when the run does not wait any more. */
+	fun callOff(id: RunId): Boolean =
+		jdbc.update(
+			"update runs set status = 'CANCELLED', finished_at = now() where id = ? and status = 'QUEUED'",
+			id.value,
+		) == 1
 }

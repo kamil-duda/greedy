@@ -3,6 +3,7 @@ package org.kduda.greedy.app.runs
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.StorageJobs
+import org.kduda.greedy.rules.RoundListener
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
@@ -13,14 +14,15 @@ class RunExecutor(
 	private val datasets: DatasetRepository,
 	private val sessions: SparkSessions,
 	private val induction: StoredInduction,
+	private val going: GoingRuns,
 	private val jobs: StorageJobs,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
 
 	/**
-	 * Executes [run], which is RUNNING, in the calling thread until it has SUCCEEDED or FAILED. What goes wrong is logged
-	 * and leaves no rules behind. Throws only when the outcome cannot be stored: then the run stays RUNNING, to be
-	 * [abandoned][abandon] later.
+	 * Executes [run], which is RUNNING and among the [GoingRuns], in the calling thread until it has SUCCEEDED, FAILED or
+	 * was stopped (CANCELLED). Only a run that has SUCCEEDED leaves rules behind; what goes wrong is logged. Throws only
+	 * when the outcome cannot be stored: then the run stays RUNNING, to be [abandoned][abandon] later.
 	 */
 	fun execute(run: Run) {
 		finish(run)
@@ -30,7 +32,7 @@ class RunExecutor(
 	/** Fails a RUNNING run that nobody executes: a stopped app left it, or its end could not be stored. */
 	fun abandon(run: Run) {
 		sessions.release(run)
-		fail(run, INTERRUPTED)
+		progress.ended(run.id, RunStatus.FAILED, INTERRUPTED)
 		ended(run)
 	}
 
@@ -47,10 +49,17 @@ class RunExecutor(
 			val induced = statistics.sumOf { it.rules }
 			// Spark writes a partition twice when its task is retried after the commit
 			check(stored == induced) { "$stored rules are stored, $induced were induced" }
+			going.check(run.id)
 			progress.succeeded(run.id, statistics)
 		} catch (e: Exception) {
-			log.error("Run {} failed", run.id.value, e)
-			fail(run, INTERNAL)
+			if (going.isStopped(run.id)) {
+				// whatever was thrown, it came of stopping
+				log.info("Run {} was stopped", run.id.value)
+				progress.ended(run.id, RunStatus.CANCELLED, null)
+			} else {
+				log.error("Run {} failed", run.id.value, e)
+				progress.ended(run.id, RunStatus.FAILED, INTERNAL)
+			}
 		}
 	}
 
@@ -58,19 +67,18 @@ class RunExecutor(
 	private fun induce(run: Run): List<RunStatistics> {
 		val dataset = checkNotNull(datasets.find(run.owner, run.dataset)) { "dataset ${run.dataset.value} is gone" }
 		val session = sessions.open(run)
+		going.opened(run, session)
+		val listener =
+			RoundListener { round, _ ->
+				going.check(run.id)
+				progress.round(run.id, round)
+			}
 		return try {
-			induction.induce(session, run, dataset)
+			induction.induce(session, run, dataset, listener) { going.check(run.id) }
 		} finally {
+			going.closing(run)
 			sessions.close(run, session)
 		}
-	}
-
-	private fun fail(
-		run: Run,
-		code: String,
-	) {
-		progress.discard(run.id)
-		progress.failed(run.id, code)
 	}
 
 	private companion object {

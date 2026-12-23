@@ -77,5 +77,16 @@ class RunRequestsTest {
 		verify(exactly = 0) { queue.dispatch() }
 	}
 
+	@Test
+	fun `users stop their own searches only`() {
+		every { runs.find(owner, RunId(8)) } returns testRun(8)
+		requests.stop(owner, RunId(8))
+		verify { queue.stop(RunId(8)) }
+
+		every { runs.find(OwnerId(4), RunId(8)) } returns null
+		shouldThrow<NotFound> { requests.stop(OwnerId(4), RunId(8)) }
+		verify(exactly = 1) { queue.stop(any()) }
+	}
+
 	private fun dataset(status: DatasetStatus) = testDataset(dataset, owner, status)
 }
