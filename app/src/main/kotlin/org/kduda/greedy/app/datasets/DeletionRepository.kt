@@ -2,6 +2,7 @@ package org.kduda.greedy.app.datasets
 
 import org.kduda.greedy.app.CoveredByIntegrationTests
 import org.kduda.greedy.app.domain.DatasetId
+import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
@@ -67,9 +68,12 @@ class DeletionRepository(
 	fun uploadId(id: DatasetId): String? =
 		jdbc.query("select upload_id from datasets where id = ?", { row, _ -> row.getString(1) }, id.value).singleOrNull()
 
-	/** The original and the dataset itself, in one transaction, so that no large object is left without its dataset. */
+	/**
+	 * The original and the dataset itself, in one transaction, so that no large object is left without its dataset.
+	 * Returns whose it was, or null when it was gone already.
+	 */
 	@Transactional
-	fun deleteDataset(id: DatasetId) {
+	fun deleteDataset(id: DatasetId): OwnerId? {
 		jdbc.query(
 			// Locked first: when two jobs delete the same dataset, the second finds no row and unlinks nothing
 			"with dataset as materialized (select original_oid from datasets " +
@@ -78,6 +82,11 @@ class DeletionRepository(
 			{ row, _ -> row.getInt(1) },
 			id.value,
 		)
-		jdbc.update("delete from datasets where id = ? and status = 'DELETING'", id.value)
+		return jdbc
+			.query(
+				"delete from datasets where id = ? and status = 'DELETING' returning owner_id",
+				{ row, _ -> OwnerId(row.getLong(1)) },
+				id.value,
+			).singleOrNull()
 	}
 }

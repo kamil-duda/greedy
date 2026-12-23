@@ -10,6 +10,7 @@ import org.kduda.greedy.app.accounts.AccountProblem
 import org.kduda.greedy.app.accounts.BadName
 import org.kduda.greedy.app.accounts.LastAdmin
 import org.kduda.greedy.app.accounts.NameTaken
+import org.kduda.greedy.app.accounts.NotConfirmed
 import org.kduda.greedy.app.accounts.NotRepeated
 import org.kduda.greedy.app.accounts.NotYourself
 import org.kduda.greedy.app.accounts.PasswordTooLong
@@ -94,6 +95,7 @@ class TextsTest {
 				WrongPassword,
 				SamePassword,
 				NotRepeated,
+				NotConfirmed,
 				PasswordTooShort(12),
 				PasswordTooLong,
 			)

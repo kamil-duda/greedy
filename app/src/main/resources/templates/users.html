@@ -35,6 +35,15 @@
 						<form method="post" th:if="${line.disabled}" th:action="@{/admin/users/{id}/enable(id=${line.id})}">
 							<button type="submit" th:text="#{users.enable}">Enable</button>
 						</form>
+						<details>
+							<summary th:text="#{users.delete}">Delete</summary>
+							<p th:text="#{users.delete.warning(${line.username})}">All files and results of ewa will be gone for good.</p>
+							<form method="post" th:action="@{/admin/users/{id}/delete(id=${line.id})}">
+								<label th:for="|confirmation-${line.id}|" th:text="#{users.delete.name}">Type the user name to confirm</label>
+								<input name="confirmation" type="text" th:id="|confirmation-${line.id}|" autocomplete="off" autocapitalize="none" required>
+								<button type="submit" th:text="#{users.delete.confirm}">Delete the user and all their data</button>
+							</form>
+						</details>
 					</th:block>
 				</td>
 			</tr>

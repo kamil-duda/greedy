@@ -1,5 +1,6 @@
 package org.kduda.greedy.app
 
+import org.kduda.greedy.app.accounts.AccountDeletion
 import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.runs.RunQueue
@@ -15,11 +16,13 @@ class StartupRecovery(
 	private val firstAdmin: FirstAdmin,
 	private val queue: RunQueue,
 	private val jobs: StorageJobs,
+	private val accounts: AccountDeletion,
 ) : SmartInitializingSingleton {
-	/** Runs first, because the deletion of a dataset waits for its run. */
+	/** Runs first, because the deletion of a dataset waits for its run, and that of an account for its datasets. */
 	override fun afterSingletonsInstantiated() {
 		firstAdmin.ensure()
 		queue.recheck()
 		jobs.recover()
+		accounts.recheck()
 	}
 }

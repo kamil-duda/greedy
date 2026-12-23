@@ -115,6 +115,14 @@ class DatasetRepository(
 				owner.value,
 			).singleOrNull()
 
+	/** Sets DELETING on everything [owner] has, and returns it all, whatever its status was. */
+	fun markAllDeleting(owner: OwnerId): List<DatasetId> =
+		jdbc.query(
+			"update datasets set status = 'DELETING' where owner_id = ? returning id",
+			{ row, _ -> DatasetId(row.getLong("id")) },
+			owner.value,
+		)
+
 	/** The large object with the dataset's original, or null when it is not stored, being deleted or not [owner]'s. */
 	fun original(
 		owner: OwnerId,

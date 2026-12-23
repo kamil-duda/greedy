@@ -18,13 +18,13 @@ class DatasetDeletionTest {
 	private val content = mockk<DeletionRepository>(relaxed = true)
 	private val parts = mockk<UploadParts>(relaxed = true)
 	private val properties = GreedyProperties(storage = GreedyProperties.Storage(deleteBatchRows = 100))
-	private val job = DeletionJob(content, parts, properties)
+	private val events = mockk<ApplicationEventPublisher>(relaxed = true)
+	private val job = DeletionJob(content, parts, events, properties)
 
 	@Test
 	fun `a dataset is marked, then submitted, another owner's is not touched`() {
 		val datasets = mockk<DatasetRepository>()
 		val jobs = mockk<StorageJobs>(relaxed = true)
-		val events = mockk<ApplicationEventPublisher>(relaxed = true)
 		val deletion = DatasetDeletion(datasets, jobs, events)
 		every { datasets.markDeleting(owner, id) } returns DatasetStatus.READY
 		deletion.request(owner, id) shouldBe true
@@ -40,11 +40,26 @@ class DatasetDeletionTest {
 	}
 
 	@Test
+	fun `everything of an owner is marked, then submitted`() {
+		val datasets = mockk<DatasetRepository>()
+		val jobs = mockk<StorageJobs>(relaxed = true)
+		every { datasets.markAllDeleting(owner) } returns listOf(id, DatasetId(8))
+
+		DatasetDeletion(datasets, jobs, events).requestAll(owner)
+
+		for (each in listOf(id, DatasetId(8))) {
+			verify { events.publishEvent(DatasetDeleting(each)) }
+			verify { jobs.submit(each) }
+		}
+	}
+
+	@Test
 	fun `runs go first, then the rows in batches, the parts, the original with the dataset last`() {
 		every { content.hasRunningRun(id) } returns false
 		every { content.runs(id) } returns listOf(RunId(1), RunId(2))
 		every { content.rowNumbers(id) } returns 1L..250L
 		every { content.uploadId(id) } returns "u"
+		every { content.deleteDataset(id) } returns owner
 
 		job.run(id)
 
@@ -57,21 +72,25 @@ class DatasetDeletionTest {
 			content.deleteRows(id, 201, 301)
 			parts.delete("u")
 			content.deleteDataset(id)
+			events.publishEvent(DatasetDeleted(owner))
 		}
 		verify(exactly = 3) { content.deleteRows(any(), any(), any()) }
 	}
 
 	@Test
-	fun `a dataset without rows or an upload is deleted too`() {
+	fun `a dataset without rows or an upload is deleted too, and one that is gone is not announced`() {
 		every { content.hasRunningRun(id) } returns false
 		every { content.rowNumbers(id) } returns null
 		every { content.uploadId(id) } returns null
+		// another pass was faster
+		every { content.deleteDataset(id) } returns null
 
 		job.run(id)
 
 		verify(exactly = 0) { content.deleteRows(any(), any(), any()) }
 		verify(exactly = 0) { parts.delete(any()) }
 		verify { content.deleteDataset(id) }
+		verify(exactly = 0) { events.publishEvent(any<Any>()) }
 	}
 
 	@Test

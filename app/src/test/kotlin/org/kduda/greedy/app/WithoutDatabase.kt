@@ -5,6 +5,7 @@ import io.mockk.mockk
 import org.kduda.greedy.app.accounts.Account
 import org.kduda.greedy.app.accounts.AccountRepository
 import org.kduda.greedy.app.accounts.FirstAdmin
+import org.kduda.greedy.app.accounts.LeavingAccounts
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.runs.RunQueue
 import org.kduda.greedy.app.security.PasswordLogin
@@ -35,6 +36,9 @@ abstract class WithoutDatabase {
 	@TestBean
 	protected lateinit var firstAdmin: FirstAdmin
 
+	@TestBean
+	protected lateinit var leavingAccounts: LeavingAccounts
+
 	/** Knows whoever is [signedIn], as they were at the login. */
 	@TestBean
 	protected lateinit var accountRepository: AccountRepository
@@ -54,6 +58,9 @@ abstract class WithoutDatabase {
 
 		@JvmStatic
 		fun firstAdmin(): FirstAdmin = mockk(relaxed = true)
+
+		@JvmStatic
+		fun leavingAccounts(): LeavingAccounts = mockk(relaxed = true)
 
 		@JvmStatic
 		fun accountRepository(): AccountRepository = mockk(relaxed = true)

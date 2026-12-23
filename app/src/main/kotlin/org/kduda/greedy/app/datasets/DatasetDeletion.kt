@@ -18,8 +18,15 @@ class DatasetDeletion(
 		id: DatasetId,
 	): Boolean {
 		if (datasets.markDeleting(owner, id) == null) return false
+		start(id)
+		return true
+	}
+
+	/** The same for everything [owner] has. May be repeated. */
+	fun requestAll(owner: OwnerId) = datasets.markAllDeleting(owner).forEach(::start)
+
+	private fun start(id: DatasetId) {
 		events.publishEvent(DatasetDeleting(id))
 		jobs.submit(id)
-		return true
 	}
 }

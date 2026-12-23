@@ -55,6 +55,11 @@ data object SamePassword : AccountProblem {
 	override val code = "same-password"
 }
 
+/** The name typed to confirm a deletion is not the account's. */
+data object NotConfirmed : AccountProblem {
+	override val code = "not-confirmed"
+}
+
 /** The new password was typed twice, and differently. */
 data object NotRepeated : AccountProblem {
 	override val code = "not-repeated"

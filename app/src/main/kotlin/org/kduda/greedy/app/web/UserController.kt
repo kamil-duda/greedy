@@ -1,6 +1,7 @@
 package org.kduda.greedy.app.web
 
 import org.kduda.greedy.app.accounts.Account
+import org.kduda.greedy.app.accounts.AccountDeletion
 import org.kduda.greedy.app.accounts.AccountRefused
 import org.kduda.greedy.app.accounts.Accounts
 import org.kduda.greedy.app.accounts.Role
@@ -50,6 +51,7 @@ class AccountLine(
 @RequestMapping(UserController.PATH)
 class UserController(
 	private val accounts: Accounts,
+	private val deletion: AccountDeletion,
 	private val texts: Texts,
 ) {
 	@GetMapping
@@ -94,6 +96,15 @@ class UserController(
 		@PathVariable id: Long,
 		next: RedirectAttributes,
 	): String = change(next) { accounts.enable(admin.id, OwnerId(id)) }
+
+	@PostMapping("/{id}/delete")
+	@ResponseStatus(HttpStatus.SEE_OTHER)
+	fun delete(
+		@AuthenticationPrincipal admin: SignedIn,
+		@PathVariable id: Long,
+		@RequestParam confirmation: String,
+		next: RedirectAttributes,
+	): String = change(next) { deletion.request(admin.id, OwnerId(id), confirmation) }
 
 	private fun change(
 		next: RedirectAttributes,

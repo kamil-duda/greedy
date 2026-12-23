@@ -72,6 +72,10 @@ class AccountRepository(
 	fun disable(id: OwnerId): Boolean =
 		keepingAnAdmin("update users set disabled = true, credentials_version = credentials_version + 1", id)
 
+	/** Ends the open sessions for good; [LeavingAccounts] has the account from now on. False as for [disable]. */
+	fun markDeleting(id: OwnerId): Boolean =
+		keepingAnAdmin("update users set deleting = true, credentials_version = credentials_version + 1", id)
+
 	fun enable(id: OwnerId) {
 		jdbc.update("update users set disabled = false, failed_logins = 0, locked_until = null where id = ?", id.value)
 	}

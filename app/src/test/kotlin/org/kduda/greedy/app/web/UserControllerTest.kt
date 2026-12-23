@@ -10,12 +10,14 @@ import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.WithoutDatabase
+import org.kduda.greedy.app.accounts.AccountDeletion
 import org.kduda.greedy.app.accounts.AccountProblem
 import org.kduda.greedy.app.accounts.AccountRefused
 import org.kduda.greedy.app.accounts.Accounts
 import org.kduda.greedy.app.accounts.BadName
 import org.kduda.greedy.app.accounts.LastAdmin
 import org.kduda.greedy.app.accounts.NameTaken
+import org.kduda.greedy.app.accounts.NotConfirmed
 import org.kduda.greedy.app.accounts.NotYourself
 import org.kduda.greedy.app.accounts.Role
 import org.kduda.greedy.app.accounts.TemporaryPassword
@@ -32,6 +34,9 @@ import org.springframework.test.web.servlet.post
 class UserControllerTest : WithoutDatabase() {
 	@TestBean
 	private lateinit var accounts: Accounts
+
+	@TestBean
+	private lateinit var deletion: AccountDeletion
 
 	private val admin = account(1, "admin", Role.ADMIN)
 	private val ewa = OwnerId(2)
@@ -97,8 +102,8 @@ class UserControllerTest : WithoutDatabase() {
 		fun actions(id: Long) =
 			Regex("action=\"/admin/users/$id/(\\w+)\"").findAll(rows.getValue(id)).map { it.groupValues[1] }.toSet()
 		actions(1) shouldBe emptySet()
-		actions(2) shouldBe setOf("password", "disable")
-		actions(3) shouldBe setOf("password", "enable")
+		actions(2) shouldBe setOf("password", "disable", "delete")
+		actions(3) shouldBe setOf("password", "enable", "delete")
 		actions(4) shouldBe emptySet()
 	}
 
@@ -133,6 +138,17 @@ class UserControllerTest : WithoutDatabase() {
 	}
 
 	@Test
+	fun `a user is deleted after the name was typed`() {
+		every { deletion.request(admin.id, ewa, "jan") } throws AccountRefused(NotConfirmed)
+
+		next(send("/2/delete", "confirmation" to "ewa"))
+		next(send("/2/delete", "confirmation" to "jan")) shouldContain "Nothing was deleted"
+		send("/2/delete").response.status shouldBe 400
+
+		verify { deletion.request(admin.id, ewa, "ewa") }
+	}
+
+	@Test
 	fun `every refusal is told on the next page`() {
 		val sentences =
 			mapOf<AccountProblem, String>(
@@ -161,5 +177,8 @@ class UserControllerTest : WithoutDatabase() {
 	companion object {
 		@JvmStatic
 		fun accounts(): Accounts = mockk(relaxed = true)
+
+		@JvmStatic
+		fun deletion(): AccountDeletion = mockk(relaxed = true)
 	}
 }

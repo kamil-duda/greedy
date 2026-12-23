@@ -4,6 +4,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Test
+import org.kduda.greedy.app.accounts.AccountDeletion
 import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
 import org.kduda.greedy.app.runs.RunQueue
@@ -34,6 +35,10 @@ class StartupRecoveryTest {
 	@TestBean
 	private lateinit var firstAdmin: FirstAdmin
 
+	@Suppress("UnusedPrivateProperty")
+	@TestBean
+	private lateinit var accountDeletion: AccountDeletion
+
 	class Server {
 		@EventListener(WebServerInitializedEvent::class)
 		fun started() {
@@ -42,8 +47,8 @@ class StartupRecoveryTest {
 	}
 
 	@Test
-	fun `there is an admin, runs are recovered, then datasets, then the server starts`() {
-		order shouldBe listOf("admin", "runs", "datasets", "server")
+	fun `there is an admin, runs are recovered, then datasets and accounts, then the server starts`() {
+		order shouldBe listOf("admin", "runs", "datasets", "accounts", "server")
 	}
 
 	companion object {
@@ -51,6 +56,10 @@ class StartupRecoveryTest {
 
 		@JvmStatic
 		fun firstAdmin(): FirstAdmin = mockk(relaxed = true) { every { ensure() } answers { order.add("admin") } }
+
+		@JvmStatic
+		fun accountDeletion(): AccountDeletion =
+			mockk(relaxed = true) { every { recheck() } answers { order.add("accounts") } }
 
 		@JvmStatic
 		fun storageJobs(): StorageJobs = mockk(relaxed = true) { every { recover() } answers { order.add("datasets") } }

@@ -3,6 +3,7 @@ package org.kduda.greedy.app.datasets
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 
 /** Deletes everything that belongs to a dataset in DELETING, in steps that may be repeated. */
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component
 class DeletionJob(
 	private val content: DeletionRepository,
 	private val parts: UploadParts,
+	private val events: ApplicationEventPublisher,
 	properties: GreedyProperties,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
@@ -34,6 +36,6 @@ class DeletionJob(
 			for (from in rows step batch) content.deleteRows(id, from, from + batch)
 		}
 		content.uploadId(id)?.let(parts::delete)
-		content.deleteDataset(id)
+		content.deleteDataset(id)?.let { events.publishEvent(DatasetDeleted(it)) }
 	}
 }
