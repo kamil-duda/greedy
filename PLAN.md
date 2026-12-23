@@ -242,7 +242,7 @@ Every intended difference from legacy output. Each is delivered as a separate, s
 | 3 | Deterministic output order: decision attribute (column order), decision, conditions. | 4 |
 | 4 | Output format chosen at download time instead of at run time. | 4 |
 | 5 | Stored/downloaded file name keeps the full base name (no truncation at the first dot). | 4 |
-| 6 | CSV outputs quote values that need it. | 7 |
+| 6 | CSV outputs quote cells that need it (legacy: none, so a value with a comma or a line break starts a new cell, which a spreadsheet may run as a formula: `x,=1+1`). | 5 |
 | 7 | CSV-with-metadata no longer crashes on an empty rule set. | 7 |
 | 8 | RSES `.rul` gets the full header (`RULE_SET`, `ATTRIBUTES`, `DECISION_VALUES`, `RULES`), quoted names/values with spaces, one rule set per decision attribute (zip in `is` mode), RSES-compatible encoding. Legacy rule-lines-only format kept as an option. | 7 |
 | 9 | Missing values `MISSING`, `NULL`, `?` handled as missing, per the RSES 2.2 guide. Exact semantics decided in Phase 7. | 7 |
@@ -395,6 +395,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 
 ### Phase 5: App and security
 - [x] Kotlin Spring Boot app, `@ConfigurationProperties` for Spark Connect and app settings (landed in Phases 2 and 4)
+- [ ] Registry #6 (CSV quoting), before the download route exists **(owner, 2026-12-23; was Phase 7)**
 - [ ] Spring Security login with local username/password accounts and roles; first admin `admin`/`admin` (overridable by environment variables, startup warning while default)
 - [ ] Admin user management (create with temporary password, disable/enable, reset password, delete with data); forced password change; own password change; login throttling
 - [ ] Disabling a user, resetting a password or changing it ends the user's open sessions at once (a role or a disabled flag read only at login would leave them working)
@@ -424,7 +425,7 @@ Detailed task plan: [docs/plans/phase-4.md](docs/plans/phase-4.md) (owner decisi
 - [ ] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
-- [ ] Registry #6, #7
+- [ ] Registry #7
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
 - [ ] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine

@@ -56,7 +56,7 @@ class LegacyFormatsTest {
 	}
 
 	@Test
-	fun `csv does not quote values containing commas (registry #6, Phase 7)`() {
+	fun `csv does not quote values containing commas (registry #6)`() {
 		write(CSV, listOf(Rule("D", listOf(Condition("A", "a,b")), "y", 1))) shouldBe "0,(A = a,b) -> y,1\n"
 	}
 

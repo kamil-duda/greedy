@@ -128,7 +128,7 @@ Where the plan left something open or did not fit, beyond what the sections abov
 - Controllers for `UploadService`, `ExportService` and `DatasetDeletion`; error codes to messages; limits per user (datasets, storage, queued runs).
 - A run whose end cannot be written, because the database is away at that moment, stays `RUNNING` until the next start of the app, and the deletion of its dataset waits for it. The queue should end such runs.
 - One process runs the app: `StorageJobs` keeps in memory which datasets have a job.
-- The legacy csv formats write values as they are: no quoting, and a value that starts with `=` is a formula to a spreadsheet. That is registry #6, planned for Phase 7; better done before the download route is public.
+- The legacy csv formats write values as they are. A value with a comma or a line break starts a new cell, and a spreadsheet may run that cell as a formula (`x,=1+1`). That is registry #6, moved from Phase 7 to the start of Phase 5, before the download route exists (owner, 2026-12-23).
 
 ## Gradle caches
 
