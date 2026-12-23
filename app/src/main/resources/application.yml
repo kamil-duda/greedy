@@ -25,6 +25,17 @@ spring:
     scheduling:
       pool:
         size: 3
+  # What a page loads has a hash of its content in its address, so a browser may keep it for good
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 365d
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /assets/**
   # Devtools is on bootRun's classpath (developmentOnly); restarts and its development defaults (e.g. stack traces in
   # error responses) only in profile dev
   devtools:

@@ -1,0 +1,168 @@
+/* The stylesheet of every page; Tailwind adds the classes that the templates and scripts use.
+   One accent, for what a person can do next and for the decision of a rule. Everything else is ink and lines. */
+@import "tailwindcss" source(none);
+@source "./sources";
+
+@plugin "./daisyui.mjs" {
+	themes:
+		light --default,
+		dark --prefersdark;
+	logs: false;
+}
+
+@plugin "./daisyui-theme.mjs" {
+	name: "light";
+	default: true;
+	color-scheme: light;
+	--color-base-100: #ffffff;
+	--color-base-200: #f1f5f3;
+	--color-base-300: #d5deda;
+	--color-base-content: #16241f;
+	--color-primary: #0b6b57;
+	--color-primary-content: #ffffff;
+	--color-secondary: #3c4a45;
+	--color-secondary-content: #ffffff;
+	--color-accent: #0b6b57;
+	--color-accent-content: #ffffff;
+	--color-neutral: #3c4a45;
+	--color-neutral-content: #ffffff;
+	--color-info: #22577a;
+	--color-info-content: #ffffff;
+	--color-success: #0b6b57;
+	--color-success-content: #ffffff;
+	--color-warning: #7a4f00;
+	--color-warning-content: #ffffff;
+	--color-error: #a3261b;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.25rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.375rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@plugin "./daisyui-theme.mjs" {
+	name: "dark";
+	prefersdark: true;
+	color-scheme: dark;
+	--color-base-100: #1a2623;
+	--color-base-200: #121c19;
+	--color-base-300: #3a4b45;
+	--color-base-content: #e2ebe7;
+	--color-primary: #6fd3b9;
+	--color-primary-content: #06231c;
+	--color-secondary: #b9c7c1;
+	--color-secondary-content: #121c19;
+	--color-accent: #6fd3b9;
+	--color-accent-content: #06231c;
+	--color-neutral: #b9c7c1;
+	--color-neutral-content: #121c19;
+	--color-info: #9cc8e8;
+	--color-info-content: #0b2233;
+	--color-success: #6fd3b9;
+	--color-success-content: #06231c;
+	--color-warning: #f0c36a;
+	--color-warning-content: #2b1d00;
+	--color-error: #ffa79c;
+	--color-error-content: #3b0a05;
+	--radius-selector: 0.25rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.375rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@theme {
+	--font-sans: system-ui, sans-serif;
+	/* The transitional faces that come with macOS, Windows and Office: a textbook's headings */
+	--font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+	--container-text: 46rem;
+	--container-page: 72rem;
+}
+
+@layer base {
+	/* daisyUI's noise texture is a data: image, which the security policy forbids */
+	:root,
+	[data-theme] {
+		--fx-noise: none;
+	}
+
+	body {
+		@apply min-h-dvh bg-base-200 font-sans leading-relaxed text-base-content;
+		font-variant-numeric: tabular-nums;
+	}
+
+	h1,
+	h2,
+	h3 {
+		@apply font-serif leading-tight font-bold text-balance;
+	}
+
+	h1 {
+		@apply text-3xl;
+	}
+
+	h2 {
+		@apply text-xl;
+	}
+
+	h3 {
+		@apply text-lg;
+	}
+
+	/* One ring for everything that can have the focus, visible on every background */
+	:focus-visible {
+		outline: 3px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	/* A white sheet on the page: what belongs together */
+	.sheet {
+		@apply rounded-box border border-base-300 bg-base-100 p-5 sm:p-7;
+	}
+
+	/* Second in importance, still at 4.5 : 1 */
+	.quiet {
+		color: color-mix(in oklab, var(--color-base-content) 78%, var(--color-base-100));
+	}
+
+	.field {
+		@apply flex flex-col gap-1.5;
+	}
+
+	.field > label {
+		@apply font-semibold;
+	}
+
+	.field > :is(input, select) {
+		@apply w-full;
+	}
+
+	/* A row of a list of things that become cards on a narrow screen: each cell says what it is */
+	@media (width < 48rem) {
+		.cards thead {
+			@apply sr-only;
+		}
+
+		.cards :is(tbody, tr, td) {
+			@apply block;
+		}
+
+		.cards tr {
+			@apply border-b border-base-300 py-3;
+		}
+
+		.cards td {
+			@apply border-0 px-0 py-1;
+		}
+
+		.cards td[data-label]::before {
+			content: attr(data-label) ": ";
+			@apply font-semibold;
+		}
+	}
+}

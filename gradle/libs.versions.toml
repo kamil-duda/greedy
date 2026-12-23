@@ -27,6 +27,11 @@ asm = "9.11.1"
 scoverage-plugin = "9.1"
 scoverage = "2.5.2"
 kover = "0.9.11"
+tailwind = "4.3.5"
+daisyui = "5.8.3"
+htmx = "2.0.11"
+tus-js = "4.3.1"
+playwright = "1.66.0"
 
 [libraries]
 # Gradle plugins: dependencies of build-logic, so module build files apply them by id without a version
@@ -77,5 +82,11 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 fastcsv = { module = "de.siegmar:fastcsv", version.ref = "fastcsv" }
+# What the pages load; build steps of app put it into the jar
+tailwind = { module = "tailwindlabs:tailwindcss", version.ref = "tailwind" }
+daisyui = { module = "saadeghi:daisyui", version.ref = "daisyui" }
+htmx = { module = "org.webjars.npm:htmx.org", version.ref = "htmx" }
+tus-js-client = { module = "org.webjars.npm:tus-js-client", version.ref = "tus-js" }
+playwright = { module = "com.microsoft.playwright:playwright", version.ref = "playwright" }
 testcontainers = { module = "org.testcontainers:testcontainers", version.ref = "testcontainers" }
 testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }

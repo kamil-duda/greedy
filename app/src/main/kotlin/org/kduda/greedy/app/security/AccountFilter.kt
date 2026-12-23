@@ -10,7 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 /**
  * Looks at the account behind a session on every request. Once the user was disabled or deleted, or has another role or
  * password than at the login, the session ends and the request goes on as one without a login. While the password is a
- * temporary one, only changing it and logging out work.
+ * temporary one, only changing it and logging out work, besides the styles and scripts.
  */
 class AccountFilter(
 	private val accounts: AccountRepository,
@@ -28,7 +28,7 @@ class AccountFilter(
 			!same || account.role != user.role -> end(request)
 			account.mustChangePassword -> request.setAttribute(MUST_CHANGE, true)
 		}
-		if (request.getAttribute(MUST_CHANGE) == null || request.requestURI in WITH_TEMPORARY_PASSWORD) {
+		if (request.getAttribute(MUST_CHANGE) == null || worksWithTemporaryPassword(request.requestURI)) {
 			filterChain.doFilter(request, response)
 		} else if (Refusals.isScript(request)) {
 			response.status = HttpServletResponse.SC_FORBIDDEN
@@ -36,6 +36,8 @@ class AccountFilter(
 			response.sendRedirect(PASSWORD)
 		}
 	}
+
+	private fun worksWithTemporaryPassword(path: String) = path in WITH_TEMPORARY_PASSWORD || path.startsWith(ASSETS)
 
 	@Suppress("SwallowedException") // two requests of the session at the same time: the other one has ended it
 	private fun end(request: HttpServletRequest) {
@@ -49,6 +51,9 @@ class AccountFilter(
 
 	companion object {
 		const val PASSWORD = "/account/password"
+
+		/** Where the styles and scripts are, the same for everyone. */
+		const val ASSETS = "/assets/"
 
 		/** Set on the request while the user has a temporary password; the page explains itself with it. */
 		const val MUST_CHANGE = "mustChangePassword"

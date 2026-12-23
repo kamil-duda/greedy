@@ -88,6 +88,24 @@ class PinnedVersionsTest {
 	}
 
 	@Test
+	fun `each version from GitHub has a repository to ask`() {
+		val catalog = Catalog.parse("tailwind = \"4.3.5\"\ndaisyui = \"5.8.3\"")
+
+		val pins =
+			PinnedVersions.ofCatalog(catalog, listOf(report)) {
+				if (it in
+					PinnedVersions.ON_GITHUB
+				) {
+					listOf("9.0.0")
+				} else {
+					null
+				}
+			}
+
+		assertEquals(listOf("9.0.0", "9.0.0"), pins.map { it.newest })
+	}
+
+	@Test
 	fun `published versions compare by number, within the same variant, without pre-releases`() {
 		assertEquals(
 			Pin("x", "18.9", fix = "18.10", newest = "19.1"),

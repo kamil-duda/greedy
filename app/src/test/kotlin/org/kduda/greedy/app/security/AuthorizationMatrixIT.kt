@@ -18,6 +18,7 @@ import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.runs.RunRepository
 import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.app.web.Failing
+import org.kduda.greedy.app.web.Libraries
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.testing.containers.TestStack
@@ -127,7 +128,7 @@ class AuthorizationMatrixIT {
 	fun `every route has a line, and every line a route`() {
 		val routes =
 			mapping.handlerMethods
-				.filterValues { it.beanType.packageName.startsWith("org.kduda.greedy") && it.beanType != Failing::class.java }
+				.filterValues { it.beanType.packageName.startsWith("org.kduda.greedy") && it.beanType !in TEST_PAGES }
 				.keys
 				.flatMap { info ->
 					val methods =
@@ -278,6 +279,9 @@ class AuthorizationMatrixIT {
 	}
 
 	companion object {
+		/** Controllers of the tests. */
+		private val TEST_PAGES = setOf(Failing::class.java, Libraries::class.java)
+
 		private const val CSV = "a,d\n1,y\n"
 		private const val FOUND = 302
 		private const val HOME = "302 /"

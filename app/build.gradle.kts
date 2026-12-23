@@ -5,6 +5,7 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.kduda.greedy.build.SPARK_CONNECT_JVM_ARG
+import org.kduda.greedy.build.TailwindBuild
 import org.kduda.greedy.build.applyGreedyIntegrationTestDefaults
 
 plugins {
@@ -14,7 +15,41 @@ plugins {
 	id("org.jetbrains.kotlinx.kover")
 }
 
+// What the pages load besides the app's own scripts. The two libraries are taken out of their WebJars at build time, so
+// the app serves these files and nothing else of the jars; Tailwind and daisyUI only write the stylesheet.
+val browserLibraries: Configuration by configurations.creating { isTransitive = false }
+val styleTools: Configuration by configurations.creating { isTransitive = false }
+
+/** Tailwind's program for this machine, by the name of its file on GitHub. */
+val tailwindProgram =
+	run {
+		val os = System.getProperty("os.name").lowercase()
+		val arch = if (System.getProperty("os.arch") in setOf("aarch64", "arm64")) "arm64" else "x64"
+		"tailwindcss-${if ("mac" in os) "macos" else "linux"}-$arch"
+	}
+
+/** From the releases on GitHub: a new version in the catalog needs new ones. */
+val styleToolChecksums =
+	mapOf(
+		"tailwindcss-macos-arm64" to "f3f4f5d1727e2b693b8f1c9a1492b5dd87008c86ea286bee1589cb458e6235fc",
+		"tailwindcss-linux-arm64" to "ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad",
+		"tailwindcss-linux-x64" to "e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc",
+		"daisyui.mjs" to "b1e758e7a719ca213ec51b2ebcc58678dd5b79a845b2853cb8a7426b53680762",
+		"daisyui-theme.mjs" to "e3dc6a029c5e98dadb1eb108aa7559dfc6dbe35b0334677093ce044f93e3197c",
+	)
+
+fun release(
+	library: Provider<MinimalExternalModuleDependency>,
+	file: String,
+) = library.map { "${it.module}:${it.version}:$file@file" }
+
 dependencies {
+	browserLibraries(libs.htmx)
+	browserLibraries(libs.tus.js.client)
+	styleTools(release(libs.tailwind, tailwindProgram))
+	styleTools(release(libs.daisyui, "daisyui.mjs"))
+	styleTools(release(libs.daisyui, "daisyui-theme.mjs"))
+
 	implementation(platform(libs.spring.boot.dependencies))
 	implementation(libs.spring.boot.starter.webmvc)
 	implementation(libs.spring.boot.starter.actuator)
@@ -52,7 +87,39 @@ dependencies {
 	testImplementation(project(":test-support"))
 	testImplementation(libs.kotest.assertions.core)
 	testImplementation(libs.mockk)
+	testImplementation(libs.playwright)
 	testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+val libraries by tasks.registering(Sync::class) {
+	description = "Takes the scripts the pages load out of their WebJars, tus-js-client's licence with it."
+	into(layout.buildDirectory.dir("generated/libraries"))
+	into("static/assets") {
+		from(browserLibraries.elements.map { jars -> jars.map { zipTree(it) } })
+		include("**/dist/htmx.min.js", "**/dist/tus.min.js", "**/tus-js-client/*/LICENSE")
+		eachFile { path = "static/assets/" + if (name == "LICENSE") "tus.LICENSE.txt" else name }
+		includeEmptyDirs = false
+	}
+}
+
+val styles by tasks.registering(TailwindBuild::class) {
+	description = "Writes the stylesheet of the pages with Tailwind CSS and daisyUI."
+	stylesheet = layout.projectDirectory.file("src/main/styles/app.css")
+	sources.from(
+		fileTree("src/main/resources") {
+			include("templates/**/*.html", "static/**/*.js")
+		},
+	)
+	tools.from(styleTools)
+	program = tailwindProgram
+	checksums = styleToolChecksums.filterKeys { it == tailwindProgram || !it.startsWith("tailwindcss-") }
+	target = "static/assets/app.css"
+	output = layout.buildDirectory.dir("generated/styles")
+}
+
+sourceSets.main {
+	resources.srcDir(libraries)
+	resources.srcDir(styles)
 }
 
 // Both need the local stack and minutes; each has a task of its own
@@ -70,6 +137,8 @@ tasks.register<Test>("integrationTest") {
 	classpath = testSourceSet.runtimeClasspath
 	include("**/*IT.class")
 	applyGreedyIntegrationTestDefaults(project)
+	// BrowserStack runs the browser of the same version
+	systemProperty("greedy.playwright", libs.versions.playwright.get())
 }
 
 /** A Test task on the local stack, which takes the passwords in .env from the environment; it always runs. */

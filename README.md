@@ -44,9 +44,10 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Thymeleaf | Template engine | 2.1.5.RELEASE | 3.1.7.RELEASE |
 | Bootstrap (WebJar) | Frontend library | 3.3.7-1 | — (replaced by Tailwind CSS + daisyUI) |
 | jQuery (WebJar) | Frontend library | 3.1.1-1 | — (replaced by htmx and small scripts of our own) |
-| Tailwind CSS | Frontend library | — | 4.x (TBD) |
-| daisyUI | Frontend library | — | 5.x (TBD) |
-| htmx | Frontend library | — | 2.x (TBD) |
+| Tailwind CSS | Frontend library (at build time) | — | 4.3.5, the standalone program |
+| daisyUI | Frontend library (at build time) | — | 5.8.3 |
+| htmx | Frontend library | — | 2.0.11 (WebJar) |
+| tus-js-client | Frontend library | — | 4.3.1 (WebJar) |
 | WebJars locator | Library | webjars-locator 0.32 | webjars-locator-lite 1.1.5 |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
 | PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |

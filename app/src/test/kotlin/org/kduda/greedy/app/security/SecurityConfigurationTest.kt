@@ -109,6 +109,17 @@ class SecurityConfigurationTest : WithoutDatabase() {
 	}
 
 	@Test
+	fun `styles and scripts are there for everyone, also with a temporary password`() {
+		val temporary = signedIn(account(3, "jan").copy(mustChangePassword = true))
+		for (file in listOf("app.css", "app.js", "htmx.min.js", "tus.min.js")) {
+			mockMvc.get("/assets/$file").andExpect { status { isOk() } }
+			mockMvc.get("/assets/$file") { with(temporary) }.andExpect { status { isOk() } }
+		}
+		mockMvc.post("/assets/app.js") { with(csrf()) }.andExpect { header { string("Location", "/login") } }
+		mockMvc.get("/webjars/htmx.org/2.0.11/package.json") { with(ewa) }.andExpect { status { isNotFound() } }
+	}
+
+	@Test
 	fun `someone signed in has no use for the login page`() {
 		mockMvc.get("/login") { with(ewa) }.andExpect { header { string("Location", "/") } }
 	}

@@ -13,6 +13,20 @@ dependencyResolutionManagement {
 	repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
 	repositories {
 		mavenCentral()
+		// Tailwind's standalone program and daisyUI, files of GitHub releases. Gradle keeps them like any dependency;
+		// what they are is checked before use (TailwindBuild).
+		exclusiveContent {
+			forRepository {
+				ivy("https://github.com") {
+					patternLayout { artifact("[organisation]/[module]/releases/download/v[revision]/[classifier]") }
+					metadataSources { artifact() }
+				}
+			}
+			filter {
+				includeModule("tailwindlabs", "tailwindcss")
+				includeModule("saadeghi", "daisyui")
+			}
+		}
 	}
 }
 

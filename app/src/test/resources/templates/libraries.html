@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Libraries', ~{::main})}">
+<body>
+<main>
+	<p id="polled" hx-get="/libraries/count" hx-trigger="every 100ms">0</p>
+	<p id="uploaded"></p>
+	<p id="inline">untouched</p>
+	<button id="handler" onclick="document.getElementById('inline').textContent = 'touched'">Press</button>
+	<script>document.getElementById("inline").textContent = "touched";</script>
+	<script defer th:src="@{/assets/tus.min.js}"></script>
+	<script defer th:src="@{/assets/libraries-test.js}"></script>
+</main>
+</body>
+</html>

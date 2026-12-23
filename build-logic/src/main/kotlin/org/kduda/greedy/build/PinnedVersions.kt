@@ -102,6 +102,9 @@ object PinnedVersions {
 			"scoverage" to "org.scoverage:scalac-scoverage-domain_2.13",
 		)
 
+	/** Versions of what comes from GitHub, with the repository whose releases have them. */
+	val ON_GITHUB = mapOf("tailwind" to "tailwindlabs/tailwindcss", "daisyui" to "saadeghi/daisyui")
+
 	val IMAGES =
 		listOf(
 			// not the host name in postgres:5432
@@ -127,7 +130,7 @@ object PinnedVersions {
 	/** Spark needs Scala 2.13, so only a fix counts. */
 	private const val SCALA = "scala"
 
-	/** The catalog's versions; [published] lists the versions of a key in [WITHOUT_LIBRARY], or null when it cannot. */
+	/** The catalog's versions; [published] lists those of a key no [reports] know, or null when it cannot. */
 	fun ofCatalog(
 		catalog: Catalog,
 		reports: List<UpdateReport>,
@@ -135,12 +138,7 @@ object PinnedVersions {
 	): List<Pin> =
 		catalog.versions.map { (key, now) ->
 			val known = catalog.modules[key].orEmpty().flatMap { module -> reports.mapNotNull { it.of(module) } }
-			val pin =
-				when {
-					known.isNotEmpty() -> known.firstOrNull { it.newest != null } ?: known.first()
-					key in WITHOUT_LIBRARY -> among(key, now, published(key))
-					else -> among(key, now, null)
-				}
+			val pin = known.firstOrNull { it.newest != null } ?: known.firstOrNull() ?: among(key, now, published(key))
 			pin.copy(
 				name = key,
 				now = now,

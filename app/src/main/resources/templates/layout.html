@@ -4,7 +4,14 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="csrf-token" th:content="${_csrf?.token}">
+	<!--/* No styles or code of htmx's own in the page, which the security policy forbids, and no copies of a user's pages in
+	       the browser's storage */-->
+	<meta name="htmx-config"
+		content='{"includeIndicatorStyles":false,"allowEval":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
 	<title th:text="|${title} - Greedy|">Greedy</title>
+	<link rel="stylesheet" th:href="@{/assets/app.css}">
+	<script defer th:src="@{/assets/htmx.min.js}"></script>
+	<script defer th:src="@{/assets/app.js}"></script>
 </head>
 <body>
 <header th:if="${user}">
