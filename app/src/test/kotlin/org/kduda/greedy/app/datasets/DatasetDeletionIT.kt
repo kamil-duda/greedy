@@ -96,6 +96,7 @@ class DatasetDeletionIT {
 		status(queued) shouldBe "CANCELLED"
 		status(running) shouldBe "RUNNING"
 		rows(id) shouldBe 10
+		store.openOriginal(owner, id) shouldBe null
 
 		jdbc.update("update runs set status = 'FAILED' where id = ?", running)
 		jobs.submit(id)

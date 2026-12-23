@@ -33,6 +33,12 @@ data class GreedyProperties(
 		/** In how many parts, so parallel connections, a dataset of [sizeBytes] is read. */
 		fun readPartitions(sizeBytes: Long): Int =
 			Math.ceilDiv(sizeBytes, bytesPerReadPartition.toBytes()).coerceIn(1, maxReadPartitions.toLong()).toInt()
+
+		/** Without the password. */
+		override fun toString(): String =
+			"Spark(connectUrl=$connectUrl, jdbcUrl=$jdbcUrl, jdbcUser=$jdbcUser, jdbcPassword=***, fetchSize=$fetchSize, " +
+				"bytesPerReadPartition=$bytesPerReadPartition, maxReadPartitions=$maxReadPartitions, " +
+				"writePartitions=$writePartitions, writeBatchSize=$writeBatchSize)"
 	}
 
 	/** Resumable uploads: their parts on disk until the upload completes. */

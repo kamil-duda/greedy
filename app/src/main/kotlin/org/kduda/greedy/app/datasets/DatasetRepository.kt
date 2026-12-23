@@ -71,14 +71,14 @@ class DatasetRepository(
 				owner.value,
 			).singleOrNull()
 
-	/** The large object with the dataset's original, or null when it is not stored or not [owner]'s. */
+	/** The large object with the dataset's original, or null when it is not stored, being deleted or not [owner]'s. */
 	fun original(
 		owner: OwnerId,
 		id: DatasetId,
 	): Long? =
 		jdbc
 			.query(
-				"select original_oid from datasets where id = ? and owner_id = ?",
+				"select original_oid from datasets where id = ? and owner_id = ? and status <> 'DELETING'",
 				{ row, _ -> oid(row) },
 				id.value,
 				owner.value,
