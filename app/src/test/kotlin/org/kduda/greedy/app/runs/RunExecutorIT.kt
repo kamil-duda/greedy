@@ -44,6 +44,9 @@ class RunExecutorIT {
 	private lateinit var runs: RunRepository
 
 	@Autowired
+	private lateinit var progress: RunProgress
+
+	@Autowired
 	private lateinit var sessions: SparkSessions
 
 	@Autowired
@@ -55,6 +58,7 @@ class RunExecutorIT {
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
 
+	private val testRuns by lazy { TestRuns(runs, progress) }
 	private val owner by lazy { TestUsers.create(jdbc, "runs") }
 
 	@Test
@@ -76,43 +80,43 @@ class RunExecutorIT {
 	@Test
 	fun `a run that Spark cannot write ends FAILED without rules`() {
 		// In mode dt the sample has a single decision, so no rules to write
-		val id = executor.create(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
+		val run = testRuns.started(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 		SparkStack.execute("revoke insert on rules from greedy_spark")
 		try {
-			executor.execute(owner, id)
+			executor.execute(run)
 		} finally {
 			SparkStack.execute("grant insert on rules to greedy_spark")
 		}
 
-		val run = runs.find(owner, id).shouldNotBeNull()
-		run.status shouldBe RunStatus.FAILED
-		run.errorCode shouldBe "internal"
-		stored(id).shouldBeEmpty()
+		val ended = runs.find(owner, run.id).shouldNotBeNull()
+		ended.status shouldBe RunStatus.FAILED
+		ended.errorCode shouldBe "internal"
+		stored(run.id).shouldBeEmpty()
 	}
 
 	@Test
 	fun `a run that fails after Spark has written its rules leaves none of them`() {
-		val id = executor.create(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
+		val run = testRuns.started(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 		// The statistics are stored last, once the rules are committed and counted
 		SparkStack.execute("revoke insert on run_statistics from greedy_app")
 		try {
-			executor.execute(owner, id)
+			executor.execute(run)
 		} finally {
 			SparkStack.execute("grant insert on run_statistics to greedy_app")
 		}
 
-		val run = runs.find(owner, id).shouldNotBeNull()
-		run.status shouldBe RunStatus.FAILED
-		run.errorCode shouldBe "internal"
-		stored(id).shouldBeEmpty()
-		runs.statistics(owner, id).shouldBeEmpty()
+		val ended = runs.find(owner, run.id).shouldNotBeNull()
+		ended.status shouldBe RunStatus.FAILED
+		ended.errorCode shouldBe "internal"
+		stored(run.id).shouldBeEmpty()
+		runs.statistics(owner, run.id).shouldBeEmpty()
 	}
 
 	@Test
 	fun `Spark records the run's reads and writes without the database password`() {
-		val id = executor.create(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
+		val run = testRuns.started(owner, sample(), Mode.INFORMATION_SYSTEM, Heuristic.M)
 
-		executor.execute(owner, id)
+		executor.execute(run)
 
 		val server = SparkConnectContainer.shared
 		SparkStack.eventually(WAIT_SECONDS) { server.eventsWith("greedy_spark").isNotEmpty() } shouldBe true
@@ -121,40 +125,39 @@ class RunExecutorIT {
 	}
 
 	@Test
-	fun `a run the stopped app left going is stopped in Spark and has failed`() {
-		val id = executor.create(owner, sample(), Mode.DECISION_TABLE, Heuristic.M)
-		runs.start(id) shouldBe true
-		SparkStack.execute("insert into rules values (${id.value}, ${owner.value}, 1, '{0}', '{1}', 'y', 1, 1)")
-		val session = sessions.open(runs.find(owner, id)!!)
+	fun `a run that a stopped app left going is stopped in Spark and has failed`() {
+		val run = testRuns.started(owner, sample(), Mode.DECISION_TABLE, Heuristic.M)
+		SparkStack.execute("insert into rules values (${run.id.value}, ${owner.value}, 1, '{0}', '{1}', 'y', 1, 1)")
+		val session = sessions.open(run)
 		val query = CompletableFuture.supplyAsync { session.sql(ENDLESS).collectAsList() }
 		Thread.sleep(UNDER_WAY)
 		query.isDone shouldBe false
 
-		executor.recover()
+		executor.abandon(run)
 
 		runCatching { query.get(STOPPED_SECONDS, TimeUnit.SECONDS) }.exceptionOrNull()!!::class shouldBe
 			ExecutionException::class
-		val run = runs.find(owner, id).shouldNotBeNull()
-		run.status shouldBe RunStatus.FAILED
-		run.errorCode shouldBe "interrupted"
-		stored(id).shouldBeEmpty()
+		val ended = runs.find(owner, run.id).shouldNotBeNull()
+		ended.status shouldBe RunStatus.FAILED
+		ended.errorCode shouldBe "interrupted"
+		stored(run.id).shouldBeEmpty()
 	}
 
 	@Test
 	fun `a dataset deleted while its run is going is gone once the run has ended, with its rules`() {
 		// Large enough to be going for seconds
 		val dataset = stored(GoldenCorpus.fromSystemProperties().input("fixtures/tic-tac-toe"))
-		val id = executor.create(owner, dataset, Mode.INFORMATION_SYSTEM, Heuristic.M)
-		val going = CompletableFuture.runAsync { executor.execute(owner, id) }
-		SparkStack.eventually(WAIT_SECONDS) { runs.find(owner, id)?.status == RunStatus.RUNNING } shouldBe true
+		val run = testRuns.started(owner, dataset, Mode.INFORMATION_SYSTEM, Heuristic.M)
+		val going = CompletableFuture.runAsync { executor.execute(run) }
+		SparkStack.eventually(WAIT_SECONDS) { runs.find(owner, run.id)?.status == RunStatus.RUNNING } shouldBe true
 
 		deletion.request(owner, dataset) shouldBe true
-		runs.find(owner, id)?.status shouldBe RunStatus.RUNNING
+		runs.find(owner, run.id)?.status shouldBe RunStatus.RUNNING
 		going.get(WAIT_SECONDS.toLong(), TimeUnit.SECONDS)
 
 		SparkStack.eventually(WAIT_SECONDS) { store.find(owner, dataset) == null } shouldBe true
-		runs.find(owner, id) shouldBe null
-		stored(id).shouldBeEmpty()
+		runs.find(owner, run.id) shouldBe null
+		stored(run.id).shouldBeEmpty()
 	}
 
 	/** Compares a run on the stored [file] with the engine on the file itself; returns the number of rules. */
@@ -163,17 +166,17 @@ class RunExecutorIT {
 		mode: Mode,
 	): Int {
 		val table = InputTables.read(file)
-		val id = executor.create(owner, stored(file), mode, Heuristic.M)
+		val run = testRuns.started(owner, stored(file), mode, Heuristic.M)
 
-		executor.execute(owner, id)
+		executor.execute(run)
 
-		runs.find(owner, id)?.status shouldBe RunStatus.SUCCEEDED
+		runs.find(owner, run.id)?.status shouldBe RunStatus.SUCCEEDED
 		val session = sessions.open(SparkStack.looseRun())
 		try {
 			val induced = RuleInduction.induce(InputFrames.of(session, table), mode, Heuristic.M)
-			stored(id).map { it.named(table.columns) }.sortedBy { it.toString() } shouldBe
+			stored(run.id).map { it.named(table.columns) }.sortedBy { it.toString() } shouldBe
 				InputFrames.rules(induced).sortedBy { it.toString() }
-			runs.statistics(owner, id).associateBy { table.columns[it.decisionAttribute] } shouldBe
+			runs.statistics(owner, run.id).associateBy { table.columns[it.decisionAttribute] } shouldBe
 				RuleStatistics.summarize(induced).collectAsList().associate { row ->
 					val attribute = row.getAs<String>("decision_attribute")
 					attribute to statistics(table.columns.indexOf(attribute), row)
@@ -181,7 +184,7 @@ class RunExecutorIT {
 		} finally {
 			session.close()
 		}
-		return stored(id).size
+		return stored(run.id).size
 	}
 
 	private fun sample(): DatasetId = stored(GoldenCorpus.fromSystemProperties().input("fixtures/paper-sample"))

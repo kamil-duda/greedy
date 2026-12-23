@@ -6,7 +6,7 @@ import org.kduda.greedy.app.accounts.Account
 import org.kduda.greedy.app.accounts.AccountRepository
 import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
-import org.kduda.greedy.app.runs.RunExecutor
+import org.kduda.greedy.app.runs.RunQueue
 import org.kduda.greedy.app.security.PasswordLogin
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -30,7 +30,7 @@ abstract class WithoutDatabase {
 	protected lateinit var storageJobs: StorageJobs
 
 	@TestBean
-	protected lateinit var runExecutor: RunExecutor
+	protected lateinit var runQueue: RunQueue
 
 	@TestBean
 	protected lateinit var firstAdmin: FirstAdmin
@@ -50,7 +50,7 @@ abstract class WithoutDatabase {
 		fun storageJobs(): StorageJobs = mockk(relaxed = true)
 
 		@JvmStatic
-		fun runExecutor(): RunExecutor = mockk(relaxed = true)
+		fun runQueue(): RunQueue = mockk(relaxed = true)
 
 		@JvmStatic
 		fun firstAdmin(): FirstAdmin = mockk(relaxed = true)

@@ -6,7 +6,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
-import org.kduda.greedy.app.runs.RunExecutor
+import org.kduda.greedy.app.runs.RunQueue
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.web.server.context.WebServerInitializedEvent
 import org.springframework.context.annotation.Import
@@ -28,7 +28,7 @@ class StartupRecoveryTest {
 
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
-	private lateinit var runExecutor: RunExecutor
+	private lateinit var runQueue: RunQueue
 
 	@Suppress("UnusedPrivateProperty")
 	@TestBean
@@ -56,6 +56,6 @@ class StartupRecoveryTest {
 		fun storageJobs(): StorageJobs = mockk(relaxed = true) { every { recover() } answers { order.add("datasets") } }
 
 		@JvmStatic
-		fun runExecutor(): RunExecutor = mockk(relaxed = true) { every { recover() } answers { order.add("runs") } }
+		fun runQueue(): RunQueue = mockk(relaxed = true) { every { recheck() } answers { order.add("runs") } }
 	}
 }

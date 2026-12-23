@@ -3,6 +3,7 @@ package org.kduda.greedy.app.datasets
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionOperations
 
@@ -13,6 +14,7 @@ class Ingestion(
 	private val largeObjects: LargeObjects,
 	private val rows: RowCopy,
 	private val transactions: TransactionOperations,
+	private val events: ApplicationEventPublisher,
 	properties: GreedyProperties,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
@@ -20,14 +22,21 @@ class Ingestion(
 
 	/**
 	 * Takes dataset [id] from PREPARING to READY, its rows and the status change in one transaction, or to FAILED with
-	 * the problem of the file, or `internal` for anything else. Does nothing in any other status.
+	 * the problem of the file, or `internal` for anything else. Does nothing in any other status. [DatasetReady] tells
+	 * the others.
 	 */
-	@Suppress("TooGenericExceptionCaught") // whatever goes wrong must end in FAILED, not in PREPARING for ever
 	fun prepare(id: DatasetId) {
+		if (prepared(id)) events.publishEvent(DatasetReady(id))
+	}
+
+	@Suppress("TooGenericExceptionCaught") // whatever goes wrong must end in FAILED, not in PREPARING for ever
+	private fun prepared(id: DatasetId): Boolean {
 		try {
-			val oid = progress.originalToPrepare(id) ?: return
-			transactions.executeWithoutResult { status -> if (!load(id, oid)) status.setRollbackOnly() }
-			rows.analyze()
+			val oid = progress.originalToPrepare(id)
+			val ready =
+				oid != null && transactions.execute { status -> load(id, oid).also { if (!it) status.setRollbackOnly() } }
+			if (ready) rows.analyze()
+			return ready
 		} catch (e: UploadRejected) {
 			log.info("Dataset {} is refused: {}", id.value, e.problem.code)
 			progress.failed(id, e.problem.code, e.problem.args)
@@ -36,6 +45,7 @@ class Ingestion(
 			log.error("Dataset {} could not be prepared", id.value, e)
 			progress.failed(id, INTERNAL, emptyList())
 		}
+		return false
 	}
 
 	/** False when the dataset left PREPARING meanwhile, for example because it is being deleted. */

@@ -22,7 +22,10 @@ class JdbcWriteIT {
 	private lateinit var sessions: SparkSessions
 
 	@Autowired
-	private lateinit var executor: RunExecutor
+	private lateinit var runs: RunRepository
+
+	@Autowired
+	private lateinit var progress: RunProgress
 
 	@Autowired
 	private lateinit var store: DatasetStore
@@ -36,7 +39,11 @@ class JdbcWriteIT {
 	@Test
 	fun `every rule written arrives`() {
 		val owner = TestUsers.create(jdbc, "writes")
-		val run = executor.create(owner, store.store(owner, "x.csv", CSV.byteInputStream()), Mode.DECISION_TABLE, Heuristic.M)
+		val run =
+			TestRuns(
+				runs,
+				progress,
+			).created(owner, store.store(owner, "x.csv", CSV.byteInputStream()), Mode.DECISION_TABLE, Heuristic.M)
 		val spark = properties.spark
 		val source = JdbcSource(spark.jdbcUrl, spark.jdbcUser, spark.jdbcPassword, spark.fetchSize)
 		val loose = SparkStack.looseRun()

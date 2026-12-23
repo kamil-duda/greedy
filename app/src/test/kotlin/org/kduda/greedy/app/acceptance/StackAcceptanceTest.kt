@@ -24,10 +24,12 @@ import org.kduda.greedy.app.export.LegacyFormats
 import org.kduda.greedy.app.export.Rule
 import org.kduda.greedy.app.runs.InputFrames
 import org.kduda.greedy.app.runs.RunExecutor
+import org.kduda.greedy.app.runs.RunProgress
 import org.kduda.greedy.app.runs.RunRepository
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.app.runs.SparkSessions
 import org.kduda.greedy.app.runs.SparkStack
+import org.kduda.greedy.app.runs.TestRuns
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.JdbcRules
 import org.kduda.greedy.rules.JdbcSource
@@ -66,6 +68,9 @@ class StackAcceptanceTest {
 	private lateinit var runs: RunRepository
 
 	@Autowired
+	private lateinit var progress: RunProgress
+
+	@Autowired
 	private lateinit var exports: ExportService
 
 	@Autowired
@@ -77,6 +82,7 @@ class StackAcceptanceTest {
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
 
+	private val testRuns by lazy { TestRuns(runs, progress) }
 	private val owner: OwnerId by lazy { TestUsers.create(jdbc, "acceptance") }
 
 	@AfterEach
@@ -95,12 +101,12 @@ class StackAcceptanceTest {
 		val dataset = stored(name, file)
 		for ((mode, heuristic) in listOf(Mode.DECISION_TABLE to Heuristic.M, Mode.INFORMATION_SYSTEM to Heuristic.MAX_COV)) {
 			val what = "$name ${mode.code()} ${heuristic.code()}"
-			val run = executor.create(owner, dataset.id, mode, heuristic)
+			val run = testRuns.started(owner, dataset.id, mode, heuristic)
 			// The app logs the time of each step
-			timed("$what: run in all") { executor.execute(owner, run) }
-			withClue(what) { runs.find(owner, run)?.status shouldBe RunStatus.SUCCEEDED }
+			timed("$what: run in all") { executor.execute(run) }
+			withClue(what) { runs.find(owner, run.id)?.status shouldBe RunStatus.SUCCEEDED }
 
-			val downloaded = timed("$what: download") { downloaded(run) }
+			val downloaded = timed("$what: download") { downloaded(run.id) }
 			val expected = timed("$what: the engine on the file, without PostgreSQL") { induced(file, mode, heuristic) }
 
 			downloaded.shouldNotBeEmpty()
@@ -112,7 +118,7 @@ class StackAcceptanceTest {
 	@Test
 	fun `a million rules are written`() {
 		val dataset = store.find(owner, store.store(owner, "x.csv", "a,b,c,d\n1,2,3,y\n".byteInputStream()))!!
-		val run = executor.create(owner, dataset.id, Mode.DECISION_TABLE, Heuristic.M)
+		val run = testRuns.created(owner, dataset.id, Mode.DECISION_TABLE, Heuristic.M)
 		val spark = properties.spark
 		val source = JdbcSource(spark.jdbcUrl, spark.jdbcUser, spark.jdbcPassword, spark.fetchSize)
 		val loose = SparkStack.looseRun()
@@ -133,7 +139,7 @@ class StackAcceptanceTest {
 		} finally {
 			sessions.close(loose, session)
 		}
-		runs.storedRules(run) shouldBe GENERATED_RULES
+		progress.storedRules(run) shouldBe GENERATED_RULES
 	}
 
 	private fun stored(
@@ -199,6 +205,8 @@ class StackAcceptanceTest {
 		@DynamicPropertySource
 		fun properties(registry: DynamicPropertyRegistry) {
 			registry.add("greedy.uploads.directory") { directory }
+			// the test runs its searches itself
+			registry.add("greedy.searches.at-once") { 0 }
 		}
 	}
 }

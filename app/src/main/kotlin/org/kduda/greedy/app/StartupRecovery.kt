@@ -2,7 +2,7 @@ package org.kduda.greedy.app
 
 import org.kduda.greedy.app.accounts.FirstAdmin
 import org.kduda.greedy.app.datasets.StorageJobs
-import org.kduda.greedy.app.runs.RunExecutor
+import org.kduda.greedy.app.runs.RunQueue
 import org.springframework.beans.factory.SmartInitializingSingleton
 import org.springframework.stereotype.Component
 
@@ -13,13 +13,13 @@ import org.springframework.stereotype.Component
 @Component
 class StartupRecovery(
 	private val firstAdmin: FirstAdmin,
-	private val runs: RunExecutor,
+	private val queue: RunQueue,
 	private val jobs: StorageJobs,
 ) : SmartInitializingSingleton {
 	/** Runs first, because the deletion of a dataset waits for its run. */
 	override fun afterSingletonsInstantiated() {
 		firstAdmin.ensure()
-		runs.recover()
+		queue.recheck()
 		jobs.recover()
 	}
 }

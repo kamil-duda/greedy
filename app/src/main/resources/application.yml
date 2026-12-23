@@ -18,6 +18,11 @@ spring:
     placeholders:
       appPassword: ${GREEDY_APP_DB_PASSWORD:}
       sparkPassword: ${GREEDY_SPARK_DB_PASSWORD:}
+  # The regular jobs, one of which may wait for Spark
+  task:
+    scheduling:
+      pool:
+        size: 3
   # Devtools is on bootRun's classpath (developmentOnly); restarts and its development defaults (e.g. stack traces in
   # error responses) only in profile dev
   devtools:
@@ -70,3 +75,6 @@ greedy:
   storage:
     # How often datasets that a failure left unfinished are taken up again
     recheck: PT5M
+  searches:
+    # How often searches that a failure left behind are ended, and waiting ones looked at
+    recheck: PT1M

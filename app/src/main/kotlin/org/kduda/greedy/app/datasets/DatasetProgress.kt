@@ -4,6 +4,7 @@ import org.kduda.greedy.app.CoveredByIntegrationTests
 import org.kduda.greedy.app.domain.DatasetId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import java.sql.ResultSet
 
 /** A dataset on its way to READY, or being deleted. */
@@ -68,23 +69,41 @@ class DatasetProgress(
 			id.value,
 		) == 1
 
-	/** To FAILED from any status before READY. */
+	/** To FAILED from any status before READY. The runs that wait for the dataset are called off with its problem. */
+	@Transactional
 	fun failed(
 		id: DatasetId,
 		code: String,
 		args: List<String>,
-	): Boolean =
-		jdbc.update(
-			"update datasets set status = 'FAILED', error_code = ?, error_args = ? " +
-				"where id = ? and status in ('UPLOADING', 'STORING', 'PREPARING')",
-			code,
-			args.toTypedArray(),
-			id.value,
-		) == 1
+	): Boolean {
+		val failed =
+			jdbc.update(
+				"update datasets set status = 'FAILED', error_code = ?, error_args = ? " +
+					"where id = ? and status in ('UPLOADING', 'STORING', 'PREPARING')",
+				code,
+				args.toTypedArray(),
+				id.value,
+			) == 1
+		if (failed) {
+			jdbc.update(
+				"update runs set status = 'CANCELLED', error_code = ?, finished_at = now() " +
+					"where dataset_id = ? and status = 'QUEUED'",
+				code,
+				id.value,
+			)
+		}
+		return failed
+	}
 
-	/** Removes a dataset whose upload was given up. */
-	fun deleteUploading(id: DatasetId): Boolean =
-		jdbc.update("delete from datasets where id = ? and status = 'UPLOADING'", id.value) == 1
+	/** Removes a dataset whose upload was given up, with the runs that wait for it. */
+	@Transactional
+	fun deleteUploading(id: DatasetId): Boolean {
+		// locked first: a run that is being created is seen here, or finds no dataset
+		val uploading = "select id from datasets where id = ? and status = 'UPLOADING' for update"
+		if (jdbc.queryForList(uploading, id.value).isEmpty()) return false
+		jdbc.update("delete from runs where dataset_id = ?", id.value)
+		return jdbc.update("delete from datasets where id = ?", id.value) == 1
+	}
 
 	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
 

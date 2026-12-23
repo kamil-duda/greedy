@@ -1,5 +1,6 @@
 package org.kduda.greedy.app.datasets
 
+import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -16,7 +17,9 @@ class IngestionTest {
 	private val rows = mockk<RowCopy>(relaxed = true)
 	private val status = mockk<TransactionStatus>(relaxed = true)
 	private val transactions = FakeTransactions(status)
-	private val ingestion = Ingestion(progress, largeObjects, rows, transactions, GreedyProperties())
+	private val events = mutableListOf<Any>()
+	private val ingestion =
+		Ingestion(progress, largeObjects, rows, transactions, { events += it }, GreedyProperties())
 
 	@Test
 	fun `a good file ends READY with its columns and row count, then the rows are analyzed`() {
@@ -28,6 +31,7 @@ class IngestionTest {
 
 		verify { progress.ready(id, listOf("a", "d"), 2) }
 		verify { rows.analyze() }
+		events shouldBe listOf(DatasetReady(id))
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
 		verify(exactly = 0) { status.setRollbackOnly() }
 	}
@@ -39,6 +43,7 @@ class IngestionTest {
 		ingestion.prepare(id)
 
 		verify { progress.failed(id, "duplicate-column-names", listOf("a")) }
+		events shouldBe emptyList()
 		verify(exactly = 0) { progress.ready(any(), any(), any()) }
 		verify(exactly = 0) { rows.analyze() }
 	}
@@ -63,6 +68,7 @@ class IngestionTest {
 		every { progress.ready(id, any(), any()) } returns false
 		ingestion.prepare(id)
 		verify { status.setRollbackOnly() }
+		events shouldBe emptyList()
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
 	}
 

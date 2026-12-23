@@ -15,7 +15,7 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.app.export.ExportService
 import org.kduda.greedy.app.export.FormatUnavailable
-import org.kduda.greedy.app.runs.RunExecutor
+import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
@@ -46,7 +46,7 @@ class EndToEndGoldenIT {
 	private lateinit var store: DatasetStore
 
 	@Autowired
-	private lateinit var executor: RunExecutor
+	private lateinit var requests: RunRequests
 
 	@Autowired
 	private lateinit var exports: ExportService
@@ -67,8 +67,8 @@ class EndToEndGoldenIT {
 			val dataset = uploaded(case.input)
 			withClue(id) { dataset.status shouldBe DatasetStatus.READY }
 
-			val run = executor.create(owner, dataset.id, Mode.fromCode(case.mode), Heuristic.fromCode(case.heuristic))
-			executor.execute(owner, run)
+			val run = requests.submit(owner, dataset.id, Mode.fromCode(case.mode), Heuristic.fromCode(case.heuristic))
+			SparkStack.eventually(WAIT_SECONDS) { jdbc.status(run) == "SUCCEEDED" } shouldBe true
 
 			sameAsGolden(case, run)
 		}
@@ -132,6 +132,9 @@ class EndToEndGoldenIT {
 	private fun JdbcTemplate.status(path: String): String? =
 		queryForObject("select status from datasets where upload_id = ?", String::class.java, uploadId(path))
 
+	private fun JdbcTemplate.status(run: RunId): String? =
+		queryForObject("select status from runs where id = ?", String::class.java, run.value)
+
 	private fun uploadId(path: String) = path.substringAfterLast('/')
 
 	companion object {
@@ -161,6 +164,7 @@ class EndToEndGoldenIT {
 		@DynamicPropertySource
 		fun properties(registry: DynamicPropertyRegistry) {
 			SparkStack.register(registry)
+			registry.add("greedy.searches.at-once") { "1" }
 			registry.add("greedy.uploads.directory") { directory }
 		}
 	}

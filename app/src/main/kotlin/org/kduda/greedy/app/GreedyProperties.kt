@@ -11,6 +11,7 @@ data class GreedyProperties(
 	val spark: Spark = Spark(),
 	val uploads: Uploads = Uploads(),
 	val storage: Storage = Storage(),
+	val searches: Searches = Searches(),
 	val limits: Limits = Limits(),
 	val accounts: Accounts = Accounts(),
 	val web: Web = Web(),
@@ -60,11 +61,19 @@ data class GreedyProperties(
 		val deleteBatchRows: Int = 100_000,
 	)
 
+	/** Searches for rules. */
+	data class Searches(
+		/** For all users together: each takes Spark's whole attention for a while. With 0 none starts. */
+		val atOnce: Int = 2,
+	)
+
 	/** What one user may have at a time. */
 	data class Limits(
 		val filesPerUser: Int = 100,
 		/** The files as uploaded; stored and prepared they take about four times as much. */
 		val storagePerUser: DataSize = DataSize.ofGigabytes(STORAGE_GIGABYTES),
+		/** Searches that have not started yet. */
+		val waitingSearchesPerUser: Int = 5,
 	)
 
 	/** Who may sign in, and how. */

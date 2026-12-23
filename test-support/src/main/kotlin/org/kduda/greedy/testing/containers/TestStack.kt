@@ -51,6 +51,9 @@ object TestStack {
 			"spring.datasource.hikari.minimum-idle" to "1",
 			// The contexts of several tests share the database, but not the directory of the uploads
 			"greedy.storage.recheck" to "PT24H",
+			// nor who starts their searches: a test that wants the queue at work gives it places
+			"greedy.searches.recheck" to "PT24H",
+			"greedy.searches.at-once" to "0",
 		)
 
 	/** A connection as the container's superuser, to look at what the app wrote. */

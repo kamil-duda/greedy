@@ -3,20 +3,13 @@ package org.kduda.greedy.app.runs
 import org.kduda.greedy.app.datasets.DatasetRepository
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.StorageJobs
-import org.kduda.greedy.app.domain.DatasetId
-import org.kduda.greedy.app.domain.NotFound
-import org.kduda.greedy.app.domain.NotReady
-import org.kduda.greedy.app.domain.OwnerId
-import org.kduda.greedy.app.domain.RunId
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 
 /** Runs heuristics on stored datasets. */
 @Service
 class RunExecutor(
-	private val runs: RunRepository,
+	private val progress: RunProgress,
 	private val datasets: DatasetRepository,
 	private val sessions: SparkSessions,
 	private val induction: StoredInduction,
@@ -25,56 +18,36 @@ class RunExecutor(
 	private val log = LoggerFactory.getLogger(javaClass)
 
 	/**
-	 * A new run in QUEUED on [owner]'s [dataset].
-	 *
-	 * @throws NotFound when [owner] has no such dataset
-	 * @throws NotReady when it is not READY
+	 * Executes [run], which is RUNNING, in the calling thread until it has SUCCEEDED or FAILED. What goes wrong is logged
+	 * and leaves no rules behind. Throws only when the outcome cannot be stored: then the run stays RUNNING, to be
+	 * [abandoned][abandon] later.
 	 */
-	fun create(
-		owner: OwnerId,
-		dataset: DatasetId,
-		mode: Mode,
-		heuristic: Heuristic,
-	): RunId {
-		val created = runs.create(owner, dataset, mode, heuristic)
-		return created ?: throw if (datasets.find(owner, dataset) == null) NotFound() else NotReady()
-	}
-
-	/**
-	 * Executes [owner]'s run [id] in the calling thread, until it has SUCCEEDED or FAILED. What goes wrong is logged and
-	 * leaves no rules behind.
-	 *
-	 * @throws NotFound when [owner] has no such run
-	 * @throws NotReady when it is not QUEUED any more, or its dataset is not READY
-	 */
-	fun execute(
-		owner: OwnerId,
-		id: RunId,
-	) {
-		val run = runs.find(owner, id) ?: throw NotFound()
-		if (!runs.start(id)) throw NotReady()
+	fun execute(run: Run) {
 		finish(run)
-		// While the run was going its dataset's deletion could only wait
-		if (datasets.find(owner, run.dataset)?.status == DatasetStatus.DELETING) jobs.submit(run.dataset)
+		ended(run)
 	}
 
-	/** Fails every RUNNING run as one that a stopped app left. Before the server accepts requests. */
-	fun recover() {
-		for (run in runs.running()) {
-			sessions.release(run)
-			fail(run, INTERRUPTED)
-		}
+	/** Fails a RUNNING run that nobody executes: a stopped app left it, or its end could not be stored. */
+	fun abandon(run: Run) {
+		sessions.release(run)
+		fail(run, INTERRUPTED)
+		ended(run)
+	}
+
+	/** While the run was going its dataset's deletion could only wait. */
+	private fun ended(run: Run) {
+		if (datasets.find(run.owner, run.dataset)?.status == DatasetStatus.DELETING) jobs.submit(run.dataset)
 	}
 
 	@Suppress("TooGenericExceptionCaught") // whatever Spark or the database throws, the run must not stay RUNNING
 	private fun finish(run: Run) {
 		try {
 			val statistics = induce(run)
-			val stored = runs.storedRules(run.id)
+			val stored = progress.storedRules(run.id)
 			val induced = statistics.sumOf { it.rules }
 			// Spark writes a partition twice when its task is retried after the commit
 			check(stored == induced) { "$stored rules are stored, $induced were induced" }
-			runs.succeeded(run.id, statistics)
+			progress.succeeded(run.id, statistics)
 		} catch (e: Exception) {
 			log.error("Run {} failed", run.id.value, e)
 			fail(run, INTERNAL)
@@ -96,15 +69,15 @@ class RunExecutor(
 		run: Run,
 		code: String,
 	) {
-		runs.discard(run.id)
-		runs.failed(run.id, code)
+		progress.discard(run.id)
+		progress.failed(run.id, code)
 	}
 
 	private companion object {
 		/** [Run.errorCode] of a failure whose cause is only in the log. */
 		const val INTERNAL = "internal"
 
-		/** [Run.errorCode] of a run that was going when the app stopped. */
+		/** [Run.errorCode] of a run that was going when the app stopped or lost its database. */
 		const val INTERRUPTED = "interrupted"
 	}
 }
