@@ -52,16 +52,19 @@ object BenchmarkReport {
     /** The cases of a group in their order, each with what every series has of it. */
     private def group(name: String): Seq[(String, Seq[Option[CaseMeasured]])] = {
       val names = series.flatMap(_.cases.filter(_.group == name).map(_.name)).distinct
-      names.map(one => one -> series.map(_.cases.find(_.name == one)))
+      names.map(one => shown(one) -> series.map(_.cases.find(_.name == one)))
+    }
+
+    /** With commas between the thousands. */
+    private def shown(name: String): String = {
+      val (number, rest) = name.span(_.isDigit)
+      if (number.isEmpty) name else Charts.number(number.toDouble) + rest
     }
 
     private def rows(of: String, value: Value, label: String => String = identity): Seq[ChartRow] =
       group(of).map { case (name, found) => ChartRow(label(name), found.map(_.flatMap(value))) }
 
-    private def firstWord(name: String) = name.takeWhile(_ != ' ') match {
-      case number if number.forall(_.isDigit) => Charts.number(number.toDouble)
-      case word                               => word
-    }
+    private def firstWord(name: String) = name.takeWhile(_ != ' ')
 
     /** The run of which every round is shown: the largest that ended in all series. */
     private val large: Option[(String, Seq[CaseMeasured])] =
@@ -84,7 +87,7 @@ object BenchmarkReport {
     private val rounds = Seq(
       ("rounds-executor", "Executor: memory in use after each round", (r: RoundMeasured) => r.heap.executor / MB),
       ("rounds-driver", "Connect server: memory in use after each round", (r: RoundMeasured) => r.heap.driver / MB),
-      ("rounds-kept", "Tables kept from round to round", (r: RoundMeasured) => r.checkpoints / MB)
+      ("rounds-kept", "Kept from round to round, in memory and on disk", (r: RoundMeasured) => r.checkpoints / MB)
     )
 
     val charts: Map[String, String] = {

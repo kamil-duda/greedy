@@ -88,7 +88,7 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
     }
     val page = files("engine.md")
     page should include("| nursery dt m | 10 | 4 | -60 % |")
-    page should include("| 1000000 rows | 200 | 50 | -75 % |")
+    page should include("| 1,000,000 rows | 200 | 50 | -75 % |")
     page should include("| `spark.executor.memory` | 2g | 1g |")
     page should not include "spark.master"
   }
@@ -104,10 +104,10 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
       .copy(problem = Some("not done after 15 minutes"), seconds = Nil, rounds = Nil)
     val series = old.copy(cases = old.cases.filter(_.name != stopped.name) :+ stopped)
     val page = BenchmarkReport.render(Seq(series, fresh))("engine.md")
-    page should include("| 1000000 rows | – | 50 | – |")
-    page should include("- 1000000 rows, before: not done after 15 minutes")
+    page should include("| 1,000,000 rows | – | 50 | – |")
+    page should include("- 1,000,000 rows, before: not done after 15 minutes")
     // the largest run that both have is shown round by round
-    page should include("The run on 1000 rows")
+    page should include("The run on 1,000 rows")
   }
 
   test("what is different about a case is told, and numbers it lacks are left out") {
@@ -117,9 +117,9 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
       case one                               => one
     }
     val page = BenchmarkReport.render(Seq(old.copy(cases = cases), fresh))("engine.md")
-    page should include("| 1000000 rows | 200 | 50 | -75 % | – | 2 | – |")
-    page should include(s"- 1000000 rows, before: $cold")
-    page should include("The run on 1000 rows")
+    page should include("| 1,000,000 rows | 200 | 50 | -75 % | – | 2 | – |")
+    page should include(s"- 1,000,000 rows, before: $cold")
+    page should include("The run on 1,000 rows")
   }
 
   test("the report names every commit that was measured") {
