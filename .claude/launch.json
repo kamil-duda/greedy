@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "greedy",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["run"],
+      "port": 8081
+    },
+    {
+      "name": "greedy-dev",
+      "runtimeExecutable": "make",
+      "runtimeArgs": ["run-dev"],
+      "port": 8081
+    }
+  ]
+}
