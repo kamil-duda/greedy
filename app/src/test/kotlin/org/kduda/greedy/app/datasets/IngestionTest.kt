@@ -22,14 +22,14 @@ class IngestionTest {
 		Ingestion(progress, largeObjects, rows, transactions, { events += it }, GreedyProperties())
 
 	@Test
-	fun `a good file ends READY with its columns and row count, then the rows are analyzed`() {
+	fun `a good file ends READY with its columns, their kinds and its row count, then the rows are analyzed`() {
 		stored("a,d\n1,y\n2,n\n")
 		every { rows.copy(id, any()) } answers { secondArg<Sequence<UploadRow>>().count().toLong() }
-		every { progress.ready(id, any(), any()) } returns true
+		every { progress.ready(id, any(), any(), any()) } returns true
 
 		ingestion.prepare(id)
 
-		verify { progress.ready(id, listOf("a", "d"), 2) }
+		verify { progress.ready(id, listOf("a", "d"), match { it.digits == listOf(0, null) }, 2) }
 		verify { rows.analyze() }
 		events shouldBe listOf(DatasetReady(id))
 		verify(exactly = 0) { progress.failed(any(), any(), any()) }
@@ -44,7 +44,7 @@ class IngestionTest {
 
 		verify { progress.failed(id, "duplicate-column-names", listOf("a")) }
 		events shouldBe emptyList()
-		verify(exactly = 0) { progress.ready(any(), any(), any()) }
+		verify(exactly = 0) { progress.ready(any(), any(), any(), any()) }
 		verify(exactly = 0) { rows.analyze() }
 	}
 
@@ -65,7 +65,7 @@ class IngestionTest {
 		verify(exactly = 0) { rows.copy(any(), any()) }
 
 		stored("a,d\n1,y\n")
-		every { progress.ready(id, any(), any()) } returns false
+		every { progress.ready(id, any(), any(), any()) } returns false
 		ingestion.prepare(id)
 		verify { status.setRollbackOnly() }
 		events shouldBe emptyList()

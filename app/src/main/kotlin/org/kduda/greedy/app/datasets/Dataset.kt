@@ -2,6 +2,7 @@ package org.kduda.greedy.app.datasets
 
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
+import java.nio.charset.Charset
 import java.time.Instant
 import java.util.UUID
 
@@ -26,7 +27,11 @@ enum class DatasetStatus {
 	DELETING,
 }
 
-/** An uploaded file. [columns] and [rowCount] are known once it is READY. */
+/**
+ * An uploaded file. [columns] and [rowCount] are known once it is READY, and so is what [ColumnKinds] found: per column
+ * the digits after the point of its numbers or null for text, and a character set for its letters. Both are null for a
+ * file that was read in before they were kept.
+ */
 data class Dataset(
 	val id: DatasetId,
 	/** Stands for it in addresses: ids are numbered for all users together. */
@@ -37,6 +42,8 @@ data class Dataset(
 	val status: DatasetStatus,
 	val sizeBytes: Long,
 	val columns: List<String>?,
+	val columnDigits: List<Int?>?,
+	val charset: Charset?,
 	val rowCount: Long?,
 	/** The code of the [UploadProblem] that refused the file, or one of the app's own such as `internal`. */
 	val errorCode: String?,

@@ -60,11 +60,15 @@ class DatasetProgress(
 	fun ready(
 		id: DatasetId,
 		columns: List<String>,
+		kinds: ColumnKinds,
 		rowCount: Long,
 	): Boolean =
 		jdbc.update(
-			"update datasets set status = 'READY', columns = ?, row_count = ? where id = ? and status = 'PREPARING'",
+			"update datasets set status = 'READY', columns = ?, column_digits = ?, charset = ?, row_count = ? " +
+				"where id = ? and status = 'PREPARING'",
 			columns.toTypedArray(),
+			kinds.digits.map { it ?: TEXT }.toTypedArray(),
+			kinds.charset.name(),
 			rowCount,
 			id.value,
 		) == 1
@@ -118,6 +122,8 @@ class DatasetProgress(
 	)
 
 	private companion object {
+		/** In `column_digits`, a column that is not of numbers. */
+		const val TEXT = -1
 		const val UNFINISHED =
 			"select id, status, upload_id from datasets where status in ('UPLOADING', 'STORING', 'PREPARING', 'DELETING')"
 	}

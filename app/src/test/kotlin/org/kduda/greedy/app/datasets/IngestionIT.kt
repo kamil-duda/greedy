@@ -16,6 +16,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.io.InputStream
 import java.io.SequenceInputStream
+import java.nio.charset.Charset
 import java.util.Collections
 
 /** Uploads stored and prepared in PostgreSQL by the app's own role. */
@@ -58,6 +59,19 @@ class IngestionIT {
 		dataset.columns shouldBe listOf("v", "d")
 		dataset.rowCount shouldBe values.size.toLong()
 		dataset.sizeBytes shouldBe csv.toByteArray().size.toLong()
+	}
+
+	@Test
+	fun `what the values are is kept with the file, unless it was read in before that`() {
+		val csv = "size,colour,count\n38.7,żółty,1\n36,?,\n,biały,2\n"
+
+		val id = store.store(owner, "kinds.csv", csv.byteInputStream())
+
+		found(id).columnDigits shouldBe listOf(1, null, 0)
+		found(id).charset shouldBe Charset.forName("ISO-8859-2")
+		jdbc.update("update datasets set column_digits = null, charset = null where id = ?", id.value)
+		found(id).columnDigits shouldBe null
+		found(id).charset shouldBe null
 	}
 
 	@Test

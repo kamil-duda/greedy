@@ -55,8 +55,9 @@ class Ingestion(
 	): Boolean =
 		largeObjects.open(oid).use { original ->
 			val table = UploadReader.open(original, headerLimit)
-			val count = rows.copy(id, table.rows())
-			progress.ready(id, table.columns, count)
+			val kinds = ColumnKinds(table.columns)
+			val count = rows.copy(id, table.rows().onEach { kinds.add(it.values) })
+			progress.ready(id, table.columns, kinds, count)
 		}
 
 	companion object {

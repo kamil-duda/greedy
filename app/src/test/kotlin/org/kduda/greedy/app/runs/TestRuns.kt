@@ -60,6 +60,8 @@ fun testDataset(
 	status = status,
 	sizeBytes = 10,
 	columns = listOf("a", "d"),
+	columnDigits = null,
+	charset = null,
 	rowCount = 2,
 	errorCode = null,
 	errorArgs = emptyList(),
