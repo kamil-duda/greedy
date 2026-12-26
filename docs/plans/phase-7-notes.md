@@ -37,6 +37,7 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21), Gradle daemon warm, Col
 | Preparing a file of 192 MB (1.8 million rows), four times with and without looking for the kinds | 7.5 s and 7.2 s on average: 4 % longer |
 | Looking for the kinds, for each value | 14 ns for a number, 17 ns for a text |
 | Golden files after registry #9 (`make golden`) | 520 s, 2,462 passed, 33 skipped |
+| The whole verification of the final code (2026-12-26): build, lint, coverage, image, integration tests with golden (12 min), acceptance (12 min 34 s), the stack, Trivy, smoke | all passed, 30 min in all; `make audit` and Trivy report nothing that the register does not have |
 | `make benchmark` with the engine before its optimization | 61 min; [docs/benchmarks/engine.md](../benchmarks/engine.md) |
 
 ## The final review
