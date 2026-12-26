@@ -2,7 +2,7 @@
 
 #### Directories
 
-* `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`.
+* `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`; `rules/benchmark` measures the engine there (`make benchmark`) and draws the charts (`make benchmark-report`).
 * `app/` – Kotlin Spring Boot web app: accounts and login, uploads, the queue of searches, results and downloads, PostgreSQL access. The pages are Thymeleaf templates in Polish and English, light and dark (`src/main/resources/templates`, texts in `messages*.properties`). Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
 * `app/src/main/styles/` – `app.css`, from which the build makes the pages' styles with Tailwind and daisyUI.
 * `app/src/main/resources/static/assets/` – the pages' own scripts (upload, theme, dialogs) and the example files of the help page.
@@ -19,6 +19,7 @@
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`, `uci/mushroom.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
 * `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/vulnerabilities.md` – the register of vulnerabilities: what the security scans report and what each finding means for this app.
+* `docs/benchmarks/` – what the engine costs, in time and memory: `engine.md` with its charts, written by `make benchmark-report` from the numbers in `engine/*.json`.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
 

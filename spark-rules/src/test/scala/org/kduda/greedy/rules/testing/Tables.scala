@@ -2,6 +2,7 @@ package org.kduda.greedy.rules.testing
 
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.Row
+import org.apache.spark.sql.SparkSession
 import org.apache.spark.sql.types.StringType
 import org.apache.spark.sql.types.StructField
 import org.apache.spark.sql.types.StructType
@@ -24,8 +25,11 @@ object Tables {
   def fromInput(input: InputTable): DataFrame = dataFrame(InMemoryTable.fromInput(input))
 
   /** The DataFrame of an in-memory table. */
-  def dataFrame(table: InMemoryTable): DataFrame = {
+  def dataFrame(table: InMemoryTable): DataFrame = dataFrame(TestSpark.session, table)
+
+  /** The same in `session`. */
+  def dataFrame(session: SparkSession, table: InMemoryTable): DataFrame = {
     val schema = StructType(table.columns.map(StructField(_, StringType, nullable = true)))
-    TestSpark.session.createDataFrame(table.rows.map(Row.fromSeq).asJava, schema)
+    session.createDataFrame(table.rows.map(Row.fromSeq).asJava, schema)
   }
 }

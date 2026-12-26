@@ -100,6 +100,30 @@ tasks.register<Test>("acceptance") {
 	}
 }
 
+// make benchmark: the engine on the local Spark services, its time and memory into docs/benchmarks/engine/<label>.json
+tasks.register<JavaExec>("benchmark") {
+	description = "Measures the engine on the local Spark services: -Pbenchmark.label=<name> [-Pbenchmark.cases=<regex>]."
+	group = "verification"
+	classpath = sourceSets.main.get().output + sourceSets.test.get().output + connectTestRuntimeClasspath.get()
+	mainClass = "org.kduda.greedy.rules.benchmark.EngineBenchmark"
+	systemProperty("greedy.repo.root", rootDir.absolutePath)
+	maxHeapSize = "2g"
+	jvmArgs(SPARK_CONNECT_JVM_ARG)
+	args(
+		providers.gradleProperty("benchmark.label").getOrElse(""),
+		providers.gradleProperty("benchmark.cases").getOrElse(""),
+	)
+}
+
+// make benchmark-report: docs/benchmarks/engine.md and its charts from the numbers the task above wrote
+tasks.register<JavaExec>("benchmarkReport") {
+	description = "Writes docs/benchmarks/engine.md and its charts from the measured numbers."
+	group = "verification"
+	classpath = sourceSets.main.get().output + sourceSets.test.get().output + connectTestRuntimeClasspath.get()
+	mainClass = "org.kduda.greedy.rules.benchmark.BenchmarkReport"
+	systemProperty("greedy.repo.root", rootDir.absolutePath)
+}
+
 tasks.register<Test>("golden") {
 	description = "Runs the golden corpus (golden/) against RuleInduction.induce on a classic session: one test per case."
 	group = "verification"

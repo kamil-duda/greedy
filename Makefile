@@ -26,7 +26,7 @@ LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 
 .DEFAULT_GOAL := help
 .PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
-.PHONY: lock clean
+.PHONY: lock clean benchmark benchmark-report
 .PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up smoke down
 
 help: ## List available targets
@@ -72,6 +72,14 @@ golden: ## Golden corpus: the engine and the reference implementation (one test 
 # One after the other: both measure the same server
 acceptance: db-up spark-up ## Acceptance runs on the local stack (started first): the engine alone (job counts, speed, nursery, mushroom, checkpoint release), then runs through PostgreSQL
 	set -a; . ./.env; set +a; $(GRADLE) :spark-rules:acceptance :app:acceptance
+
+# Alone on the machine: the Connect server starts anew before each case, so nothing else may use it
+benchmark: spark-up ## Measure time and memory of the engine on the local Spark services: make benchmark L=before (or after) [CASES=<regex>]; about an hour
+	@test -n "$(L)" || { echo "usage: make benchmark L=<name of the series> [CASES=<regex>]" >&2; exit 2; }
+	$(GRADLE) :spark-rules:benchmark -Pbenchmark.label='$(L)' $(if $(CASES),-Pbenchmark.cases='$(CASES)')
+
+benchmark-report: ## Write docs/benchmarks/engine.md and its charts from the series before and after
+	$(GRADLE) :spark-rules:benchmarkReport
 
 golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 6, 7, 9-15), from the reference implementation; DRY=1 reports only
 	@test -n "$(R)" || { echo "usage: make golden-update R=<registry number> [DRY=1]"; exit 2; }

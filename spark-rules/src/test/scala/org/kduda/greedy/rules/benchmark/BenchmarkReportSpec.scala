@@ -1,0 +1,129 @@
+package org.kduda.greedy.rules.benchmark
+
+import org.scalatest.funsuite.AnyFunSuite
+import org.scalatest.matchers.should.Matchers
+import org.xml.sax.InputSource
+
+import java.io.StringReader
+import java.nio.file.Files
+import javax.xml.parsers.DocumentBuilderFactory
+
+class BenchmarkReportSpec extends AnyFunSuite with Matchers {
+
+  private def measured(name: String, group: String, seconds: Double, heap: Double = 50e6): CaseMeasured = {
+    val rounds = Seq(1.0, 2.0).map(n => RoundMeasured(30, 60, PerProcess(100e6, n * heap), n * 1e6))
+    CaseMeasured(
+      name,
+      group,
+      1000,
+      10,
+      None,
+      "data",
+      7,
+      "rules",
+      Seq(seconds + 1, seconds, seconds - 1),
+      Seq(2, 3),
+      PerProcess(4, 5),
+      PerProcess(400e6, 600e6),
+      PerProcess(0.5, 0.25),
+      rounds,
+      8e6,
+      0,
+      3e6
+    )
+  }
+
+  private val old: Measured = Measured(
+    "before",
+    "abc1234",
+    "2026-01-02",
+    Map("processors" -> "4", "memory" -> "8000000000"),
+    Map("spark.executor.memory" -> "2g", "spark.master" -> "m"),
+    Seq(
+      measured("nursery dt m", "files", 10),
+      measured("1000 rows", "rows", 5),
+      measured("1000000 rows", "rows", 200),
+      measured("10 columns", "columns", 20)
+    )
+  )
+
+  private val fresh: Measured = old.copy(
+    label = "after",
+    commit = "def5678",
+    settings = Map("spark.executor.memory" -> "1g", "spark.master" -> "m"),
+    cases = Seq(
+      measured("nursery dt m", "files", 4),
+      measured("1000 rows", "rows", 5),
+      measured("1000000 rows", "rows", 50, heap = 25e6)
+    )
+  )
+
+  test("the numbers of a series come back from its file as they were") {
+    val file = Files.createTempDirectory("benchmark").resolve("engine/before.json")
+    val stopped =
+      old.cases.head.copy(name = "x", problem = Some("not done after 15 minutes"), seconds = Nil, rounds = Nil)
+    val all = old.copy(cases = old.cases :+ stopped)
+    Measured.write(all, file)
+    Measured.read(file) shouldBe all
+  }
+
+  test("a report of two series has both in every chart, and the change in percent in the tables") {
+    val files = BenchmarkReport.render(Seq(old, fresh))
+    val charts = files.filter(_._1.endsWith(".svg"))
+    charts should have size 9
+    charts.foreach { case (name, svg) =>
+      withClue(s"$name: ") {
+        val root =
+          DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new InputSource(new StringReader(svg)))
+        root.getDocumentElement.getTagName shouldBe "svg"
+        svg should (include(">before<") and include(">after<"))
+        files("engine.md") should include(s"($name)")
+      }
+    }
+    val page = files("engine.md")
+    page should include("| nursery dt m | 10 | 4 | -60 % |")
+    page should include("| 1000000 rows | 200 | 50 | -75 % |")
+    page should include("| `spark.executor.memory` | 2g | 1g |")
+    page should not include "spark.master"
+  }
+
+  test("a case that only one series has gets a line of its own, and its number") {
+    val page = BenchmarkReport.render(Seq(old, fresh))("engine.md")
+    page should include("| 10 columns | 20 | – | – |")
+    page should include("- 10 columns: not measured after")
+  }
+
+  test("a case that did not end is told, and has no number") {
+    val stopped = measured("1000000 rows", "rows", 200).copy(problem = Some("not done after 15 minutes"))
+    val series = old.copy(cases = old.cases.filter(_.name != stopped.name) :+ stopped)
+    val page = BenchmarkReport.render(Seq(series, fresh))("engine.md")
+    page should include("| 1000000 rows | – | 50 | – |")
+    page should include("- 1000000 rows, before: not done after 15 minutes")
+    // the largest run that both have is shown round by round
+    page should include("The run on 1000 rows")
+  }
+
+  test("one series alone has no changes and no legend") {
+    val files = BenchmarkReport.render(Seq(old))
+    files("engine.md") should include("| nursery dt m | 10 |")
+    files("engine.md") should not include "change"
+    files("engine/files-time.svg") should not include ">before<"
+  }
+
+  test("series that cannot be compared give no report") {
+    def refused(other: Measured) = the[IllegalArgumentException] thrownBy BenchmarkReport.render(Seq(old, other))
+    def first(change: CaseMeasured => CaseMeasured) = fresh.copy(cases = fresh.cases.map(change))
+    refused(fresh.copy(machine = Map("processors" -> "8"))).getMessage should include("was measured on")
+    refused(first(_.copy(dataHash = "x"))).getMessage should include("have other data")
+    refused(first(_.copy(rulesHash = "x"))).getMessage should include("found other rules")
+  }
+
+  test("axes end at a round number past the largest value") {
+    Charts.steps(10) shouldBe Seq(0, 5, 10)
+    Charts.steps(41) shouldBe Seq(0, 20, 40, 60)
+    Charts.steps(0.9) shouldBe Seq(0, 0.5, 1)
+    Charts.decades(5, 200) shouldBe Seq(1, 10, 100, 1000)
+    Charts.decades(3, 4) shouldBe Seq(1, 10)
+    Seq(0, 0.04, 3.14159, 9.96, 1234567).map(Charts.number(_)) shouldBe Seq("0", "0", "3.1", "10", "1,234,567")
+  }
+}

@@ -3,11 +3,7 @@ package org.kduda.greedy.rules.acceptance
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.apache.spark.sql.DataFrame
-import org.apache.spark.sql.Row
 import org.apache.spark.sql.SparkSession
-import org.apache.spark.sql.types.StringType
-import org.apache.spark.sql.types.StructField
-import org.apache.spark.sql.types.StructType
 import org.kduda.greedy.rules.DecisionTables
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
@@ -18,6 +14,7 @@ import org.kduda.greedy.rules.oracle.Semantics
 import org.kduda.greedy.rules.testing.InMemoryTable
 import org.kduda.greedy.rules.testing.Polling
 import org.kduda.greedy.rules.testing.Rules
+import org.kduda.greedy.rules.testing.Tables
 import org.kduda.greedy.rules.testing.TestSpark
 import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.kduda.greedy.testing.golden.InputTables
@@ -198,7 +195,7 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
       mode: Mode,
       heuristic: Heuristic,
       listener: RoundListener
-  ): DataFrame = Rounds.run(DecisionTables.prepare(dataFrame(session, table), mode), heuristic, listener)
+  ): DataFrame = Rounds.run(DecisionTables.prepare(Tables.dataFrame(session, table), mode), heuristic, listener)
 
   /** A run of `table` whose rules must be the reference implementation's; reports the times of both. */
   private def runLikeTheOracle(name: String, table: InMemoryTable, mode: Mode, heuristic: Heuristic): Run = {
@@ -221,7 +218,7 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
       session.addTag(tag)
       def jobs(): Int = if (countJobs) ui.settledJobs(tag) else 0
       val started = System.nanoTime()
-      val prepared = DecisionTables.prepare(dataFrame(session, table), mode)
+      val prepared = DecisionTables.prepare(Tables.dataFrame(session, table), mode)
       val afterPreparation = jobs()
       val afterRounds = mutable.ArrayBuffer(afterPreparation)
       val listener: RoundListener = (_, _) => afterRounds += jobs()
@@ -265,11 +262,6 @@ object AcceptanceSpec {
   def report(line: String): Unit = println(s"ACCEPTANCE $line")
 
   def read(path: Path): InMemoryTable = InMemoryTable.fromInput(InputTables.INSTANCE.read(path))
-
-  def dataFrame(session: SparkSession, table: InMemoryTable): DataFrame = {
-    val schema = StructType(table.columns.map(StructField(_, StringType, nullable = true)))
-    session.createDataFrame(table.rows.map(Row.fromSeq).asJava, schema)
-  }
 
   /** The driver's REST API (`/api/v1`) of the Connect server's application. */
   final class SparkUi(base: String) {
