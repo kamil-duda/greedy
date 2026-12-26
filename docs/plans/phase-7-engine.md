@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposed on 2026-12-26; waits for the owner's approval. Nothing in the engine has changed yet.
+**Status:** approved by the owner on 2026-12-26 as proposed, to be executed in the session itself with one review at the end, as part 1.
 
 **Goal:** The same rules in a quarter of the time on a table with a million rows, with less than half of what Spark keeps in memory between rounds; and a document that shows how, with charts and numbers.
 
@@ -69,7 +69,7 @@ Tried and left out: telling Spark that the tables with one row per decision tabl
 
 ## Owner decisions
 
-Proposed; they hold unless the owner says otherwise.
+Accepted by the owner on 2026-12-26 as proposed.
 
 1. **Order: what pays most comes first,** and each step is a commit of its own that stays only if its numbers are better in time or in memory and not worse in the other by more than 5 %.
 2. **The limit for "worse" on small files:** nothing gets slower by more than 5 %. A search on a file of a few rows takes under 2 seconds today, most of it Spark's own start.

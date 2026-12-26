@@ -433,7 +433,7 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
 - [x] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
-Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), approved on 2026-12-26; the owner's decisions are at its top. What was built and measured: [docs/plans/phase-7-notes.md](docs/plans/phase-7-notes.md). Part 2, the engine: [docs/plans/phase-7-engine.md](docs/plans/phase-7-engine.md), proposed on 2026-12-26 from measurements and prototypes, waits for the owner's approval.
+Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), approved on 2026-12-26; the owner's decisions are at its top. What was built and measured: [docs/plans/phase-7-notes.md](docs/plans/phase-7-notes.md). Part 2, the engine: [docs/plans/phase-7-engine.md](docs/plans/phase-7-engine.md), written from measurements and prototypes and approved on 2026-12-26.
 
 - [x] Raise Jackson and AssertJ in the tests, JLine in the app, and PostgreSQL to 18.7, which shortens the register of vulnerabilities **(owner, 2026-12-26)**
 - [x] What Phase 6 put off **(owner, 2026-12-26)**:
@@ -534,7 +534,7 @@ The new engine is a service of its own, with its own process and container **(ow
   - What happens when the engine is down, restarts or runs out of memory in the middle of a search: the app keeps working, says so plainly, and no search is left hanging
   - Limits: memory and processors of its container, how many searches at once, and whether several copies of the service may run side by side
   - What the reference implementation in the tests can lend, and how the two stay independent, so that a mistake in one is still found by the other
-- [ ] Names for the choice, on the page and in the code. **(proposed)** On the page "Where to compute": "On one machine" (Polish „Na jednej maszynie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. In the code the engines `jvm` and `spark`. Which is the default, and whether the app suggests one by the size of the file, comes out of the research
+- [ ] Names for the choice, on the page and in the code **(owner, 2026-12-26)**. On the page "Where to compute": "On one machine" (Polish „Na jednej maszynie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. In the code the engines `jvm` and `spark`. Which is the default, and whether the app suggests one by the size of the file, comes out of the research
 - [ ] A task plan from the outcome, approved by the owner
 - [ ] Implementation: a Gradle module and an image of its own, started with the local stack and covered by its checks; the same rules as the reference implementation and the golden files, whichever engine computes them; the choice on the form, in the list of results and in the comparison; time and memory next to Spark's with the benchmark of Phase 7; a test that kills the engine during a search while the pages go on answering
 - [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
