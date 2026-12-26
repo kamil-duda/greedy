@@ -1,6 +1,5 @@
 package org.kduda.greedy.app.golden
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -8,7 +7,6 @@ import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.datasets.DatasetStore
 import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.app.export.ExportService
-import org.kduda.greedy.app.export.FormatUnavailable
 import org.kduda.greedy.app.export.StoredRules
 import org.kduda.greedy.testing.containers.TestStack
 import org.kduda.greedy.testing.golden.GoldenCorpus
@@ -59,14 +57,9 @@ class GoldenExportIT {
 					}
 					outputs++
 				}
-				for (code in case.formatErrors.keys) {
-					withClue("${case.id} $code") {
-						shouldThrow<FormatUnavailable> { exports.download(owner, run, GoldenRules.format(code)) }
-					}
-				}
 			}
 		}
-		outputs shouldBe 3355
+		outputs shouldBe 3690
 	}
 
 	private fun downloaded(

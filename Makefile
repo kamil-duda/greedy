@@ -73,7 +73,7 @@ golden: ## Golden corpus: the engine and the reference implementation (one test 
 acceptance: db-up spark-up ## Acceptance runs on the local stack (started first): the engine alone (job counts, speed, nursery, mushroom, checkpoint release), then runs through PostgreSQL
 	set -a; . ./.env; set +a; $(GRADLE) :spark-rules:acceptance :app:acceptance
 
-golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 6, 10-15), from the reference implementation; DRY=1 reports only
+golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 6, 7, 10-15), from the reference implementation; DRY=1 reports only
 	@test -n "$(R)" || { echo "usage: make golden-update R=<registry number> [DRY=1]"; exit 2; }
 	$(GRADLE) :spark-rules:goldenUpdate -Pgolden.registry=$(R) $(if $(DRY),-Pgolden.dryRun=true) --console=plain
 

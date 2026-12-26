@@ -5,7 +5,6 @@ import jakarta.servlet.http.HttpServletResponse
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.NotReady
-import org.kduda.greedy.app.export.FormatUnavailable
 import org.springframework.http.HttpHeaders
 import org.springframework.web.bind.annotation.ControllerAdvice
 import org.springframework.web.bind.annotation.ExceptionHandler
@@ -23,16 +22,6 @@ class Problems(
 
 	@ExceptionHandler(NotReady::class)
 	fun notReady(response: HttpServletResponse) = response.sendError(HttpServletResponse.SC_CONFLICT)
-
-	@ExceptionHandler(FormatUnavailable::class)
-	fun unavailable(
-		refusal: FormatUnavailable,
-		request: HttpServletRequest,
-		response: HttpServletResponse,
-	) {
-		request.setAttribute(SENTENCE, texts.of(refusal))
-		response.sendError(HttpServletResponse.SC_CONFLICT)
-	}
 
 	/** Too many downloads at once: those of others end soon. */
 	@ExceptionHandler(LimitReached::class)

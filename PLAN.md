@@ -444,7 +444,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
   - A screen reader may read out every percent of an upload, and does not hear of new rules.
   - "More rules" says nothing when the connection drops or the server fails.
   - Whoever opens the help without a login ends up on the first page after it.
-- [ ] Registry #7
+- [x] Registry #7
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
 - [ ] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine

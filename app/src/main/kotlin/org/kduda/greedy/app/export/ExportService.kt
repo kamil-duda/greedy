@@ -23,7 +23,6 @@ class ExportService(
 	 * The rules of [owner]'s run [run] as a file in [format], read from the database while it is written.
 	 *
 	 * @throws NotFound when [owner] has no such run, it has not SUCCEEDED, or its dataset is being deleted
-	 * @throws FormatUnavailable when [format] cannot express the result
 	 */
 	fun download(
 		owner: OwnerId,
@@ -33,7 +32,6 @@ class ExportService(
 		val found = runs.find(owner, run)?.takeIf { it.status == RunStatus.SUCCEEDED }
 		val dataset = found?.let { datasets.find(owner, it.dataset) }?.takeIf { it.status == DatasetStatus.READY }
 		if (found == null || dataset == null) throw NotFound()
-		if (format == LegacyFormat.CSV_WITH_METADATA && !rules.exist(owner, run)) throw FormatUnavailable(format)
 
 		val fileName = format.fileName(dataset.name, found.mode, found.heuristic)
 		return Download(

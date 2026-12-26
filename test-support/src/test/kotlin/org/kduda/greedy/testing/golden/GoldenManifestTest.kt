@@ -31,7 +31,7 @@ class GoldenManifestTest {
 		val cases = corpus.cases()
 
 		cases.map { it.registry } shouldBe nodes.map { node -> node.get("registry")?.map { it.asInt() } ?: emptyList() }
-		(cases.flatMap { it.registry }.toSet() - setOf(2, 3, 6, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
+		(cases.flatMap { it.registry }.toSet() - setOf(2, 3, 6, 7, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
 	}
 
 	@Test
@@ -53,14 +53,14 @@ class GoldenManifestTest {
 		dir.resolve("dt-m.csv").exists() shouldBe false
 		dir.resolve("is-m.rul").exists() shouldBe true
 		copy.case(case.id) shouldBe
-			case.copy(outputs = emptyMap(), formatErrors = emptyMap(), registry = listOf(15), rejected = "header-only")
+			case.copy(outputs = emptyMap(), registry = case.registry + 15, rejected = "header-only")
 		copy.manifestText() shouldBe
 			expectedManifest(case.id) { node ->
 				node.replace("outputs", mapper.createObjectNode())
 				node.putNull("error")
 				node.replace("formatErrors", mapper.createObjectNode())
 				node.put("rejected", "header-only")
-				node.putArray("registry").add(15)
+				node.withArrayProperty("registry").add(15)
 			}
 	}
 
@@ -98,19 +98,18 @@ class GoldenManifestTest {
 		copy.case("edge/single-decision dt m") shouldBe
 			case.copy(
 				outputs = mapOf("csv" to "dt-m.csv", "rses" to "dt-m.rul", "csvm" to "dt-m-wmetadata.csv"),
-				formatErrors = emptyMap(),
-				registry = listOf(2),
+				registry = case.registry + 2,
 			)
 		copy.manifestText() shouldBe
 			expectedManifest(case.id) { node ->
 				node.replace("outputs", mapper.readTree("""{"csv":"dt-m.csv","rses":"dt-m.rul","csvm":"dt-m-wmetadata.csv"}"""))
 				node.replace("formatErrors", mapper.createObjectNode())
-				node.putArray("registry").add(2)
+				node.withArrayProperty("registry").add(2)
 			}
 	}
 
 	@Test
-	fun `update of an empty rule set writes empty rses and csv and removes csv with metadata`() {
+	fun `update of an empty rule set writes empty rses and csv, and csv with metadata without numbers`() {
 		val copy = copyOf("public/lenses")
 		val case = copy.case("public/lenses dt m")
 		val dir = copy.root.resolve("outputs/public/lenses")
@@ -120,13 +119,8 @@ class GoldenManifestTest {
 
 		dir.resolve("dt-m.rul").readText() shouldBe ""
 		dir.resolve("dt-m.csv").readText() shouldBe ""
-		dir.resolve("dt-m-wmetadata.csv").exists() shouldBe false
-		copy.manifestText() shouldBe
-			expectedManifest(case.id) { node ->
-				node.replace("outputs", mapper.readTree("""{"csv":"dt-m.csv","rses":"dt-m.rul"}"""))
-				node.replace("formatErrors", mapper.readTree("""{"csvm":"java.lang.UnsupportedOperationException"}"""))
-				node.withArrayProperty("registry").add(10)
-			}
+		dir.resolve("dt-m-wmetadata.csv").readText() shouldBe LegacyOutputs.csvWithMetadata(emptyList())
+		copy.manifestText() shouldBe expectedManifest(case.id) { node -> node.withArrayProperty("registry").add(10) }
 	}
 
 	@Test

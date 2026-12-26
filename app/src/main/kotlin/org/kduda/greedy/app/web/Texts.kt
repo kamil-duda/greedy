@@ -4,7 +4,6 @@ import org.kduda.greedy.app.accounts.AccountProblem
 import org.kduda.greedy.app.datasets.Dataset
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.domain.LimitReached
-import org.kduda.greedy.app.export.FormatUnavailable
 import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.runs.Run
 import org.kduda.greedy.app.runs.RunStatus
@@ -22,8 +21,6 @@ class Texts(
 
 	fun of(refusal: LimitReached): String =
 		text("limit.${refusal.limit.name.lowercase().replace('_', '-')}", listOf(refusal.maximum))
-
-	fun of(refusal: FormatUnavailable): String = text("format.${refusal.format.code}.unavailable")
 
 	/** A [Mode], [Heuristic] or [LegacyFormat] in a few words. */
 	fun name(choice: Enum<*>): String = text("${key(choice)}.name")

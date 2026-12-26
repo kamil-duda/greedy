@@ -7,9 +7,7 @@ package org.kduda.greedy.app.export
  */
 object LegacyFormats {
 	/**
-	 * Writes [rules] to [out] in [format], in the order given.
-	 *
-	 * @throws UnsupportedOperationException before anything is written, for csv with metadata of no rules
+	 * Writes [rules] to [out] in [format], in the order given. Statistics of no rules are empty cells (registry #7).
 	 */
 	fun write(
 		format: LegacyFormat,
@@ -48,15 +46,14 @@ object LegacyFormats {
 	) {
 		val coverage = Summary()
 		val length = Summary()
+		out.append("index,rule,coverage,length\n")
 		for (rule in rules) {
-			if (coverage.count == 0L) out.append("index,rule,coverage,length\n")
 			val conditions = rule.conditions.joinToString(" & ") { "(${it.attribute} = ${printed(it.value)})" }
 			val text = "$conditions -> (${rule.decisionAttribute} = ${printed(rule.decision)})"
 			out.append("${coverage.count},${cell(text)},${rule.support},${rule.conditions.size}\n")
 			coverage.add(rule.support)
 			length.add(rule.conditions.size.toLong())
 		}
-		if (coverage.count == 0L) throw UnsupportedOperationException("statistics of no rules")
 		out.append("coverage\nmin,avg,max\n$coverage\n")
 		out.append("length\nmin,avg,max\n$length\n")
 	}
@@ -83,6 +80,6 @@ object LegacyFormats {
 			max = maxOf(max, value)
 		}
 
-		override fun toString(): String = "$min,${sum.toFloat() / count.toFloat()},$max"
+		override fun toString(): String = if (count == 0L) ",," else "$min,${sum.toFloat() / count.toFloat()},$max"
 	}
 }

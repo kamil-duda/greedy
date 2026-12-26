@@ -2,9 +2,7 @@ package org.kduda.greedy.app.export
 
 import de.siegmar.fastcsv.reader.CsvReader
 import de.siegmar.fastcsv.reader.FieldMismatchStrategy
-import io.kotest.assertions.throwables.shouldThrowAny
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldNotBeInstanceOf
 import org.junit.jupiter.api.Test
 import org.kduda.greedy.app.export.LegacyFormat.CSV
 import org.kduda.greedy.app.export.LegacyFormat.CSV_WITH_METADATA
@@ -44,6 +42,12 @@ class LegacyFormatsTest {
 			"1,(A = 1) -> (D = n),1,1\n" +
 			"coverage\nmin,avg,max\n1,1.0,1\n" +
 			"length\nmin,avg,max\n1,1.5,2\n"
+	}
+
+	@Test
+	fun `csv with metadata of no rules has no numbers (registry #7)`() {
+		write(CSV_WITH_METADATA, emptyList()) shouldBe
+			"index,rule,coverage,length\ncoverage\nmin,avg,max\n,,\nlength\nmin,avg,max\n,,\n"
 	}
 
 	@Test
@@ -109,12 +113,6 @@ class LegacyFormatsTest {
 			.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
 			.ofCsvRecord(csv)
 			.use { reader -> reader.map { it.fields.toList() } }
-
-	@Test
-	fun `csv with metadata fails on an empty rule set (registry #7, Phase 7)`() {
-		// legacy: min of an empty collection; the stub's NotImplementedError is not that failure
-		shouldThrowAny { write(CSV_WITH_METADATA, emptyList()) }.shouldNotBeInstanceOf<NotImplementedError>()
-	}
 
 	@Test
 	fun `rses and csv of no rules are empty`() {

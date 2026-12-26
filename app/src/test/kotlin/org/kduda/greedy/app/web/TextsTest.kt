@@ -38,7 +38,6 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.Limit
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
-import org.kduda.greedy.app.export.FormatUnavailable
 import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.app.runs.testDataset
@@ -158,7 +157,6 @@ class TextsTest {
 			texts.name(choice).isWhole()
 			texts.explanation(choice).isWhole()
 		}
-		texts.of(FormatUnavailable(LegacyFormat.CSV_WITH_METADATA)).isWhole()
 	}
 
 	@Test

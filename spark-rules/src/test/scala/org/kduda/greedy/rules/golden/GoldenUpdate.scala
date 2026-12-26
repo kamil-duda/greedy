@@ -31,7 +31,8 @@ import scala.jdk.CollectionConverters._
   *
   * Registry #3 and #6 change no rule, only how the rules are written: [[rewrite]] writes the rules of every golden
   * again, sorted for #3, and refuses to write unless each output holds the same lines as before (#3), or the same but
-  * for the quotes around a csv cell (#6).
+  * for the quotes around a csv cell (#6). Registry #7 gives the cases without rules the csv with metadata that legacy
+  * failed to write ([[addMetadata]]).
   */
 object GoldenUpdate {
 
@@ -46,6 +47,9 @@ object GoldenUpdate {
 
   /** The registry change that quotes csv cells. */
   private val QuotingChange = 6
+
+  /** The registry change that writes csv with metadata of no rules. */
+  private val EmptyMetadataChange = 7
 
   /** Inputs each registry change to reading uploads reads differently. */
   val ReadingChanges: Map[Int, Set[String]] = Map(
@@ -72,6 +76,7 @@ object GoldenUpdate {
     val corpus = GoldenCorpus.Companion.fromSystemProperties()
     registry match {
       case OrderChange | QuotingChange => rewrite(corpus, registry, dryRun)
+      case EmptyMetadataChange         => addMetadata(corpus, dryRun)
       case _                           => update(corpus, registry, dryRun)
     }
   }
@@ -135,6 +140,19 @@ object GoldenUpdate {
     }
     if (dryRun) println("dry run: nothing written")
     else changes.foreach { case (goldenCase, written, _) => corpus.update(goldenCase, written, registry) }
+  }
+
+  private def addMetadata(corpus: GoldenCorpus, dryRun: Boolean): Unit = {
+    val cases = corpus.cases().asScala.toSeq.filter(c => !c.getOutputs.isEmpty && !c.getOutputs.containsKey("csvm"))
+    cases.foreach { goldenCase =>
+      if (Files.size(corpus.output(goldenCase, "rses")) > 0) {
+        throw new IllegalStateException(s"${goldenCase.getId}: has rules but no csv with metadata; nothing was written")
+      }
+    }
+    val inputModes = cases.map(c => (c.getInput, c.getMode)).distinct.size
+    println(s"registry #$EmptyMetadataChange adds csv with metadata to ${cases.size} cases, in $inputModes input-modes")
+    if (dryRun) println("dry run: nothing written")
+    else cases.foreach(corpus.update(_, java.util.List.of[LegacyRule](), EmptyMetadataChange))
   }
 
   /** A csv output without the quotes of registry #6: the rule cell of each line as it was before the change. */

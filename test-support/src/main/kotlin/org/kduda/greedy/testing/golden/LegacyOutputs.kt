@@ -19,12 +19,9 @@ object LegacyOutputs {
 
 	/**
 	 * A header, `index,(a = v) & (b = w) -> (dec = decision),support,length` per rule, then the minimum, average and
-	 * maximum of support and length. Averages are Float, as legacy computed them.
-	 *
-	 * @throws UnsupportedOperationException for no rules, as legacy's `min` of an empty collection did
+	 * maximum of support and length, empty cells for no rules (registry #7). Averages are Float, as legacy computed them.
 	 */
 	fun csvWithMetadata(rules: List<LegacyRule>): String {
-		if (rules.isEmpty()) throw UnsupportedOperationException("empty.min")
 		val lines =
 			rules.mapIndexed { index, rule ->
 				val conditions = rule.conditions.joinToString(" & ") { "(${it.attribute} = ${it.value})" }
@@ -45,6 +42,7 @@ object LegacyOutputs {
 		name: String,
 		values: List<Long>,
 	): String {
+		if (values.isEmpty()) return "$name\nmin,avg,max\n,,\n"
 		val average = values.sum().toFloat() / values.size.toFloat()
 		return "$name\nmin,avg,max\n${values.min()},$average,${values.max()}\n"
 	}

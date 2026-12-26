@@ -29,7 +29,7 @@ class GoldenCorpusTest {
 
 		fun registry(input: String) = cases.filter { it.input == input }.map { it.registry }.toSet()
 		// legacy: NoSuchElementException, AnalysisException, UnsupportedOperationException
-		registry("edge/empty-cells") shouldBe setOf(listOf(10))
+		registry("edge/empty-cells") shouldBe setOf(listOf(10, 7), listOf(10))
 		registry("edge/dotted-names") shouldBe setOf(listOf(11, 3))
 		registry("edge/empty-file") shouldBe setOf(listOf(15))
 	}
@@ -53,12 +53,10 @@ class GoldenCorpusTest {
 	}
 
 	@Test
-	fun `format errors occur only under csvm`() {
-		val withErrors = cases.filter { it.formatErrors.isNotEmpty() }
-		// 340 from the legacy run, plus edge/empty-cells dt (an empty rule set since registry #10), minus
-		// edge/header-only (rejected, #15)
-		withErrors.size shouldBe 335
-		withErrors.flatMap { it.formatErrors.keys }.toSet() shouldBe setOf("csvm")
+	fun `a case with outputs has one in every format`() {
+		for (case in cases.filter { it.outputs.isNotEmpty() }) {
+			withClue(case.id) { case.outputs.keys shouldBe setOf("csv", "rses", "csvm") }
+		}
 	}
 
 	@Test
@@ -69,11 +67,10 @@ class GoldenCorpusTest {
 				Files.isRegularFile(corpus.output(case, format)!!) shouldBe true
 				count++
 			}
-			if ("csvm" !in case.outputs) corpus.output(case, "csvm") shouldBe null
+			if (case.outputs.isEmpty()) corpus.output(case, "csvm") shouldBe null
 		}
-		// 3,350 from the legacy run; edge/empty-cells since registry #10 (dt rses and csv, is all three formats) and
-		// edge/dotted-names since #11; without the rejected edge/duplicate-names (#11) and edge/header-only (#15)
-		count shouldBe 3350 + 25 + 30 - 30 - 20
+		// every case but the 30 of the rejected inputs, in every format
+		count shouldBe (1260 - 30) * 3
 	}
 
 	@Test

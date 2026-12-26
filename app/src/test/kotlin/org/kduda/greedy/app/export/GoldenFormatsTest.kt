@@ -10,8 +10,8 @@ import java.nio.file.Files
 
 /**
  * The golden corpus against [LegacyFormats]: for every case legacy completed, the rules of its golden `.rul` file are
- * written again in every format the manifest lists, and each must equal the golden file byte for byte; a format legacy
- * failed on (`formatErrors`) must fail. Also run by `make golden`.
+ * written again in every format the manifest lists, and each must equal the golden file byte for byte. Also run by
+ * `make golden`.
  */
 class GoldenFormatsTest {
 	private val corpus = GoldenCorpus.fromSystemProperties()
@@ -32,24 +32,13 @@ class GoldenFormatsTest {
 
 	private fun mismatches(case: GoldenCase): List<String> {
 		val rules = GoldenRules.of(corpus, case)
-		val written =
-			case.outputs.mapNotNull { (code, fileName) ->
-				val golden = Files.readString(checkNotNull(corpus.output(case, code)))
-				write(GoldenRules.format(code), rules).fold(
-					onSuccess = {
-						"${case.id} $code: differs from $fileName".takeIf { _ ->
-							it != golden
-						}
-					},
-					onFailure = { "${case.id} $code: throws $it" },
-				)
-			}
-		val failing =
-			case.formatErrors.mapNotNull { (code, legacyError) ->
-				"${case.id} $code: legacy threw $legacyError, this writes without error"
-					.takeIf { write(GoldenRules.format(code), rules).isSuccess }
-			}
-		return written + failing
+		return case.outputs.mapNotNull { (code, fileName) ->
+			val golden = Files.readString(checkNotNull(corpus.output(case, code)))
+			write(GoldenRules.format(code), rules).fold(
+				onSuccess = { written -> "${case.id} $code: differs from $fileName".takeIf { written != golden } },
+				onFailure = { "${case.id} $code: throws $it" },
+			)
+		}
 	}
 
 	private fun write(

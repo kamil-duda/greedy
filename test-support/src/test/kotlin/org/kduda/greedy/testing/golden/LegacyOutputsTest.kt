@@ -1,6 +1,5 @@
 package org.kduda.greedy.testing.golden
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -76,10 +75,11 @@ class LegacyOutputsTest {
 	}
 
 	@Test
-	fun `rses and csv of no rules are empty, and csv with metadata fails as legacy's min did`() {
+	fun `rses and csv of no rules are empty, and csv with metadata has no numbers (registry 7)`() {
 		LegacyOutputs.rses(emptyList()) shouldBe ""
 		LegacyOutputs.csv(emptyList()) shouldBe ""
-		shouldThrow<UnsupportedOperationException> { LegacyOutputs.csvWithMetadata(emptyList()) }
+		LegacyOutputs.csvWithMetadata(emptyList()) shouldBe
+			"index,rule,coverage,length\ncoverage\nmin,avg,max\n,,\nlength\nmin,avg,max\n,,\n"
 	}
 
 	@Test
@@ -102,15 +102,8 @@ class LegacyOutputsTest {
 				}
 				checked++
 			}
-			for ((format, exception) in case.formatErrors) {
-				withClue("${case.id} $format") {
-					format shouldBe "csvm"
-					val thrown = runCatching { LegacyOutputs.csvWithMetadata(rules) }.exceptionOrNull()
-					thrown?.javaClass?.name shouldBe exception
-				}
-			}
 		}
-		// 3,350 from the legacy run, plus edge/empty-cells' 25 since registry #10
-		checked shouldBe 3355
+		// every case but the 30 of the rejected inputs, in every format
+		checked shouldBe 3690
 	}
 }

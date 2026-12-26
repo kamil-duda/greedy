@@ -16,18 +16,6 @@ import java.sql.ResultSet
 class RuleRepository(
 	private val jdbc: JdbcTemplate,
 ) {
-	/** Whether [owner]'s run [run] has any rules. */
-	fun exist(
-		owner: OwnerId,
-		run: RunId,
-	): Boolean =
-		jdbc.queryForObject(
-			"select exists (select from rules where owner_id = ? and run_id = ?)",
-			Boolean::class.java,
-			owner.value,
-			run.value,
-		) == true
-
 	/**
 	 * Gives the rules of [owner]'s run [run] to [read], one at a time from a cursor, with the names in [columns] for the
 	 * stored positions: ordered by decision attribute, then decision, then conditions, attributes as in the dataset and

@@ -1,8 +1,6 @@
 package org.kduda.greedy.app.web
 
 import org.junit.jupiter.api.Test
-import org.kduda.greedy.app.export.FormatUnavailable
-import org.kduda.greedy.app.export.LegacyFormat
 import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
@@ -15,10 +13,6 @@ class ProblemsTest {
 		mockMvc.get("/failing/not-found").andExpect { status { isNotFound() } }
 		mockMvc.get("/failing/not-ready").andExpect { status { isConflict() } }
 		mockMvc.get("/failing/not-at-all?number=x").andExpect { status { isBadRequest() } }
-		mockMvc.get("/failing/no-statistics").andExpect {
-			status { isConflict() }
-			request { attribute("sentence", texts.of(FormatUnavailable(LegacyFormat.CSV_WITH_METADATA))) }
-		}
 		mockMvc.get("/failing/busy").andExpect {
 			status { isServiceUnavailable() }
 			header { string("Retry-After", "10") }

@@ -2,6 +2,7 @@ package org.kduda.greedy.app.export
 
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -32,7 +33,6 @@ class ExportServiceTest {
 	init {
 		every { runs.find(owner, run.id) } returns run
 		every { datasets.find(owner, dataset.id) } returns dataset
-		every { rules.exist(owner, run.id) } returns true
 		every { rules.stream(owner, run.id, listOf("a", "d"), any()) } answers {
 			lastArg<(Sequence<Rule>) -> Unit>()(sequenceOf(Rule("d", listOf(Condition("a", "ą")), "y", 2)))
 		}
@@ -77,14 +77,13 @@ class ExportServiceTest {
 	}
 
 	@Test
-	fun `statistics of no rules are refused before the download starts, the other formats are empty files`() {
-		every { rules.exist(owner, run.id) } returns false
+	fun `a result without rules is saved too (registry #7)`() {
 		every { rules.stream(owner, run.id, any(), any()) } answers {
 			lastArg<(Sequence<Rule>) -> Unit>()(emptySequence())
 		}
 
-		shouldThrow<FormatUnavailable> { exports.download(owner, run.id, LegacyFormat.CSV_WITH_METADATA) }
-			.format shouldBe LegacyFormat.CSV_WITH_METADATA
+		content(exports.download(owner, run.id, LegacyFormat.CSV_WITH_METADATA)) shouldStartWith
+			"index,rule,coverage,length\n"
 		content(exports.download(owner, run.id, LegacyFormat.CSV)) shouldBe ""
 		content(exports.download(owner, run.id, LegacyFormat.RSES)) shouldBe ""
 	}

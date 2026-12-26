@@ -100,9 +100,6 @@ class EndToEndGoldenIT {
 				download.body shouldBe Files.readString(corpus.output(case, code))
 			}
 		}
-		for (code in case.formatErrors.keys) {
-			withClue("${case.id} $code") { browser.get("$result/download?format=$code").status shouldBe CONFLICT }
-		}
 	}
 
 	/** The dataset of golden [input], uploaded in small chunks, once the background is done with it. */
@@ -137,7 +134,6 @@ class EndToEndGoldenIT {
 		private const val CHUNK = 1024
 		private const val WAIT_SECONDS = 60
 		private const val SEE_OTHER = 303
-		private const val CONFLICT = 409
 
 		/** One case per way a file can be unusual, and one of each heuristic. */
 		private val CASES =
