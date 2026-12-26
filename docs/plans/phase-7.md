@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposed on 2026-12-26, waits for the owner. No code before the owner has decided the points under Owner decisions.
+**Status:** approved by the owner on 2026-12-26 as proposed, to be executed in the session itself with one review at the end, as Phases 4 to 6.
 
 **Goal:** Rules leave the app as complete RSES files, data comes in from RSES files, missing values mean the same everywhere, and what Phase 6 put off is done.
 
@@ -12,13 +12,13 @@
 - **A second reader for `.tab`** gives the same `UploadTable` as the one for CSV; everything after it stays as it is.
 - **The engine is made faster in part 2,** with a plan of its own (decision 1).
 
-**Tech Stack:** as in Phase 6. Raised: PostgreSQL 18.7, Jackson 2.21.10 and AssertJ 3.27.7 in tests, JLine 3.30.17. No new libraries.
+**Tech Stack:** as in Phase 6. Raised: PostgreSQL 18.7, Jackson 2.21.9 and AssertJ 3.27.7 in tests, JLine 3.30.17. No new libraries.
 
 **Spec:** `PLAN.md`: Phase 7, Behavior-change registry (#7, #8, #9), Downloads, Upload and run flow. The RSES 2.2 guide in the repository root, sections 4.1, A.1 and A.3; `rses-overview.md` sums them up.
 
 ## Owner decisions
 
-Points 1–9 are **proposed**:
+Accepted by the owner on 2026-12-26 as proposed:
 
 1. **Two parts.** This plan covers everything up to the missing values and the files. Making the engine faster gets its own plan, `docs/plans/phase-7-engine.md`: what to change follows from measurements nobody has yet, and #9 changes what the engine computes. Task 8 takes the measurements and writes that plan.
 2. **Missing values (#9).** A cell is missing when it is empty or says `MISSING`, `NULL` or `?`, in any case (guide, 4.1). All of these are one and the same value.
@@ -34,7 +34,7 @@ Points 1–9 are **proposed**:
 8. **Several columns without a name are still refused,** but with a sentence of their own that says which: "3 columns have no name: 4, 5, 6. Name them or delete them." One column without a name stays allowed.
 9. **PostgreSQL 18.7 instead of a fresh 18.6.** The owner agreed to fetch 18.6 again, but that image has not changed since November. 18.7 is there since 2026-12-19: Trivy reports 116 findings in it instead of 185. No dump is needed.
 
-Decided:
+Asked for by the owner on the same day:
 
 10. **The faster engine is shown against the old one (owner, 2026-12-26):** charts and concrete numbers from before and after the changes, for time and for memory. The benchmark of Task 8 measures both sides with the same code, data and settings, and draws the charts from the recorded numbers.
 
@@ -66,7 +66,7 @@ Decided:
 - Modify: `gradle/libs.versions.toml`, `app/build.gradle.kts`, `test-support/build.gradle.kts`, `spark-rules/build.gradle.kts` (constraints), the lockfiles (`make lock`), `compose.yaml:19,130`, `test-support/src/main/kotlin/org/kduda/greedy/testing/containers/TestStack.kt:22`
 - Modify: `README.md`, `PLAN.md`, `AGENTS.md` (version 18.7), `docs/vulnerabilities.md`
 
-- [ ] **Step 1:** Catalog: `jackson = "2.21.10"`, new `assertj = "3.27.7"` and `jline = "3.30.17"`. AssertJ comes with `junit-platform-testkit`, JLine with Spark's client, so both are raised by a Gradle `constraints` entry with a `because`, not added as dependencies: AssertJ in `test-support` and wherever else the lockfiles show 3.27.6, JLine in `app` (`runtimeClasspath`, variant `jdk8` as now). Spark 4.3.0 itself stays on Jackson 2.21.2 in its image; the Scala module accepts any 2.21.
+- [ ] **Step 1:** Catalog: `jackson = "2.21.9"`, new `assertj = "3.27.7"` and `jline = "3.30.17"`. AssertJ comes with `junit-platform-testkit`, JLine with Spark's client, so both are raised by a Gradle `constraints` entry with a `because`, not added as dependencies: AssertJ in `test-support` and wherever else the lockfiles show 3.27.6, JLine in `app` (`runtimeClasspath`, variant `jdk8` as now). Spark 4.3.0 itself stays on Jackson 2.21.2 in its image; the Scala module accepts any 2.21.
 - [ ] **Step 2:** `make lock`; `git diff --stat` shows only these libraries in the lockfiles.
 - [ ] **Step 3:** `postgres:18.7` in `compose.yaml` (twice) and `TestStack`. Read the entries of its release notes that name `REINDEX`; if one fits our indexes (b-tree on `bigint`, `int`, `text collate "C"`, arrays), `docs/operations.md` gets the command.
 - [ ] **Step 4:** `make build`, `make test-it`; `make db-up` on the existing volume, `make stack-check` is green.
