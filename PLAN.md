@@ -38,7 +38,7 @@ The project is a 2017 Spring Boot app that induces decision rules with five gree
 
 ## Target stack
 
-Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned the exact versions in `gradle/libs.versions.toml` (Gradle 9.9.0 in the wrapper, PostgreSQL 18.6 in `compose.yaml`); the README has the full legacy-vs-current version table.
+Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned the exact versions in `gradle/libs.versions.toml` (Gradle 9.9.0 in the wrapper, PostgreSQL 18.7 in `compose.yaml` since Phase 7); the README has the full legacy-vs-current version table.
 
 | Component | Version | Notes |
 |---|---|---|
@@ -50,7 +50,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Spring Boot | 4.1.x (4.1.4 current) | Includes Spring Security. |
 | Kotlin | 2.3.x | Version Spring Boot 4.1 targets. |
 | Gradle | 9.x, Kotlin DSL, wrapper, version catalog | **(owner)** |
-| PostgreSQL | 18.6 (`postgres:18.6`, pinned in Phase 2), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
+| PostgreSQL | 18.7 (`postgres:18.7`; 18.6 until Phase 7), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
 | PostgreSQL JDBC driver | 42.7.x (42.7.15 current) | In the app, and on the Spark Connect server's classpath for Spark's built-in JDBC data source; no separate Spark connector. |
 | Schema migrations | Flyway, version managed by Spring Boot | **(proposed)**; run by the app at startup as the schema owner, while every other connection of the app uses the least-privilege role **(owner, 2026-12-12)** |
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |
@@ -142,7 +142,7 @@ Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
 - Actuator: only `/actuator/health`, without details for anonymous callers; everything else off. Error pages never show stack traces.
 - Infrastructure: PostgreSQL with password authentication and a least-privilege role for the app (no superuser, no DDL at runtime); PostgreSQL, Spark Connect (no authentication of its own) and the Spark UIs bound to `127.0.0.1` / the internal Docker network only. The Spark UIs are tools for whoever runs the machine and are never linked from the app. Secrets come from environment variables.
 - `make audit`: dependency vulnerability scan (OSV-Scanner against Gradle lockfiles).
-- `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:18.6`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
+- `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:18.7`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
 - Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Before the app is reachable from other machines or runs on a cluster, Phase 9 must be done.
 
 ### The algorithm as it works today (the behavior to preserve)
@@ -434,9 +434,9 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
 - [x] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
-Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), **proposed** on 2026-12-26; the points for the owner to decide are at its top. Part 2, the engine, gets a plan of its own once its state before the changes is measured.
+Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), approved on 2026-12-26; the owner's decisions are at its top. Part 2, the engine, gets a plan of its own once its state before the changes is measured.
 
-- [ ] Raise Jackson and AssertJ in the tests, JLine in the app, and PostgreSQL to 18.7, which shortens the register of vulnerabilities **(owner, 2026-12-26; 18.7 instead of a fresh 18.6 is proposed)**
+- [x] Raise Jackson and AssertJ in the tests, JLine in the app, and PostgreSQL to 18.7, which shortens the register of vulnerabilities **(owner, 2026-12-26)**
 - [ ] What Phase 6 put off **(owner, 2026-12-26)**:
   - A file chosen again while it is being stored: "Find rules" stays off.
   - Repeated column names: only three are named, and nothing says that there are more.

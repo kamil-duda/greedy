@@ -16,7 +16,7 @@ x-tcp-health: &tcp-health # bash /dev/tcp: the Spark image has no curl or nc
 
 services:
   postgres:
-    image: postgres:18.6
+    image: postgres:18.7
     environment:
       POSTGRES_DB: greedy
       POSTGRES_USER: greedy
@@ -127,7 +127,7 @@ services:
 
   # The app's image runs as the buildpack's user (uid 1002, gid 1001), a new volume belongs to root
   app-volumes:
-    image: postgres:18.6
+    image: postgres:18.7
     profiles: [app]
     user: root
     entrypoint: ["sh", "-c", "chown 1002:1001 /uploads"]

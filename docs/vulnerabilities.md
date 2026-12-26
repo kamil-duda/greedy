@@ -6,10 +6,10 @@ What the security scans report, and what it means for this application. The scan
 
 | Scan | Date | Commit | Result |
 |---|---|---|---|
-| `make audit` (OSV-Scanner 2.7.0, lockfiles) | 2026-12-26 | `f31f261` | 87 findings in `spark-rules`, `test-support` and `build-logic`, none in `app` |
-| `make trivy` (Trivy 0.77.0, repository and images, High and Critical) | 2026-12-26 | `f31f261` | 18 in the lockfiles, 33 in `greedy-app:dev`, 72 in `greedy-spark:4.3.0`, 185 and one secret in `postgres:18.6`; a finding counts once for every file or package it is in |
+| `make audit` (OSV-Scanner 2.7.0, lockfiles) | 2026-12-26 | `230437c` and the updates of 2026-12-26 | 48 findings in `spark-rules` and `build-logic`, none in `app` and `test-support` |
+| `make trivy` (Trivy 0.77.0, repository and images, High and Critical) | 2026-12-26 | the same | 2 in the lockfiles, 25 in `greedy-app:dev`, 72 in `greedy-spark:4.3.0`, 116 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
 
-Together 155 different vulnerabilities and one secret, in 96 entries.
+Together 124 different vulnerabilities and one secret, in 80 entries.
 
 ## Findings
 
@@ -18,7 +18,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | Id | Package | Scanner severity | Is false positive | Our severity |
 |---|---|---|---|---|
 | [libxml2 (7)](#libxml2) | `libxml2` 2.12.7+dfsg+really2.9.14-2.1+deb13u3 | critical 9.8 | false | low |
-| [krb5, library (4)](#krb5-library) | `libkrb5-3` 1.21.3-5+deb13u1 | high 8.2 | false | low |
+| [krb5, library](#krb5-library) | `libkrb5-3` 1.21.3-5+deb13u2 | high 8.2 | false | low |
 | [CVE-2026-89407](#cve-2026-89407) | `jackson-core` 2.21.2 | high 7.5 | false | low |
 | [CVE-2026-50560](#cve-2026-50560) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | false | low |
 | [CVE-2026-47244](#cve-2026-47244) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | false | low |
@@ -30,7 +30,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-2332](#cve-2026-2332) | `jetty-http` 9.4.58.v20250814 | critical 9.1 | false | none |
 | [CVE-2026-75595](#cve-2026-75595) | `netty-handler` 4.2.13.Final | critical 9.1 | false | none |
 | [CVE-2026-84939](#cve-2026-84939) | `freemarker` 2.3.32 | critical 9.1 | false | none |
-| [shadow](#shadow) | `passwd` 1:4.17.4-2 | high 8.8 | false | none |
 | [systemd](#systemd) | `libsystemd0` 257.13-1~deb13u1 | high 8.8 | true | none |
 | [CVE-2024-7254](#cve-2024-7254) | `protobuf-java` 3.19.6 | high 8.7 | false | none |
 | [CVE-2026-43871](#cve-2026-43871) | `libthrift` 0.16.0 | high 8.7 | false | none |
@@ -41,16 +40,14 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-93452](#cve-2026-93452) | `snappy-java` 1.1.10.8 | high 8.7 | false | none |
 | [sqlite (6)](#sqlite) | `libsqlite3-0` 3.46.1-7+deb13u2 | high 8.5 | false | none |
 | [gnupg](#gnupg) | `gnupg` 2.4.7-21+deb13u1 | high 8.4 | true | none |
-| [zlib](#zlib) | `zlib1g` 1:1.3.dfsg+really1.3.1-1+b1 | high 8.3 | false | none |
 | [CVE-2026-102554](#cve-2026-102554) | `guava` 32.0.0-jre | high 8.2 | false | none |
 | [CVE-2026-142242](#cve-2026-142242) | `jjwt-impl` 0.13.0 | high 8.2 | false | none |
-| [CVE-2026-24400](#cve-2026-24400) | `assertj-core` 3.27.6 | high 8.2 | false | none |
 | [CVE-2026-44249](#cve-2026-44249) | `netty-handler` 4.2.13.Final | high 8.1 | false | none |
 | [CVE-2026-54512](#cve-2026-54512) | `jackson-databind` 2.21.2 | high 8.1 | false | none |
 | [CVE-2026-54513](#cve-2026-54513) | `jackson-databind` 2.21.2 | high 8.1 | false | none |
 | [apt](#apt) | `apt` 2.4.14 | high 8.1 | false | none |
 | [util-linux (4)](#util-linux) | `util-linux` 2.41.5-0+deb13u1 | high 7.9 | false | none |
-| [glibc (2)](#glibc) | `libc6` 2.35-0ubuntu3.15 / 2.41-12+deb13u4 | high 7.8 | false | none |
+| [glibc (2)](#glibc) | `libc6` 2.35-0ubuntu3.15 / 2.41-12+deb13u6 | high 7.8 | false | none |
 | [ncurses](#ncurses) | `ncurses-bin` 6.5+20250216-2 | high 7.8 | false | none |
 | [CVE-2026-108106](#cve-2026-108106) | `snappy-java` 1.1.10.8 | high 7.5 | false | none |
 | [CVE-2026-45416](#cve-2026-45416) | `netty-handler` 4.2.13.Final | high 7.5 | false | none |
@@ -68,10 +65,8 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-91777](#cve-2026-91777) | `jackson-databind` 2.21.2 | high 7.5 | false | none |
 | [CVE-2026-93451](#cve-2026-93451) | `snappy-java` 1.1.10.8 | high 7.5 | false | none |
 | [Go in the buildpack's helper (5)](#go-in-the-buildpacks-helper) | `stdlib` 1.27.4 | high 7.5 | false | none |
-| [krb5, server programs (13)](#krb5-server-programs) | `libkrb5-3` 1.21.3-5+deb13u1 | high 7.5 | true | none |
-| [openssl (2)](#openssl) | `openssl` 3.5.7-1~deb13u3 | high 7.5 | false | none |
+| [krb5, server programs (2)](#krb5-server-programs) | `libkrb5-3` 1.21.3-5+deb13u2 | high 7.5 | true | none |
 | [perl](#perl) | `perl` 5.40.1-6+deb13u1 | high 7.5 | false | none |
-| [zstd](#zstd) | `zstd` 1.5.7+dfsg-1 | high 7.5 | false | none |
 | [CVE-2026-106451](#cve-2026-106451) | `lz4-java` 1.11.0 | high 7.3 | false | none |
 | [CVE-2026-43869](#cve-2026-43869) | `libthrift` 0.16.0 | high 7.3 | false | none |
 | [acl](#acl) | `libacl1` 2.3.2-2+b1 | high 7.1 | false | none |
@@ -85,32 +80,21 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-45673](#cve-2026-45673) | `netty-resolver-dns` 4.2.13.Final | medium 6.8 | false | none |
 | [CVE-2026-53914](#cve-2026-53914) | `kotlin-gradle-plugin` 2.3.21 | medium 6.7 | false | none |
 | [CVE-2025-48924](#cve-2025-48924) | `commons-lang3` 3.16.0 | medium 6.5 | false | none |
-| [CVE-2026-54518](#cve-2026-54518) | `jackson-databind` 2.21.2 | medium 6.5 | false | none |
 | [CVE-2026-56746](#cve-2026-56746) | `netty-codec-http` 4.2.13.Final | medium 6.5 | false | none |
-| [CVE-2026-59888](#cve-2026-59888) | `jackson-databind` 2.21.2 | medium 6.5 | false | none |
-| [CVE-2026-59889](#cve-2026-59889) | `jackson-databind` 2.21.2 | medium 6.5 | false | none |
 | [CVE-2026-59903](#cve-2026-59903) | `netty-codec-http` 4.2.13.Final | medium 6.5 | false | none |
 | [CVE-2026-59949](#cve-2026-59949) | `lz4-java` 1.11.0 | medium 6.5 | false | none |
-| [GHSA-mhm7-754m-9p8w](#ghsa-mhm7-754m-9p8w) | `jackson-databind` 2.21.2 | medium 6.5 | false | none |
 | [CVE-2025-68161](#cve-2025-68161) | `log4j-core` 2.17.1 | medium 6.3 | false | none |
 | [CVE-2026-34477](#cve-2026-34477) | `log4j-core` 2.17.1 | medium 6.3 | false | none |
 | [CVE-2026-49844](#cve-2026-49844) | `log4j-api` 2.17.1, 2.25.4 | medium 6.3 | false | none |
 | [CVE-2026-59898](#cve-2026-59898) | `netty-codec-http` 4.2.13.Final | medium 6.3 | false | none |
 | [CVE-2026-116590](#cve-2026-116590) | `snappy-java` 1.1.10.8 | medium 5.9 | false | none |
 | [CVE-2026-59921](#cve-2026-59921) | `netty-codec-http` 4.2.13.Final | medium 5.7 | false | none |
-| [CVE-2026-83557](#cve-2026-83557) | `jackson-databind` 2.21.2 | medium 5.6 | false | none |
 | [CVE-2026-106450](#cve-2026-106450) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
 | [CVE-2026-106452](#cve-2026-106452) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
 | [CVE-2026-106453](#cve-2026-106453) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
-| [CVE-2026-19032](#cve-2026-19032) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
 | [CVE-2026-48043](#cve-2026-48043) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | false | none |
 | [CVE-2026-50020](#cve-2026-50020) | `netty-codec-http` 4.2.13.Final | medium 5.3 | false | none |
-| [CVE-2026-54514](#cve-2026-54514) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
-| [CVE-2026-54515](#cve-2026-54515) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
-| [CVE-2026-54516](#cve-2026-54516) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
-| [CVE-2026-54517](#cve-2026-54517) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
 | [CVE-2026-73508](#cve-2026-73508) | `netty-codec-dns` 4.2.13.Final | medium 5.3 | false | none |
-| [CVE-2026-77310](#cve-2026-77310) | `jackson-databind` 2.21.2 | medium 5.3 | false | none |
 | [CVE-2026-45536](#cve-2026-45536) | `netty-transport-native-epoll` / `netty-transport-native-kqueue` 4.2.13.Final | medium 4.0 | false | none |
 | [CVE-2026-106449](#cve-2026-106449) | `lz4-java` 1.11.0 | low 3.7 | false | none |
 
@@ -123,27 +107,26 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** PostgreSQL reads XML only when a query asks for it, and none of ours does. Whoever has a database password could send such a query.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### krb5, library
 
-- **Ids:** CVE-2026-107364, CVE-2026-119079, CVE-2026-144713, CVE-2026-71199
+- **Ids:** CVE-2026-144713
 - **What:** Crafted Kerberos data can be read past their end, keep the reader busy, or pass for another user's.
 - **Where:** PostgreSQL image
-- **Fixed in:** 3 of 4 in newer packages: CVE-2026-107364, CVE-2026-119079, CVE-2026-71199
+- **Fixed in:** no version yet
 - **Our assessment:** We use no Kerberos: the login is a password. PostgreSQL is linked with the library, though, and answers a request for Kerberos encryption before the login, so a program on this machine might reach it. Not tried.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix. CVE-2026-144713 has no fix yet.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with Debian's fix. CVE-2026-144713 has no fix yet.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-89407
 
-- **Also known as:** GHSA-p6pp-m3f8-5c89
 - **What:** Checking whether a long text is a number takes time that grows with the square of its length.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.7
-- **Our assessment:** Our tests read only JSON files of this repository. In the Spark image, Jackson reads Spark's own event logs and requests to its web interface, which only this machine can reach. Names and values of an uploaded file can appear inside those logs, but as texts, not where a number is expected. That last point is judged from how Spark works, not tried.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** In the Spark image, Jackson reads Spark's own event logs and requests to its web interface, which only this machine can reach. Names and values of an uploaded file can appear inside those logs, but as texts, not where a number is expected. That last point is judged from how Spark works, not tried.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-50560
@@ -193,7 +176,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image (`gosu`)
 - **Fixed in:** all in newer packages
 - **Our assessment:** `gosu` is a small program that starts PostgreSQL as its own user when the container starts, and then is gone. It opens no connection and reads no data from outside.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with a newer `gosu`.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a newer `gosu`.
 - **Recorded:** 2026-12-26
 
 ### CVE-2022-46337
@@ -241,16 +224,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** 2.3.35
 - **Our assessment:** FreeMarker comes with Kover and draws its coverage report while building. No one outside can choose the language there.
 - **What to do:** Wait for a Kover release, or raise the library in `build-logic`.
-- **Recorded:** 2026-12-26
-
-### shadow
-
-- **Ids:** CVE-2026-150246
-- **What:** The tools for user accounts can be deceived about which system they change.
-- **Where:** PostgreSQL image
-- **Fixed in:** 1:4.17.5-0+deb13u1
-- **Our assessment:** It takes another service that calls these tools for users; the container has none.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix.
 - **Recorded:** 2026-12-26
 
 ### systemd
@@ -313,12 +286,11 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### CVE-2026-68494
 
-- **Also known as:** GHSA-r7wm-3cxj-wff9
 - **What:** The parser for JSON that arrives in pieces lets through numbers that are longer than the limit.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.4
-- **Our assessment:** Only the non-blocking parser is affected. Our tests read whole files, and none of Spark's own classes creates such a parser (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** Only the non-blocking parser is affected. None of Spark's own classes creates such a parser (searched in its jars).
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-93452
@@ -338,7 +310,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Another package of the image brings the library. PostgreSQL does not use it, and there are no SQLite files.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### gnupg
@@ -349,16 +321,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** no version yet
 - **Our assessment:** The helper `tpm2daemon` is not in the image (looked up); Debian ships it as a package of its own.
 - **What to do:** Nothing.
-- **Recorded:** 2026-12-26
-
-### zlib
-
-- **Ids:** CVE-2026-85091
-- **What:** Writing a compressed file after a failed write can go past the end of a buffer.
-- **Where:** PostgreSQL image
-- **Fixed in:** 1:1.3.dfsg+really1.3.1-1+deb13u1
-- **Our assessment:** It concerns writing `.gz` files. The server writes none; we make no backups with it.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-102554
@@ -381,16 +343,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Nothing now, there is no fix. Look again if tokens are used for Spark's web interface.
 - **Recorded:** 2026-12-26
 
-### CVE-2026-24400
-
-- **Also known as:** GHSA-rqfh-9r24-8c9r
-- **What:** Comparing XML texts in a test can read files that the XML points to.
-- **Where:** tests (`test-support`)
-- **Fixed in:** 3.27.7
-- **Our assessment:** The tests do not use the comparison (`isXmlEqualTo`), and they read no foreign XML.
-- **What to do:** Raise AssertJ to 3.27.7 with the next update of the test libraries.
-- **Recorded:** 2026-12-26
-
 ### CVE-2026-44249
 
 - **Also known as:** GHSA-3qp7-7mw8-wx86
@@ -403,22 +355,20 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### CVE-2026-54512
 
-- **Also known as:** GHSA-j3rv-43j4-c7qm
 - **What:** A list of allowed classes is not checked for class names with type parameters, so JSON can create objects of other classes.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.4
-- **Our assessment:** It takes a program that sets up such a list. None of Spark's own classes does (searched in its jars), and our tests read no class names from JSON. Spark's event logs do name a Java class in every entry, but only Spark writes them.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** It takes a program that sets up such a list. None of Spark's own classes does (searched in its jars). Spark's event logs do name a Java class in every entry, but only Spark writes them.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-54513
 
-- **Also known as:** GHSA-rmj7-2vxq-3g9f
 - **What:** A list of allowed classes lets through every array, whatever it holds.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.4
-- **Our assessment:** It takes a program that sets up such a list. None of Spark's own classes does (searched in its jars), and our tests read no class names from JSON. Spark's event logs do name a Java class in every entry, but only Spark writes them.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** It takes a program that sets up such a list. None of Spark's own classes does (searched in its jars). Spark's event logs do name a Java class in every entry, but only Spark writes them.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### apt
@@ -438,7 +388,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container who may start programs. Only PostgreSQL runs there, and nobody logs in.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### glibc
@@ -448,7 +398,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image; Spark image
 - **Fixed in:** 1 of 2 in newer packages: CVE-2026-136270
 - **Our assessment:** Nobody starts programs inside the containers, and the database uses UTF-8, not that character set.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with Debian's fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26
 
 ### ncurses
@@ -458,7 +408,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Nobody runs the tool in the container.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-108106
@@ -514,19 +464,19 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 ### CVE-2026-56740
 
 - **What:** A Telnet client can send variables without end and use up the memory.
-- **Where:** app image (`jline-3.29.0-jdk8.jar`); Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
 - **Fixed in:** 3.30.14
-- **Our assessment:** JLine is the console of Spark's interactive shell. It comes with Spark's client; the app starts no shell and does not call it. No Telnet server runs.
-- **What to do:** As for CVE-2026-77422.
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell. No Telnet server runs.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-56741
 
 - **What:** A Telnet client can claim a huge window and use up the memory.
-- **Where:** app image (`jline-3.29.0-jdk8.jar`); Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
 - **Fixed in:** 3.30.14
-- **Our assessment:** JLine is the console of Spark's interactive shell. It comes with Spark's client; the app starts no shell and does not call it. No Telnet server runs.
-- **What to do:** As for CVE-2026-77422.
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell. No Telnet server runs.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-56819
@@ -541,60 +491,56 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### CVE-2026-68497
 
-- **Also known as:** GHSA-q4xh-88c3-wmh7
 - **What:** A date or duration with an endless number in it takes very long to read.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.6
-- **Our assessment:** It takes a program that turns foreign JSON into objects with a field of this type. Our tests read only JSON files of this repository, and Spark reads only what it has written itself.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** It takes a program that turns foreign JSON into objects with a field of this type. Spark reads only what it has written itself.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-77422
 
 - **What:** A crafted search pattern makes the console's `grep` command hang.
-- **Where:** app image (`jline-3.29.0-jdk8.jar`); Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
 - **Fixed in:** 3.30.15
-- **Our assessment:** JLine is the console of Spark's interactive shell. It comes with Spark's client; the app starts no shell and does not call it.
-- **What to do:** Raise `org.jline:jline` in the app's build, or leave it out of the app; Spark image: wait for a Spark release.
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-77423
 
 - **What:** A crafted search pattern makes the console's `less` command hang.
-- **Where:** app image (`jline-3.29.0-jdk8.jar`); Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
 - **Fixed in:** 3.30.15
-- **Our assessment:** JLine is the console of Spark's interactive shell. It comes with Spark's client; the app starts no shell and does not call it.
-- **What to do:** As for CVE-2026-77422.
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell.
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-89425
 
-- **Also known as:** GHSA-7hhh-6rmp-j9qf
 - **What:** A malformed word in JSON is copied into the error message in full, however long.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-core-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.7
-- **Our assessment:** Only reading through Java's `DataInput` is affected. Our tests do not, and none of Spark's own classes does (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** Only reading through Java's `DataInput` is affected. None of Spark's own classes does (searched in its jars).
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-91776
 
-- **Also known as:** GHSA-wv8q-qhhj-9h54
 - **What:** Every unknown type name in JSON stays in memory for good.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.7
-- **Our assessment:** It takes classes with named types and a default for unknown ones. Spark's events are named by their class and have no default (looked up); our tests use neither.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** It takes classes with named types and a default for unknown ones. Spark's events are named by their class and have no default (looked up).
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-91777
 
-- **Also known as:** GHSA-cxp5-3px4-pw24
 - **What:** JSON with many references to objects that come later takes very long to read.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
 - **Fixed in:** 2.21.7
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes uses the feature (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
+- **Our assessment:** None of Spark's own classes uses the feature (searched in its jars).
+- **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-93451
@@ -619,22 +565,12 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### krb5, server programs
 
-- **Ids:** CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-137717, CVE-2026-144715, CVE-2026-71200
+- **Ids:** CVE-2026-137717, CVE-2026-144715
 - **What:** The servers of a Kerberos installation can be crashed or filled up.
 - **Where:** PostgreSQL image
-- **Fixed in:** 11 of 13 in newer packages: CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-118380, CVE-2026-71200
+- **Fixed in:** no version yet
 - **Our assessment:** The ids concern the programs `krb5kdc` and `kadmind`, which are not in the image (looked up).
 - **What to do:** Nothing.
-- **Recorded:** 2026-12-26
-
-### openssl
-
-- **Ids:** CVE-2026-107494, CVE-2026-124709
-- **What:** A peer in a QUIC connection can use up the memory.
-- **Where:** PostgreSQL image
-- **Fixed in:** all in newer packages
-- **Our assessment:** PostgreSQL does not speak QUIC, and TLS is off here.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix.
 - **Recorded:** 2026-12-26
 
 ### perl
@@ -644,17 +580,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** PostgreSQL runs no Perl programs for us, and nobody sends such files.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
-
-### zstd
-
-- **Ids:** CVE-2026-124851
-- **What:** Crafted compressed data can show leftovers of memory.
-- **Where:** PostgreSQL image
-- **Fixed in:** 1.5.7+dfsg-1+deb13u1
-- **Our assessment:** PostgreSQL would use it for backups and logs if told so. We do not, and nobody sends such data.
-- **What to do:** Fetch `postgres:18.6` again when it has been rebuilt with Debian's fix.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-106451
@@ -683,7 +609,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container; nobody logs in there.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### dpkg
@@ -693,7 +619,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** No packages are unpacked in the running container.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.6` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### ssl-cert-snakeoil.key
@@ -785,16 +711,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Goes away with an update of the Gradle plugins that bring it.
 - **Recorded:** 2026-12-26
 
-### CVE-2026-54518
-
-- **Also known as:** GHSA-rcqc-6cw3-h962
-- **What:** Fields hidden by a view can be set through an unwrapped constructor parameter.
-- **Where:** Spark image (`jackson-databind-2.21.2.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.4
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes uses the feature (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
 ### CVE-2026-56746
 
 - **Also known as:** GHSA-6cqp-g7gg-8hr5
@@ -803,26 +719,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** 4.2.16.Final
 - **Our assessment:** Nothing here uses Netty's classes for HTTP/1: the app's web server is Tomcat, Spark's web interface runs on Jetty, and Spark Connect speaks HTTP/2 through classes of its own. The app checks requests in Spring Security.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-59888
-
-- **Also known as:** GHSA-3pjw-73gf-8qr5
-- **What:** An ignored field of a Java record is read after all when field names are translated.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.4
-- **Our assessment:** Only Java records are affected. Our tests have none that they read from JSON, and Spark is written in Scala, with classes of another kind.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-59889
-
-- **Also known as:** GHSA-5gvw-p9qm-jgwh
-- **What:** Fields hidden by a view can be set through unwrapped properties.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.5
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes uses the feature (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-59903
@@ -843,15 +739,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** 1.11.1
 - **Our assessment:** It takes a caller that passes a wrong range. Only Spark calls it, on blocks that it has built itself.
 - **What to do:** Wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### GHSA-mhm7-754m-9p8w
-
-- **What:** Fields hidden by a view can be set through a constructor when the type is named outside the object.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.5
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes uses the feature (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2025-68161
@@ -914,16 +801,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
-### CVE-2026-83557
-
-- **Also known as:** GHSA-gx83-3vf8-gh7j
-- **What:** The built-in list of types that are too general to be safe lacks `Comparable`.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.6
-- **Our assessment:** Only fields declared as `Comparable` are affected. Spark's event logs name their class within the narrower type `SparkListenerEvent`; our tests read no class names.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
 ### CVE-2026-106450
 
 - **Also known as:** GHSA-gm45-99xc-r7wv
@@ -954,16 +831,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
-### CVE-2026-19032
-
-- **Also known as:** GHSA-wjgm-6hv5-3cvf
-- **What:** A file path in JSON can make Java ask installed file system extensions for it.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.6
-- **Our assessment:** It takes a program that turns foreign JSON into objects with a field of this type. Our tests read only JSON files of this repository, and Spark reads only what it has written itself.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
 ### CVE-2026-48043
 
 - **Also known as:** GHSA-c2gf-v879-257j
@@ -984,46 +851,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
-### CVE-2026-54514
-
-- **Also known as:** GHSA-hgj6-7826-r7m5
-- **What:** A network address in JSON is looked up at once, so a sender can make the server ask for any name.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.4
-- **Our assessment:** It takes a program that turns foreign JSON into objects with a field of this type. Our tests read only JSON files of this repository, and Spark reads only what it has written itself.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-54515
-
-- **Also known as:** GHSA-5jmj-h7xm-6q6v
-- **What:** Ignored fields are read after all when their names differ in upper and lower case.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.5
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes switches on reading without regard to upper and lower case (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-54516
-
-- **Also known as:** GHSA-9fxm-vc8v-hj55
-- **What:** A renamed field that should be ignored can still be set from JSON.
-- **Where:** Spark image (`jackson-databind-2.21.2.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.4
-- **Our assessment:** Our tests read only JSON files of this repository. Some of Spark's classes have ignored fields, but Spark reads them only from what it has written itself, and nothing secret is behind them.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-54517
-
-- **Also known as:** GHSA-5hh8-q8hv-fr38
-- **What:** Fields hidden by a view (`@JsonView`) can be set for lists and maps without a setter.
-- **Where:** Spark image (`jackson-databind-2.21.2.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.4
-- **Our assessment:** Our tests read only JSON files of this repository. None of Spark's own classes uses the feature (searched in its jars).
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
-- **Recorded:** 2026-12-26
-
 ### CVE-2026-73508
 
 - **Also known as:** GHSA-mfg7-5gfp-c4w3
@@ -1032,16 +859,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** 4.2.16.Final
 - **Our assessment:** Netty's own name lookup has to be chosen by a program. gRPC and Spark ask Java for addresses, and here they look up only the names of our own containers. That they do so is known from their design, not tried.
 - **What to do:** Wait for a Spark release.
-- **Recorded:** 2026-12-26
-
-### CVE-2026-77310
-
-- **Also known as:** GHSA-vvgp-rfg2-7rr6
-- **What:** An internet address in JSON is looked up at once; the fix of CVE-2026-54514 missed this type.
-- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`); tests (`spark-rules`, `test-support`)
-- **Fixed in:** 2.21.5
-- **Our assessment:** It takes a program that turns foreign JSON into objects with a field of this type. Our tests read only JSON files of this repository, and Spark reads only what it has written itself.
-- **What to do:** Tests: raise `jackson` in `gradle/libs.versions.toml`. Spark image: wait for a Spark release.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-45536

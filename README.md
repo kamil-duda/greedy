@@ -53,7 +53,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | tus-js-client | Frontend library | — | 4.3.1 (WebJar) |
 | WebJars locator | Library | webjars-locator 0.32 | — (the build copies the two files it needs) |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
-| PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |
+| PostgreSQL | Database | — | 18.7 (`postgres:18.7`) |
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |
 | PostgreSQL JDBC driver | Database driver | — | 42.7.15 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |

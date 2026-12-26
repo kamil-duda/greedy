@@ -23,4 +23,7 @@ dependencies {
 	testImplementation(libs.junit.platform.testkit)
 	testImplementation(libs.kotest.assertions.core)
 	testRuntimeOnly(libs.junit.platform.launcher)
+	constraints {
+		testImplementation(libs.assertj.core) { because("junit-platform-testkit brings 3.27.6, which has CVE-2026-24400") }
+	}
 }

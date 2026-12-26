@@ -32,6 +32,11 @@ val connectTestRuntimeClasspath =
 
 dependencies {
 	compileOnly(libs.spark.sql.api)
+	constraints {
+		compileOnly(libs.jackson.databind) {
+			because("Spark brings 2.21.2, which has known vulnerabilities; the engine does not use it")
+		}
+	}
 
 	testCompileOnly(libs.spark.sql.api)
 	testImplementation(project(":test-support"))

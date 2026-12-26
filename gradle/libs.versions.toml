@@ -13,7 +13,10 @@ junit = "6.0.3"
 kotest = "6.2.6"
 mockk = "1.14.13"
 tus = "1.0.0-3.3"
-jackson = "2.21.2"
+# As Spring Boot gives it to the app, so that the tests run with what is shipped
+jackson = "2.21.9"
+assertj = "3.27.7"
+jline = "3.30.17"
 postgresql = "42.7.15"
 testcontainers = "2.0.5"
 fastcsv = "4.4.0"
@@ -82,6 +85,9 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }
 fastcsv = { module = "de.siegmar:fastcsv", version.ref = "fastcsv" }
+# Not used by our code: constraints raise the versions that other libraries bring
+assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+jline = { module = "org.jline:jline", version.ref = "jline" }
 # What the pages load; build steps of app put it into the jar
 tailwind = { module = "tailwindlabs:tailwindcss", version.ref = "tailwind" }
 daisyui = { module = "saadeghi:daisyui", version.ref = "daisyui" }

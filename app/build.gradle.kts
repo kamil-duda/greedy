@@ -67,6 +67,9 @@ dependencies {
 		// jcl-over-slf4j duplicates org.apache.commons.logging, which commons-logging already provides
 		exclude(group = "org.slf4j", module = "jcl-over-slf4j")
 	}
+	constraints {
+		implementation(libs.jline) { because("Spark's client brings 3.29.0, which has known vulnerabilities") }
+	}
 	// The app copies rows in with pgjdbc's COPY API
 	implementation(libs.postgresql)
 	implementation(libs.fastcsv)
