@@ -433,10 +433,10 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
 - [x] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
-Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), approved on 2026-12-26; the owner's decisions are at its top. Part 2, the engine, gets a plan of its own once its state before the changes is measured.
+Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), approved on 2026-12-26; the owner's decisions are at its top. What was built and measured: [docs/plans/phase-7-notes.md](docs/plans/phase-7-notes.md). Part 2, the engine: [docs/plans/phase-7-engine.md](docs/plans/phase-7-engine.md), proposed on 2026-12-26 from measurements and prototypes, waits for the owner's approval.
 
 - [x] Raise Jackson and AssertJ in the tests, JLine in the app, and PostgreSQL to 18.7, which shortens the register of vulnerabilities **(owner, 2026-12-26)**
-- [ ] What Phase 6 put off **(owner, 2026-12-26)**:
+- [x] What Phase 6 put off **(owner, 2026-12-26)**:
   - A file chosen again while it is being stored: "Find rules" stays off.
   - Repeated column names: only three are named, and nothing says that there are more.
   - Several columns without a name are refused as one repeated name.
