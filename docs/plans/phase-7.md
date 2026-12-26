@@ -37,6 +37,7 @@ Accepted by the owner on 2026-12-26 as proposed:
 Asked for by the owner on the same day:
 
 10. **The faster engine is shown against the old one (owner, 2026-12-26):** charts and concrete numbers from before and after the changes, for time and for memory. The benchmark of Task 8 measures both sides with the same code, data and settings, and draws the charts from the recorded numbers.
+11. **A document about the optimizations (owner, 2026-12-26):** `docs/benchmarks/optimizations.md` describes each optimization: what was slow or took memory, what was changed, why it helps, with the charts and numbers before and after it, for time and for memory. It belongs to part 2 and grows with it: every step leaves its series of the benchmark (`docs/benchmarks/engine/<step>.json`), from which the report draws the charts of that step against the one before.
 
 ## Global Constraints
 
@@ -249,7 +250,7 @@ The state "before" is the engine after Task 4: registry #9 changes what is compu
 - [ ] **Step 3:** The report draws SVG files without a library, readable in light and dark: bars before and after for the real data, lines over rows and over columns for time and for peak memory, and lines per round for one large run (heap in use and checkpoints). Under each chart stands a table with the same numbers and the change in percent. Load the `dataviz` skill before drawing.
 - [ ] **Step 4:** `make benchmark L=before`; commit the numbers and the report with one side: `test(rules): measure time and memory of the engine`.
 - [ ] **Step 5:** What a run costs, on paper: rounds, jobs per round, rows after each join and aggregation in `Rounds`, as a function of rows, columns and distinct values. Then where time and memory go: Java Flight Recorder in the Connect server and the executor (`jcmd <pid> JFR.start`; the image has `jcmd`, `jfr` and `jstat`, so nothing is installed), once for nursery and once for the largest table that ends.
-- [ ] **Step 6:** Write `phase-7-engine.md`: what dominates time and what dominates memory, what to change in which order, and the expected gain of each step. Every step ends with `make benchmark` on the cases it is about and stays only if the numbers are better; the last one is `make benchmark L=after` on all cases and the finished report with both sides, linked from the README. Commit `docs(plan): …`; the owner approves it before the engine changes.
+- [ ] **Step 6:** Write `phase-7-engine.md`: what dominates time and what dominates memory, what to change in which order, and the expected gain of each step. Every step ends with `make benchmark` on the cases it is about and stays only if the numbers are better; the last one is `make benchmark L=after` on all cases and the finished report with both sides, linked from the README. Each step also adds its section to `docs/benchmarks/optimizations.md`, with charts and numbers of its own (decision 11), in the commit that changes the engine. Commit `docs(plan): …`; the owner approves it before the engine changes.
 
 ### Task 9: Verification and notes
 
