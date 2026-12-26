@@ -54,7 +54,7 @@
 		<p><b>Pokrycie</b> to liczba wierszy, które potwierdzają regułę: tutaj 3. <b>Długość</b> to liczba jej warunków: tutaj 2. Krótką regułę łatwo zapamiętać, a reguła o dużym pokryciu nie opiera się na pojedynczym przypadku. Wiersze takie same w każdej kolumnie liczą się jako jeden.</p>
 
 		<h3>Gdy wiersze sobie przeczą</h3>
-		<p>Dwa wiersze mogą mieć te same warunki i różne decyzje, na przykład dwa jednakowe dni, a wycieczka udana tylko w jednym. Żadna reguła nie odróżni takich wierszy. Dlatego przed szukaniem wszystkie dostają jedną ze swoich decyzji: tę, którą ma więcej wierszy pliku. Pusta decyzja jest pomijana. Przy remisie wygrywa pierwsza w kolejności: cyfry przed literami, wielkie litery przed małymi, a litery takie jak ą czy ł na końcu.</p>
+		<p>Dwa wiersze mogą mieć te same warunki i różne decyzje, na przykład dwa jednakowe dni, a wycieczka udana tylko w jednym. Żadna reguła nie odróżni takich wierszy. Dlatego przed szukaniem wszystkie dostają jedną ze swoich decyzji: tę, którą ma więcej wierszy pliku. Przy remisie wygrywa pierwsza w kolejności: cyfry przed literami, wielkie litery przed małymi, a litery takie jak ą czy ł na końcu.</p>
 
 		<h3>Czego reguła nie mówi</h3>
 		<p>Reguła opisuje wiersze Twojego pliku. Przeczyć mogą jej tylko te, które przeczą sobie nawzajem. Czy sprawdzi się też w nowym przykładzie, tego z pliku nie wiadomo. Im większe pokrycie, tym więcej za nią przemawia.</p>
@@ -81,7 +81,7 @@
 		<ul>
 			<li>Najpierw jest nazwa danych, liczba kolumn i po jednym wierszu na kolumnę: jej nazwa, a potem <code>symbolic</code>, gdy zawiera teksty, albo <code>numeric</code>, gdy zawiera liczby, z liczbą cyfr po kropce.</li>
 			<li>Po słowie <code>OBJECTS</code> stoi liczba wierszy, a pod nim same wiersze, z odstępami między wartościami. Nazwa albo wartość, w której jest odstęp, stoi w cudzysłowie: <code>"tak jak tu"</code> albo <code>'tak jak tu'</code>.</li>
-			<li>Tekst jest zapisany jako UTF-8 albo ISO-8859-2.</li>
+			<li>Tekst jest zapisany jako UTF-8 albo ISO-8859-2. Programy dla Windows często zapisują go jako Windows-1250. Taki plik zapisz ponownie jako UTF-8, bo inaczej niektóre litery zamienią się w inne, na przykład ą w š.</li>
 			<li>Pierwszych wierszy takiego pliku nie widać przed wyszukiwaniem. Jeśli coś jest z nim nie tak, powie to jego strona.</li>
 		</ul>
 

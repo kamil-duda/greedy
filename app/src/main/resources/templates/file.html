@@ -12,7 +12,7 @@
 		<th:block th:if="${file.ready}">
 			<p class="mt-3" th:text="#{file.content(${file.rows}, ${file.columnCount})}">Rows: 1,000, columns: 3.</p>
 			<ol id="columns" class="mt-2 flex flex-wrap gap-2">
-				<li class="rounded-field border border-base-300 px-2 break-all" th:each="column : ${file.columns}" th:text="${column}">age</li>
+				<li class="rounded-field border border-base-300 px-2 break-all" th:each="column : ${file.columns}" th:text="${column.empty} ? #{column.unnamed} : ${column}">age</li>
 			</ol>
 			<p class="mt-2" th:if="${file.hasMoreColumns}"><a id="all-columns" class="link" th:href="@{/files/{key}(key=${file.key}, columns='all')}" th:text="#{file.columns.all}">Show all columns</a></p>
 			<p class="mt-4"><a id="original" class="link" th:href="@{/files/{key}/original(key=${file.key})}" th:text="#{file.original}">Save the file as you uploaded it</a></p>

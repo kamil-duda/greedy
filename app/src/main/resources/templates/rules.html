@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!--/* A text from a file; a long one opens on demand. */-->
-<th:block th:fragment="excerpt(excerpt)">
-	<span class="quiet" th:if="${excerpt.text.empty}" th:text="#{rules.missing}">(missing)</span>
+<!--/* A text from a file, or "nothing" for an empty one; a long one opens on demand. */-->
+<th:block th:fragment="excerpt(excerpt, nothing)">
+	<span class="quiet" th:if="${excerpt.text.empty}" th:text="${nothing}">(missing)</span>
 	<th:block th:if="${excerpt.whole == null}" th:text="${excerpt.text}">red</th:block>
 	<details th:unless="${excerpt.whole == null}">
 		<summary class="cursor-pointer" th:text="${excerpt.text}">A long text…</summary>
@@ -13,9 +13,9 @@
 
 <!--/* A cell cut out of the table: the column's name over the value. */-->
 <th:block th:fragment="cell(cell)">
-	<div class="cell-column" th:insert="~{rules :: excerpt(${cell.column})}">colour</div>
+	<div class="cell-column" th:insert="~{rules :: excerpt(${cell.column}, #{column.unnamed})}">colour</div>
 	<span class="sr-only">=</span>
-	<div class="cell-value" th:insert="~{rules :: excerpt(${cell.value})}">red</div>
+	<div class="cell-value" th:insert="~{rules :: excerpt(${cell.value}, #{rules.missing})}">red</div>
 </th:block>
 
 <!--/* A rule, in an element of the class "rule"; in a list of the class "rules" the decisions stand in a column. */-->
@@ -43,7 +43,7 @@
 			<label for="column" th:text="#{rules.column}">Rules for</label>
 			<select id="column" name="column" class="select max-w-xs">
 				<option value="" th:text="#{rules.column.all}">every column</option>
-				<option th:each="column : ${rules.columns}" th:value="${column.index}" th:selected="${column.chosen}" th:text="${column.name.text}">colour</option>
+				<option th:each="column : ${rules.columns}" th:value="${column.index}" th:selected="${column.chosen}" th:text="${column.name.text.empty} ? #{column.unnamed} : ${column.name.text}">colour</option>
 			</select>
 		</div>
 		<div class="field">

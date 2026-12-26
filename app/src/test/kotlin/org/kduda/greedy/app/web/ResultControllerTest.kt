@@ -17,6 +17,7 @@ import org.kduda.greedy.app.export.Rule
 import org.kduda.greedy.app.export.RulePage
 import org.kduda.greedy.app.runs.RunStatistics
 import org.kduda.greedy.app.runs.RunStatus
+import org.kduda.greedy.rules.Mode
 
 class ResultControllerTest : PageTest() {
 	private fun succeeded(statistics: List<RunStatistics>) {
@@ -55,6 +56,22 @@ class ResultControllerTest : PageTest() {
 		}
 		InternalWords.shouldNotBeIn(page)
 		for (wrong in listOf("after=x", "sort=x", "column=x")) get("/results/${run.key}?$wrong").response.status shouldBe 400
+	}
+
+	@Test
+	fun `a column without a name is not taken for a missing value`() {
+		known(file.copy(columns = listOf("", "d")))
+		known(run.copy(status = RunStatus.SUCCEEDED, mode = Mode.INFORMATION_SYSTEM))
+		every { runs.statistics(ewa.id, run.id) } returns (0..1).map { RunStatistics(it, 1, 1, 1, 1, 1, 1, 1) }
+		val rule = Rule("d", listOf(Condition("", "17")), "yes", 1)
+		every { listing.page(ewa.id, run.id, listOf("", "d"), any()) } returns RulePage(listOf(rule), null)
+
+		val page = page("/results/${run.key}")
+
+		// in the list of columns, in the rule and in the table of numbers
+		Regex.fromLiteral("(no name)").findAll(page).count() shouldBe 3
+		page shouldNotContain "(missing)"
+		page("/files/${file.key}") shouldContain ">(no name)</li>"
 	}
 
 	@Test

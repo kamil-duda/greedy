@@ -63,7 +63,7 @@
 					</thead>
 					<tbody>
 						<tr th:each="line : ${result.columns}">
-							<td class="font-semibold break-all" th:text="${line.column}">class</td>
+							<td class="font-semibold break-all" th:text="${line.column.empty} ? #{column.unnamed} : ${line.column}">class</td>
 							<td class="md:text-right" th:data-label="#{result.rules}" th:text="${line.rules}">42</td>
 							<td class="md:text-right" th:data-label="#{result.coverage}" th:text="${line.coverage}">1 – 20, 7.5</td>
 							<td class="md:text-right" th:data-label="#{result.length}" th:text="${line.length}">1 – 4, 2.1</td>
