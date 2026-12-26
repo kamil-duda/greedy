@@ -16,16 +16,21 @@ object HeaderChecks {
 	 * have an empty name.
 	 */
 	fun validate(columns: List<String>) {
-		if (columns.size < MIN_COLUMNS) throw UploadRejected(TooFewColumns(columns.size))
 		val unnamed = columns.indices.filter { columns[it].isEmpty() }
-		if (unnamed.size > 1) throw UploadRejected(UnnamedColumns(unnamed.size, unnamed.take(UNNAMED).map { it + 1 }))
 		val repeated =
 			columns
 				.groupingBy { it }
 				.eachCount()
 				.filterValues { it > 1 }
 				.keys
-		if (repeated.isNotEmpty()) throw UploadRejected(DuplicateColumns(repeated.toList()))
+		val problem =
+			when {
+				columns.size < MIN_COLUMNS -> TooFewColumns(columns.size)
+				unnamed.size > 1 -> UnnamedColumns(unnamed.size, unnamed.take(UNNAMED).map { it + 1 })
+				repeated.isNotEmpty() -> DuplicateColumns(repeated.toList())
+				else -> return
+			}
+		throw UploadRejected(problem)
 	}
 
 	/**

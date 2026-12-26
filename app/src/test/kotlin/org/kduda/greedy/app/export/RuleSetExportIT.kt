@@ -153,6 +153,7 @@ class RuleSetExportIT {
 			written += length
 		}
 
+		@Suppress("ExplicitGarbageCollectionCall") // what is held, without what is only not collected yet
 		private fun held(): Long {
 			System.gc()
 			return Runtime.getRuntime().run { totalMemory() - freeMemory() }

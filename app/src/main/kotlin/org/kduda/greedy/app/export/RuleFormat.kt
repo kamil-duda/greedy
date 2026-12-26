@@ -12,7 +12,7 @@ enum class RuleFormat(
 	CSV("csv", ".csv", "text/csv"),
 	CSV_WITH_METADATA("csvm", "-wmetadata.csv", "text/csv"),
 
-	/** Complete rule sets for RSES ([RsesRuleSet]). One decides one column, so the rules for every column are an archive. */
+	/** Rule sets for RSES ([RsesRuleSet]). One decides one column, so the rules for every column are an archive. */
 	RSES("rul", ".rul", "text/plain"),
 
 	/** The lines with the rules alone, as the legacy app saved them. */

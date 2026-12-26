@@ -16,7 +16,7 @@ internal class RsesFiles(
 	private val attributes = columns.mapIndexed { place, name -> RsesAttribute(name, dataset.columnDigits?.get(place)) }
 	private val name = "${RuleFormat.baseName(dataset.name)}, ${run.mode.code()}, ${run.heuristic.code()}"
 
-	/** The letters of the files. RSES reads the ISO ones only. Of a file read in before they were kept nothing is known. */
+	/** The letters of the files. RSES reads the ISO ones only. Files read in before they were kept have none. */
 	val charset: Charset = dataset.charset ?: Charsets.UTF_8
 
 	/** Writes the one rule set that [read] gives, or one without rules for the last column when it gives none. */

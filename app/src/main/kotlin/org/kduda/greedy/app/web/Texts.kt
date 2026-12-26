@@ -50,8 +50,8 @@ class Texts(
 		}
 
 	/**
-	 * What is wrong with a file. Numbers come as text, but for the plural they must be numbers. Of repeated names a few are
-	 * enough, with their [count] in all.
+	 * What is wrong with a file. Numbers come as text, but for the plural they must be numbers. Of repeated names a few
+	 * are enough, with their [count] in all.
 	 */
 	fun problem(
 		code: String,
@@ -93,14 +93,6 @@ class Texts(
 		return if (others == 0) named else text("file.and-more", listOf(named, others))
 	}
 
-	private fun key(choice: Enum<*>): String =
-		when (choice) {
-			is Mode -> "mode.${choice.code()}"
-			is Heuristic -> "heuristic.${choice.code()}"
-			is RuleFormat -> "format.${choice.code}"
-			else -> error("no texts for $choice")
-		}
-
 	private fun text(
 		key: String,
 		args: List<Any> = emptyList(),
@@ -118,3 +110,11 @@ class Texts(
 		const val NAME_LETTERS = 100
 	}
 }
+
+private fun key(choice: Enum<*>): String =
+	when (choice) {
+		is Mode -> "mode.${choice.code()}"
+		is Heuristic -> "heuristic.${choice.code()}"
+		is RuleFormat -> "format.${choice.code}"
+		else -> error("no texts for $choice")
+	}

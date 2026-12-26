@@ -31,8 +31,8 @@ class RuleRepository(
 	) = cursor("$RULES order by decision_attr, $ORDER", listOf(owner.value, run.value), { it.rule(columns) }, read)
 
 	/**
-	 * Gives [read] the rules of [owner]'s run [run] as a set for each column that has any, in the order of the columns, all
-	 * as they are at one moment. Names, order and sequences are as in [stream].
+	 * Gives [read] the rules of [owner]'s run [run] as a set for each column that has any, in the order of the columns,
+	 * all as they are at one moment. Names, order and sequences are as in [stream].
 	 */
 	@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ) // a deletion between two queries is not seen
 	fun ruleSets(

@@ -9,7 +9,9 @@ data class RsesColumn(
 	val digits: Int?,
 )
 
-/** A rule set of RSES 2.2 (User's Guide, A.3), read strictly. A missing value is the empty text, unlike a quoted `""`. */
+/**
+ * A rule set of RSES 2.2 (User's Guide, A.3), read strictly. A missing value is the empty text, unlike a quoted `""`.
+ */
 data class RsesRuleSetFile(
 	val name: String,
 	val columns: List<RsesColumn>,
@@ -69,15 +71,15 @@ data class RsesRuleSetFile(
 	private class Lines(
 		content: String,
 	) {
-		private val lines = content.removeSuffix("\n").split("\n").iterator()
+		private val rest = content.removeSuffix("\n").split("\n").iterator()
 
-		fun next(): String = lines.next()
+		fun next(): String = rest.next()
 
 		fun header(keyword: String): Scanner = Scanner(next()).also { it.expect("$keyword ") }
 
 		fun count(keyword: String): Int = header(keyword).rest().toInt()
 
-		fun end() = check(!lines.hasNext()) { "more lines than announced" }
+		fun end() = check(!rest.hasNext()) { "more lines than announced" }
 	}
 
 	private class Scanner(
