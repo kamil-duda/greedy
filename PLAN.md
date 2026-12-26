@@ -536,7 +536,6 @@ Today Spark computes every kind of rules. This phase adds one or more algorithms
 - [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Later (not scheduled)
-- [ ] Single sign-on (OIDC) as an alternative to local accounts
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
 - [ ] Rseslib 3 as a test-only reference (check its GPL version against this repo's AGPL-3.0 before any runtime use)
 - [ ] REST API + OpenAPI, with tokens of its own instead of the session cookie, under the limits of Phase 9
