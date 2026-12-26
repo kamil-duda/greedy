@@ -3,7 +3,9 @@
 #### Directories
 
 * `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`.
-* `app/` – Kotlin Spring Boot web app: accounts and login, uploads, the queue of searches, results and downloads, PostgreSQL access. The pages are plain HTML until Phase 6, and uploading needs a tus client until then. Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
+* `app/` – Kotlin Spring Boot web app: accounts and login, uploads, the queue of searches, results and downloads, PostgreSQL access. The pages are Thymeleaf templates in Polish and English, light and dark (`src/main/resources/templates`, texts in `messages*.properties`). Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
+* `app/src/main/styles/` – `app.css`, from which the build makes the pages' styles with Tailwind and daisyUI.
+* `app/src/main/resources/static/assets/` – the pages' own scripts (upload, theme, dialogs) and the example files of the help page.
 * `app/src/main/resources/db/migration/` – the PostgreSQL schema as Flyway migrations, run by the app at startup as the schema owner; `afterMigrate.sql` sets the passwords of the runtime roles `greedy_app` and `greedy_spark`.
 * `test-support/` – Kotlin library used only by the other modules' tests (the `@Pending` marker for tests whose code arrives in a later phase; `testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server and PostgreSQL (`TestStack`) in Testcontainers containers, for the integration tests).
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
@@ -49,7 +51,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | daisyUI | Frontend library (at build time) | — | 5.8.3 |
 | htmx | Frontend library | — | 2.0.11 (WebJar) |
 | tus-js-client | Frontend library | — | 4.3.1 (WebJar) |
-| WebJars locator | Library | webjars-locator 0.32 | webjars-locator-lite 1.1.5 |
+| WebJars locator | Library | webjars-locator 0.32 | — (the build copies the two files it needs) |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |
 | PostgreSQL | Database | — | 18.6 (`postgres:18.6`) |
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |

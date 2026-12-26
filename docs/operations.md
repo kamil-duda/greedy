@@ -45,7 +45,7 @@ Any of them can come from the environment, for example `GREEDY_LIMITS_STORAGEPER
 
 ## The address
 
-The app answers only under the names in `GREEDY_ALLOWED_HOSTS` (by default `localhost`, `127.0.0.1` and `[::1]`) and listens on this machine only. Before it is reachable from other machines, do what "Beyond one machine" in [PLAN.md](../PLAN.md) lists.
+The app answers only under the names in `GREEDY_ALLOWED_HOSTS` (by default `localhost`, `127.0.0.1` and `[::1]`) and listens on this machine only. Before it is reachable from other machines, do what Phase 9 in [PLAN.md](../PLAN.md) lists.
 
 ## Disk use of PostgreSQL
 

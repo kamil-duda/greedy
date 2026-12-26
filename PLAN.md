@@ -416,22 +416,22 @@ Detailed task plan: [docs/plans/phase-5.md](docs/plans/phase-5.md) (the owner's 
 - [x] Authorization matrix and other security tests; coverage thresholds met
 
 ### Phase 6: Frontend (Option B)
-Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's decisions of 2026-12-23 are at its top).
+Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's decisions of 2026-12-23 are at its top). What was built, measured and decided: [docs/plans/phase-6-notes.md](docs/plans/phase-6-notes.md).
 
-- [ ] Tailwind standalone CLI + daisyUI build wired into Gradle (or Bootstrap fallback)
-- [ ] Resumable upload in the browser with tus-js-client (WebJar)
-- [ ] The Content-Security-Policy checked with the real libraries before screens are built on them: htmx (its inline indicator styles and `eval`-based features off) and tus-js-client
-- [ ] Login, change-password and admin user-management screens
-- [ ] Home / upload screen (immediate validation with actionable messages, preview, options with plain-language explanations and defaults)
-- [ ] Results screen (plain-language progress, stop button, summary, readable rule table, downloads)
-- [ ] My data screen (history, download original, delete with confirmation, new search)
-- [ ] Rule table on large results: the sortable and searchable columns fixed, their queries measured on a run with a million rules, indexes added by migration where needed, keyset paging instead of large offsets
-- [ ] Compare screen (table + charts)
-- [ ] Polish and English, light and dark, each with a switch **(owner, 2026-12-23)**
-- [ ] A help page: rules, the file to upload, the choices, the results and the formats, with examples that a test compares with the application **(owner, 2026-12-23)**
-- [ ] UI copy review: no internal terms (Spark, job, run, table, database) anywhere users can see, incl. error pages
-- [ ] MockMvc tests for pages and htmx fragments
-- [ ] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
+- [x] Tailwind standalone CLI + daisyUI build wired into Gradle
+- [x] Resumable upload in the browser with tus-js-client (WebJar)
+- [x] The Content-Security-Policy checked with the real libraries before screens are built on them: htmx (its inline indicator styles and `eval`-based features off) and tus-js-client
+- [x] Login, change-password and admin user-management screens
+- [x] Home / upload screen (immediate validation with actionable messages, preview, options with plain-language explanations and defaults)
+- [x] Results screen (plain-language progress, stop button, summary, readable rule table, downloads)
+- [x] My data screen (history, download original, delete with confirmation, new search)
+- [x] Rule table on large results: the sortable and searchable columns fixed, their queries measured on a run with a million rules, indexes added by migration where needed, keyset paging instead of large offsets
+- [x] Compare screen (a table with bars)
+- [x] Polish and English, light and dark, each with a switch **(owner, 2026-12-23)**
+- [x] A help page: rules, the file to upload, the choices, the results and the formats, with examples that a test compares with the application **(owner, 2026-12-23)**
+- [x] UI copy review: no internal terms (Spark, job, run, table, database) anywhere users can see, incl. error pages
+- [x] MockMvc tests for pages and htmx fragments
+- [x] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
 - [ ] Registry #7
