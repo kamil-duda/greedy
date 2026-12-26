@@ -23,8 +23,8 @@ class ColumnKinds(
 	fun add(values: List<String>) {
 		for (index in columns.indices) {
 			val value = values[index]
-			columns[index].add(value)
-			readLetters(value)
+			// a number has no letters to look at
+			if (!columns[index].isNumber(value)) readLetters(value)
 		}
 	}
 
@@ -50,16 +50,17 @@ class ColumnKinds(
 
 		val digits: Int? get() = most.takeIf { !text && it >= 0 && (fewest == most || !endsInZero) }
 
-		fun add(value: String) {
-			if (text) return
-			val digits = digitsAfterPoint(value)
+		/** Takes the next value in, and says whether it is a number. After the first text none counts as one. */
+		fun isNumber(value: String): Boolean {
+			val digits = if (text) NO_NUMBER else digitsAfterPoint(value)
 			if (digits == NO_NUMBER) {
-				text = !MissingValues.isMissing(value)
+				text = text || !MissingValues.isMissing(value)
 			} else {
 				fewest = minOf(fewest, digits)
 				most = maxOf(most, digits)
 				if (digits > 0 && value.last() == '0') endsInZero = true
 			}
+			return digits != NO_NUMBER
 		}
 	}
 
