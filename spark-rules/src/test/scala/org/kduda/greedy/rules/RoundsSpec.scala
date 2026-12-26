@@ -54,6 +54,28 @@ class RoundsSpec extends AnyFunSuite with Matchers {
     rules should contain allOf ("A=0 & B=0 & C=0 => D=y [1]", "B=0 & A=0 & C=1 => D=n [1]")
   }
 
+  test("rules of a table with the same conditions are at one node, in whichever order they chose them") {
+    val growing = TestSpark.session.sql(
+      """select * from values
+        |  (1, 10L, 1, 'b', array(struct(0 as position, 'a' as value), struct(1 as position, 'b' as value))),
+        |  (1, 11L, 0, 'a', array(struct(1 as position, 'b' as value), struct(0 as position, 'a' as value))),
+        |  (1, 10L, 2, 'b', array(struct(0 as position, 'a' as value), struct(2 as position, 'b' as value))),
+        |  (2, 12L, 1, 'b', array(struct(0 as position, 'a' as value), struct(1 as position, 'b' as value)))
+        |  as growing(table, node, position, value, conditions)""".stripMargin
+    )
+    val nodes = Rounds.newNodes(growing).select("table", "way.node", "way.position", "new_node").collect().toSeq
+    nodes.map(n => (n.getInt(0), n.getLong(1), n.getInt(2))) should contain theSameElementsAs
+      Seq((1, 10L, 1), (1, 10L, 2), (2, 12L, 1))
+    nodes.map(_.getLong(3)).distinct should have size 3
+  }
+
+  test("a missing value is a condition like any other, also as the last one that is left") {
+    // both rows need all of their values, and the last one is missing in the first row
+    val table = Tables.table("A,B,D", "0,,y", "0,1,n", "1,,n")
+    Rules.render(RuleInduction.induce(table, Mode.DECISION_TABLE, Heuristic.M)) should contain theSameElementsAs
+      Seq("A=0 & B=null => D=y [1]", "B=1 => D=n [1]", "A=1 => D=n [1]")
+  }
+
   test("the listener hears every round, with the rules left unfinished, down to 0") {
     val calls = ArrayBuffer.empty[(Int, Long)]
     val t1 = Tables.table("A,B,D", "0,0,y", "0,1,y", "0,2,y", "0,3,n", "0,4,n", "1,0,n")
