@@ -110,6 +110,29 @@ data class UnnamedColumns(
 	override fun message() = "$count columns have no name, the first at ${first.joinToString()}."
 }
 
+/**
+ * Line [line] of a `.tab` file is not one of a data file of RSES: a word is missing or wrong, or a quote is not closed.
+ */
+data class NotRses(
+	val line: Long,
+) : UploadProblem {
+	override val code = "not-rses"
+	override val args = listOf("$line")
+
+	override fun message() = "Line $line is not what a data file of RSES has there."
+}
+
+/** A `.tab` file says how many rows it has, and has another number of them. */
+data class WrongRowCount(
+	val announced: Long,
+	val found: Long,
+) : UploadProblem {
+	override val code = "wrong-row-count"
+	override val args = listOf("$announced", "$found")
+
+	override fun message() = "The file announces $announced rows, but has $found."
+}
+
 /** Refuses an uploaded file because of [problem]. */
 class UploadRejected(
 	val problem: UploadProblem,

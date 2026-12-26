@@ -9,6 +9,7 @@ import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.DatasetId
 import org.springframework.transaction.TransactionStatus
 import java.io.IOException
+import java.nio.charset.Charset
 
 class IngestionTest {
 	private val id = DatasetId(7)
@@ -37,6 +38,26 @@ class IngestionTest {
 	}
 
 	@Test
+	fun `a file of RSES keeps the kinds it says itself, and its letters are found before its rows are read`() {
+		val latin2 = Charset.forName("ISO-8859-2")
+		val file = "TABLE x\nATTRIBUTES 2\n a symbolic\n d numeric 2\nOBJECTS 2\n1 7\n2 ż\n".toByteArray(latin2)
+		every { progress.originalToPrepare(id) } returns StoredOriginal(OID, SourceFormat.TAB)
+		every { largeObjects.open(OID) } answers { file.inputStream() }
+		val values = mutableListOf<List<String>>()
+		every { rows.copy(id, any()) } answers {
+			secondArg<Sequence<UploadRow>>().onEach { values += it.values }.count().toLong()
+		}
+		every { progress.ready(id, any(), any(), any()) } returns true
+
+		ingestion.prepare(id)
+
+		values shouldBe listOf(listOf("1", "7"), listOf("2", "ż"))
+		verify {
+			progress.ready(id, listOf("a", "d"), match { it.digits == listOf(null, 2) && it.charset == latin2 }, 2)
+		}
+	}
+
+	@Test
 	fun `a refused file ends FAILED with its problem, never READY`() {
 		stored("a,a\n1,2\n")
 
@@ -50,7 +71,7 @@ class IngestionTest {
 
 	@Test
 	fun `any other failure ends FAILED as internal, without details`() {
-		every { progress.originalToPrepare(id) } returns OID
+		every { progress.originalToPrepare(id) } returns StoredOriginal(OID, SourceFormat.CSV)
 		every { largeObjects.open(OID) } throws IOException("disk gone")
 
 		ingestion.prepare(id)
@@ -73,7 +94,7 @@ class IngestionTest {
 	}
 
 	private fun stored(text: String) {
-		every { progress.originalToPrepare(id) } returns OID
+		every { progress.originalToPrepare(id) } returns StoredOriginal(OID, SourceFormat.CSV)
 		every { largeObjects.open(OID) } returns text.byteInputStream()
 	}
 

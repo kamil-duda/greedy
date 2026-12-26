@@ -9,6 +9,7 @@ import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.DatasetStore
 import org.kduda.greedy.testing.containers.TestStack
 import org.kduda.greedy.testing.golden.GoldenCorpus
+import org.kduda.greedy.testing.golden.InputTable
 import org.kduda.greedy.testing.golden.InputTables
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -54,6 +55,20 @@ class GoldenUploadsIT {
 		rejections.size shouldBe 126
 	}
 
+	@Test
+	fun `a golden input written as a data file of RSES is stored the same`() {
+		val expected = InputTables.read(GoldenCorpus.fromSystemProperties().input("public/lenses"))
+		val owner = TestUsers.create(jdbc, "golden-tab")
+
+		val id = store.store(owner, "lenses.tab", asRsesData(expected).byteInputStream())
+
+		val dataset = checkNotNull(store.find(owner, id))
+		dataset.status shouldBe DatasetStatus.READY
+		dataset.columns shouldBe expected.columns
+		dataset.columnDigits shouldBe expected.columns.map { 0 }
+		StoredRows.of(id).map { it.second } shouldBe expected.rows
+	}
+
 	companion object {
 		@JvmStatic
 		@DynamicPropertySource
@@ -62,3 +77,12 @@ class GoldenUploadsIT {
 		}
 	}
 }
+
+/** [table], whose values are whole numbers, as a data file of RSES. */
+internal fun asRsesData(table: InputTable): String =
+	buildString {
+		append("TABLE numbers\nATTRIBUTES ${table.columns.size}\n")
+		table.columns.forEach { append(" $it numeric 0\n") }
+		append("OBJECTS ${table.rows.size}\n")
+		table.rows.forEach { append(" ${it.joinToString(" ")}\n") }
+	}

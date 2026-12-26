@@ -234,6 +234,24 @@ class UploadProtocolIT {
 	}
 
 	@Test
+	fun `a file of RSES is read as one, and refused with the first chunk when it does not begin like one`() {
+		val tab = "TABLE x\nATTRIBUTES 2\n a numeric 0\n d symbolic\nOBJECTS 2\n 1 'yes, sir'\n 2 ?\n".toByteArray()
+		val good = client.created(tab.size.toLong(), "good.tab")
+		client.patch(good, 0, tab) shouldBe TusTestClient.NO_CONTENT
+		val ready = settled(good)
+		ready.status shouldBe DatasetStatus.READY
+		ready.columns shouldBe listOf("a", "d")
+		ready.columnDigits shouldBe listOf(0, null)
+		ready.rowCount shouldBe 2
+
+		val csv = "a,d\n1,y\n".toByteArray()
+		val bad = client.created(MIB.toLong(), "renamed.tab")
+		client.patch(bad, 0, csv)
+		dataset(bad).errorCode shouldBe "not-rses"
+		dataset(bad).errorArgs shouldBe listOf("1")
+	}
+
+	@Test
 	fun `an upload of length 0 is refused at once`() {
 		val dataset = dataset(client.created(0, "empty.csv"))
 

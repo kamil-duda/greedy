@@ -12,6 +12,8 @@
 	const FORBIDDEN = 403;
 	const NOT_FOUND = 404;
 	const TOO_LARGE = 413;
+	/** The names that the server takes for data files of RSES. */
+	const RSES_FILE = /\.tab$/i;
 	/** The answers after which trying again makes sense, besides those of a server in trouble: another request was first. */
 	const BUSY = [409, 423];
 
@@ -198,7 +200,8 @@
 				file.key = response.getHeader("Greedy-File") ?? file.key;
 				// from now on a search has a file to be about
 				if (file.key && file === current && !file.result) part("find").disabled = false;
-				const status = response.getStatus();
+				// its header is refused: the upload is gone, and the file's page says why
+				const status = response.getHeader("Greedy-Refused") ? NOT_FOUND : response.getStatus();
 				if (status === UNAUTHORIZED || status === FORBIDDEN || (status === NOT_FOUND && file.key)) {
 					file.refusal = status;
 					// the library would forget the upload and begin a new one
@@ -228,7 +231,8 @@
 		if (chosen.size > Number(say.largest)) return refuse(say.tooLarge);
 		let found;
 		try {
-			found = await Csv.preview(chosen);
+			// a file of RSES is looked into by the server, as soon as its first part has arrived
+			found = RSES_FILE.test(chosen.name) ? { columns: [], rows: [] } : await Csv.preview(chosen);
 		} catch {
 			found = null;
 		}

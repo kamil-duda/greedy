@@ -90,6 +90,15 @@ REDUCTS (5)
 
 One reduct per line: its attributes between `{` and `}`, then the positive region of the table reduced to those attributes plus the decision (`1.0` = consistent).
 
+## What the app reads
+
+A file whose name ends in `.tab` is read as a data set in the shape above (`TabReader`), any other as CSV:
+
+- Keywords may be in any case; blank lines and extra spaces mean nothing. A quote stands for itself unless a name or value begins with it. The number of rows has to be right, and each row is one line.
+- The kinds that the file declares are kept for the rule sets written later, whatever the values are. To the search every value is text, as in a CSV file.
+- The file is UTF-8 when all its bytes are, otherwise ISO-8859-2. One with bytes that are letters in neither is refused.
+- The head of the file is checked as soon as its first part has arrived; there is no preview in the browser.
+
 ## What the app writes
 
 **RSES** (`format=rul`, `RsesRuleSet`; registry #8) is a complete rule set in the shape above:

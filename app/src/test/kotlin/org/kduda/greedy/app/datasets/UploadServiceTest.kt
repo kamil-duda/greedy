@@ -164,6 +164,19 @@ class UploadServiceTest {
 	}
 
 	@Test
+	fun `a file of RSES is checked as one, and the client hears of a refusal at once`() {
+		uploading(UploadState("x.TAB", 100, 8), "TABLE x\nATTRIBUTES 2\n a sym")
+		val going = response(NO_CONTENT).also { service.process(patch(0), it, owner) }
+
+		uploading(UploadState("x.TAB", 100, 8), "a,b\n1,2\n")
+		val refused = response(NO_CONTENT).also { service.process(patch(0), it, owner) }
+
+		verify(exactly = 1) { progress.failed(id, "not-rses", listOf("1")) }
+		going.getHeader("Greedy-Refused") shouldBe null
+		refused.getHeader("Greedy-Refused") shouldBe "not-rses"
+	}
+
+	@Test
 	fun `a chunk of an upload that is gone or not uploading any more is left to tus`() {
 		every { datasets.uploading(owner, UPLOAD) } returns null
 		service.process(patch(0), response(NOT_FOUND), owner)

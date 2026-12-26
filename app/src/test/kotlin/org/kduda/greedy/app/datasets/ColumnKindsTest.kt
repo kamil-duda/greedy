@@ -63,6 +63,14 @@ class ColumnKindsTest {
 	}
 
 	@Test
+	fun `what a file says of its columns itself is kept, whatever the values are`() {
+		val kinds = ColumnKinds(listOf("a", "ą", "c"), declared = listOf(1, null, 0))
+		kinds.add(listOf("one", "2", "3.5"))
+		kinds.digits shouldBe listOf(1, null, 0)
+		kinds.charset shouldBe Charsets.ISO_8859_2
+	}
+
+	@Test
 	fun `the character set is the first of RSES's two that has every letter`() {
 		charset("a", "x", "1") shouldBe Charsets.ISO_8859_2
 		charset("a", "zażółć gęślą jaźń") shouldBe Charsets.ISO_8859_2

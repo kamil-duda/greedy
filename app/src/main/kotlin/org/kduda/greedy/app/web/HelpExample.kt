@@ -41,6 +41,15 @@ class HelpExample(
 	val columns: List<String> = cells.first()
 	val rows: List<List<String>> = cells.drop(1)
 
+	/** The same as a data file of RSES. */
+	val tab: String =
+		buildString {
+			append("TABLE $name\nATTRIBUTES ${columns.size}\n")
+			columns.forEach { append(" $it symbolic\n") }
+			append("OBJECTS ${rows.size}\n")
+			rows.forEach { append(" ${it.joinToString(" ")}\n") }
+		}
+
 	/** The rule that is built condition by condition: at the weekend, with little wind. */
 	val rule: RuleLine = RuleLine.of(rule(RAINY_WEEKEND, listOf(DAY, WIND)))
 

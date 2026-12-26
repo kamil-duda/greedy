@@ -9,9 +9,11 @@ import java.nio.charset.Charset
  * ([MissingValues]) say nothing about a column.
  *
  * @param names of the columns, whose letters count too
+ * @param declared what the file says of its columns itself, which is then not looked for: as [digits]
  */
 class ColumnKinds(
 	names: List<String>,
+	private val declared: List<Int?>? = null,
 ) {
 	private val columns = List(names.size) { Column() }
 	private val candidates = CHARSETS.toMutableList()
@@ -24,12 +26,12 @@ class ColumnKinds(
 		for (index in columns.indices) {
 			val value = values[index]
 			// a number has no letters to look at
-			if (!columns[index].isNumber(value)) readLetters(value)
+			if (declared != null || !columns[index].isNumber(value)) readLetters(value)
 		}
 	}
 
 	/** Per column how many digits after the point its numbers have, or null for text. */
-	val digits: List<Int?> get() = columns.map { it.digits }
+	val digits: List<Int?> get() = declared ?: columns.map { it.digits }
 
 	/** The first character set RSES reads that has every letter of the file, or UTF-8 when none has. */
 	val charset: Charset get() = candidates.firstOrNull()?.charset ?: Charsets.UTF_8

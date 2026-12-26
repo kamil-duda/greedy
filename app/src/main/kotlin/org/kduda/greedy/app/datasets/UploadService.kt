@@ -104,10 +104,16 @@ class UploadService(
 		val startedAt = request.getHeader("Upload-Offset")?.toLongOrNull() ?: 0
 		val problem = if (startedAt < parts.headerLimit) headerProblem(uploadId, state) else null
 		when {
-			problem != null -> refuse(id, uploadId, problem)
+			problem != null -> {
+				refuse(id, uploadId, problem)
+				// to the client all is well: the chunk has arrived
+				response.setHeader(REFUSED, problem.code)
+			}
 
 			// a conditional change: of several requests that see the upload complete, one hands it over
-			state.isComplete -> if (progress.uploaded(id)) jobs.submit(id)
+			state.isComplete -> {
+				if (progress.uploaded(id)) jobs.submit(id)
+			}
 		}
 	}
 
@@ -146,10 +152,12 @@ class UploadService(
 		state: UploadState,
 	): UploadProblem? {
 		val prefix = parts.header(uploadId)
+		val complete = state.isComplete && prefix.size.toLong() == state.offset
 		return try {
-			HeaderChecks
-				.firstRecord(prefix, complete = state.isComplete && prefix.size.toLong() == state.offset, parts.headerLimit)
-				?.let(HeaderChecks::validate)
+			when (SourceFormat.of(state.displayName())) {
+				SourceFormat.CSV -> HeaderChecks.firstRecord(prefix, complete, parts.headerLimit)
+				SourceFormat.TAB -> TabReader.columns(prefix, complete, parts.headerLimit)
+			}?.let(HeaderChecks::validate)
 			null
 		} catch (e: UploadRejected) {
 			e.problem
@@ -170,6 +178,9 @@ class UploadService(
 
 		/** The answer to a new upload names the file's key: a search may be started while the file is still arriving. */
 		private const val FILE = "Greedy-File"
+
+		/** The answer to a chunk that ends the upload says so: the file's header is refused, for the reason it names. */
+		private const val REFUSED = "Greedy-Refused"
 	}
 }
 

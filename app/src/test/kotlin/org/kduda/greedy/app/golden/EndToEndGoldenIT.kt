@@ -15,6 +15,7 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
+import org.kduda.greedy.testing.golden.InputTables
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
@@ -62,6 +63,15 @@ class EndToEndGoldenIT {
 	}
 
 	@Test
+	fun `the same rows in a data file of RSES give the same rules`() {
+		val case = corpus.cases().single { it.id == "public/lenses is m" }
+		val tab = asRsesData(InputTables.read(corpus.input(case.input))).toByteArray()
+		val dataset = uploaded("lenses.tab", tab)
+
+		sameAsGolden(case, searched(dataset, case))
+	}
+
+	@Test
 	fun `a file the goldens list as rejected is refused with that problem`() {
 		val rejections = corpus.cases().mapNotNull { case -> case.rejected?.let { case.input to it } }.toMap()
 		rejections.keys shouldBe setOf("edge/duplicate-names", "edge/empty-file", "edge/header-only")
@@ -103,10 +113,14 @@ class EndToEndGoldenIT {
 	}
 
 	/** The dataset of golden [input], uploaded in small chunks, once the background is done with it. */
-	private fun uploaded(input: String): Dataset {
-		val bytes = Files.readAllBytes(corpus.input(input))
+	private fun uploaded(input: String): Dataset = uploaded("$input.csv", Files.readAllBytes(corpus.input(input)))
+
+	private fun uploaded(
+		name: String,
+		bytes: ByteArray,
+	): Dataset {
 		val client = TusTestClient(browser)
-		val path = client.created(bytes.size.toLong(), "$input.csv")
+		val path = client.created(bytes.size.toLong(), name)
 		if (jdbc.status(path) == "UPLOADING") client.uploadUntilRefused(path, bytes)
 
 		SparkStack.eventually(WAIT_SECONDS) { jdbc.status(path) in listOf("READY", "FAILED") } shouldBe true

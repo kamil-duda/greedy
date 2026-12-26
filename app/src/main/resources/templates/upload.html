@@ -4,7 +4,7 @@
 <main>
 	<h1 th:text="#{upload.title}">Find rules in a file</h1>
 	<p class="quiet mt-2 max-w-text">
-		<span th:text="#{upload.lead}">Choose a CSV file with one example in each row.</span>
+		<span th:text="#{upload.lead}">Choose a CSV file with one example in each row, or a data file of RSES.</span>
 		<!--/* In a tab of its own, so that a file on its way is not lost */-->
 		<a class="link" target="_blank" href="/help#file" th:text="#{help.file}">What the file has to look like</a>
 	</p>
@@ -34,10 +34,10 @@
 			<h2 th:text="#{upload.file}">The file</h2>
 			<p id="problem" role="alert" class="alert alert-error my-4" hidden></p>
 			<label id="choose" for="file" class="mt-4 flex cursor-pointer flex-col items-center gap-3 rounded-box border-2 border-dashed border-base-300 p-8 text-center has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
-				<span th:text="#{upload.drop}">Drop a CSV file here or</span>
+				<span th:text="#{upload.drop}">Drop a CSV or RSES (.tab) file here or</span>
 				<!--/* The browser's own button speaks the browser's language, not the page's */-->
 				<span class="btn btn-primary btn-outline" th:text="#{upload.choose}">Choose a file</span>
-				<input id="file" type="file" accept=".csv,text/csv" class="sr-only">
+				<input id="file" type="file" accept=".csv,.tab,text/csv" class="sr-only">
 			</label>
 			<div id="chosen" class="mt-4 flex flex-wrap items-center justify-between gap-3" hidden>
 				<strong id="chosen-name" class="break-all">data.csv</strong>

@@ -8,18 +8,22 @@ import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.mockk.every
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.kduda.greedy.app.datasets.DatasetStatus
+import org.kduda.greedy.app.datasets.TabReader
 import org.kduda.greedy.app.datasets.UploadProblem
 import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.RunStatistics
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
+import org.springframework.context.i18n.LocaleContextHolder
 import org.springframework.core.io.ClassPathResource
 import org.springframework.test.web.servlet.get
+import org.springframework.web.util.HtmlUtils
 import java.text.Collator
 import java.util.Properties
 
@@ -95,6 +99,22 @@ class HelpTest : PageTest() {
 			.shouldNotBeEmpty()
 			.shouldBeSortedWith(Collator.getInstance(language.locale)::compare)
 	}
+
+	@ParameterizedTest
+	@EnumSource
+	fun `the example is shown as a file of RSES that the app reads as the same`(language: Language) {
+		LocaleContextHolder.setLocale(language.locale)
+		val example = HelpExamples().current()
+
+		help(language) shouldContain HtmlUtils.htmlEscape(example.tab)
+		TabReader.open(example.tab.byteInputStream(), example.tab.length * 2, Charsets.UTF_8).use { table ->
+			table.columns shouldBe example.columns
+			table.rows().map { it.values }.toList() shouldBe example.rows
+		}
+	}
+
+	@AfterEach
+	fun english() = LocaleContextHolder.resetLocaleContext()
 
 	@Test
 	fun `the limits are the ones that are set`() {

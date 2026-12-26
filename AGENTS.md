@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents working with code in this reposi
 
 ## What this is
 
-A Spring Boot web app that induces decision rules from tabular data with greedy heuristics (M, RM, maxCov, poly, log), in the rough-set tradition of RSES. A user uploads a CSV, picks a heuristic, a data interpretation and an output format, and downloads the generated rule file.
+A Spring Boot web app that induces decision rules from tabular data with greedy heuristics (M, RM, maxCov, poly, log), in the rough-set tradition of RSES. A user uploads a CSV or an RSES data file (`.tab`), picks a heuristic, a data interpretation and an output format, and downloads the generated rule file.
 
 The repository holds the rewrite of a 2017 Maven project ("legacy" in the docs and the code). That project is gone from the tree; `c6dfebd` is the last commit that has it (`legacy/`), with its commands and architecture in that commit's `AGENTS.md`: `git show c6dfebd:AGENTS.md`. What it produced is in `golden/`.
 
@@ -115,4 +115,4 @@ The design is in `PLAN.md` (Architecture).
 
 ## RSES
 
-Download `rul` (`RsesRuleSet`) is a complete rule set of RSES 2.2, one per decision attribute, zipped in `is` mode; download `rses` (`LegacyFormats`) holds only the rule lines, as legacy's did, and in `is` mode several decision attributes in one file. `rses-overview.md` describes both. Appendix A of the RSES 2.2 User's Guide defines the `.tab` data and `.rul` rule formats; a copy is in the repo root (`RSES_2.2_User’s_Guide.pdf`); the original is at https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf. That server answers 403 to curl/WebFetch, but a headless browser such as `playwright-cli` can fetch it. RSES has not been developed since 2005; its maintained successor is Rseslib 3 (https://github.com/awojna/Rseslib).
+Download `rul` (`RsesRuleSet`) is a complete rule set of RSES 2.2, one per decision attribute, zipped in `is` mode; download `rses` (`LegacyFormats`) holds only the rule lines, as legacy's did, and in `is` mode several decision attributes in one file. `rses-overview.md` describes both, and the `.tab` files the app reads (`TabReader`). Appendix A of the RSES 2.2 User's Guide defines the `.tab` data and `.rul` rule formats; a copy is in the repo root (`RSES_2.2_User’s_Guide.pdf`); the original is at https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf. That server answers 403 to curl/WebFetch, but a headless browser such as `playwright-cli` can fetch it. RSES has not been developed since 2005; its maintained successor is Rseslib 3 (https://github.com/awojna/Rseslib).

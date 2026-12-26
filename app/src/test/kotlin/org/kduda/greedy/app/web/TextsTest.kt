@@ -28,12 +28,14 @@ import org.kduda.greedy.app.datasets.EmptyFile
 import org.kduda.greedy.app.datasets.HeaderOnly
 import org.kduda.greedy.app.datasets.HeaderTooLong
 import org.kduda.greedy.app.datasets.MalformedCsv
+import org.kduda.greedy.app.datasets.NotRses
 import org.kduda.greedy.app.datasets.NotUtf8
 import org.kduda.greedy.app.datasets.NulCharacter
 import org.kduda.greedy.app.datasets.RaggedRow
 import org.kduda.greedy.app.datasets.TooFewColumns
 import org.kduda.greedy.app.datasets.UnnamedColumns
 import org.kduda.greedy.app.datasets.UploadProblem
+import org.kduda.greedy.app.datasets.WrongRowCount
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.Limit
 import org.kduda.greedy.app.domain.LimitReached
@@ -83,6 +85,8 @@ class TextsTest {
 				TooFewColumns(1),
 				DuplicateColumns(listOf("a", "{0}")),
 				UnnamedColumns(5, listOf(2, 3, 4)),
+				NotRses(3),
+				WrongRowCount(5, 4),
 			)
 		problems.map { it::class } shouldContainExactlyInAnyOrder UploadProblem::class.sealedSubclasses
 
@@ -102,6 +106,12 @@ class TextsTest {
 
 		refused(UnnamedColumns(3, listOf(4, 5, 6))) shouldBe
 			"3 columns have no name: 4, 5, 6. Name them or delete them."
+		refused(NotRses(1234)) shouldBe
+			"Line 1,234 is not what a data file of RSES (.tab) has there. If this is a CSV file, change the end of its name " +
+			"to “.csv” and upload it again."
+		refused(WrongRowCount(1, 2000)) shouldBe
+			"The file says it has 1 row with data, but it has 2,000. Check that it is complete, or correct the number after " +
+			"OBJECTS."
 
 		LocaleContextHolder.setLocale(Language.POLISH.locale)
 		refused(RaggedRow(1234, 1, 6)) shouldBe

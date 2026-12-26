@@ -5,7 +5,6 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
-import java.sql.ResultSet
 import java.util.UUID
 
 /** What a dataset is known by: its id inside, its random key in addresses. */
@@ -38,10 +37,12 @@ class DatasetRepository(
 	): NewDataset =
 		jdbc
 			.query(
-				"insert into datasets (owner_id, name, size_bytes, status, upload_id) values (?, ?, ?, ?, ?) returning id, key",
+				"insert into datasets (owner_id, name, source_format, size_bytes, status, upload_id) " +
+					"values (?, ?, ?, ?, ?, ?) returning id, key",
 				{ row, _ -> NewDataset(DatasetId(row.getLong("id")), row.getObject("key", UUID::class.java)) },
 				owner.value,
 				name,
+				SourceFormat.of(name).code,
 				sizeBytes,
 				status.name,
 				uploadId,
@@ -144,10 +145,8 @@ class DatasetRepository(
 		jdbc
 			.query(
 				"select original_oid from datasets where id = ? and owner_id = ? and status <> 'DELETING'",
-				{ row, _ -> oid(row) },
+				{ row, _ -> row.getLong("original_oid").takeUnless { row.wasNull() } },
 				id.value,
 				owner.value,
 			).singleOrNull()
-
-	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
 }

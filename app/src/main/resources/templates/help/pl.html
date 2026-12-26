@@ -75,6 +75,16 @@
 		<h3>Zapisywanie z arkusza kalkulacyjnego</h3>
 		<p>W Excelu wybierz Plik, Zapisz jako i typ „CSV UTF-8 (rozdzielany przecinkami)”. Mimo tej nazwy polski Excel wstawia między wartości średniki, bo przecinek oddziela u nas ułamki. Aplikacja to zauważy i powie. Użyj wtedy Arkuszy Google (Plik, Pobierz, Wartości rozdzielane przecinkami) albo LibreOffice (Zapisz jako, Tekst CSV), który pyta o znak rozdzielający.</p>
 
+		<h3 id="rses-data">Pliki z danymi programu RSES</h3>
+		<p>Aplikacja czyta też pliki z danymi programu RSES. Ich nazwy kończą się na <code>.tab</code> i po tym je poznaje. Przykład zapisany w ten sposób:</p>
+		<pre tabindex="0" th:text="${example.tab}">TABLE przykład</pre>
+		<ul>
+			<li>Najpierw jest nazwa danych, liczba kolumn i po jednym wierszu na kolumnę: jej nazwa, a potem <code>symbolic</code>, gdy zawiera teksty, albo <code>numeric</code>, gdy zawiera liczby, z liczbą cyfr po kropce.</li>
+			<li>Po słowie <code>OBJECTS</code> stoi liczba wierszy, a pod nim same wiersze, z odstępami między wartościami. Nazwa albo wartość, w której jest odstęp, stoi w cudzysłowie: <code>"tak jak tu"</code> albo <code>'tak jak tu'</code>.</li>
+			<li>Tekst jest zapisany jako UTF-8 albo ISO-8859-2.</li>
+			<li>Pierwszych wierszy takiego pliku nie widać przed wyszukiwaniem. Jeśli coś jest z nim nie tak, powie to jego strona.</li>
+		</ul>
+
 		<h3>Liczby są porównywane jak tekst</h3>
 		<p>Aplikacja pyta tylko, czy dwie wartości są takie same, litera po literze. Dla niej <code>5</code>, <code>5.0</code> i <code>05</code> to trzy różne wartości, tak samo jak <code>tak</code> i <code>Tak</code>. Kolumna z pomiarami, w której prawie żadna wartość się nie powtarza, daje więc reguły pasujące do jednego wiersza. Zamień najpierw pomiary na przedziały, na przykład <code>poniżej 18</code>, <code>18 do 65</code> i <code>powyżej 65</code>.</p>
 
@@ -105,6 +115,10 @@
 			<dd>Zajrzyj do wiersza, który podaje komunikat. Często jakaś wartość zawiera przecinek i trzeba ją ująć w cudzysłów.</dd>
 			<dt id="refused-malformed-csv">Niezamknięty cudzysłów</dt>
 			<dd>Zamknij go. Cudzysłów wewnątrz wartości w cudzysłowie zapisuje się podwójnie: <code>"ten ""duży"" pies"</code>.</dd>
+			<dt id="refused-not-rses">Wiersz, który nie pasuje do pliku programu RSES</dt>
+			<dd>Porównaj wiersz, który podaje komunikat, z <a class="link" href="#rses-data">przykładem powyżej</a>. Często brakuje w nim słowa albo nazwa z odstępem nie jest w cudzysłowie.</dd>
+			<dt id="refused-wrong-row-count">Inna liczba wierszy, niż zapowiada plik</dt>
+			<dd>Liczba po słowie <code>OBJECTS</code> musi być liczbą wierszy pod nim. Jeśli jest ich mniej, plik mógł zostać ucięty.</dd>
 			<dt id="refused-not-utf8">Nieczytelne litery</dt>
 			<dd>Plik ma inne kodowanie. Zapisz go ponownie jako CSV UTF-8.</dd>
 			<dt id="refused-nul-character">Znaki, których nie ma w żadnym tekście</dt>

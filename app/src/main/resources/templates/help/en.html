@@ -75,6 +75,16 @@
 		<h3>Saving it from a spreadsheet</h3>
 		<p>In Excel, choose File, Save As and the type “CSV UTF-8 (Comma delimited)”. Where people write 1,5 and not 1.5, Excel puts semicolons between the values all the same. The application notices and tells you. Then use Google Sheets (File, Download, Comma-separated values) or LibreOffice (Save As, Text CSV), which asks for the separator.</p>
 
+		<h3 id="rses-data">Data files of RSES</h3>
+		<p>The application also reads the data files of RSES. Their names end in <code>.tab</code>, and that is how it knows them. The example as such a file:</p>
+		<pre tabindex="0" th:text="${example.tab}">TABLE example</pre>
+		<ul>
+			<li>First come the name of the data, the number of columns, and a line for each column: its name, then <code>symbolic</code> for texts or <code>numeric</code> for numbers, with the number of digits after the point.</li>
+			<li>After <code>OBJECTS</code> stands the number of rows, and the rows follow, with spaces between the values. A name or a value with a space in it is in quotes, <code>"like this"</code> or <code>'like this'</code>.</li>
+			<li>The text is saved as UTF-8 or as ISO-8859-2.</li>
+			<li>You do not see the first rows of such a file before the search. If something is wrong with it, its page says what.</li>
+		</ul>
+
 		<h3>Numbers are compared as text</h3>
 		<p>The application only asks whether two values are the same, letter by letter. To it, <code>5</code>, <code>5.0</code> and <code>05</code> are three different values, and so are <code>yes</code> and <code>Yes</code>. A column of measurements, in which hardly any value occurs twice, therefore gives rules that fit a single row. Replace measurements by ranges first, such as <code>under 18</code>, <code>18 to 65</code> and <code>over 65</code>.</p>
 
@@ -105,6 +115,10 @@
 			<dd>Look at the row that the message names. Often a value has a comma in it and needs quotes around it.</dd>
 			<dt id="refused-malformed-csv">A quote that is not closed</dt>
 			<dd>Close it. A quote within a quoted value is written twice: <code>"the ""big"" one"</code>.</dd>
+			<dt id="refused-not-rses">A line that does not belong in a data file of RSES</dt>
+			<dd>Compare the line that the message names with <a class="link" href="#rses-data">the example above</a>. Often a word is missing, or a name with a space in it has no quotes.</dd>
+			<dt id="refused-wrong-row-count">Another number of rows than the file says</dt>
+			<dd>The number after <code>OBJECTS</code> has to be the number of rows below it. If there are fewer, the file may have been cut off.</dd>
 			<dt id="refused-not-utf8">Letters that cannot be read</dt>
 			<dd>The file is in another encoding. Save it again as CSV UTF-8.</dd>
 			<dt id="refused-nul-character">Characters that no text has</dt>

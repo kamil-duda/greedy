@@ -362,6 +362,30 @@ class UploadPageIT {
 	}
 
 	@Test
+	fun `a data file of RSES is sent without a look at its rows, and searched`() {
+		val head = "TABLE therapy\nATTRIBUTES 2\n \"chest pain\" symbolic\n disease symbolic\nOBJECTS 2\n"
+		open { page ->
+			page.choose(file("therapy.tab", "$head no healthy\n yes angina\n"))
+			page.says("#state", "The file has arrived.")
+			assertThat(page.locator("#preview")).isHidden()
+			page.find()
+
+			page.waitForURL("**/results/*")
+			assertThat(page.locator("main")).containsText("therapy.tab")
+		}
+	}
+
+	@Test
+	fun `a file that only claims to be one of RSES leads to the reason at once`() {
+		open(expected = Regex("refused")) { page ->
+			page.choose(file("renamed.tab", "a,d\n1,yes\n"))
+
+			page.waitForURL("**/files/*")
+			assertThat(page.locator("#state")).containsText("Line 1 is not what a data file of RSES (.tab) has there.")
+		}
+	}
+
+	@Test
 	fun `a verdict that comes late does not touch the file chosen meanwhile`() {
 		open { page ->
 			val held = mutableListOf<Route>()

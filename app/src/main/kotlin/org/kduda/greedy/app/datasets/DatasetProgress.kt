@@ -14,6 +14,12 @@ data class UnfinishedDataset(
 	val uploadId: String?,
 )
 
+/** An upload as it is kept: in large object [oid]. */
+data class StoredOriginal(
+	val oid: Long,
+	val format: SourceFormat,
+)
+
 /**
  * The status of datasets, for the app itself: no owner is checked here, so an id must come from [DatasetRepository] or
  * from this class. Every change is conditional on the status before it and says whether it happened.
@@ -23,12 +29,15 @@ data class UnfinishedDataset(
 class DatasetProgress(
 	private val jdbc: JdbcTemplate,
 ) {
-	/** The large object of a dataset in PREPARING, for the background job, or null in any other status. */
-	fun originalToPrepare(id: DatasetId): Long? =
+	/** The original of a dataset in PREPARING, for the background job, or null in any other status. */
+	fun originalToPrepare(id: DatasetId): StoredOriginal? =
 		jdbc
 			.query(
-				"select original_oid from datasets where id = ? and status = 'PREPARING'",
-				{ row, _ -> oid(row) },
+				"select original_oid, source_format from datasets " +
+					"where id = ? and status = 'PREPARING' and original_oid is not null",
+				{ row, _ ->
+					StoredOriginal(row.getLong("original_oid"), SourceFormat.valueOf(row.getString("source_format").uppercase()))
+				},
 				id.value,
 			).singleOrNull()
 
@@ -108,8 +117,6 @@ class DatasetProgress(
 		jdbc.update("delete from runs where dataset_id = ?", id.value)
 		return jdbc.update("delete from datasets where id = ?", id.value) == 1
 	}
-
-	private fun oid(row: ResultSet): Long? = row.getLong("original_oid").takeUnless { row.wasNull() }
 
 	@Suppress("UnusedParameter") // the shape of a RowMapper
 	private fun unfinishedDataset(

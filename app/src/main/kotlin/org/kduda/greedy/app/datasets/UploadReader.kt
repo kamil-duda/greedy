@@ -18,17 +18,31 @@ data class UploadRow(
 )
 
 /** An uploaded file being read: its header, then its rows, once and lazily. Closing it closes the input. */
-class UploadTable internal constructor(
+interface UploadTable : AutoCloseable {
+	/** The header's names. */
+	val columns: List<String>
+
+	/**
+	 * Per column the digits after the point of its numbers, or null for text, as the file says itself; null when it does
+	 * not say.
+	 */
+	val declaredDigits: List<Int?>?
+
+	/** The rows after the header, blank lines skipped. Throws [UploadRejected] at the first bad one. */
+	fun rows(): Sequence<UploadRow>
+}
+
+private class CsvTable(
 	private val reader: CsvReader<CsvRecord>,
-) : AutoCloseable {
+) : UploadTable {
 	private val records = reader.iterator()
 	private var line = 0L
 
-	/** The header's names. */
-	val columns: List<String> = checkNotNull(nextRecord()) { "the header was checked before" }.fields
+	override val columns: List<String> = checkNotNull(nextRecord()) { "the header was checked before" }.fields
 
-	/** The rows after the header, blank lines skipped. Throws [UploadRejected] at the first bad one. */
-	fun rows(): Sequence<UploadRow> =
+	override val declaredDigits = null
+
+	override fun rows(): Sequence<UploadRow> =
 		generateSequence(::nextRecord).mapIndexed { index, record ->
 			if (record.fieldCount != columns.size) {
 				throw UploadRejected(RaggedRow(record.startingLineNumber, record.fieldCount, columns.size))
@@ -64,7 +78,7 @@ object UploadReader {
 		val prefix = input.readNBytes(headerLimit)
 		HeaderChecks.firstRecord(prefix, complete = prefix.size < headerLimit, headerLimit)
 		val whole = SequenceInputStream(withoutByteOrderMark(prefix).inputStream(), input)
-		return UploadTable(csvRecords(Utf8Lines(whole).reader(), allowUnclosedQuote = false, headerLimit))
+		return CsvTable(csvRecords(Utf8Lines(whole).reader(), allowUnclosedQuote = false, headerLimit))
 			.also { HeaderChecks.validate(it.columns) }
 	}
 }

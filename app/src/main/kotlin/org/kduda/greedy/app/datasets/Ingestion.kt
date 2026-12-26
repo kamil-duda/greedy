@@ -32,9 +32,10 @@ class Ingestion(
 	@Suppress("TooGenericExceptionCaught") // whatever goes wrong must end in FAILED, not in PREPARING for ever
 	private fun prepared(id: DatasetId): Boolean {
 		try {
-			val oid = progress.originalToPrepare(id)
+			val original = progress.originalToPrepare(id)
 			val ready =
-				oid != null && transactions.execute { status -> load(id, oid).also { if (!it) status.setRollbackOnly() } }
+				original != null &&
+					transactions.execute { status -> load(id, original).also { if (!it) status.setRollbackOnly() } }
 			if (ready) rows.analyze()
 			return ready
 		} catch (e: UploadRejected) {
@@ -51,14 +52,19 @@ class Ingestion(
 	/** False when the dataset left PREPARING meanwhile, for example because it is being deleted. */
 	private fun load(
 		id: DatasetId,
-		oid: Long,
-	): Boolean =
-		largeObjects.open(oid).use { original ->
-			val table = UploadReader.open(original, headerLimit)
-			val kinds = ColumnKinds(table.columns)
+		original: StoredOriginal,
+	): Boolean {
+		// a file of RSES may have its letters in one of two character sets, and only all its bytes tell in which
+		val charset =
+			if (original.format == SourceFormat.TAB) largeObjects.open(original.oid).use(TabReader::charset) else null
+		return largeObjects.open(original.oid).use { file ->
+			val table =
+				if (charset == null) UploadReader.open(file, headerLimit) else TabReader.open(file, headerLimit, charset)
+			val kinds = ColumnKinds(table.columns, table.declaredDigits)
 			val count = rows.copy(id, table.rows().onEach { kinds.add(it.values) })
 			progress.ready(id, table.columns, kinds, count)
 		}
+	}
 
 	companion object {
 		/** [Dataset.errorCode] of a failure that is not the file's fault; its details are in the log only. */
