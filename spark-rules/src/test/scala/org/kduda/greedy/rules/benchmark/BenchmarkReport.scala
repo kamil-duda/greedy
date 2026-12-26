@@ -43,6 +43,9 @@ object BenchmarkReport {
 
   private val MB = 1e6
 
+  /** A number of a case, if it has one. */
+  private type Value = CaseMeasured => Option[Double]
+
   private final class Report(series: Seq[Measured]) {
     private val labels = series.map(_.label)
 
@@ -52,8 +55,8 @@ object BenchmarkReport {
       names.map(one => one -> series.map(_.cases.find(_.name == one)))
     }
 
-    private def rows(of: String, value: CaseMeasured => Double, label: String => String = identity): Seq[ChartRow] =
-      group(of).map { case (name, found) => ChartRow(label(name), found.map(_.filter(_.problem.isEmpty).map(value))) }
+    private def rows(of: String, value: Value, label: String => String = identity): Seq[ChartRow] =
+      group(of).map { case (name, found) => ChartRow(label(name), found.map(_.flatMap(value))) }
 
     private def firstWord(name: String) = name.takeWhile(_ != ' ') match {
       case number if number.forall(_.isDigit) => Charts.number(number.toDouble)
@@ -63,7 +66,7 @@ object BenchmarkReport {
     /** The run of which every round is shown: the largest that ended in all series. */
     private val large: Option[(String, Seq[CaseMeasured])] =
       group("rows").collect {
-        case (name, found) if found.forall(_.exists(_.problem.isEmpty)) => name -> found.flatten
+        case (name, found) if found.forall(_.exists(_.rounds.nonEmpty)) => name -> found.flatten
       }.lastOption
 
     private def perRound(value: RoundMeasured => Double): Seq[ChartRow] = {
@@ -72,10 +75,11 @@ object BenchmarkReport {
       (0 until most).map(round => ChartRow(s"${round + 1}", runs.map(_.rounds.lift(round).map(value))))
     }
 
-    private val seconds: CaseMeasured => Double = _.median
-    private val peak: CaseMeasured => Double = c => (c.peak.driver + c.peak.executor) / MB
-    private val executorHeap: CaseMeasured => Double = _.most(_.heap.executor) / MB
-    private val driverHeap: CaseMeasured => Double = _.most(_.heap.driver) / MB
+    private val seconds: Value = one => Option.when(one.problem.isEmpty)(one.median)
+    private val executorHeap: Value = _.most(_.heap.executor / MB)
+    private val driverHeap: Value = _.most(_.heap.driver / MB)
+    private val kept: Value = _.most(_.checkpoints / MB)
+    private val spilled: Value = one => Option.when(one.rounds.nonEmpty)(one.spilled / MB)
 
     private val rounds = Seq(
       ("rounds-executor", "Executor: memory in use after each round", (r: RoundMeasured) => r.heap.executor / MB),
@@ -84,7 +88,7 @@ object BenchmarkReport {
     )
 
     val charts: Map[String, String] = {
-      def lines(title: String, unit: String, of: String, value: CaseMeasured => Double, logarithmic: Boolean) =
+      def lines(title: String, unit: String, of: String, value: Value, logarithmic: Boolean) =
         Charts.lines(title, unit, labels, rows(of, value, firstWord), of, logarithmic)
       Map(
         "files-time" -> Charts.bars("Time to find the rules", "seconds", labels, rows("files", seconds)),
@@ -92,18 +96,18 @@ object BenchmarkReport {
           .bars("Executor: most memory in use after a round", "MB", labels, rows("files", executorHeap)),
         "rows-time" -> lines("Time as the rows grow", "seconds", "rows", seconds, logarithmic = true),
         "rows-memory" -> lines(
-          "Peak memory of both processes as the rows grow",
+          "Kept from round to round as the rows grow, in memory and on disk",
           "MB",
           "rows",
-          peak,
+          kept,
           logarithmic = false
         ),
         "columns-time" -> lines("Time as the columns grow", "seconds", "columns", seconds, logarithmic = false),
         "columns-memory" -> lines(
-          "Peak memory of both processes as the columns grow",
+          "Kept from round to round as the columns grow, in memory and on disk",
           "MB",
           "columns",
-          peak,
+          kept,
           logarithmic = false
         )
       ) ++ (if (large.isEmpty) Nil
@@ -122,9 +126,15 @@ object BenchmarkReport {
         series.map(about).mkString("\n"),
         differences,
         "How it is measured: the Connect server starts anew before each case, the case runs once to warm up, then three " +
-          "times for the time, of which the one in the middle counts (a case of more than two minutes is measured once). " +
-          "One more run stops after each round to collect the garbage and to see what is still in use. A run that takes " +
-          "more than 15 minutes is stopped. The rules are the same in all runs, or there is no report.",
+          "times for the time, of which the one in the middle counts (a case whose first run takes more than two minutes " +
+          "is measured by that run). One more run stops after each round to collect the garbage and to see what is still " +
+          "in use. A run that takes more than 15 minutes is stopped. The rules are the same in all runs, or there is no " +
+          "report.",
+        "How to read the memory: *kept* is what Spark holds from round to round, in memory and, where that is full, on " +
+          "disk; *to disk* is what the work of a round did not find room for; *in use* is what is left on a process's heap " +
+          "after collecting the garbage at the end of a round, at most. All of them follow what the engine needs. The " +
+          "peak of the containers, under “What it is made of”, does not: Java keeps memory it has once taken, so the peak " +
+          "is near the limits (heaps of 1 GB and 2 GB) even for small files.",
         section(
           "Real files",
           "Nursery has 12,960 rows and 9 columns, Mushroom 8,124 rows and 23. `dt` finds rules for the last column, `is` " +
@@ -152,7 +162,10 @@ object BenchmarkReport {
     /** One under another with an empty line between them. */
     private def paragraphs(parts: String*): String = parts.map(_.trim).filter(_.nonEmpty).mkString("\n\n")
 
-    private def about(one: Measured) = s"- **${one.label}**: commit `${one.commit}`, ${one.date}"
+    private def about(one: Measured): String = {
+      val states = one.cases.map(c => s"`${c.commit}`, ${c.date}").distinct
+      s"- **${one.label}**: commit ${states.mkString("; ")}"
+    }
 
     /** What Spark was told differently, which is part of what is compared. */
     private def differences: String = {
@@ -180,9 +193,10 @@ object BenchmarkReport {
     )
 
     private def numbers(of: String): String = {
-      val what = Seq[(String, CaseMeasured => Double)](
+      val what = Seq[(String, Value)](
         "seconds" -> seconds,
-        "peak, MB" -> peak,
+        "kept, MB" -> kept,
+        "to disk, MB" -> spilled,
         "executor in use, MB" -> executorHeap,
         "server in use, MB" -> driverHeap
       )
@@ -191,15 +205,15 @@ object BenchmarkReport {
       }
       val body = group(of).map { case (name, found) =>
         name +: what.flatMap { case (_, value) =>
-          val values = found.map(_.filter(_.problem.isEmpty).map(value))
+          val values = found.map(_.flatMap(value))
           compared(values.map(_.fold("–")(Charts.number)), change(values))
         }
       }
-      val problems = for ((name, found) <- group(of); (one, label) <- found.zip(labels)) yield one match {
-        case Some(measured) => measured.problem.map(problem => s"- $name, $label: $problem")
+      val notes = for ((name, found) <- group(of); (one, label) <- found.zip(labels)) yield one match {
+        case Some(measured) => measured.problem.orElse(measured.note).map(said => s"- $name, $label: $said")
         case None           => Some(s"- $name: not measured $label")
       }
-      table(header, body) + (if (problems.flatten.isEmpty) "" else problems.flatten.mkString("\n", "\n", "\n"))
+      table(header, body) + (if (notes.flatten.isEmpty) "" else notes.flatten.mkString("\n", "\n", "\n"))
     }
 
     private def compared(values: Seq[String], change: String): Seq[String] =
@@ -220,8 +234,8 @@ object BenchmarkReport {
       "Rules",
       "Processor time, server + executor, s",
       "Collecting garbage, s",
+      "Peak of the containers, server + executor, MB",
       "Working memory of a task, MB",
-      "To disk, MB",
       "Between stages, MB"
     )
 
@@ -238,8 +252,8 @@ object BenchmarkReport {
           Charts.number(one.rules.toDouble),
           both(one.cpuSeconds),
           both(one.collecting),
+          both(PerProcess(one.peak.driver / MB, one.peak.executor / MB)),
           Charts.number(one.taskMemory / MB),
-          Charts.number(one.spilled / MB),
           Charts.number(one.shuffled / MB)
         )
       }

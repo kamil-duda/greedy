@@ -17,6 +17,9 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
       group,
       1000,
       10,
+      "abc1234",
+      "2026-01-02",
+      None,
       None,
       "data",
       7,
@@ -35,8 +38,6 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
 
   private val old: Measured = Measured(
     "before",
-    "abc1234",
-    "2026-01-02",
     Map("processors" -> "4", "memory" -> "8000000000"),
     Map("spark.executor.memory" -> "2g", "spark.master" -> "m"),
     Seq(
@@ -49,19 +50,24 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
 
   private val fresh: Measured = old.copy(
     label = "after",
-    commit = "def5678",
     settings = Map("spark.executor.memory" -> "1g", "spark.master" -> "m"),
     cases = Seq(
       measured("nursery dt m", "files", 4),
       measured("1000 rows", "rows", 5),
       measured("1000000 rows", "rows", 50, heap = 25e6)
-    )
+    ).map(_.copy(commit = "def5678"))
   )
 
   test("the numbers of a series come back from its file as they were") {
     val file = Files.createTempDirectory("benchmark").resolve("engine/before.json")
     val stopped =
-      old.cases.head.copy(name = "x", problem = Some("not done after 15 minutes"), seconds = Nil, rounds = Nil)
+      old.cases.head.copy(
+        name = "x",
+        problem = Some("not done after 15 minutes"),
+        note = Some("n"),
+        seconds = Nil,
+        rounds = Nil
+      )
     val all = old.copy(cases = old.cases :+ stopped)
     Measured.write(all, file)
     Measured.read(file) shouldBe all
@@ -94,13 +100,32 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
   }
 
   test("a case that did not end is told, and has no number") {
-    val stopped = measured("1000000 rows", "rows", 200).copy(problem = Some("not done after 15 minutes"))
+    val stopped = measured("1000000 rows", "rows", 200)
+      .copy(problem = Some("not done after 15 minutes"), seconds = Nil, rounds = Nil)
     val series = old.copy(cases = old.cases.filter(_.name != stopped.name) :+ stopped)
     val page = BenchmarkReport.render(Seq(series, fresh))("engine.md")
     page should include("| 1000000 rows | – | 50 | – |")
     page should include("- 1000000 rows, before: not done after 15 minutes")
     // the largest run that both have is shown round by round
     page should include("The run on 1000 rows")
+  }
+
+  test("what is different about a case is told, and numbers it lacks are left out") {
+    val cold = "measured once, by the first run after the start"
+    val cases = old.cases.map {
+      case one if one.name == "1000000 rows" => one.copy(note = Some(cold), seconds = Seq(200), rounds = Nil)
+      case one                               => one
+    }
+    val page = BenchmarkReport.render(Seq(old.copy(cases = cases), fresh))("engine.md")
+    page should include("| 1000000 rows | 200 | 50 | -75 % | – | 2 | – |")
+    page should include(s"- 1000000 rows, before: $cold")
+    page should include("The run on 1000 rows")
+  }
+
+  test("the report names every commit that was measured") {
+    val again = old.cases.updated(0, old.cases.head.copy(commit = "fed4321 with changes", date = "2026-01-03"))
+    BenchmarkReport.render(Seq(old.copy(cases = again)))("engine.md") should
+      include("- **before**: commit `fed4321 with changes`, 2026-01-03; `abc1234`, 2026-01-02")
   }
 
   test("one series alone has no changes and no legend") {

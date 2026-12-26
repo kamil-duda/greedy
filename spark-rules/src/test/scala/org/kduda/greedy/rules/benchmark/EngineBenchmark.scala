@@ -95,17 +95,24 @@ object EngineBenchmark {
     val jobs = new SparkJobs(sys.props.getOrElse("greedy.spark.ui", "http://localhost:4040/api/v1"))
     for (one <- cases if wanted.matches(s"${one.group}: ${one.name}")) {
       restart()
+      val series = Measured(label, machine(), jobs.settings(), Nil)
+      val before = if (Files.exists(file)) Measured.read(file) else series
+      require(
+        before.copy(cases = Nil) == series,
+        s"$file was measured on another machine or with other settings of Spark: measure all of it again, or take another name"
+      )
       val measured = measure(one, jobs)
       println(s"BENCHMARK ${line(measured)}")
-      val before = if (Files.exists(file)) Measured.read(file).cases else Nil
-      val all = before.filterNot(_.name == one.name) :+ measured
-      val commit = SparkProcess.run("git", "-C", repoRoot.toAbsolutePath.toString, "rev-parse", "--short", "HEAD")
-      val inOrder = cases.flatMap(c => all.find(_.name == c.name))
-      Measured.write(
-        Measured(label, commit, LocalDate.now.toString, machine(), jobs.settings(), inOrder),
-        file
-      )
+      val all = before.cases.filterNot(_.name == one.name) :+ measured
+      Measured.write(series.copy(cases = cases.flatMap(c => all.find(_.name == c.name))), file)
     }
+  }
+
+  /** The last commit, and whether the engine or the settings of Spark have changed since. */
+  private def commit(): String = {
+    def git(command: String*) = SparkProcess.run(Seq("git", "-C", repoRoot.toAbsolutePath.toString) ++ command: _*)
+    val changed = git("status", "--porcelain", "--", "spark-rules/src/main", "docker/spark", "compose.yaml").nonEmpty
+    git("rev-parse", "--short", "HEAD") + (if (changed) " with changes" else "")
   }
 
   private def line(measured: CaseMeasured): String = {
@@ -115,8 +122,9 @@ object EngineBenchmark {
     problem.getOrElse(
       f"$group: $name: $times s, ${roundSeconds.size} rounds, ${measured.rules} rules; CPU ${cpuSeconds.driver}%.0f + " +
         f"${cpuSeconds.executor}%.0f s; peak ${mb(peak.driver)} + ${mb(peak.executor)} MB; heap in use " +
-        f"${mb(most(_.heap.driver))} + ${mb(most(_.heap.executor))} MB; kept ${mb(most(_.checkpoints))} MB; " +
-        f"spilled ${mb(spilled)}, shuffled ${mb(shuffled)} MB"
+        f"${mb(most(_.heap.driver).getOrElse(0))} + ${mb(most(_.heap.executor).getOrElse(0))} MB; " +
+        f"kept ${mb(most(_.checkpoints).getOrElse(0))} MB; spilled ${mb(spilled)}, shuffled ${mb(shuffled)} MB" +
+        note.fold("")("; " + _)
     )
   }
 
@@ -160,68 +168,92 @@ object EngineBenchmark {
       )
     }
 
-    val result = Try {
+    val nothing = PerProcess(0, 0)
+    val empty = CaseMeasured(
+      one.name,
+      one.group,
+      rows,
+      columns,
+      commit(),
+      LocalDate.now.toString,
+      None,
+      None,
+      dataHash,
+      0,
+      "",
+      Nil,
+      Nil,
+      nothing,
+      nothing,
+      nothing,
+      Nil,
+      0,
+      0,
+      0
+    )
+    val times = Try {
       val warm = timed()
-      val runs = if (warm.run.seconds > Long.toSeconds) Seq(warm) else Seq.fill(TimedRuns)(timed())
+      val cold = warm.run.seconds > Long.toSeconds
+      val runs = if (cold) Seq(warm) else Seq.fill(TimedRuns)(timed())
       val middle = runs.sortBy(_.run.seconds).apply(runs.size / 2)
-      val rounds = mutable.ArrayBuffer.empty[RoundMeasured]
-      val works = mutable.ArrayBuffer.empty[SparkJobs.Work]
-      val looked = induce(
-        one,
-        (tag, _) => {
-          works += jobs.since(tag, works.lastOption.map(_.last).getOrElse(-1))
-          val heap = PerProcess(driver.heapInUse(), executor.heapInUse())
-          rounds += RoundMeasured(works.last.jobs, works.last.tasks, heap, jobs.kept())
-        }
-      )
-      val hashes = (runs.map(_.run.rulesHash) :+ looked.rulesHash).distinct
-      if (hashes.size > 1) throw new IllegalStateException(s"other rules in every run: $hashes")
-      CaseMeasured(
-        name = one.name,
-        group = one.group,
-        rows = rows,
-        columns = columns,
-        problem = None,
-        dataHash = dataHash,
-        rules = looked.rules,
-        rulesHash = looked.rulesHash,
+      empty.copy(
+        note = Option.when(cold)("measured once, by the first run after the start"),
+        rules = middle.run.rules,
+        rulesHash = sameRules(runs.map(_.run.rulesHash)),
         seconds = runs.map(_.run.seconds),
         roundSeconds = middle.run.roundSeconds,
         cpuSeconds = middle.cpu,
         peak = middle.peak,
-        collecting = middle.collecting,
-        rounds = rounds.toSeq,
-        taskMemory = works.map(_.taskMemory).maxOption.getOrElse(0),
-        spilled = works.map(_.spilled).sum,
-        shuffled = works.map(_.shuffled).sum
+        collecting = middle.collecting
       )
     }
-    result match {
-      case Success(measured) => measured
-      case Failure(e)        =>
-        val said = if (e.isInstanceOf[TimeoutException]) s"not done after ${Limit.toMinutes} minutes" else firstLine(e)
-        val nothing = PerProcess(0, 0)
-        CaseMeasured(
-          one.name,
-          one.group,
-          rows,
-          columns,
-          Some(said),
-          dataHash,
-          0,
-          "",
-          Nil,
-          Nil,
-          nothing,
-          nothing,
-          nothing,
-          Nil,
-          0,
-          0,
-          0
-        )
+    times match {
+      case Failure(e)     => empty.copy(problem = Some(said(e)))
+      case Success(timed) =>
+        Try(roundByRound(one, jobs, driver, executor, timed)).recover {
+          case e if e.getMessage != OtherRules =>
+            val lacking = s"no numbers for its rounds: ${said(e)}"
+            timed.copy(note = Some(timed.note.fold(lacking)(_ + "; " + lacking)))
+        }.get
     }
   }
+
+  private val OtherRules = "not the same rules in every run"
+
+  private def sameRules(hashes: Seq[String]): String = {
+    if (hashes.distinct.size > 1) throw new IllegalStateException(OtherRules)
+    hashes.head
+  }
+
+  /** Runs the case once more, and stops after each round to see what is in use and what the round did. */
+  private def roundByRound(
+      one: Case,
+      jobs: SparkJobs,
+      driver: SparkProcess,
+      executor: SparkProcess,
+      timed: CaseMeasured
+  ): CaseMeasured = {
+    val rounds = mutable.ArrayBuffer.empty[RoundMeasured]
+    val works = mutable.ArrayBuffer.empty[SparkJobs.Work]
+    val run = induce(
+      one,
+      (tag, _) => {
+        works += jobs.since(tag, works.lastOption.map(_.last).getOrElse(-1))
+        val heap = PerProcess(driver.heapInUse(), executor.heapInUse())
+        rounds += RoundMeasured(works.last.jobs, works.last.tasks, heap, jobs.kept())
+      }
+    )
+    timed.copy(
+      rulesHash = sameRules(Seq(timed.rulesHash, run.rulesHash)),
+      rounds = rounds.toSeq,
+      taskMemory = works.map(_.taskMemory).maxOption.getOrElse(0),
+      spilled = works.map(_.spilled).sum,
+      shuffled = works.map(_.shuffled).sum
+    )
+  }
+
+  private def said(e: Throwable): String =
+    if (e.isInstanceOf[TimeoutException]) s"not done after ${Limit.toMinutes} minutes" else firstLine(e)
 
   private def firstLine(e: Throwable): String = s"$e".linesIterator.next().take(200)
 
