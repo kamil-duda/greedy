@@ -33,6 +33,11 @@ login user "$name" "$temporary" >/dev/null
 get user /account/password
 [ "$(post user /account/password "current=$temporary" "new=smoke test password" "repeated=smoke test password")" = "302 $U/" ] || fail "changing the password"
 get user /
+for file in $(sed -nE 's/.*(href|src)="(\/assets\/[^"]*)".*/\2/p' "$D/page"); do
+	[ "$(curl -s -b "$D/user" -o /dev/null -w '%{http_code}' "$U$file")" = 200 ] || fail "$file"
+	assets=$((assets + 1))
+done
+[ "${assets:-0}" -ge 5 ] && ok "the page's styles and scripts are in the image" || fail "styles and scripts: ${assets:-0}"
 csv=golden/inputs/public/lenses.csv
 size=$(wc -c <$csv | tr -d ' ')
 curl -s -b "$D/user" -D "$D/head" -o /dev/null -X POST -H "X-CSRF-TOKEN: $token" -H 'Tus-Resumable: 1.0.0' -H "Upload-Length: $size" \
