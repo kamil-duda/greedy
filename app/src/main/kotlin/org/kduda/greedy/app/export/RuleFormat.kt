@@ -15,8 +15,11 @@ enum class RuleFormat(
 	/** Rule sets for RSES ([RsesRuleSet]). One decides one column, so the rules for every column are an archive. */
 	RSES("rul", ".rul", "text/plain"),
 
-	/** The lines with the rules alone, as the legacy app saved them. */
-	RSES_RULES_ONLY("rses", ".rul", "text/plain"),
+	/**
+	 * The lines with the rules alone, as the legacy app saved them. RSES reads only a complete rule set, so this file has
+	 * a name of its own.
+	 */
+	RSES_RULES_ONLY("rses", "-rules-only.rul", "text/plain"),
 	;
 
 	fun isArchive(mode: Mode): Boolean = this == RSES && mode == Mode.INFORMATION_SYSTEM

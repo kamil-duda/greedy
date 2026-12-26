@@ -47,11 +47,11 @@ A fresh reviewer read `230437c..1100ced`: nothing critical, two important findin
 - A column without a name was shown as "(missing)" in the rules; it is "(no name)" now, everywhere on the pages.
 - The benchmark's memory charts showed the peak of the containers, which follows Java's limits and not what the engine needs; they show what Spark keeps from round to round now, and the report says how to read each number.
 - The benchmark threw good times away when its last run was over the limit, and named one commit for a series measured in parts.
+- In `dt` mode the downloads "RSES" and "RSES, rules only" had the same file name; the second ends in `-rules-only.rul` now (owner, 2026-12-26).
 - The sentence about a search without rules and one in the help did not fit registry #9; the help says what to do with a file in Windows-1250.
 
 Left for later:
 
-- In `dt` mode the downloads "RSES" and "RSES, rules only" have the same file name (the owner decides).
 - The name inside a rule set loses letters that the file's encoding does not have, such as Cyrillic ones; it is only a label.
 - A connection that stalls without breaking says nothing while more rules are loading: htmx has no time limit set, so the handler for it never runs.
 - The help does not say that uploading an old file again gives its rule sets the kinds of its columns.

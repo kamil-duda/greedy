@@ -52,7 +52,7 @@ class ExportServiceTest {
 		content(csv) shouldBe "0,(a = ą) -> y,1\n"
 
 		val rses = exports.download(owner, run.id, RuleFormat.RSES_RULES_ONLY)
-		rses.fileName shouldBe "żół_w-dt-rules-m.rul"
+		rses.fileName shouldBe "żół_w-dt-rules-m-rules-only.rul"
 		rses.contentType shouldBe "text/plain;charset=UTF-8"
 		content(rses) shouldBe "(a=ą)=>(d=y[2]) 2\n"
 	}
