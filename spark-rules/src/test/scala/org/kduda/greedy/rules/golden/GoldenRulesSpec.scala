@@ -124,7 +124,7 @@ object GoldenRulesSpec {
     val rows = RuleStatistics.summarize(rules).collect().toSeq
     def line(minimum: String, maximum: String, total: String): String = {
       val count = rows.map(_.getAs[Long](StatisticsColumns.Rules)).sum
-      if (count == 0) ""
+      if (count == 0) ",,"
       else {
         val sum = rows.map(_.getAs[Long](total)).sum
         s"${rows.map(_.getAs[Long](minimum)).min},${sum.toFloat / count.toFloat},${rows.map(_.getAs[Long](maximum)).max}"
