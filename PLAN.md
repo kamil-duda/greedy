@@ -535,10 +535,18 @@ Today Spark computes every kind of rules. This phase adds one or more algorithms
 - [ ] Implementation: the same rules as the reference implementation and the golden files, whichever engine computes them; the choice on the form, in the list of results and in the comparison; time and memory next to Spark's with the benchmark of Phase 7
 - [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
+### Phase 13: REST API and OpenAPI **(owner, 2026-12-26)**
+Programs can do what users do on the pages: send a file, start a search, follow it, read the rules and save them. Not planned in detail yet: the task plan is written at the start of the phase and approved by the owner. It needs the limits of Phase 9.
+
+- [ ] A task plan, approved by the owner. To be decided in it: which operations the API offers, how it is versioned, who may use it, and whether its description and a page to try it out are open to everyone who is signed in
+- [ ] Tokens of its own instead of the session cookie: made and revoked by their owner, stored only as a hash, with an end date **(proposed)**
+- [ ] The API itself, under the same ownership rules, limits and problem codes as the pages; every route in `AuthorizationMatrixIT`
+- [ ] An OpenAPI description that a test compares with the routes, so that the two cannot drift apart
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+
 ### Later (not scheduled)
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
 - [ ] Rseslib 3 as a test-only reference (check its GPL version against this repo's AGPL-3.0 before any runtime use)
-- [ ] REST API + OpenAPI, with tokens of its own instead of the session cookie, under the limits of Phase 9
 - [ ] Command-line mode via `spark-submit` on `spark-rules`
 - [ ] Numeric attributes via Spark discretization
 
