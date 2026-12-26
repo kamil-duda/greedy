@@ -77,6 +77,8 @@ make smoke                    # after make up: the app in its container as a use
 
 Linters (`make lint`, part of `make build`; `make format` applies scalafmt, scalafix and ktlint): Kotlin and `*.gradle.kts` use tabs (ktlint through `.editorconfig`), Scala scalafmt's two spaces, line length 120; `config/detekt.yml` holds detekt's overrides.
 
+After `make audit` or `make trivy`, and after updating a library or an image that has findings, update the register `docs/vulnerabilities.md` (its last section says how): every finding has an entry with whether it is a false positive, how severe it is for this app, and why **(owner, 2026-12-26)**. Check what an entry claims in the code, the settings or the jar; what was not checked is marked so. Each phase ends with this step (`PLAN.md`).
+
 Do not add symlinks to the repository. When code needs a path elsewhere in the repo, pass it as configuration (a system property, a Make variable).
 
 Search text with `rg` (ripgrep), never `grep`: `grep`, `egrep`, `fgrep`, `zgrep` and `git grep` are denied in `.claude/settings.json`. `rg` takes extended regexes by default (no `-E`), skips git-ignored files such as `target/` unless given `--no-ignore` or an explicit path, and also works at the end of a pipe (`docker ps | rg greedy`). `pgrep` looks up processes, not text, and stays allowed. The Makefile's `help` target still uses `grep` internally; that is fine.

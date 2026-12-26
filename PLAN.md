@@ -448,6 +448,7 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
     - Spark's UI, REST API, event logs and History Server;
     - Spark's metrics system (JMX or Prometheus).
   - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect.
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Phase 8: Infra and docs
 - [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
@@ -462,6 +463,7 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
 - [ ] Retention for Spark's event logs (`spark.history.fs.*` and rolling-log compaction), checked with the long-running Connect server
 - [ ] Clean up working comments **(owner, 2026-12-12)**: remove references to phases and tasks from code, tests and build files (`Phase N`, `Task N`, the `@Pending` markers once their phases have landed); move the behavior-change registry to a permanent document (`docs/behavior-changes.md`) so the `registry #N` references in code stay meaningful, or replace them with plain descriptions
 - [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Phase 9: Security hardening **(owner, 2026-12-23)**
 Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing before other machines can reach the app ("Beyond one machine"); until it is done, the app stays on `127.0.0.1`. Details marked **(proposed)** are settled in the phase's task plan.
@@ -481,10 +483,11 @@ Beyond one machine:
 Watching and checking:
 - [ ] A security log: logins, failed logins, locks, changes to accounts, refused requests; no passwords, tokens, session ids or unknown names as typed
 - [ ] The containers: no root, read-only file systems and dropped capabilities where possible
-- [ ] `make audit` and `make trivy` reviewed: findings fixed or accepted with a reason; decide how often they are repeated
+- [ ] The register of vulnerabilities reviewed for an app that other machines can reach: its own severities assume that only this machine can; every finding fixed or accepted with a reason
 - [ ] A dynamic scan of the running app (e.g. OWASP ZAP from its Docker image; the owner is asked first) and a security review of the whole app by a fresh reviewer; findings fixed
 - [ ] Backup and restore of PostgreSQL: decide whether it joins the scope (now it does not), including who may read the backups
 - [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
 An admin follows what Spark does without leaving the app: its logs live, and the plans of the jobs that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
@@ -499,12 +502,14 @@ An admin follows what Spark does without leaving the app: its logs live, and the
 - [ ] What an admin may see: logs and plans can contain names of files and columns, and values. Today the help page and `docs/operations.md` promise that an admin cannot see other users' files, so either the panel hides these, or the promise changes **(owner decides)**. Passwords stay masked
 - [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
 - [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Phase 11: Progress of a search, for the user **(owner, 2026-12-23)**
 Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far.
 
 - [ ] Brainstorming with the owner
 - [ ] A task plan from its outcome
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Later (not scheduled)
 - [ ] Single sign-on (OIDC) as an alternative to local accounts
