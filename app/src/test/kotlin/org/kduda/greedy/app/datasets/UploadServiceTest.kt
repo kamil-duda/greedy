@@ -189,14 +189,14 @@ class UploadServiceTest {
 	}
 
 	@Test
-	fun `a HEAD is answered by tus, and names the file while it is arriving`() {
-		every { datasets.uploading(owner, UPLOAD) } returnsMany listOf(id, null)
-		every { datasets.find(owner, id) } returns testDataset(id, owner, DatasetStatus.UPLOADING).copy(key = key)
+	fun `a HEAD is answered by tus, and names the file as long as it is there`() {
+		val file = testDataset(id, owner, DatasetStatus.UPLOADING).copy(key = key)
+		every { datasets.ofUpload(owner, UPLOAD) } returnsMany listOf(file, file.copy(status = DatasetStatus.STORING), null)
 
-		val answers = List(2) { response(OK).also { service.process(request("HEAD", "/uploads/$UPLOAD"), it, owner) } }
+		val answers = List(3) { response(OK).also { service.process(request("HEAD", "/uploads/$UPLOAD"), it, owner) } }
 
-		answers.map { it.getHeader("Greedy-File") } shouldBe listOf("$key", null)
-		verify(exactly = 2) { tus.process(any(), any(), "3") }
+		answers.map { it.getHeader("Greedy-File") } shouldBe listOf("$key", "$key", null)
+		verify(exactly = 3) { tus.process(any(), any(), "3") }
 	}
 
 	@Test

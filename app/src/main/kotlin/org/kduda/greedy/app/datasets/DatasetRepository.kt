@@ -89,6 +89,19 @@ class DatasetRepository(
 			owner.value,
 		)
 
+	/** [owner]'s dataset that came as the tus upload [uploadId], also when all of it has arrived. */
+	fun ofUpload(
+		owner: OwnerId,
+		uploadId: String,
+	): Dataset? =
+		jdbc
+			.query(
+				"select * from datasets where owner_id = ? and upload_id = ? and status <> 'DELETING'",
+				{ row, _ -> DatasetRow.read(row) },
+				owner.value,
+				uploadId,
+			).singleOrNull()
+
 	/** [owner]'s dataset whose tus upload [uploadId] still runs. */
 	fun uploading(
 		owner: OwnerId,

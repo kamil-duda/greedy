@@ -194,6 +194,24 @@ class UploadProtocolIT {
 	}
 
 	@Test
+	fun `a file that has arrived and is being stored is still named, to its owner only`() {
+		val path = client.created(100, "stored.csv")
+		jdbc.update("update datasets set status = 'STORING' where upload_id = ?", uploadId(path))
+		val key =
+			jdbc.queryForObject(
+				"select key::text from datasets where upload_id = ?",
+				String::class.java,
+				uploadId(path),
+			)
+		val other = TusTestClient(Browser(port).signIn(TestUsers.withPassword(jdbc, "tus-other")))
+
+		client.fileOf(path) shouldBe key
+		other.fileOf(path) shouldBe null
+		jdbc.update("update datasets set status = 'DELETING' where upload_id = ?", uploadId(path))
+		client.fileOf(path) shouldBe null
+	}
+
+	@Test
 	fun `an upload over the limit is refused`() {
 		val answer = client.create(MAX_MIB * MIB + 1L, "huge.csv")
 

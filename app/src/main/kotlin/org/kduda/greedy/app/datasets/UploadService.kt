@@ -112,8 +112,8 @@ class UploadService(
 	}
 
 	/**
-	 * A client that goes on with an upload learns which file it is, as it did when the upload was new. tus answers first:
-	 * while another request writes the upload, only tus can tell so.
+	 * A client that goes on with an upload learns which file it is, as it did when the upload was new, also when nothing
+	 * is left to send. tus answers first: while another request writes the upload, only tus can tell so.
 	 */
 	private fun resume(
 		request: HttpServletRequest,
@@ -122,8 +122,8 @@ class UploadService(
 	) {
 		forward(request, response, owner)
 		if (response.status >= HttpServletResponse.SC_BAD_REQUEST) return
-		val id = parts.find(request.requestURI, owner)?.let { datasets.uploading(owner, it) }
-		id?.let { datasets.find(owner, it) }?.let { response.setHeader(FILE, "${it.key}") }
+		val uploadId = parts.find(request.requestURI, owner) ?: return
+		datasets.ofUpload(owner, uploadId)?.let { response.setHeader(FILE, "${it.key}") }
 	}
 
 	/** An upload that is complete is the app's: its bytes are being stored. */
