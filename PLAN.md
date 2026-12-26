@@ -434,6 +434,16 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
 - [x] Browser end-to-end smoke tests: log in, upload, find rules, download, with the Content-Security-Policy on **(owner, 2026-12-22)**
 
 ### Phase 7: RSES and other intended changes
+Detailed task plan, part 1 (everything but the engine optimization): [docs/plans/phase-7.md](docs/plans/phase-7.md), **proposed** on 2026-12-26; the points for the owner to decide are at its top. Part 2, the engine, gets a plan of its own once its state before the changes is measured.
+
+- [ ] Raise Jackson and AssertJ in the tests, JLine in the app, and PostgreSQL to 18.7, which shortens the register of vulnerabilities **(owner, 2026-12-26; 18.7 instead of a fresh 18.6 is proposed)**
+- [ ] What Phase 6 put off **(owner, 2026-12-26)**:
+  - A file chosen again while it is being stored: "Find rules" stays off.
+  - Repeated column names: only three are named, and nothing says that there are more.
+  - Several columns without a name are refused as one repeated name.
+  - A screen reader may read out every percent of an upload, and does not hear of new rules.
+  - "More rules" says nothing when the connection drops or the server fails.
+  - Whoever opens the help without a login ends up on the first page after it.
 - [ ] Registry #7
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
@@ -442,6 +452,7 @@ Detailed task plan: [docs/plans/phase-6.md](docs/plans/phase-6.md) (the owner's 
   - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
   - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
   - Benchmark on nursery, Mushroom and generated tables of millions of rows (the large-input target), with time and jobs per round recorded.
+  - Before and after **(owner, 2026-12-26)**: the same benchmark on the engine before the changes and after them, for time and for memory (driver and executor), shown as charts and as tables of numbers in `docs/benchmarks/engine.md`.
   - Tools **(owner, 2026-12-12)**: measure before changing anything. Any profiling, metrics or JVM tool fits. A missing one is asked for: the owner installs it on the host, and adding one to the Spark image (Connect server, driver, executors) waits for the owner's approval. For example:
     - CPU and allocation profiles with async-profiler or Java Flight Recorder (JDK Mission Control), as flame graphs;
     - `jcmd`, `jstat` and GC logs;
