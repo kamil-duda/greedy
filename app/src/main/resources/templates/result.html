@@ -42,6 +42,9 @@
 		</section>
 
 		<th:block th:if="${result.rules}">
+			<!--/* Both stay when the rules are replaced: a sentence is read out only in a place that was there before */-->
+			<p id="rules-shown" role="status" class="sr-only"></p>
+			<p id="rules-trouble" role="alert" class="alert alert-error sticky top-4 z-10" hidden th:text="#{rules.trouble}">The rules did not arrive.</p>
 			<section th:replace="~{rules :: table(${result.rules}, ${result.key})}"></section>
 			<section id="numbers" class="sheet">
 				<h2 th:text="#{result.numbers}">The rules in numbers</h2>

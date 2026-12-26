@@ -2,7 +2,10 @@ package org.kduda.greedy.app.web
 
 import com.microsoft.playwright.Browser.NewContextOptions
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.Route.FulfillOptions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.AriaRole
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -66,9 +69,10 @@ class RuleTableIT {
 
 	private fun <T> open(
 		path: String,
+		expected: Regex? = null,
 		look: (Page) -> T,
 	): T =
-		BrowserStack.page(port, user) { page ->
+		BrowserStack.page(port, user, expected = expected) { page ->
 			page.navigate(path)
 			look(page)
 		}
@@ -77,13 +81,7 @@ class RuleTableIT {
 
 	@Test
 	fun `rules are read, sorted, searched and paged without leaving the page`() {
-		val path =
-			result(
-				"select case when i % 2 = 0 then 0 else 2 end, case when i % 3 = 0 then '{1}'::int[] else '{0,1}' end, " +
-					"case when i % 3 = 0 then array['v' || i] else array['red', 'v' || i] end, 'd' || i, 1000 - i, " +
-					"case when i % 3 = 0 then 1 else 2 end from generate_series(1, 120) i",
-			)
-		open(path) { page ->
+		open(result(MANY)) { page ->
 			assertThat(page.rows()).hasCount(PAGE)
 			assertThat(page.rows().first()).containsText(A_RULE)
 			page.evaluate("window.first = true")
@@ -117,6 +115,88 @@ class RuleTableIT {
 			assertThat(page.rows()).hasCount(2)
 			page.getByText("Show all rules").click()
 			assertThat(page.rows()).hasCount(PAGE)
+		}
+	}
+
+	@Test
+	fun `new rules are announced, and the keyboard goes on from them`() {
+		open(result(MANY)) { page ->
+			page.evaluate(
+				"""window.heard = []; new MutationObserver(() => heard.push(document.getElementById("rules-shown").textContent))
+					.observe(document.getElementById("rules-shown"), { childList: true })""",
+			)
+			assertThat(page.locator("#rules-shown")).hasRole(AriaRole.STATUS)
+			assertThat(page.locator("#rules-shown")).isEmpty()
+
+			page.getByText("More rules").press("Enter")
+			assertThat(page.locator("#rules-shown")).hasText("Rules shown: 50.")
+			assertThat(page.locator("#rules h2")).isFocused()
+			page.getByText("More rules").press("Enter")
+			assertThat(page.locator("#rules-shown")).hasText("Rules shown: 20.")
+			page.getByText("Back to the first rules").press("Enter")
+			assertThat(page.locator("#rules-shown")).hasText("Rules shown: 50.")
+
+			page.getByLabel("Text in a value").fill("v12")
+			page.getByLabel("Text in a value").press("Enter")
+			assertThat(page.locator("#rules-shown")).hasText("Rules shown: 2.")
+			assertThat(page.getByLabel("Text in a value")).isFocused()
+			page.getByLabel("Text in a value").fill("none")
+			page.getByLabel("Text in a value").press("Enter")
+			assertThat(page.locator("#rules-shown")).hasText("No rule matches. Change the text or the column.")
+		}
+	}
+
+	@Test
+	fun `the same sentence is announced again for other rules`() {
+		open(result(MANY.replace("120", "160"))) { page ->
+			page.getByText("More rules").click()
+			assertThat(page.locator("#rules-shown")).hasText("Rules shown: 50.")
+			page.evaluate(
+				"""window.heard = []; new MutationObserver(() => heard.push(document.getElementById("rules-shown").textContent))
+					.observe(document.getElementById("rules-shown"), { childList: true })""",
+			)
+			page.getByText("More rules").click()
+			assertThat(page.rows().first()).containsText("d101")
+			page.waitForCondition { page.evaluate("heard.length") == 2 }
+
+			page.evaluate("heard") shouldBe listOf("", "Rules shown: 50.")
+		}
+	}
+
+	@Test
+	fun `rules that do not arrive are not passed over in silence`() {
+		open(
+			result(MANY),
+			expected = Regex("Failed to load resource|Status Error Code 500|htmx:(sendError|afterRequest)"),
+		) { page ->
+			for (failure in listOf<(Route) -> Unit>({ it.abort() }, { it.fulfill(FulfillOptions().setStatus(500)) })) {
+				page.route("**/results/*after=*", failure)
+				page.getByText("More rules").click()
+
+				assertThat(page.locator("#rules-trouble")).hasText("The rules did not arrive. Check your connection and try again.")
+				// the link is at the end of a long table
+				assertThat(page.locator("#rules-trouble")).isInViewport()
+				assertThat(page.rows()).hasCount(PAGE)
+				assertThat(page.rows().first()).containsText("d1")
+
+				page.unrouteAll()
+				page.getByText("More rules").click()
+				assertThat(page.rows().first()).containsText("d51")
+				assertThat(page.locator("#rules-trouble")).isHidden()
+				page.getByText("Back to the first rules").click()
+				assertThat(page.rows().first()).containsText("d1")
+			}
+		}
+	}
+
+	@Test
+	fun `a result that is gone meanwhile says so`() {
+		val path = result(MANY)
+		open(path, expected = Regex("status of 404|Status Error Code 404")) { page ->
+			jdbc.update("update runs set key = gen_random_uuid() where key = ?::uuid", path.substringAfterLast('/'))
+			page.getByText("More rules").click()
+
+			assertThat(page.locator("h1")).not().containsText("x.csv")
 		}
 	}
 
@@ -171,6 +251,12 @@ class RuleTableIT {
 
 	companion object {
 		private const val WAIT_SECONDS = 30
+
+		/** 120 rules: every third of length 1, the coverage falling from 999. */
+		private const val MANY =
+			"select case when i % 2 = 0 then 0 else 2 end, case when i % 3 = 0 then '{1}'::int[] else '{0,1}' end, " +
+				"case when i % 3 = 0 then array['v' || i] else array['red', 'v' || i] end, 'd' || i, 1000 - i, " +
+				"case when i % 3 = 0 then 1 else 2 end from generate_series(1, 120) i"
 		private val A_RULE =
 			Pattern.compile("""If\s*colour\s*=\s*red\s*and\s*size\s*=\s*v1\s*then\s*d\s*=\s*d1""")
 		private const val PAGE = 50
