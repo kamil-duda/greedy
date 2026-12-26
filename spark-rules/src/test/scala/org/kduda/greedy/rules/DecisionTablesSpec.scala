@@ -2,8 +2,6 @@ package org.kduda.greedy.rules
 
 import org.apache.spark.sql.DataFrame
 import org.apache.spark.sql.Row
-import org.apache.spark.sql.types.IntegerType
-import org.apache.spark.sql.types.LongType
 import org.apache.spark.sql.types.StringType
 import org.apache.spark.sql.types.StructField
 import org.apache.spark.sql.types.StructType
@@ -25,18 +23,13 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
   /** A prepared row: decision attribute, condition values in attribute order, decision. */
   private type PreparedRow = (String, Vector[String], String)
 
-  /** The prepared rows of `rows` and `cells`, read back on the driver (test code only). */
+  /** The prepared rows, read back on the driver (test code only). */
   private def collected(prepared: DecisionTables.Prepared): Seq[PreparedRow] = {
     val attributes = prepared.tables.map(t => t.index -> t.decisionAttribute).toMap
-    val decisions = prepared.rows.collect().map(r => (r.getInt(0), r.getLong(1)) -> r.getString(2)).toMap
-    val values = prepared.cells
+    prepared.rows
       .collect()
       .toSeq
-      .groupBy(r => (r.getInt(0), r.getLong(1)))
-      .map { case (key, cells) => key -> cells.sortBy(_.getInt(2)).map(_.getString(3)).toVector }
-    decisions.toSeq.map { case (key @ (table, _), decision) =>
-      (attributes(table), values.getOrElse(key, Vector.empty), decision)
-    }
+      .map(r => (attributes(r.getInt(0)), r.getSeq[String](3).toVector, r.getString(2)))
   }
 
   private def prepared(table: InMemoryTable, mode: Mode = Mode.DECISION_TABLE): Seq[PreparedRow] =
@@ -142,16 +135,15 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
       val result = DecisionTables.prepare(none, mode)
       result.tables shouldBe empty
       result.rows.count() shouldBe 0
-      result.cells.columns shouldBe Array("table", "row", "attr", "value")
+      result.rows.columns shouldBe Array("table", "row", "decision", "vals")
     }
   }
 
-  test("rows and cells have the documented columns") {
-    val result = DecisionTables.prepare(Tables.table("A,D", "0,y", "1,n"), Mode.DECISION_TABLE)
-    result.rows.schema.map(f => f.name -> f.dataType) shouldBe
-      Seq("table" -> IntegerType, "row" -> LongType, "decision" -> StringType)
-    result.cells.schema.map(f => f.name -> f.dataType) shouldBe
-      Seq("table" -> IntegerType, "row" -> LongType, "attr" -> IntegerType, "value" -> StringType)
+  test("a row has its table, its number, its decision and its values, and no other row has its number") {
+    val result = DecisionTables.prepare(Tables.table("A,D", "0,y", "1,n"), Mode.INFORMATION_SYSTEM)
+    result.rows.schema.map(f => f.name -> f.dataType.typeName) shouldBe
+      Seq("table" -> "integer", "row" -> "long", "decision" -> "string", "vals" -> "array")
+    result.rows.collect().map(_.getLong(1)).distinct should have size 4
   }
 
   test("row ids stay the same between reads") {

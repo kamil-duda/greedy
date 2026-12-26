@@ -8,3 +8,4 @@
 #   <top-level class> <Dataset|RelationalGroupedDataset>.<method>  # <reason>
 # The class is the fully qualified name without `$` suffixes (lambdas count against it). The reason is mandatory. An
 # entry that matches no call is reported as stale. Lines starting with # and blank lines are ignored.
+org.kduda.greedy.rules.Rounds Dataset.collectAsList  # one row with two counts per round: the stuck and the unfinished rules

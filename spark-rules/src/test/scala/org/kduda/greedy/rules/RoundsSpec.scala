@@ -1,11 +1,13 @@
 package org.kduda.greedy.rules
 
 import org.apache.spark.sql.Row
+import org.apache.spark.sql.types.ArrayType
 import org.apache.spark.sql.types.IntegerType
 import org.apache.spark.sql.types.LongType
 import org.apache.spark.sql.types.StringType
 import org.apache.spark.sql.types.StructField
 import org.apache.spark.sql.types.StructType
+import org.kduda.greedy.rules.testing.Rules
 import org.kduda.greedy.rules.testing.Tables
 import org.kduda.greedy.rules.testing.TestSpark
 import org.scalatest.funsuite.AnyFunSuite
@@ -21,24 +23,17 @@ class RoundsSpec extends AnyFunSuite with Matchers {
   test("a prepared table that is still inconsistent fails, naming its decision attribute") {
     val rows = frame(
       StructType(
-        Seq(StructField("table", IntegerType), StructField("row", LongType), StructField("decision", StringType))
-      ),
-      Row(1, 0L, "y"),
-      Row(1, 1L, "n")
-    )
-    val cells = frame(
-      StructType(
         Seq(
           StructField("table", IntegerType),
           StructField("row", LongType),
-          StructField("attr", IntegerType),
-          StructField("value", StringType)
+          StructField("decision", StringType),
+          StructField("vals", ArrayType(StringType))
         )
       ),
-      Row(1, 0L, 0, "a"),
-      Row(1, 1L, 0, "a")
+      Row(1, 0L, "y", Seq("a")),
+      Row(1, 1L, "n", Seq("a"))
     )
-    val prepared = DecisionTables.Prepared(rows, cells, Vector(DecisionTables.TableSpec(1, "D", Vector(0 -> "A"))))
+    val prepared = DecisionTables.Prepared(rows, Vector(DecisionTables.TableSpec(1, "D", Vector(0 -> "A"))))
 
     Heuristic.values.foreach { heuristic =>
       withClue(s"$heuristic: ") {
@@ -46,6 +41,17 @@ class RoundsSpec extends AnyFunSuite with Matchers {
         thrown.getMessage should include("D")
       }
     }
+  }
+
+  test("rules that reach the same conditions in another order share their rows, each counted once") {
+    // After two rounds the first row is at A=0, B=0 and the second at B=0, A=0, with the same two rows behind both. If
+    // each way brought these rows along, the third round would count every one twice.
+    val table = Tables.table(
+      "A,B,C,D",
+      Seq("0,0,0,y", "0,0,1,n", "0,1,1,y", "0,2,0,y", "0,1,0,n", "1,0,0,n", "2,0,1,n", "1,0,1,y"): _*
+    )
+    val rules = Rules.render(RuleInduction.induce(table, Mode.DECISION_TABLE, Heuristic.M))
+    rules should contain allOf ("A=0 & B=0 & C=0 => D=y [1]", "B=0 & A=0 & C=1 => D=n [1]")
   }
 
   test("the listener hears every round, with the rules left unfinished, down to 0") {
