@@ -45,8 +45,9 @@
 			</div>
 			<div id="sending" class="mt-3" hidden>
 				<progress id="progress" class="progress progress-primary" max="100" value="0" th:aria-label="#{upload.progress}"></progress>
-				<p id="state" role="status">Checking the file</p>
+				<p id="state">Checking the file</p>
 			</div>
+			<p id="announced" role="status" class="sr-only"></p>
 			<div id="paused" class="alert alert-warning mt-3 flex flex-wrap" role="alert" hidden>
 				<p id="paused-text">You were logged out.</p>
 				<a id="login" class="btn btn-sm" target="_blank" th:href="@{/login}" th:text="#{upload.login}">Log in in a new tab</a>

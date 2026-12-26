@@ -69,11 +69,14 @@ class Excerpt private constructor(
 	companion object {
 		private const val LETTERS = 200
 
-		fun of(text: String): Excerpt =
-			if (text.codePointCount(0, text.length) <= LETTERS) {
+		fun of(
+			text: String,
+			letters: Int = LETTERS,
+		): Excerpt =
+			if (text.codePointCount(0, text.length) <= letters) {
 				Excerpt(text, null)
 			} else {
-				Excerpt(text.take(text.offsetByCodePoints(0, LETTERS)) + "…", text)
+				Excerpt(text.take(text.offsetByCodePoints(0, letters)) + "…", text)
 			}
 	}
 }

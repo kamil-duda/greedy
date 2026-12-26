@@ -67,6 +67,18 @@ class HeaderChecksTest {
 		firstRecord("a\uFFFD,b\n1,2") shouldBe listOf("a\uFFFD", "b")
 	}
 
+	@Test
+	fun `a name that is there twice is refused, as are several columns without one (registry 11)`() {
+		problemOf("a", "b", "a") shouldBe DuplicateColumns(listOf("a"))
+		problemOf("a", "", "", "b") shouldBe UnnamedColumns(2, listOf(2, 3))
+		problemOf("a", "a", "", "") shouldBe UnnamedColumns(2, listOf(3, 4))
+		problemOf("a", "", "", "", "", "") shouldBe UnnamedColumns(5, listOf(2, 3, 4))
+		HeaderChecks.validate(listOf("a", "", "b"))
+	}
+
+	private fun problemOf(vararg columns: String) =
+		shouldThrow<UploadRejected> { HeaderChecks.validate(columns.toList()) }.problem
+
 	private fun firstRecord(
 		text: String,
 		complete: Boolean = false,

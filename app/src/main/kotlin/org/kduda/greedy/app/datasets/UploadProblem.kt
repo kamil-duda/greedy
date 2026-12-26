@@ -99,6 +99,17 @@ data class DuplicateColumns(
 	}
 }
 
+/** [count] columns have an empty name, the [first] of them at these positions, counted from 1. */
+data class UnnamedColumns(
+	val count: Int,
+	val first: List<Int>,
+) : UploadProblem {
+	override val code = "unnamed-columns"
+	override val args = listOf("$count") + first.map(Int::toString)
+
+	override fun message() = "$count columns have no name, the first at ${first.joinToString()}."
+}
+
 /** Refuses an uploaded file because of [problem]. */
 class UploadRejected(
 	val problem: UploadProblem,

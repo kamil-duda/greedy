@@ -32,6 +32,7 @@ import org.kduda.greedy.app.datasets.NotUtf8
 import org.kduda.greedy.app.datasets.NulCharacter
 import org.kduda.greedy.app.datasets.RaggedRow
 import org.kduda.greedy.app.datasets.TooFewColumns
+import org.kduda.greedy.app.datasets.UnnamedColumns
 import org.kduda.greedy.app.datasets.UploadProblem
 import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.Limit
@@ -82,6 +83,7 @@ class TextsTest {
 				HeaderOnly,
 				TooFewColumns(1),
 				DuplicateColumns(listOf("a", "{0}")),
+				UnnamedColumns(5, listOf(2, 3, 4)),
 			)
 		problems.map { it::class } shouldContainExactlyInAnyOrder UploadProblem::class.sealedSubclasses
 
@@ -99,11 +101,30 @@ class TextsTest {
 			"Column names must be unique, but an empty name appears more than once."
 		refused(DuplicateColumns(listOf("7"))) shouldBe "Column names must be unique, but “7” appears more than once."
 
+		refused(UnnamedColumns(3, listOf(4, 5, 6))) shouldBe
+			"3 columns have no name: 4, 5, 6. Name them or delete them."
+
 		LocaleContextHolder.setLocale(Language.POLISH.locale)
 		refused(RaggedRow(1234, 1, 6)) shouldBe
 			"W wierszu 1\u00A0234 liczba wartości (1) jest inna niż liczba kolumn w nagłówku (6)."
 		refused(DuplicateColumns(listOf("a", "{0}"))) shouldBe
 			"Nazwy kolumn nie mogą się powtarzać. Powtórzone nazwy: „a”, „{0}”."
+	}
+
+	@Test
+	fun `of many columns that are wrong a few are named, and the others counted`() {
+		refused(DuplicateColumns(listOf("a", "b", "c", "d", "e"))) shouldBe
+			"Column names must be unique, but “a”, “b”, “c” and 2 more appear more than once."
+		refused(DuplicateColumns(listOf("x".repeat(101)))) shouldBe
+			"Column names must be unique, but “${"x".repeat(100)}…” appears more than once."
+		refused(UnnamedColumns(1234, listOf(2, 3, 4))) shouldBe
+			"1,234 columns have no name: 2, 3, 4 and 1,231 more. Name them or delete them."
+
+		LocaleContextHolder.setLocale(Language.POLISH.locale)
+		refused(DuplicateColumns(listOf("a", "b", "c", "d", "e"))) shouldBe
+			"Nazwy kolumn nie mogą się powtarzać. Powtórzone nazwy: „a”, „b”, „c” i jeszcze 2."
+		refused(UnnamedColumns(5, listOf(2, 3, 4))) shouldBe
+			"Liczba kolumn bez nazwy: 5 (2, 3, 4 i jeszcze 2). Nazwij je albo usuń."
 	}
 
 	@ParameterizedTest

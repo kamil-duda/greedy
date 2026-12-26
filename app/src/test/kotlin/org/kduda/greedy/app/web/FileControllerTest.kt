@@ -53,6 +53,13 @@ class FileControllerTest : PageTest() {
 		}
 		get("/files/problem?code=duplicate-column-names&args=a,b&args=<b>").response.contentAsString shouldBe
 			"Column names must be unique, but “a,b”, “<b>” appear more than once."
+		get("/files/problem?code=duplicate-column-names&count=5&args=a&args=b&args=c").response.contentAsString shouldBe
+			"Column names must be unique, but “a”, “b”, “c” and 2 more appear more than once."
+		get("/files/problem?code=unnamed-columns&count=4&args=5&args=2&args=3&args=4").response.contentAsString shouldBe
+			"5 columns have no name: 2, 3, 4 and 2 more. Name them or delete them."
+		get("/files/problem?code=duplicate-column-names&count=1&args=a&args=b").response.status shouldBe 404
+		get("/files/problem?code=unnamed-columns&args=x").response.status shouldBe 404
+		get("/files/problem?code=unnamed-columns").response.status shouldBe 404
 		get("/files/problem?code=none").response.status shouldBe 404
 		get("/files/problem?code=ragged-row&args=x&args=y&args=z").response.status shouldBe 404
 		get("/files/problem").response.status shouldBe 400

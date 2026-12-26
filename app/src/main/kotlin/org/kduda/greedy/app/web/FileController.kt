@@ -97,14 +97,22 @@ class FileController(
 		@RequestParam code: String,
 		// not a list, which Spring would split at the commas in a name
 		@RequestParam all: MultiValueMap<String, String>,
+		@RequestParam count: Int?,
 	): ResponseEntity<String> =
 		try {
-			ResponseEntity.ok().contentType(SENTENCE).body(texts.problem(code, all["args"].orEmpty()))
+			ResponseEntity.ok().contentType(SENTENCE).body(sentence(code, all["args"].orEmpty(), count))
 		} catch (_: NoSuchMessageException) {
 			throw NotFound()
 		} catch (_: IllegalArgumentException) {
 			throw NotFound()
 		}
+
+	/** [count] says how many names are repeated when [args] has only some of them. */
+	private fun sentence(
+		code: String,
+		args: List<String>,
+		count: Int?,
+	) = texts.problem(code, args, count ?: args.size)
 
 	private fun find(
 		owner: OwnerId,

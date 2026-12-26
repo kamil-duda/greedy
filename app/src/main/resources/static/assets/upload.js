@@ -5,6 +5,9 @@
 
 	const PREVIEWED_COLUMNS = 20;
 	const PREVIEWED_LETTERS = 200;
+	/** A sentence about names says a few of them, cut where they are long, and counts the others. */
+	const SENT_ARGUMENTS = 4;
+	const SENT_LETTERS = 101;
 	const UNAUTHORIZED = 401;
 	const FORBIDDEN = 403;
 	const NOT_FOUND = 404;
@@ -76,7 +79,9 @@
 
 	/** The sentence for a problem that was found here, as the server would say it. */
 	const sentence = async ({ problem, args }) => {
-		const query = new URLSearchParams([["code", problem], ...args.slice(0, 3).map((value) => ["args", value.slice(0, 100)])]);
+		const letters = (value) => [...value.slice(0, 2 * SENT_LETTERS)].slice(0, SENT_LETTERS).join("");
+		const some = args.slice(0, SENT_ARGUMENTS).map((value) => ["args", letters(value)]);
+		const query = new URLSearchParams([["code", problem], ["count", args.length], ...some]);
 		const answer = await fetch(`${say.problem}?${query}`, { headers: { "HX-Request": "true" } }).catch(() => null);
 		return answer?.ok ? answer.text() : say.failed;
 	};
@@ -90,12 +95,19 @@
 		return `${hours.format(seconds / 3600)} h`;
 	};
 
+	/** For those who listen to the page: the text beside the bar changes many times a second. */
+	const announce = (text) => {
+		if (part("announced").textContent !== text) part("announced").textContent = text;
+	};
+
 	const progress = (file, sent, total) => {
 		const now = performance.now();
 		file.since ??= { time: now, sent };
 		const speed = (sent - file.since.sent) / (now - file.since.time);
 		const percent = total === 0 ? 100 : Math.floor((sent / total) * 100);
 		part("progress").value = percent;
+		const quarter = percent - (percent % 25);
+		if (quarter > 0 && quarter < 100) announce(`${quarter}%`);
 		const left = speed > 0 ? timeLeft((total - sent) / speed / 1000) : "…";
 		part("state").textContent = say.sending.replace("{0}", percent).replace("{1}", left);
 	};
@@ -123,6 +135,7 @@
 	const refuse = (text) => {
 		current = null;
 		tell("problem", text);
+		announce("");
 		show("sending", false);
 		show("paused", false);
 		show("preview", false);
@@ -156,6 +169,7 @@
 		file.arrived = true;
 		part("progress").value = 100;
 		part("state").textContent = say.arrived;
+		announce(say.arrived);
 		if (file.result) leave(file.result);
 	};
 
@@ -209,6 +223,7 @@
 		show("chosen");
 		part("chosen-name").textContent = chosen.name;
 		part("state").textContent = say.checking;
+		announce(say.checking);
 		show("sending");
 		if (chosen.size > Number(say.largest)) return refuse(say.tooLarge);
 		let found;

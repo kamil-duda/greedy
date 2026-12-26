@@ -52,24 +52,49 @@ class Texts(
 			RunStatus.CANCELLED -> if (run.errorCode == null) text("result.stopped") else state(dataset)
 		}
 
-	/** What is wrong with a file. Numbers come as text, but for the plural they must be numbers. */
+	/**
+	 * What is wrong with a file. Numbers come as text, but for the plural they must be numbers. Of repeated names a few are
+	 * enough, with their [count] in all.
+	 */
 	fun problem(
 		code: String,
 		args: List<String>,
+		count: Int = args.size,
 	): String =
 		text(
 			"file.problem.$code",
-			if (code == NAMES) {
-				listOf(
-					args.joinToString {
-						if (it.isEmpty()) text("file.unnamed-column") else text("file.problem.name", listOf(it))
-					},
-					args.size,
-				)
-			} else {
-				args.map { it.toLongOrNull() ?: it }
+			when (code) {
+				REPEATED -> {
+					listOf(some(args.map(::columnName), count), count)
+				}
+
+				UNNAMED -> {
+					val all = args.firstOrNull()?.toIntOrNull()
+					requireNotNull(all) { "how many columns?" }
+					listOf(some(args.drop(1), all), all)
+				}
+
+				else -> {
+					args.map { it.toLongOrNull() ?: it }
+				}
 			},
 		)
+
+	private fun columnName(name: String): String {
+		val shown = Excerpt.of(name, NAME_LETTERS).text
+		return if (name.isEmpty()) text("file.unnamed-column") else text("file.problem.name", listOf(shown))
+	}
+
+	/** The first few of [items], and how many of [count] are left. */
+	private fun some(
+		items: List<String>,
+		count: Int,
+	): String {
+		require(count >= items.size) { "$count is less than ${items.size}" }
+		val named = items.take(NAMED).joinToString()
+		val others = count - minOf(items.size, NAMED)
+		return if (others == 0) named else text("file.and-more", listOf(named, others))
+	}
 
 	private fun key(choice: Enum<*>): String =
 		when (choice) {
@@ -86,6 +111,13 @@ class Texts(
 
 	private companion object {
 		/** The problem whose arguments are column names. */
-		const val NAMES = "duplicate-column-names"
+		const val REPEATED = "duplicate-column-names"
+
+		/** The problem whose arguments are a number of columns and the positions of the first. */
+		const val UNNAMED = "unnamed-columns"
+
+		/** So many columns a sentence names. */
+		const val NAMED = 3
+		const val NAME_LETTERS = 100
 	}
 }

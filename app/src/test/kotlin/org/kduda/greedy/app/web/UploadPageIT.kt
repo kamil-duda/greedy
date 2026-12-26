@@ -4,6 +4,7 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.LocatorAssertions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.AriaRole
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.shouldBe
@@ -184,6 +185,50 @@ class UploadPageIT {
 		}
 		offsets.first()!!.toInt() shouldBeGreaterThanOrEqual CHUNK
 		uploads("again.csv") shouldHaveSize 1
+	}
+
+	@Test
+	fun `a file chosen again while it is being stored can be searched`() {
+		val file = large("storing.csv")
+		open { page ->
+			val gate = Gate(page)
+			page.choose(file)
+			gate.reached()
+			page.unrouteAll()
+			page.reload()
+			// as it is once the last part has come, until the file is stored
+			jdbc.update("update datasets set status = 'STORING' where owner_id = ? and name = ?", user.id.value, "storing.csv")
+			page.choose(file)
+
+			page.says("#state", "The file has arrived.")
+			page.find()
+			page.waitForURL("**/results/*")
+		}
+		uploads("storing.csv") shouldHaveSize 1
+	}
+
+	@Test
+	fun `the parts that were sent are announced in quarters, not at every step`() {
+		open { page ->
+			page.evaluate(
+				"""window.heard = []; new MutationObserver(() => heard.push(document.getElementById("announced").textContent))
+					.observe(document.getElementById("announced"), { childList: true })""",
+			)
+			page.choose(large("heard.csv"))
+			page.says("#state", "The file has arrived.")
+
+			page.evaluate("heard") shouldBe listOf("Checking the file", "25%", "50%", "75%", "The file has arrived.")
+			assertThat(page.locator("#announced")).hasRole(AriaRole.STATUS)
+			page.locator("#state").getAttribute("role") shouldBe null
+		}
+	}
+
+	@Test
+	fun `many repeated names are counted`() {
+		open { page ->
+			page.choose(file("twice.csv", "a,b,c,d,a,b,c,d\n1,2,3,4,5,6,7,8\n"))
+			page.says("#problem", "“a”, “b”, “c” and 1 more appear more than once.")
+		}
 	}
 
 	@Test

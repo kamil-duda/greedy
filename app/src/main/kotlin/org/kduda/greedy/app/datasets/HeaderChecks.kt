@@ -8,9 +8,17 @@ object HeaderChecks {
 	/** A condition and a decision. */
 	const val MIN_COLUMNS = 2
 
-	/** Throws [UploadRejected] when a file with these [columns] is refused. Names compare as exact strings. */
+	/** How many columns without a name are told by their positions. */
+	private const val UNNAMED = 3
+
+	/**
+	 * Throws [UploadRejected] when a file with these [columns] is refused. Names compare as exact strings. One column may
+	 * have an empty name.
+	 */
 	fun validate(columns: List<String>) {
 		if (columns.size < MIN_COLUMNS) throw UploadRejected(TooFewColumns(columns.size))
+		val unnamed = columns.indices.filter { columns[it].isEmpty() }
+		if (unnamed.size > 1) throw UploadRejected(UnnamedColumns(unnamed.size, unnamed.take(UNNAMED).map { it + 1 }))
 		val repeated =
 			columns
 				.groupingBy { it }

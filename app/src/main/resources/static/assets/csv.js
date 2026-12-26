@@ -7,6 +7,7 @@ globalThis.Csv = (() => {
 	const LIMIT = 1024 * 1024;
 	const MIN_COLUMNS = 2;
 	const PREVIEWED_ROWS = 5;
+	const NAMED = 3;
 	const OTHER_SEPARATORS = [";", "\t", "|"];
 
 	class Problem extends Error {
@@ -101,6 +102,8 @@ globalThis.Csv = (() => {
 			const other = OTHER_SEPARATORS.find((separator) => columns[0]?.includes(separator));
 			throw other ? new Problem("other-separator", other === "\t" ? "Tab" : other) : new Problem("too-few-columns", columns.length);
 		}
+		const unnamed = columns.flatMap((name, index) => (name === "" ? [index + 1] : []));
+		if (unnamed.length > 1) throw new Problem("unnamed-columns", unnamed.length, ...unnamed.slice(0, NAMED));
 		const seen = new Set();
 		const repeated = new Set(columns.filter((name) => seen.size === seen.add(name).size));
 		if (repeated.size > 0) throw new Problem("duplicate-column-names", ...repeated);

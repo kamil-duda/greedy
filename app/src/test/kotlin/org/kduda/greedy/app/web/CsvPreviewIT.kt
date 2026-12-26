@@ -132,6 +132,9 @@ class CsvPreviewIT {
 				"d\ny\nn\n",
 				"a,a,d\n1,2,y\n",
 				"x,y,x,d,y,x\n1,2,3,4,5,6\n",
+				"a,,,b\n1,2,3,4\n",
+				"a,a,,\n1,2,3,4\n",
+				",,,,,\n1,2,3,4,5,6\n",
 				"",
 				"\n\r\n\n",
 				"\uFEFF",
@@ -150,6 +153,7 @@ class CsvPreviewIT {
 		private val RIGHT =
 			listOf(
 				"a,d\r\n\r\n1,y\r\n\r\n\r\n2,n\n\n3,y",
+				"a,,b\n1,2,3\n",
 				"a,b\r1,2\r3,4",
 				"\uFEFFa,d\r\n1,y\r\n",
 				"\uFEFF\"a\",d\n1,y\n",
