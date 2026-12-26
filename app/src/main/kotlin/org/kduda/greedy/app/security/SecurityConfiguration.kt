@@ -89,7 +89,7 @@ class SecurityConfiguration {
 
 	private companion object {
 		/** What the addresses of pages begin with; the first page itself is where a login leads anyway. */
-		val PAGES = listOf("/files/", "/results/", "/account/", "/admin/")
+		val PAGES = listOf("/files/", "/results/", "/help/", "/account/", "/admin/")
 
 		const val CONTENT_SECURITY_POLICY =
 			"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +

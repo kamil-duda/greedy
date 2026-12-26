@@ -51,6 +51,15 @@ class LoginIT {
 	}
 
 	@Test
+	fun `whoever opens the help without a login gets there after it`() {
+		val ewa = TestUsers.withPassword(jdbc, "help")
+		browser.get("/help").location shouldBe "/login"
+		browser.get("/login")
+
+		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe "/help?continue"
+	}
+
+	@Test
 	fun `what a browser asks for by itself does not replace the page asked for`() {
 		val ewa = TestUsers.withPassword(jdbc, "icon")
 		browser.get("/account/password").location shouldBe "/login"
