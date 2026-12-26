@@ -24,7 +24,7 @@ The project is a 2017 Spring Boot app that induces decision rules with five gree
 
 ### Non-goals
 - GitHub Actions or any other CI. **(owner)**
-- Dropping Spark or replacing it with an in-memory implementation. **(owner)**
+- Dropping Spark or replacing it with an in-memory implementation. **(owner)** Phase 12 adds an engine without Spark next to it, for the user to choose **(owner, 2026-12-26)**.
 - A single-page app (React/Vue/etc.) or Vaadin. **(owner)**
 - Running on a remote or production cluster now: everything runs on one machine for the time being. The design must not rule a large cluster out (see Goals). **(owner)**
 - Migrating data from a legacy deployment: there is none; the new app starts empty. **(owner)**
@@ -520,6 +520,19 @@ Users get a better view of how far the finding of rules is. Not planned yet, on 
 
 - [ ] Brainstorming with the owner
 - [ ] A task plan from its outcome
+- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+
+### Phase 12: A second engine, without Spark **(owner, 2026-12-26)**
+Today Spark computes every kind of rules. This phase adds one or more algorithms that compute the same kinds of rules (both modes, all five heuristics) without Spark, in Kotlin on the JVM. Spark stays; the user chooses for each search which algorithm to use and where it runs. Not planned in detail yet, on purpose: research comes first, and its outcome decides the plan.
+
+- [ ] Research, written down with a recommendation for the owner:
+  - Whether to use libraries (for example for compact collections, bit sets, data frames or parallel work) or to write it with the JDK and Kotlin alone; for each candidate its licence, upkeep, known vulnerabilities and what it would save
+  - How to implement it: how a table is held in memory, how rules grow, what runs in parallel, what a search costs in time and memory, and up to which size of a file it makes sense. Whether one algorithm is enough or several are worth having
+  - Where it lives (the app or a module of its own), how it reads rows (the app's database role may not read them today), how it is stopped, limited in memory and kept from slowing the app down
+  - What the reference implementation in the tests can lend, and how the two stay independent, so that a mistake in one is still found by the other
+- [ ] Names for the choice, on the page and in the code. **(proposed)** On the page "Where to compute": "Local" (Polish „Lokalnie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. In the code the engines `jvm` and `spark`. Which is the default, and whether the app suggests one by the size of the file, comes out of the research
+- [ ] A task plan from the outcome, approved by the owner
+- [ ] Implementation: the same rules as the reference implementation and the golden files, whichever engine computes them; the choice on the form, in the list of results and in the comparison; time and memory next to Spark's with the benchmark of Phase 7
 - [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
 
 ### Later (not scheduled)
