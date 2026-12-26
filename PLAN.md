@@ -547,7 +547,6 @@ Programs can do what users do on the pages: send a file, start a search, follow 
 ### Later (not scheduled)
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
 - [ ] Rseslib 3 as a test-only reference (check its GPL version against this repo's AGPL-3.0 before any runtime use)
-- [ ] Command-line mode via `spark-submit` on `spark-rules`
 - [ ] Numeric attributes via Spark discretization
 
 ## Risks
