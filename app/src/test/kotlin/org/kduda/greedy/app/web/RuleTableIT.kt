@@ -232,10 +232,10 @@ class RuleTableIT {
 				"select 2, '{0,1}'::int[], array[repeat('long ', 2000), repeat('x', 10000)], 'd' || i, 1, 2 " +
 					"from generate_series(1, 1000) i",
 			)
-		val started = System.nanoTime()
 		open(path) { page ->
 			assertThat(page.rows()).hasCount(PAGE)
-			(System.nanoTime() - started) / MILLISECOND shouldBeLessThan 5_000L
+			// by the page's own clock, which starts when it is asked for: the browser itself takes seconds to start
+			(page.evaluate("Math.round(performance.now())") as Int) shouldBeLessThan 5_000
 			(page.evaluate("document.documentElement.scrollWidth <= innerWidth")) shouldBe true
 			val value =
 				page
@@ -262,7 +262,6 @@ class RuleTableIT {
 		private const val PAGE = 50
 		private const val CUT = 200
 		private const val PHONE = 375
-		private const val MILLISECOND = 1_000_000
 
 		@JvmStatic
 		@TempDir
