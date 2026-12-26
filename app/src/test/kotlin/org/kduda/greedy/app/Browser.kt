@@ -15,7 +15,8 @@ class Page(
 ) {
 	val status: Int = response.statusCode()
 	val bytes: ByteArray = response.body()
-	val body: String = bytes.toString(UTF_8)
+	val body: String =
+		bytes.toString(header("Content-Type")?.let(CHARSET::find)?.let { charset(it.groupValues[1]) } ?: UTF_8)
 
 	/** The page without its CSRF tokens, which are different every time. */
 	val text: String get() = body.replace(CSRF, "")
@@ -30,6 +31,7 @@ class Page(
 	fun header(name: String): String? = response.headers().firstValue(name).orElse(null)
 
 	private companion object {
+		val CHARSET = Regex("charset=([^;]+)")
 		val CSRF = Regex("(content|value)=\"[A-Za-z0-9_-]{60,}={0,2}\"")
 	}
 }

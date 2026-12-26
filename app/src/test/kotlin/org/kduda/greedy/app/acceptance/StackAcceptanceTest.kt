@@ -19,9 +19,9 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.domain.RunId
 import org.kduda.greedy.app.export.ExportService
-import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.export.LegacyFormats
 import org.kduda.greedy.app.export.Rule
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.GoingRuns
 import org.kduda.greedy.app.runs.InputFrames
 import org.kduda.greedy.app.runs.RunExecutor
@@ -159,7 +159,7 @@ class StackAcceptanceTest {
 
 	private fun downloaded(run: RunId): List<String> =
 		ByteArrayOutputStream()
-			.also(exports.download(owner, run, LegacyFormat.RSES).writeTo)
+			.also(exports.download(owner, run, RuleFormat.RSES_RULES_ONLY).writeTo)
 			.toString(Charsets.UTF_8)
 			.lines()
 			.filter { it.isNotEmpty() }
@@ -180,7 +180,11 @@ class StackAcceptanceTest {
 	}
 
 	private fun line(rule: Rule): String =
-		StringBuilder().also { LegacyFormats.write(LegacyFormat.RSES, sequenceOf(rule), it) }.toString().removeSuffix("\n")
+		StringBuilder()
+			.also {
+				LegacyFormats.write(RuleFormat.RSES_RULES_ONLY, sequenceOf(rule), it)
+			}.toString()
+			.removeSuffix("\n")
 
 	private fun <T> timed(
 		what: String,

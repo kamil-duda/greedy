@@ -4,9 +4,9 @@ import de.siegmar.fastcsv.reader.CsvReader
 import de.siegmar.fastcsv.reader.FieldMismatchStrategy
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import org.kduda.greedy.app.export.LegacyFormat.CSV
-import org.kduda.greedy.app.export.LegacyFormat.CSV_WITH_METADATA
-import org.kduda.greedy.app.export.LegacyFormat.RSES
+import org.kduda.greedy.app.export.RuleFormat.CSV
+import org.kduda.greedy.app.export.RuleFormat.CSV_WITH_METADATA
+import org.kduda.greedy.app.export.RuleFormat.RSES_RULES_ONLY
 
 /**
  * Port of the legacy `OutputFormatTest`: the exact text of the three legacy rule formats. The expected text is the
@@ -20,13 +20,13 @@ class LegacyFormatsTest {
 		)
 
 	private fun write(
-		format: LegacyFormat,
+		format: RuleFormat,
 		rules: List<Rule>,
 	): String = StringBuilder().also { LegacyFormats.write(format, rules.asSequence(), it) }.toString()
 
 	@Test
 	fun `rses writes conditions in stored order and support twice`() {
-		write(RSES, twoRules) shouldBe "(B=0)&(A=0)=>(D=y[1]) 1\n(A=1)=>(D=n[1]) 1\n"
+		write(RSES_RULES_ONLY, twoRules) shouldBe "(B=0)&(A=0)=>(D=y[1]) 1\n(A=1)=>(D=n[1]) 1\n"
 	}
 
 	@Test
@@ -102,7 +102,8 @@ class LegacyFormatsTest {
 
 	@Test
 	fun `rses quotes nothing`() {
-		write(RSES, listOf(Rule("D", listOf(Condition("A", "a,\"b\"")), "y", 1))) shouldBe "(A=a,\"b\")=>(D=y[1]) 1\n"
+		write(RSES_RULES_ONLY, listOf(Rule("D", listOf(Condition("A", "a,\"b\"")), "y", 1))) shouldBe
+			"(A=a,\"b\")=>(D=y[1]) 1\n"
 	}
 
 	/** Every record of [csv]; the statistics after the rules have fewer cells. */
@@ -116,12 +117,12 @@ class LegacyFormatsTest {
 
 	@Test
 	fun `rses and csv of no rules are empty`() {
-		write(RSES, emptyList()) shouldBe ""
+		write(RSES_RULES_ONLY, emptyList()) shouldBe ""
 		write(CSV, emptyList()) shouldBe ""
 	}
 
 	@Test
 	fun `rses prints an empty condition value as null, as legacy did`() {
-		write(RSES, listOf(Rule("D", listOf(Condition("A", "")), "y", 1))) shouldBe "(A=null)=>(D=y[1]) 1\n"
+		write(RSES_RULES_ONLY, listOf(Rule("D", listOf(Condition("A", "")), "y", 1))) shouldBe "(A=null)=>(D=y[1]) 1\n"
 	}
 }

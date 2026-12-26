@@ -1,9 +1,12 @@
 package org.kduda.greedy.app.web
 
 import org.kduda.greedy.app.export.Condition
-import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.export.LegacyFormats
+import org.kduda.greedy.app.export.RsesAttribute
+import org.kduda.greedy.app.export.RsesRuleSet
 import org.kduda.greedy.app.export.Rule
+import org.kduda.greedy.app.export.RuleFormat
+import org.kduda.greedy.app.export.RuleList
 import org.kduda.greedy.rules.Heuristic
 import org.springframework.core.io.ClassPathResource
 import org.springframework.stereotype.Component
@@ -29,6 +32,8 @@ class ExampleResult(
  */
 class HelpExample(
 	val address: String,
+	/** What it is called when it is saved, without `.csv`. */
+	val name: String,
 	/** The file as it is. */
 	val file: String,
 ) {
@@ -63,9 +68,16 @@ class HelpExample(
 
 	/** The rules of [Heuristic.M] as they are saved, by the code of the format. */
 	val saved: Map<String, String> =
-		LegacyFormat.entries.associate { format ->
+		RuleFormat.entries.associate { format ->
+			val rules = found(Heuristic.M).sortedWith(asSaved())
 			format.code to
-				buildString { LegacyFormats.write(format, found(Heuristic.M).sortedWith(asSaved()).asSequence(), this) }
+				buildString {
+					if (format == RuleFormat.RSES) {
+						RsesRuleSet.write("$name, dt, m", columns.map { RsesAttribute(it, null) }, RuleList(TRIP, rules), this)
+					} else {
+						LegacyFormats.write(format, rules.asSequence(), this)
+					}
+				}
 		}
 
 	/** By decision, then by the places of the conditions' columns. */
@@ -167,5 +179,9 @@ class HelpExamples {
 		}
 
 	/** In the language of the request, whose way to write numbers it has. */
-	fun current(): HelpExample = files.getValue(Language.current()).let { (address, file) -> HelpExample(address, file) }
+	fun current(): HelpExample {
+		val language = Language.current()
+		val (address, file) = files.getValue(language)
+		return HelpExample(address, if (language == Language.POLISH) "przykład" else "example", file)
+	}
 }

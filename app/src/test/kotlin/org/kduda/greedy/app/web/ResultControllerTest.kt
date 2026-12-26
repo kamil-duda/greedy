@@ -34,7 +34,7 @@ class ResultControllerTest : PageTest() {
 			page shouldContain
 				part
 		}
-		for (format in listOf("csv", "csvm", "rses")) page shouldContain "/results/${run.key}/download?format=$format"
+		for (format in listOf("csv", "csvm", "rul", "rses")) page shouldContain "/results/${run.key}/download?format=$format"
 		page shouldNotContain "/stop"
 		// the numbers may have a row for each of thousands of columns, so they come after the rules
 		page.shouldContainInOrder("""id="state"""", """id="formats"""", """id="rules"""", """id="numbers"""")

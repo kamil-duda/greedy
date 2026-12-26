@@ -15,7 +15,7 @@ import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.BrowserStack
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.datasets.DatasetStore
-import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.NewRun
 import org.kduda.greedy.app.runs.RunRequests
 import org.kduda.greedy.app.runs.SparkStack
@@ -55,13 +55,13 @@ class HelpIT {
 	@EnumSource
 	fun `the example gives what the page says`(language: Language) {
 		val browser = Browser(port).signIn(user)
-		val example =
+		val (example, name) =
 			BrowserStack.page(port, user, NewContextOptions().setLocale(language.code)) { page ->
 				page.navigate("/help")
-				checkNotNull(page.locator("#example").getAttribute("href"))
+				listOf("href", "download").map { checkNotNull(page.locator("#example").getAttribute(it)) }
 			}
 		example shouldStartWith "/assets/example-${language.code}"
-		val file = store.store(user.id, "example.csv", browser.get(example).body.byteInputStream())
+		val file = store.store(user.id, name, browser.get(example).body.byteInputStream())
 		val runs: Map<Heuristic, NewRun> =
 			Heuristic.entries.associateWith { requests.submit(user.id, file, Mode.DECISION_TABLE, it) }
 		val every = requests.submit(user.id, file, Mode.INFORMATION_SYSTEM, Heuristic.M)
@@ -76,7 +76,7 @@ class HelpIT {
 			val numbers = page.locator("#methods tbody tr").allInnerTexts().map { it.split(Regex("\\s+")) }
 			val oneOfAll = page.texts("#goal .rule").single()
 			val built = page.texts("#rule .rule").last()
-			val files = LegacyFormat.entries.associateWith { page.locator("#format-${it.code} pre").textContent() }
+			val files = RuleFormat.entries.associateWith { page.locator("#format-${it.code} pre").textContent() }
 
 			for ((heuristic, run) in runs) {
 				withClue(heuristic) {

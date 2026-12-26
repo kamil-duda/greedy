@@ -61,6 +61,8 @@ for format in csv:.csv csvm:-wmetadata.csv rses:.rul; do
 	curl -s -b "$D/user" -o "$D/rules" "$U$result/download?format=${format%%:*}"
 	cmp "$D/rules" "golden/outputs/public/lenses/dt-m${format#*:}" && ok "${format%%:*} is the golden file" || fail "$format"
 done
+curl -s -b "$D/user" -o "$D/rules" "$U$result/download?format=rul"
+[ "$(sed -n '/^RULES /,$p' "$D/rules" | sed 1d)" = "$(cat golden/outputs/public/lenses/dt-m.rul)" ] && [ "$(head -c 9 "$D/rules")" = "RULE_SET " ] && ok "rul is a rule set with the golden rules" || fail rul
 [ "$(curl -s -b "$D/admin" -o /dev/null -w '%{http_code}' "$U$result")" = 404 ] && ok "the admin does not see the result" || fail admin-sees
 # the way back in from docs/operations.md, on this user
 sed -n '/^update users set/,/;$/p' docs/operations.md | sed "s/username = 'admin'/username = '$name'/" >"$D/reset.sql"

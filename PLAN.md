@@ -121,7 +121,7 @@ Retention **(proposed)**: datasets and results are kept until their owner delete
 5. Queue: the `runs` rows in `QUEUED`. 2 runs at once for the whole installation, users take turns, at most 5 waiting runs per user **(owner, 2026-12-23)**. A run on a file that is not ready waits without taking a place, and is cancelled with the file's error if the file is refused. Users can stop their own runs; a stopped run leaves no rules. Progress is reported per induction round. On app restart, runs left in `RUNNING` are interrupted on the Spark side and marked `FAILED`. The session id is derived from the run's id and creation time, because a new session cannot interrupt another one's work: the restarted app ends the old session by its id (built in Phase 4, because deleting a dataset waits for its running run).
 
 ### Downloads
-Formats are generated on request from the `rules` table, only for the run's owner: the app queries a run's rules in a fixed order and streams them through a formatter into the HTTP response (`Content-Disposition: attachment` with an RFC 6266-encoded file name, correct `Content-Type`). Memory use is constant regardless of rule count. RSES header data (attributes, decision values, rule count) comes from `datasets` and `runs`. Formats: legacy CSV, legacy CSV with metadata, legacy RSES (rule lines only) until Phase 7, then full RSES `.rul`; in `is` mode RSES export is a `.zip` with one `.rul` per decision attribute. Caching generated files is not planned; add it only if exports prove slow. 5 downloads at once, 2 per user, because each holds a database connection while the client reads; a failure half-way breaks the connection off, so that no cut-off file looks complete.
+Formats are generated on request from the `rules` table, only for the run's owner: the app queries a run's rules in a fixed order and streams them through a formatter into the HTTP response (`Content-Disposition: attachment` with an RFC 6266-encoded file name, correct `Content-Type`). Memory use is constant regardless of rule count. RSES header data comes from `datasets` (attributes) and `rules` (decision values, rule count). Formats: legacy CSV, legacy CSV with metadata, full RSES `.rul`, in `is` mode a `.zip` with one `.rul` per decision attribute, and legacy RSES (rule lines only). Caching generated files is not planned; add it only if exports prove slow. 5 downloads at once, 2 per user, because each holds a database connection while the client reads; a failure half-way breaks the connection off, so that no cut-off file looks complete.
 
 ### Security
 Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
@@ -444,7 +444,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
   - "More rules" says nothing when the connection drops or the server fails.
   - Whoever opens the help without a login ends up on the first page after it.
 - [x] Registry #7
-- [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
+- [x] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
 - [x] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine
 - [ ] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.

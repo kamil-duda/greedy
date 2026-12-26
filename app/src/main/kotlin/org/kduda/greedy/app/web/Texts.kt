@@ -4,7 +4,7 @@ import org.kduda.greedy.app.accounts.AccountProblem
 import org.kduda.greedy.app.datasets.Dataset
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.domain.LimitReached
-import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.Run
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.rules.Heuristic
@@ -22,7 +22,7 @@ class Texts(
 	fun of(refusal: LimitReached): String =
 		text("limit.${refusal.limit.name.lowercase().replace('_', '-')}", listOf(refusal.maximum))
 
-	/** A [Mode], [Heuristic] or [LegacyFormat] in a few words. */
+	/** A [Mode], [Heuristic] or [RuleFormat] in a few words. */
 	fun name(choice: Enum<*>): String = text("${key(choice)}.name")
 
 	fun explanation(choice: Enum<*>): String = text("${key(choice)}.explanation")
@@ -97,7 +97,7 @@ class Texts(
 		when (choice) {
 			is Mode -> "mode.${choice.code()}"
 			is Heuristic -> "heuristic.${choice.code()}"
-			is LegacyFormat -> "format.${choice.code}"
+			is RuleFormat -> "format.${choice.code}"
 			else -> error("no texts for $choice")
 		}
 

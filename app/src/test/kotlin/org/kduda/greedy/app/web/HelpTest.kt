@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.UploadProblem
-import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.RunStatistics
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.rules.Heuristic
@@ -54,7 +54,7 @@ class HelpTest : PageTest() {
 		help(language).ids() shouldContainAll
 			Mode.entries.map { "goal-${it.code()}" } +
 			Heuristic.entries.map { "method-${it.code()}" } +
-			LegacyFormat.entries.map { "format-${it.code}" } +
+			RuleFormat.entries.map { "format-${it.code}" } +
 			problems.map { "refused-$it" }
 	}
 

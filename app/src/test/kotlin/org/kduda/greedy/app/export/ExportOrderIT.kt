@@ -83,7 +83,7 @@ class ExportOrderIT {
 	private fun downloaded(rules: List<Rule>): String {
 		val run: RunId = StoredRules().use { it.run(dataset, "is", "m", rules.shuffled(Random(2))) }
 		return ByteArrayOutputStream()
-			.also(exports.download(owner, run, LegacyFormat.RSES).writeTo)
+			.also(exports.download(owner, run, RuleFormat.RSES_RULES_ONLY).writeTo)
 			.toString(Charsets.UTF_8)
 	}
 

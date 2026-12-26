@@ -28,7 +28,7 @@
 			</th:block>
 			<div class="mt-5 border-t border-base-300 pt-5" th:unless="${result.formats.empty}">
 				<h2 class="sr-only" th:text="#{result.save}">Save the rules</h2>
-				<ul id="formats" class="grid gap-x-8 gap-y-4 md:grid-cols-3">
+				<ul id="formats" class="grid gap-x-8 gap-y-4 md:grid-cols-2">
 					<li th:each="format : ${result.formats}">
 						<a class="btn" th:href="@{/results/{key}/download(key=${result.key}, format=${format.code})}" th:text="#{result.save.as(${format.name})}">Save as CSV</a>
 						<p class="quiet mt-2 text-sm" th:text="${format.explanation}">One rule per line, for spreadsheets.</p>

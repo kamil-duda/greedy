@@ -8,15 +8,17 @@ package org.kduda.greedy.app.export
 object LegacyFormats {
 	/**
 	 * Writes [rules] to [out] in [format], in the order given. Statistics of no rules are empty cells (registry #7).
+	 * [RuleFormat.RSES] is none of these formats: it needs more than the rules.
 	 */
 	fun write(
-		format: LegacyFormat,
+		format: RuleFormat,
 		rules: Sequence<Rule>,
 		out: Appendable,
 	) = when (format) {
-		LegacyFormat.CSV -> csv(rules, out)
-		LegacyFormat.CSV_WITH_METADATA -> csvWithMetadata(rules, out)
-		LegacyFormat.RSES -> rses(rules, out)
+		RuleFormat.CSV -> csv(rules, out)
+		RuleFormat.CSV_WITH_METADATA -> csvWithMetadata(rules, out)
+		RuleFormat.RSES_RULES_ONLY -> rses(rules, out)
+		RuleFormat.RSES -> throw IllegalArgumentException("a complete rule set is written by RsesRuleSet")
 	}
 
 	private fun rses(

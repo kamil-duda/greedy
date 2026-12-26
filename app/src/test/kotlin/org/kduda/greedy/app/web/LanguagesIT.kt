@@ -80,10 +80,10 @@ class LanguagesIT {
 		val polish = Browser(port, "pl").signIn(user)
 		val english = Browser(port).signIn(user)
 
-		for (format in listOf("csv", "csvm", "rses")) {
+		for (format in listOf("csv", "csvm", "rul", "rses")) {
 			val path = "/results/${run.key}/download?format=$format"
 			english.get(path).status shouldBe 200
-			polish.get(path).body shouldBe english.get(path).body
+			polish.get(path).bytes shouldBe english.get(path).bytes
 		}
 	}
 

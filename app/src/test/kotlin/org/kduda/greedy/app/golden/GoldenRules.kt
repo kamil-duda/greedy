@@ -1,8 +1,8 @@
 package org.kduda.greedy.app.golden
 
 import org.kduda.greedy.app.export.Condition
-import org.kduda.greedy.app.export.LegacyFormat
 import org.kduda.greedy.app.export.Rule
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.testing.golden.GoldenCase
 import org.kduda.greedy.testing.golden.GoldenCorpus
 import org.kduda.greedy.testing.golden.LegacyRul
@@ -21,8 +21,8 @@ object GoldenRules {
 	}
 
 	/** The format with this code in the manifest. */
-	fun format(code: String): LegacyFormat =
-		checkNotNull(LegacyFormat.entries.find { it.code == code }) { "unknown golden format: $code" }
+	fun format(code: String): RuleFormat =
+		checkNotNull(RuleFormat.entries.find { it.code == code }) { "unknown golden format: $code" }
 
 	/** Legacy printed an empty cell as `null`; the new code holds it as `""`. */
 	private fun toRule(rule: LegacyRule): Rule =

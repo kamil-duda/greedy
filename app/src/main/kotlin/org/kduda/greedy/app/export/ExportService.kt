@@ -27,21 +27,37 @@ class ExportService(
 	fun download(
 		owner: OwnerId,
 		run: RunId,
-		format: LegacyFormat,
+		format: RuleFormat,
 	): Download {
 		val found = runs.find(owner, run)?.takeIf { it.status == RunStatus.SUCCEEDED }
 		val dataset = found?.let { datasets.find(owner, it.dataset) }?.takeIf { it.status == DatasetStatus.READY }
 		if (found == null || dataset == null) throw NotFound()
 
 		val fileName = format.fileName(dataset.name, found.mode, found.heuristic)
+		val columns = checkNotNull(dataset.columns)
+		val files = RsesFiles(dataset, found)
+		val charset = if (format == RuleFormat.RSES) files.charset else Charsets.UTF_8
+		val type = format.contentType(found.mode)
 		return Download(
 			fileName,
-			"${format.contentType};charset=UTF-8",
+			if (format.isArchive(found.mode)) type else "$type;charset=$charset",
 			DownloadNames.contentDisposition(fileName),
 		) { out ->
-			val writer = out.bufferedWriter()
-			rules.stream(owner, run, checkNotNull(dataset.columns)) { LegacyFormats.write(format, it, writer) }
-			writer.flush()
+			when {
+				format != RuleFormat.RSES -> {
+					val writer = out.bufferedWriter()
+					rules.stream(owner, run, columns) { LegacyFormats.write(format, it, writer) }
+					writer.flush()
+				}
+
+				format.isArchive(found.mode) -> {
+					files.writeAll(out) { rules.ruleSets(owner, run, columns, it) }
+				}
+
+				else -> {
+					files.writeOne(out) { rules.ruleSets(owner, run, columns, it) }
+				}
+			}
 		}
 	}
 

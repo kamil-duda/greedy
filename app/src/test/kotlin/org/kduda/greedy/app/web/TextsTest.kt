@@ -38,7 +38,7 @@ import org.kduda.greedy.app.domain.DatasetId
 import org.kduda.greedy.app.domain.Limit
 import org.kduda.greedy.app.domain.LimitReached
 import org.kduda.greedy.app.domain.OwnerId
-import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.app.runs.RunStatus
 import org.kduda.greedy.app.runs.testDataset
 import org.kduda.greedy.app.runs.testRun
@@ -153,7 +153,7 @@ class TextsTest {
 		LocaleContextHolder.setLocale(language.locale)
 		Limit.entries.forEach { texts.of(LimitReached(it, "10 GB")).isWhole() }
 		(DatasetStatus.entries - DatasetStatus.FAILED).forEach { texts.state(dataset.copy(status = it)).isWhole() }
-		for (choice in Mode.entries + Heuristic.entries + LegacyFormat.entries) {
+		for (choice in Mode.entries + Heuristic.entries + RuleFormat.entries) {
 			texts.name(choice).isWhole()
 			texts.explanation(choice).isWhole()
 		}
@@ -219,7 +219,7 @@ class TextsTest {
 		/** Names, and patterns without words. */
 		val SAME =
 			Heuristic.entries.map { "heuristic.${it.code()}.name" } +
-				listOf("format.csv.name", "format.rses.name", "files.line", "users.role.ADMIN")
+				listOf("format.csv.name", "format.rul.name", "files.line", "users.role.ADMIN")
 		val CHOICE = Regex("""\{\d,choice,(?:[^{}]|\{\d})*}""")
 		val ARGUMENT = Regex("""\{\d[,}]""")
 

@@ -22,7 +22,7 @@
 		<div class="sheet" th:insert="~{help/parts :: rule(${example.rule})}"></div>
 		<p>You choose the file, the application looks for the rules, and you read them here or save them for another program.</p>
 		<p>This page explains everything with one small example: eight days, and whether they were good for a trip. Save it and try it out: choose it under <a class="link" href="/">Find rules</a> and compare what you get with this page.</p>
-		<p><a id="example" class="btn btn-outline btn-primary" download="example.csv" th:href="@{${example.address}}">Save the example file</a></p>
+		<p><a id="example" class="btn btn-outline btn-primary" download="example.csv" th:attr="download=${example.name + '.csv'}" th:href="@{${example.address}}">Save the example file</a></p>
 	</section>
 
 	<section id="rule">
@@ -168,7 +168,7 @@
 
 	<section id="formats">
 		<h2>Saving the rules</h2>
-		<p>There are three formats. These are the five rules that M finds in the example.</p>
+		<p>There are four formats. These are the five rules that M finds in the example.</p>
 		<h3 th:text="${formats[0].name}">CSV</h3>
 		<div id="format-csv">
 			<p>For a spreadsheet or a script of your own: the number of the rule, counted from 0, then the rule and its length. The name of the column that is decided is missing. If you looked for rules for every column, take the next format.</p>
@@ -180,11 +180,17 @@
 			<div th:replace="~{help/parts :: saved('csvm')}"></div>
 		</div>
 		<h3 th:text="${formats[2].name}">RSES</h3>
+		<div id="format-rul">
+			<p>A rule set for RSES, a program for the analysis of data with rough sets. It begins with the columns, the one that rules decide last, and with the values they decide. A column is <code>numeric</code> when it holds nothing but numbers, and none of them in two spellings like <code>1</code> and <code>1.0</code>; the number next to it says how many digits follow the point at most. Otherwise it is <code>symbolic</code>. In a rule, both numbers at the end are the coverage, and <code>MISSING</code> is a missing value.</p>
+			<div th:replace="~{help/parts :: saved('rul')}"></div>
+			<p>RSES knows the letters of Central and Western Europe, but not of both in one file, and no others. If your file has more, RSES may show some of them wrongly.</p>
+		</div>
+		<h3 th:text="${formats[3].name}">RSES, rules only</h3>
 		<div id="format-rses">
-			<p>The way in which RSES writes rules, a program for the analysis of data with rough sets. Both numbers at the end of a line are the coverage. The file has only the rules, without the header with which files of RSES begin.</p>
+			<p>Only the lines with the rules, for scripts that were made for them. Names and values are never in quotes.</p>
 			<div th:replace="~{help/parts :: saved('rses')}"></div>
 		</div>
-		<p>In all three a missing value is written as <code>null</code>. In the CSV formats, a rule that has a comma, a quote or a line break in it is in quotes, as spreadsheets expect.</p>
+		<p>In all formats but the complete one for RSES, a missing value is written as <code>null</code>. In the CSV formats, a rule that has a comma, a quote or a line break in it is in quotes, as spreadsheets expect.</p>
 	</section>
 
 	<section id="time">

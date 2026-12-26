@@ -42,7 +42,7 @@ class GoldenFormatsTest {
 	}
 
 	private fun write(
-		format: LegacyFormat,
+		format: RuleFormat,
 		rules: List<Rule>,
 	): Result<String> =
 		runCatching { StringBuilder().also { LegacyFormats.write(format, rules.asSequence(), it) }.toString() }

@@ -1,6 +1,6 @@
 package org.kduda.greedy.app.web
 
-import org.kduda.greedy.app.export.LegacyFormat
+import org.kduda.greedy.app.export.RuleFormat
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.springframework.http.HttpStatus
@@ -24,13 +24,13 @@ class Choices(
 
 	fun heuristics(): List<Choice> = Heuristic.entries.map { choice(it, it.code(), Heuristic.M) }
 
-	fun formats(): List<Choice> = LegacyFormat.entries.map { choice(it, it.code, LegacyFormat.CSV) }
+	fun formats(): List<Choice> = RuleFormat.entries.map { choice(it, it.code, RuleFormat.CSV) }
 
 	fun mode(code: String): Mode = Mode.entries.firstOrNull { it.code() == code } ?: throw unknown()
 
 	fun heuristic(code: String): Heuristic = Heuristic.entries.firstOrNull { it.code() == code } ?: throw unknown()
 
-	fun format(code: String): LegacyFormat = LegacyFormat.entries.firstOrNull { it.code == code } ?: throw unknown()
+	fun format(code: String): RuleFormat = RuleFormat.entries.firstOrNull { it.code == code } ?: throw unknown()
 
 	private fun choice(
 		option: Enum<*>,

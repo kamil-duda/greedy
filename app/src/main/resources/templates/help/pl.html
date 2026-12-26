@@ -22,7 +22,7 @@
 		<div class="sheet" th:insert="~{help/parts :: rule(${example.rule})}"></div>
 		<p>Wybierasz plik, aplikacja szuka reguł, a Ty czytasz je tutaj albo zapisujesz do innego programu.</p>
 		<p>Ta strona wyjaśnia wszystko na jednym małym przykładzie: osiem dni i to, czy udała się w nie wycieczka. Zapisz go i wypróbuj: wybierz go na stronie <a class="link" href="/">Znajdź reguły</a> i porównaj wynik z tym, co jest tutaj.</p>
-		<p><a id="example" class="btn btn-outline btn-primary" download="przykład.csv" th:href="@{${example.address}}">Zapisz plik z przykładem</a></p>
+		<p><a id="example" class="btn btn-outline btn-primary" download="przykład.csv" th:attr="download=${example.name + '.csv'}" th:href="@{${example.address}}">Zapisz plik z przykładem</a></p>
 	</section>
 
 	<section id="rule">
@@ -168,7 +168,7 @@
 
 	<section id="formats">
 		<h2>Zapisywanie reguł</h2>
-		<p>Formaty są trzy. Oto pięć reguł, które M znajduje w przykładzie.</p>
+		<p>Formaty są cztery. Oto pięć reguł, które M znajduje w przykładzie.</p>
 		<h3 th:text="${formats[0].name}">CSV</h3>
 		<div id="format-csv">
 			<p>Do arkusza kalkulacyjnego albo własnego skryptu: numer reguły, licząc od 0, potem reguła i jej długość. Brakuje nazwy kolumny, o której reguła mówi. Jeśli szukasz reguł dla każdej kolumny, wybierz następny format.</p>
@@ -180,11 +180,17 @@
 			<div th:replace="~{help/parts :: saved('csvm')}"></div>
 		</div>
 		<h3 th:text="${formats[2].name}">RSES</h3>
+		<div id="format-rul">
+			<p>Zbiór reguł dla RSES, programu do analizy danych za pomocą zbiorów przybliżonych. Zaczyna się od kolumn, z których ostatnia to ta, o której mówią reguły, i od wartości, które reguły podają. Kolumna jest <code>numeric</code>, gdy są w niej tylko liczby i żadna nie jest zapisana na dwa sposoby, jak <code>1</code> i <code>1.0</code>; liczba obok mówi, ile najwyżej cyfr stoi po kropce. W innym razie jest <code>symbolic</code>. W regule obie liczby na końcu to pokrycie, a <code>MISSING</code> to brak wartości.</p>
+			<div th:replace="~{help/parts :: saved('rul')}"></div>
+			<p>RSES zna litery Europy Środkowej i Zachodniej, ale nie jednych i drugich w tym samym pliku, a innych wcale. Jeśli w Twoim pliku są inne, RSES może pokazać niektóre błędnie.</p>
+		</div>
+		<h3 th:text="${formats[3].name}">RSES, same reguły</h3>
 		<div id="format-rses">
-			<p>Tak zapisuje reguły RSES, program do analizy danych za pomocą zbiorów przybliżonych. Obie liczby na końcu wiersza to pokrycie. W pliku są same reguły, bez nagłówka, od którego zaczynają się pliki programu RSES.</p>
+			<p>Tylko wiersze z regułami, dla skryptów, które powstały dla nich. Nazwy i wartości nigdy nie są tu w cudzysłowie.</p>
 			<div th:replace="~{help/parts :: saved('rses')}"></div>
 		</div>
-		<p>We wszystkich trzech brak wartości jest zapisany jako <code>null</code>. W formatach CSV reguła, która zawiera przecinek, cudzysłów albo nowy wiersz, jest w cudzysłowie, tak jak oczekują tego arkusze.</p>
+		<p>We wszystkich formatach poza kompletnym plikiem RSES brak wartości jest zapisany jako <code>null</code>. W formatach CSV reguła, która zawiera przecinek, cudzysłów albo nowy wiersz, jest w cudzysłowie, tak jak oczekują tego arkusze.</p>
 	</section>
 
 	<section id="time">

@@ -8,6 +8,6 @@ data class Download(
 	val contentType: String,
 	/** The `Content-Disposition` header with [fileName]. */
 	val contentDisposition: String,
-	/** Streams the content, UTF-8, and leaves the stream open. */
+	/** Streams the content and leaves the stream open. */
 	val writeTo: (OutputStream) -> Unit,
 )

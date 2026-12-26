@@ -90,9 +90,19 @@ REDUCTS (5)
 
 One reduct per line: its attributes between `{` and `}`, then the positive region of the table reduced to those attributes plus the decision (`1.0` = consistent).
 
-## What this project's legacy `rses` output writes
+## What the app writes
 
-`ToStringParser.buildStringRSES`, e.g. `src/test/resources/files/paper-sample-rules.rul`:
+**RSES** (`format=rul`, `RsesRuleSet`; registry #8) is a complete rule set in the shape above:
+
+- In `dt` mode one file, in `is` mode a ZIP archive with a file for each column that has rules, `<n>-<column>.rul`: a rule set has one decision attribute, the last one, so that column moves to the end.
+- The kind of a column is found when the file is read in: `numeric <d>` when every value is a plain number of at most 15 digits and none has two spellings (`1` and `1.0`), `<d>` being the most digits after the point; otherwise `symbolic`. Files read in before that was kept have only `symbolic` columns.
+- Quotes stand around names and values with white space or a sign the format uses (`()&=[]{},"'`). The guide knows no way to write a quote inside the same kind of quotes: in a text with both kinds the double ones become single, and a line break becomes a space.
+- A missing value is `MISSING` (registry #9).
+- The file is in ISO-8859-1 or ISO-8859-2, whichever has all the letters of the upload, and in UTF-8 when neither does.
+- `DECISION_VALUES` lists the values that rules decide. A value that a more common one replaced everywhere is not among them.
+- Nobody has opened such a file in RSES itself; the tests read it back with a strict parser of the format (`RsesRuleSetFile` in `test-support`).
+
+**RSES, rules only** (`format=rses`, `LegacyFormats`) is what the 2017 application wrote:
 
 ```
 (f2=1)=>(f1=0[1]) 1
@@ -100,12 +110,7 @@ One reduct per line: its attributes between `{` and `}`, then the positive regio
 ```
 
 - Rule lines only, in the RSES line format. There is no `RULE_SET`, `ATTRIBUTES`, `DECISION_VALUES` or `RULES` header, so RSES cannot load the file as is.
-- Support follows the RSES definition above (`GreedyUtils.calculateSupport`: rows matching the conditions and the decision). After the most-common-decision step every rule has exactly one decision, so the generalized form never occurs and support equals Match.
-- `is` mode (information system) writes the rules of every decision attribute into one file; an RSES rule set has a single decision attribute, the last one.
-- Values with spaces are not quoted, empty cells are written as `null` rather than `MISSING`, the file is UTF-8 rather than ISO-8859-1/2, and rule order is arbitrary (hash-based).
+- Support follows the RSES definition above (rows matching the conditions and the decision). After the most-common-decision step every rule has exactly one decision, so the generalized form never occurs and support equals Match.
+- `is` mode (information system) writes the rules of every decision attribute into one file.
+- Values with spaces are not quoted, missing values are written as `null`, and the file is UTF-8.
 - The csvm output (`-wmetadata.csv`) calls the same number "coverage".
-
-Planned changes (`PLAN.md`, behavior-change registry):
-
-- **#8:** full RSES header, quoted names and values with spaces, one rule set per decision attribute (zip in `is` mode), RSES-compatible encoding; the legacy format stays available as an option.
-- **#9:** `MISSING`, `NULL` and `?` handled as missing values.
