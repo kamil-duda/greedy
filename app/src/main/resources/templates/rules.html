@@ -3,7 +3,7 @@
 <body>
 <!--/* A text from a file; a long one opens on demand. */-->
 <th:block th:fragment="excerpt(excerpt)">
-	<span class="quiet" th:if="${excerpt.text.empty}" th:text="#{rules.empty}">(empty)</span>
+	<span class="quiet" th:if="${excerpt.text.empty}" th:text="#{rules.missing}">(missing)</span>
 	<th:block th:if="${excerpt.whole == null}" th:text="${excerpt.text}">red</th:block>
 	<details th:unless="${excerpt.whole == null}">
 		<summary class="cursor-pointer" th:text="${excerpt.text}">A long text…</summary>

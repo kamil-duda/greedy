@@ -22,8 +22,8 @@ import scala.jdk.CollectionConverters._
   * output passes when, for every decision attribute, some legacy MCD ranking (an order of the tied decisions, see
   * `Oracle.mcdTieClasses`) gives that attribute's golden `.rul` lines; a legacy failure passes when the oracle throws
   * the same exception. A case rewritten by a change to reading uploads (#11, #13, #14) passes when the oracle under
-  * `Semantics.Target` gives its golden lines; one rewritten by #2, #10 or #12, under `Semantics.afterRegistry` of its
-  * latest change. Run by `make golden` only.
+  * `Semantics.Target` gives its golden lines; one rewritten by a change to the semantics (`Semantics.RegistryChain`),
+  * under `Semantics.afterRegistry` of the latest. Run by `make golden` only.
   */
 class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
   import OracleGoldenSpec._
@@ -55,7 +55,7 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
     val registry = goldenCase.getRegistry.asScala.map(_.intValue).toSet
     val rewritten =
       if (registry.exists(ReadingChanges.contains)) Some(Semantics.Target)
-      else registry.filter(Rewriting.contains).maxOption.map(Semantics.afterRegistry)
+      else Semantics.RegistryChain.filter(registry).lastOption.map(Semantics.afterRegistry)
     val semantics = rewritten.getOrElse(Semantics.legacy(Map.empty))
     Option(goldenCase.getError) match {
       case Some(error) =>
@@ -100,11 +100,8 @@ class OracleGoldenSpec extends AnyFunSuite with BeforeAndAfterAll {
 
 object OracleGoldenSpec {
 
-  /** Registry changes to the semantics whose goldens are compared under `Semantics.afterRegistry` of the latest. */
-  val Rewriting: Set[Int] = Set(2, 10, 12)
-
-  /** Registry changes to reading uploads: their goldens come from the rules under `Semantics.Target`. Entries 3, 5, 6
-    * and 21 change no rule set and are ignored.
+  /** Registry changes to reading uploads: their goldens come from the rules under `Semantics.Target`. Entries 3, 5, 6,
+    * 7 and 21 change no rule set and are ignored.
     */
   val ReadingChanges: Set[Int] = Set(11, 13, 14)
 

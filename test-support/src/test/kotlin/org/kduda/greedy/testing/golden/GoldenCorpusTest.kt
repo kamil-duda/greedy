@@ -29,7 +29,7 @@ class GoldenCorpusTest {
 
 		fun registry(input: String) = cases.filter { it.input == input }.map { it.registry }.toSet()
 		// legacy: NoSuchElementException, AnalysisException, UnsupportedOperationException
-		registry("edge/empty-cells") shouldBe setOf(listOf(10, 7), listOf(10))
+		registry("edge/empty-cells") shouldBe setOf(listOf(10, 7), listOf(10, 9))
 		registry("edge/dotted-names") shouldBe setOf(listOf(11, 3))
 		registry("edge/empty-file") shouldBe setOf(listOf(15))
 	}

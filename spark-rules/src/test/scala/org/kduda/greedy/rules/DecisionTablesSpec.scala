@@ -83,16 +83,14 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
     groupZero(literal("A,D", "0,\uFFFF", "0,😀", "1,x")) shouldBe Seq("\uFFFF")
   }
 
-  test("an empty decision never wins a group (owner decision 2 of Phase 3)") {
+  test("registry #9: a row whose decision is missing is left out, and missing values are empty") {
     prepared(
-      literal("A,B,D", "0,0,y", "0,0,", "1,1,", "2,2,", "3,3,n", "4,4,y")
+      literal("A,B,D", "0,0,y", "0,0,", "1,1,?", "2,2,NULL", "?,3,n", "4,Missing,y")
     ) should contain theSameElementsAs
       Seq(
         ("D", Vector("0", "0"), "y"),
-        ("D", Vector("1", "1"), ""),
-        ("D", Vector("2", "2"), ""),
-        ("D", Vector("3", "3"), "n"),
-        ("D", Vector("4", "4"), "y")
+        ("D", Vector("", "3"), "n"),
+        ("D", Vector("4", ""), "y")
       )
   }
 

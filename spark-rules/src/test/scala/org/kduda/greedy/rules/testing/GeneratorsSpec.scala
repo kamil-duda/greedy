@@ -28,10 +28,13 @@ class GeneratorsSpec extends AnyFunSuite with Matchers {
     }
   }
 
+  /** Written in the ways a file may leave a value out. */
+  private val missing = Set("", "?", "NULL", "missing")
+
   test("tables draw conditions from 0-3 and decisions from a-c, at most four values per column") {
     tables.foreach { table =>
       table.columns.indices.foreach { column =>
-        val values = table.rows.map(_(column)).filter(_.nonEmpty).distinct
+        val values = table.rows.map(_(column)).filterNot(missing).distinct
         values.size should be <= (if (column == table.columns.size - 1) 3 else 4)
         val allowed = if (column == table.columns.size - 1) Set("a", "b", "c") else Set("0", "1", "2", "3")
         allowed should contain allElementsOf values
@@ -39,10 +42,13 @@ class GeneratorsSpec extends AnyFunSuite with Matchers {
     }
   }
 
-  test("200 tables include zero rows, duplicate rows, empty cells and MCD ties") {
+  test("200 tables include zero rows, duplicate rows, every kind of missing value and MCD ties") {
     tables.exists(_.rows.isEmpty) shouldBe true
     tables.exists(table => table.rows.distinct.size < table.rows.size) shouldBe true
-    tables.exists(_.rows.exists(_.contains(""))) shouldBe true
+    missing.foreach { text =>
+      tables.exists(_.rows.exists(_.init.contains(text))) shouldBe true
+      tables.exists(_.rows.exists(_.last == text)) shouldBe true
+    }
     tables.exists(table => Oracle.hasMcdTie(table, Mode.DECISION_TABLE)) shouldBe true
   }
 
@@ -62,16 +68,16 @@ class GeneratorsSpec extends AnyFunSuite with Matchers {
   test("wide tables draw values from the awkward ones, at most four per column") {
     wideTables.foreach { table =>
       table.columns.indices.foreach { column =>
-        val values = table.rows.map(_(column)).filter(_.nonEmpty).distinct
+        val values = table.rows.map(_(column)).filterNot(missing).distinct
         values.size should be <= 4
         Generators.AwkwardValues should contain allElementsOf values
       }
     }
   }
 
-  test("200 wide tables include empty cells, MCD ties, 9 beside 10 and U+FFFF beside an emoji in one column") {
+  test("200 wide tables include missing values, MCD ties, 9 beside 10 and U+FFFF beside an emoji in one column") {
     def columns(table: InMemoryTable) = table.columns.indices.map(c => table.rows.map(_(c)).toSet)
-    wideTables.exists(_.rows.exists(_.contains(""))) shouldBe true
+    missing.foreach(text => wideTables.exists(_.rows.exists(_.contains(text))) shouldBe true)
     wideTables.exists(table => Oracle.hasMcdTie(table, Mode.DECISION_TABLE)) shouldBe true
     wideTables.exists(columns(_).exists(values => values("9") && values("10"))) shouldBe true
     wideTables.exists(columns(_).exists(values => values("\uFFFF") && values("\uD83D\uDE00"))) shouldBe true

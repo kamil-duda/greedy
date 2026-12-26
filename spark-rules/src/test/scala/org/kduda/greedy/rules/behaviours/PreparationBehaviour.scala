@@ -2,6 +2,7 @@ package org.kduda.greedy.rules.behaviours
 
 import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
+import org.kduda.greedy.rules.testing.InMemoryTable
 import org.kduda.greedy.rules.testing.InMemoryTable.literal
 import org.kduda.greedy.rules.testing.Inducer
 
@@ -57,6 +58,52 @@ abstract class PreparationBehaviour(inducer: Inducer) extends InducerSuite(induc
     }
   }
 
+  test("registry #9: an empty cell, MISSING, NULL and ? in any case are one value: missing") {
+    registry(9) {
+      // four rows become one, so y counts once
+      val table = literal("a,d", "?,y", "NULL,y", "missing,y", ",y", "1,n")
+      rules(table) shouldBe Seq("a=1 => d=n [1]", "a=null => d=y [1]")
+      inducer.rules(table, Mode.DECISION_TABLE, Heuristic.M).flatMap(_.conditions) should contain("a" -> "")
+      rules(literal("a,d", "Null,y", "MiSsInG,y", "?,n", "1,n", "2,n")) shouldBe empty
+    }
+  }
+
+  test("registry #9: a row whose decision is missing is left out") {
+    registry(9) {
+      everyHeuristic { heuristic =>
+        rulesOf(heuristic, literal("a,d", "1,y", "2,n", "3,?")) shouldBe Seq("a=1 => d=y [1]", "a=2 => d=n [1]")
+        rulesOf(heuristic, literal("a,d", "1,y", "1,", "2,n")) shouldBe Seq("a=1 => d=y [1]", "a=2 => d=n [1]")
+      }
+    }
+  }
+
+  test("registry #9: in an information system each decision table leaves out rows of its own") {
+    registry(9) {
+      rules(literal("a,b", "1,x", "?,y", "2,z"), Mode.INFORMATION_SYSTEM) shouldBe Seq(
+        "a=1 => b=x [1]",
+        "a=2 => b=z [1]",
+        "a=null => b=y [1]",
+        "b=x => a=1 [1]",
+        "b=z => a=2 [1]"
+      )
+    }
+  }
+
+  test("registry #9: missing decisions alone, or beside one other value, give no rules") {
+    registry(9) {
+      everyHeuristic { heuristic =>
+        rulesOf(heuristic, literal("a,d", "1,?", "2,", "3,NULL")) shouldBe empty
+        rulesOf(heuristic, literal("a,d", "1,y", "2,?", "3,y")) shouldBe empty
+      }
+    }
+  }
+
+  test("registry #9: other texts are values, also when they look alike") {
+    rules(literal("a,d", " ?,y", "N/A,n", "??,x", "NULL ,z", "nulls,v")) should have size 5
+    rules(InMemoryTable(Vector("a", "d"), Vector(Vector("?\n", "y"), Vector("?", "n"), Vector("mıssıng", "x")))) should
+      have size 3
+  }
+
   test("a table with one decision value yields no rules") {
     rules(literal("A,D", "0,y", "1,y")) shouldBe empty
   }
@@ -64,4 +111,10 @@ abstract class PreparationBehaviour(inducer: Inducer) extends InducerSuite(induc
   test("a header-only table yields no rules") {
     rules(literal("A,B,D")) shouldBe empty
   }
+
+  private def everyHeuristic(check: Heuristic => Unit): Unit =
+    Heuristic.values.foreach(heuristic => withClue(s"$heuristic: ")(check(heuristic)))
+
+  private def rulesOf(heuristic: Heuristic, table: InMemoryTable): Seq[String] =
+    rules(table, Mode.DECISION_TABLE, heuristic)
 }

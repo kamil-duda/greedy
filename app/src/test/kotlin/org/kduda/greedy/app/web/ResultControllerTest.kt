@@ -49,7 +49,7 @@ class ResultControllerTest : PageTest() {
 
 		val page = page("/results/${run.key}")
 
-		for (part in listOf("red", "(empty)", "&lt;yes&gt;", "3,000", "/results/${run.key}?after=3000.9")) {
+		for (part in listOf("red", "(missing)", "&lt;yes&gt;", "3,000", "/results/${run.key}?after=3000.9")) {
 			page shouldContain
 				part
 		}

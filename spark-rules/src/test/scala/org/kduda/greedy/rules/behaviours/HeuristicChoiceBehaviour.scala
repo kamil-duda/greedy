@@ -148,19 +148,19 @@ abstract class HeuristicChoiceBehaviour(inducer: Inducer) extends InducerSuite(i
     )
   }
 
-  test("empty cells in a consistent table are ordinary values") {
-    // an empty condition or decision matches only other empty cells; legacy printed it as null
-    val withEmpty = literal("A,B,D", ",0,y", ",1,", "1,0,n")
+  test("a missing condition value is a value like any other") {
+    // it matches only other missing ones; legacy printed it as null
+    val withEmpty = literal("A,B,D", ",0,y", ",1,z", "1,0,n")
     Seq(Heuristic.M, Heuristic.RM, Heuristic.POLY, Heuristic.LOG).foreach { heuristic =>
       withClue(s"$heuristic: ") {
-        rulesOf(heuristic, withEmpty) shouldBe Seq("A=1 => D=n [1]", "A=null & B=0 => D=y [1]", "B=1 => D=null [1]")
+        rulesOf(heuristic, withEmpty) shouldBe Seq("A=1 => D=n [1]", "A=null & B=0 => D=y [1]", "B=1 => D=z [1]")
       }
     }
-    // maxCov: for ("",1,"") both columns have alpha 0, so the tie goes to A
+    // maxCov: for ("",1,z) both columns have alpha 0, so the tie goes to A
     rulesOf(Heuristic.MAX_COV, withEmpty) shouldBe Seq(
       "A=1 => D=n [1]",
       "A=null & B=0 => D=y [1]",
-      "A=null & B=1 => D=null [1]"
+      "A=null & B=1 => D=z [1]"
     )
   }
 

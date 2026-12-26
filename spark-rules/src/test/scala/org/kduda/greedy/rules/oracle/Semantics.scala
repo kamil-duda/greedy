@@ -38,29 +38,66 @@ object EmptyConditionsInMcd {
   case object Resolved extends EmptyConditionsInMcd
 }
 
+/** What an empty cell and the words for a missing value mean. */
+sealed trait MissingValuesReading
+
+object MissingValuesReading {
+
+  /** Legacy's: an empty cell is a value of its own that never wins a group, and the words are ordinary texts. */
+  case object Legacy extends MissingValuesReading
+
+  /** Empty cells, `MISSING`, `NULL` and `?` (in any case) are one value; as a decision it takes the row out of the
+    * decision table (registry #9).
+    */
+  case object OneValue extends MissingValuesReading
+}
+
 /** The variant of the rule semantics the reference implementation follows: legacy's, the target, or a state between
   * them as the registry changes land one by one.
   */
-final case class Semantics(arithmetic: Arithmetic, mcdTies: McdTies, emptyConditionsInMcd: EmptyConditionsInMcd)
+final case class Semantics(
+    arithmetic: Arithmetic,
+    mcdTies: McdTies,
+    emptyConditionsInMcd: EmptyConditionsInMcd,
+    missingValues: MissingValuesReading
+)
 
 object Semantics {
 
-  /** The semantics after every registry change of Phase 3. */
-  val Target: Semantics = Semantics(Arithmetic.Exact, McdTies.ValueAscending, EmptyConditionsInMcd.Resolved)
+  /** The semantics after every registry change. */
+  val Target: Semantics =
+    Semantics(
+      Arithmetic.Exact,
+      McdTies.ValueAscending,
+      EmptyConditionsInMcd.Resolved,
+      MissingValuesReading.OneValue
+    )
 
   /** Legacy semantics, with legacy's MCD tie order given per decision attribute. */
   def legacy(rankings: Map[String, Seq[String]]): Semantics =
-    Semantics(Arithmetic.Legacy, McdTies.Ranked(rankings), EmptyConditionsInMcd.Legacy)
+    Semantics(Arithmetic.Legacy, McdTies.Ranked(rankings), EmptyConditionsInMcd.Legacy, MissingValuesReading.Legacy)
 
   /** Legacy semantics with ascending MCD ties: the reference for the interim engine on tables without MCD ties. */
   val LegacyWithAscendingTies: Semantics =
-    Semantics(Arithmetic.Legacy, McdTies.ValueAscending, EmptyConditionsInMcd.Legacy)
+    Semantics(
+      Arithmetic.Legacy,
+      McdTies.ValueAscending,
+      EmptyConditionsInMcd.Legacy,
+      MissingValuesReading.Legacy
+    )
 
-  /** The semantics once registry change `number` has landed, in the order #2, #10, #12. */
+  /** The registry changes to the semantics, in the order they landed. */
+  val RegistryChain: Seq[Int] = Seq(2, 10, 12, 9)
+
+  /** The semantics once registry change `number` has landed, in the order of [[RegistryChain]]. */
   def afterRegistry(number: Int): Semantics = number match {
     case 2  => LegacyWithAscendingTies
     case 10 => LegacyWithAscendingTies.copy(emptyConditionsInMcd = EmptyConditionsInMcd.Resolved)
-    case 12 => Target
-    case _  => throw new IllegalArgumentException(s"registry #$number does not change the semantics (2, 10 or 12)")
+    case 12 => Target.copy(missingValues = MissingValuesReading.Legacy)
+    case 9  => Target
+    case _  =>
+      throw new IllegalArgumentException(
+        s"registry #$number does not change the semantics (${RegistryChain.mkString(", ")} do)"
+      )
   }
 }

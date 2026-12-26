@@ -15,7 +15,7 @@ object Generators {
   val workers: Int = sys.props.get("greedy.scalacheck.workers").map(_.toInt).getOrElse(1)
 
   /** 0-40 rows, condition columns `c1`..`cK` (K in 1-5) and the decision `d`. Each column takes 1-4 values from
-    * `0 1 2 3` (the decision 1-3 from `a b c`); each cell is empty with probability 0.05.
+    * `0 1 2 3` (the decision 1-3 from `a b c`); each cell is missing with probability 0.05.
     */
   val tables: Gen[InMemoryTable] = for {
     conditionCount <- Gen.choose(1, 5)
@@ -38,14 +38,14 @@ object Generators {
 
   /** Wider and stranger than [[tables]], for the larger engine-vs-reference run of the `golden` task: 1-7 condition
     * columns and a decision with distinct [[AwkwardNames]], 0-120 rows, each column 1-4 of the [[AwkwardValues]]; each
-    * cell is empty with probability 0.08.
+    * cell is missing with probability 0.08.
     */
   val wideTables: Gen[InMemoryTable] = for {
     conditionCount <- Gen.choose(1, 7)
     rowCount <- Gen.choose(0, 120)
     names <- Gen.pick(conditionCount + 1, AwkwardNames)
     domains <- Gen.listOfN(conditionCount + 1, domain(AwkwardValues))
-    rows <- Gen.listOfN(rowCount, Gen.sequence[Vector[String], String](domains.map(cell(_, emptyPercent = 8))))
+    rows <- Gen.listOfN(rowCount, Gen.sequence[Vector[String], String](domains.map(cell(_, missingPercent = 8))))
   } yield InMemoryTable(names.toVector, rows.toVector)
 
   val modes: Gen[Mode] = Gen.oneOf(Mode.values.toSeq)
@@ -67,6 +67,9 @@ object Generators {
   private def domain(values: Seq[String]): Gen[Seq[String]] =
     Gen.choose(1, math.min(4, values.size)).flatMap(size => Gen.pick(size, values)).map(_.toSeq)
 
-  private def cell(domain: Seq[String], emptyPercent: Int = 5): Gen[String] =
-    Gen.frequency(emptyPercent -> Gen.const(""), (100 - emptyPercent) -> Gen.oneOf(domain))
+  private def cell(domain: Seq[String], missingPercent: Int = 5): Gen[String] =
+    Gen.frequency(
+      missingPercent -> Gen.oneOf("", "?", "NULL", "missing"),
+      (100 - missingPercent) -> Gen.oneOf(domain)
+    )
 }

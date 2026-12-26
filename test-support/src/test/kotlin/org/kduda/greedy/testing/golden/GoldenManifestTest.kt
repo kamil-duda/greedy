@@ -31,7 +31,7 @@ class GoldenManifestTest {
 		val cases = corpus.cases()
 
 		cases.map { it.registry } shouldBe nodes.map { node -> node.get("registry")?.map { it.asInt() } ?: emptyList() }
-		(cases.flatMap { it.registry }.toSet() - setOf(2, 3, 6, 7, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
+		(cases.flatMap { it.registry }.toSet() - setOf(2, 3, 6, 7, 9, 10, 11, 12, 13, 14, 15)) shouldBe emptySet()
 	}
 
 	@Test

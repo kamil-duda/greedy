@@ -220,7 +220,7 @@ class RuleTableIT {
 			result("select 2, '{0,1}'::int[], array['<script>alert(1)</script>', ''], '<b>\u202Eyes</b>', 1, 2")
 		open(path) { page ->
 			assertThat(page.rows().first()).containsText("<script>alert(1)</script>")
-			assertThat(page.rows().first()).containsText("(empty)")
+			assertThat(page.rows().first()).containsText("(missing)")
 			assertThat(page.rows().first()).containsText("<b>\u202Eyes</b>")
 		}
 	}

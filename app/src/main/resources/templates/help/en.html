@@ -78,8 +78,9 @@
 		<h3>Numbers are compared as text</h3>
 		<p>The application only asks whether two values are the same, letter by letter. To it, <code>5</code>, <code>5.0</code> and <code>05</code> are three different values, and so are <code>yes</code> and <code>Yes</code>. A column of measurements, in which hardly any value occurs twice, therefore gives rules that fit a single row. Replace measurements by ranges first, such as <code>under 18</code>, <code>18 to 65</code> and <code>over 65</code>.</p>
 
-		<h3>Empty values</h3>
-		<p>An empty value counts as a value like any other, so a rule may say that something is empty. Only where rows contradict one another does an empty decision give way. If empty means “not known” in your file, think about leaving such rows out.</p>
+		<h3>Missing values</h3>
+		<p>An empty cell means that nothing is known there. So do <code>MISSING</code>, <code>NULL</code> and <code>?</code>, in capital or small letters, when nothing else is in the cell. They all count as one and the same value, and a rule may say that something is missing. If one of these words is a real answer in your file, as in “present” and “missing”, write it in another way.</p>
+		<p>A row without a value in the column that rules decide says nothing about it and is left out. If you look for rules for every column, it is left out only for the columns in which it has no value.</p>
 
 		<h3>How large it may be</h3>
 		<p>A file may take <span th:text="${limits.file}">4 GB</span>, and its first row <span th:text="${limits.header}">1 MB</span>. You can keep <span th:text="${limits.files}">100</span> files that take <span th:text="${limits.storage}">10 GB</span> together. If an upload is interrupted, choose the same file again within <span th:text="${limits.hours}">24</span> hours, and it goes on where it stopped.</p>
@@ -183,7 +184,7 @@
 			<p>The way in which RSES writes rules, a program for the analysis of data with rough sets. Both numbers at the end of a line are the coverage. The file has only the rules, without the header with which files of RSES begin.</p>
 			<div th:replace="~{help/parts :: saved('rses')}"></div>
 		</div>
-		<p>In all three an empty value is written as <code>null</code>. In the CSV formats, a rule that has a comma, a quote or a line break in it is in quotes, as spreadsheets expect.</p>
+		<p>In all three a missing value is written as <code>null</code>. In the CSV formats, a rule that has a comma, a quote or a line break in it is in quotes, as spreadsheets expect.</p>
 	</section>
 
 	<section id="time">

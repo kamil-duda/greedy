@@ -39,20 +39,39 @@ class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
     Semantics.Target,
     Semantics.legacy(Map.empty),
     Semantics.LegacyWithAscendingTies,
-    Semantics.afterRegistry(10)
+    Semantics.afterRegistry(10),
+    Semantics.afterRegistry(12)
   )
 
   private def rules(table: InMemoryTable, semantics: Semantics, heuristic: Heuristic = Heuristic.M): Seq[String] =
     Rules.render(Oracle.induce(table, Mode.DECISION_TABLE, heuristic, semantics))
 
-  test("the semantics presets follow the registry chain #2, #10, #12") {
+  test("the semantics presets follow the registry chain #2, #10, #12, #9") {
     Semantics.afterRegistry(2) shouldBe Semantics.LegacyWithAscendingTies
     Semantics.afterRegistry(10) shouldBe
-      Semantics(Arithmetic.Legacy, McdTies.ValueAscending, EmptyConditionsInMcd.Resolved)
-    Semantics.afterRegistry(12) shouldBe Semantics.Target
-    Semantics.Target shouldBe Semantics(Arithmetic.Exact, McdTies.ValueAscending, EmptyConditionsInMcd.Resolved)
+      Semantics(
+        Arithmetic.Legacy,
+        McdTies.ValueAscending,
+        EmptyConditionsInMcd.Resolved,
+        MissingValuesReading.Legacy
+      )
+    Semantics.afterRegistry(12) shouldBe Semantics.Target.copy(missingValues = MissingValuesReading.Legacy)
+    Semantics.afterRegistry(9) shouldBe Semantics.Target
+    Semantics.Target shouldBe
+      Semantics(
+        Arithmetic.Exact,
+        McdTies.ValueAscending,
+        EmptyConditionsInMcd.Resolved,
+        MissingValuesReading.OneValue
+      )
     Semantics.legacy(Map("D" -> Seq("y"))) shouldBe
-      Semantics(Arithmetic.Legacy, McdTies.Ranked(Map("D" -> Seq("y"))), EmptyConditionsInMcd.Legacy)
+      Semantics(
+        Arithmetic.Legacy,
+        McdTies.Ranked(Map("D" -> Seq("y"))),
+        EmptyConditionsInMcd.Legacy,
+        MissingValuesReading.Legacy
+      )
+    Semantics.RegistryChain.map(Semantics.afterRegistry) should have size 4
     an[IllegalArgumentException] should be thrownBy Semantics.afterRegistry(1)
   }
 
@@ -95,6 +114,11 @@ class OracleSpec extends AnyFunSuite with Matchers with LoneElement {
         prepared.rows.filter(_._1 == Vector("0", "0")) shouldBe Vector(Vector("0", "0") -> "y")
       }
     }
+  }
+
+  test("before registry #9 the words are texts and an empty decision decides") {
+    rules(literal("A,D", "?,y", ",n", "NULL,"), Semantics.afterRegistry(12)) shouldBe
+      Seq("A=? => D=y [1]", "A=NULL => D=null [1]", "A=null => D=n [1]")
   }
 
   test("tables without a second decision yield no rules") {

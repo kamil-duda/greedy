@@ -443,7 +443,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 10 ]
+    "registry" : [ 10, 9 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
@@ -456,7 +456,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 10 ]
+    "registry" : [ 10, 9 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
@@ -469,7 +469,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 10 ]
+    "registry" : [ 10, 9 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
@@ -482,7 +482,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 10 ]
+    "registry" : [ 10, 9 ]
   }, {
     "input" : "edge/empty-cells",
     "mode" : "is",
@@ -495,7 +495,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 10 ]
+    "registry" : [ 10, 9 ]
   }, {
     "input" : "edge/empty-file",
     "mode" : "dt",
@@ -4138,7 +4138,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-007",
     "mode" : "is",
@@ -4151,7 +4151,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-007",
     "mode" : "is",
@@ -4164,7 +4164,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-007",
     "mode" : "is",
@@ -4177,7 +4177,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-007",
     "mode" : "is",
@@ -4190,7 +4190,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-008",
     "mode" : "dt",
@@ -6087,7 +6087,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-022",
     "mode" : "is",
@@ -6100,7 +6100,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-022",
     "mode" : "is",
@@ -6113,7 +6113,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-022",
     "mode" : "is",
@@ -6126,7 +6126,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-022",
     "mode" : "is",
@@ -6139,7 +6139,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-023",
     "mode" : "dt",
@@ -13237,7 +13237,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-077",
     "mode" : "is",
@@ -13250,7 +13250,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-077",
     "mode" : "is",
@@ -13263,7 +13263,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-077",
     "mode" : "is",
@@ -13276,7 +13276,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-077",
     "mode" : "is",
@@ -13289,7 +13289,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-078",
     "mode" : "dt",
@@ -13757,7 +13757,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-081",
     "mode" : "is",
@@ -13770,7 +13770,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-081",
     "mode" : "is",
@@ -13783,7 +13783,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-081",
     "mode" : "is",
@@ -13796,7 +13796,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-081",
     "mode" : "is",
@@ -13809,7 +13809,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 3 ]
+    "registry" : [ 3, 9 ]
   }, {
     "input" : "random/random-082",
     "mode" : "dt",
@@ -15187,7 +15187,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 2, 3 ]
+    "registry" : [ 2, 3, 9 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -15200,7 +15200,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 2, 3 ]
+    "registry" : [ 2, 3, 9 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -15213,7 +15213,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 2, 3 ]
+    "registry" : [ 2, 3, 9 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -15226,7 +15226,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 2, 3 ]
+    "registry" : [ 2, 3, 9 ]
   }, {
     "input" : "random/random-092",
     "mode" : "is",
@@ -15239,7 +15239,7 @@
     },
     "error" : null,
     "formatErrors" : { },
-    "registry" : [ 2, 3 ]
+    "registry" : [ 2, 3, 9 ]
   }, {
     "input" : "random/random-093",
     "mode" : "dt",

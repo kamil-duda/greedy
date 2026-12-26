@@ -56,15 +56,14 @@ class RoundsSpec extends AnyFunSuite with Matchers {
     calls.toSeq shouldBe Seq(1 -> 1L, 2 -> 0L)
   }
 
-  test("empty values come out as empty strings, never null or the text null") {
+  test("missing values come out as empty strings, never null or the text null") {
     val rules = RuleInduction
-      .induce(Tables.table("A,B,D", ",0,y", ",1,", "1,0,n"), Mode.DECISION_TABLE, Heuristic.M)
+      .induce(Tables.table("A,B,D", ",0,y", "NULL,1,z", "1,0,n"), Mode.DECISION_TABLE, Heuristic.M)
       .collect()
       .toSeq
     val values = rules.flatMap(_.getSeq[Row](1).map(_.getString(1)))
     val decisions = rules.map(_.getString(2))
     values should contain("")
-    decisions should contain("")
     (values ++ decisions) should not contain "null"
     (values ++ decisions).foreach(_ should not be null)
   }

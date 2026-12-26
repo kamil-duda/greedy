@@ -22,8 +22,8 @@ import scala.jdk.CollectionConverters._
 /** Rewrites the golden outputs a registry change changes: `make golden-update R=<n> [DRY=1]`, args
   * `<registry> [--dry-run]`. For every comparable case it computes the rules under `Semantics.afterRegistry(n)` and
   * acts only where they differ from the golden `.rul`. Each change must be attributable to the registry change: for #2
-  * the input-mode has an MCD tie (`mcd-ties.json`); for #10 and #12 the semantics before the change still reproduce the
-  * golden. An unattributable change aborts the run before anything is written.
+  * the input-mode has an MCD tie (`mcd-ties.json`); for #10, #12 and #9 the semantics before the change still reproduce
+  * the golden. An unattributable change aborts the run before anything is written.
   *
   * A change to reading uploads ([[ReadingChanges]]) concerns only its listed inputs, comparable or not: their cases get
   * the rules under `Semantics.Target` of the input as it is read now, or the upload problem that rejects it
@@ -103,7 +103,9 @@ object GoldenUpdate {
       changes.foreach { change =>
         change.after match {
           case Left(code)   => corpus.reject(change.goldenCase, code, registry)
-          case Right(rules) => corpus.update(change.goldenCase, Rules.toLegacy(rules).asJava, registry)
+          case Right(rules) =>
+            val columns = InputTables.INSTANCE.read(corpus.input(change.goldenCase.getInput)).getColumns.asScala.toSeq
+            corpus.update(change.goldenCase, Rules.toLegacy(rules).sorted(order(columns)).asJava, registry)
         }
       }
   }
@@ -189,7 +191,7 @@ object GoldenUpdate {
   /** The cases registry change `registry` changes, with their new rules.
     *
     * @throws IllegalArgumentException
-    *   for a registry number that is neither a reading change nor a semantics switch (2, 10 and 12)
+    *   for a registry number that is neither a reading change nor a semantics switch (`Semantics.RegistryChain`)
     * @throws IllegalStateException
     *   for a change that the registry change does not explain
     */
@@ -253,10 +255,8 @@ object GoldenUpdate {
     }
   }
 
-  private def previous(registry: Int): Semantics = registry match {
-    case 10 => Semantics.afterRegistry(2)
-    case 12 => Semantics.afterRegistry(10)
-  }
+  private def previous(registry: Int): Semantics =
+    Semantics.afterRegistry(Semantics.RegistryChain(Semantics.RegistryChain.indexOf(registry) - 1))
 
   private def lines(rules: Seq[RuleRow]): Seq[String] = Rules.toLegacy(rules).map(LegacyRul.INSTANCE.renderLine).sorted
 }

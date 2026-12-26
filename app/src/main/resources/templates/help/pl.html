@@ -78,8 +78,9 @@
 		<h3>Liczby są porównywane jak tekst</h3>
 		<p>Aplikacja pyta tylko, czy dwie wartości są takie same, litera po literze. Dla niej <code>5</code>, <code>5.0</code> i <code>05</code> to trzy różne wartości, tak samo jak <code>tak</code> i <code>Tak</code>. Kolumna z pomiarami, w której prawie żadna wartość się nie powtarza, daje więc reguły pasujące do jednego wiersza. Zamień najpierw pomiary na przedziały, na przykład <code>poniżej 18</code>, <code>18 do 65</code> i <code>powyżej 65</code>.</p>
 
-		<h3>Puste wartości</h3>
-		<p>Pusta wartość liczy się jak każda inna, więc reguła może mówić, że coś jest puste. Tylko gdy wiersze sobie przeczą, pusta decyzja ustępuje innym. Jeśli w Twoim pliku puste znaczy „nie wiadomo”, zastanów się, czy nie pominąć takich wierszy.</p>
+		<h3>Braki danych</h3>
+		<p>Pusta komórka znaczy, że wartości nie znamy. To samo znaczą <code>MISSING</code>, <code>NULL</code> i <code>?</code>, małymi albo wielkimi literami, jeśli w komórce nie ma nic więcej. Wszystkie liczą się jako jedna i ta sama wartość, a reguła może mówić, że czegoś brakuje. Jeśli któreś z tych słów jest w Twoim pliku prawdziwą odpowiedzią, na przykład „present” i „missing”, zapisz je inaczej.</p>
+		<p>Wiersz bez wartości w kolumnie, o której mówią reguły, nic o niej nie wnosi i zostaje pominięty. Gdy szukasz reguł dla każdej kolumny, aplikacja pomija go tylko przy tych, w których nie ma wartości.</p>
 
 		<h3>Jak duży może być plik</h3>
 		<p>Plik może zajmować <span th:text="${limits.file}">4 GB</span>, a jego pierwszy wiersz <span th:text="${limits.header}">1 MB</span>. Plików może być najwyżej <span th:text="${limits.files}">100</span>, a razem mogą zajmować <span th:text="${limits.storage}">10 GB</span>. Jeśli wysyłanie się przerwie, wybierz ten sam plik ponownie w ciągu <span th:text="${limits.hours}">24</span> godzin, a ruszy od miejsca, w którym stanęło.</p>
@@ -183,7 +184,7 @@
 			<p>Tak zapisuje reguły RSES, program do analizy danych za pomocą zbiorów przybliżonych. Obie liczby na końcu wiersza to pokrycie. W pliku są same reguły, bez nagłówka, od którego zaczynają się pliki programu RSES.</p>
 			<div th:replace="~{help/parts :: saved('rses')}"></div>
 		</div>
-		<p>We wszystkich trzech pusta wartość jest zapisana jako <code>null</code>. W formatach CSV reguła, która zawiera przecinek, cudzysłów albo nowy wiersz, jest w cudzysłowie, tak jak oczekują tego arkusze.</p>
+		<p>We wszystkich trzech brak wartości jest zapisany jako <code>null</code>. W formatach CSV reguła, która zawiera przecinek, cudzysłów albo nowy wiersz, jest w cudzysłowie, tak jak oczekują tego arkusze.</p>
 	</section>
 
 	<section id="time">

@@ -9,14 +9,14 @@ import org.apache.spark.sql.types.StringType
 import org.apache.spark.sql.types.StructField
 import org.apache.spark.sql.types.StructType
 
-/** Turns the uploaded table into the decision tables the rules are induced from, in long form, as legacy prepared them:
-  * rows de-duplicated, then each inconsistent group (distinct rows with equal conditions) replaced by one row with the
-  * group's most common decision, counted over the table's distinct rows.
+/** Turns the uploaded table into the decision tables the rules are induced from, in long form: rows de-duplicated,
+  * those without a decision left out, then each inconsistent group (distinct rows with equal conditions) replaced by
+  * one row with the group's most common decision, counted over the table's distinct rows.
   *
-  * Columns are renamed by position and never parsed; a null cell is `""`. MCD details: an empty decision never wins a
-  * group (legacy's `collect_set` dropped the null), owner decision 2 of Phase 3; a group with an empty condition is
-  * resolved like any other (legacy's join never matched it and left the table inconsistent, registry #10); of decisions
-  * with the same count the smallest value wins (registry #2).
+  * Columns are renamed by position and never parsed. A null cell and every way to write a missing value
+  * ([[MissingValues]]) are `""`, one value like any other in a condition (registry #9). A group with such a condition
+  * is resolved like any other (legacy's join never matched it and left the table inconsistent, registry #10). Of
+  * decisions with the same count the smallest value wins (registry #2).
   */
 private[rules] object DecisionTables {
 
@@ -96,12 +96,12 @@ private[rules] object DecisionTables {
     }
   }
 
-  /** `table, conditions array<string>, decision`: the distinct rows of every decision table. */
+  /** `table, conditions array<string>, decision`: the distinct rows of every decision table that have a decision. */
   private def decisionTables(data: DataFrame, width: Int, tables: Vector[TableSpec]): DataFrame = {
     val positional = (0 until width).map(i => s"c$i")
     data
       .toDF(positional: _*)
-      .select(array(positional.map(name => coalesce(col(name), lit(""))): _*).as(Values))
+      .select(array(positional.map(name => MissingValues.normalized(col(name))): _*).as(Values))
       .distinct()
       .select(explode(array(tables.map(t => lit(t.index)): _*)).as(Table), col(Values))
       .select(
@@ -109,11 +109,12 @@ private[rules] object DecisionTables {
         filter(col(Values), (_, position) => position =!= col(Table)).as(Conditions),
         col(Values).getItem(col(Table)).as(Decision)
       )
+      .where(col(Decision) =!= lit(""))
   }
 
-  /** Replaces each inconsistent group (distinct rows with equal conditions) by one row with its most common non-empty
-    * decision, on a tie the smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then
-    * drops the tables left with fewer than two decisions (a join, not a driver read).
+  /** Replaces each inconsistent group (distinct rows with equal conditions) by one row with its most common decision,
+    * on a tie the smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then drops the
+    * tables left with fewer than two decisions (a join, not a driver read).
     */
   private def resolveInconsistencies(expanded: DataFrame): DataFrame = {
     val counts = expanded.groupBy(Table, Decision).agg(count(lit(1)).as(DecisionCount))
@@ -122,7 +123,7 @@ private[rules] object DecisionTables {
     val inconsistent = col(GroupSize) > 1
     val untouched = sized.where(!inconsistent).select(Table, Conditions, Decision)
     val merged = sized
-      .where(inconsistent && col(Decision) =!= lit(""))
+      .where(inconsistent)
       .join(counts, Seq(Table, Decision))
       .groupBy(Table, Conditions)
       .agg(min(struct((-col(DecisionCount)).as(DecisionCount), col(Decision))).getField(Decision).as(Decision))

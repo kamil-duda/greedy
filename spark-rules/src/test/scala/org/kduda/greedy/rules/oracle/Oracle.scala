@@ -5,6 +5,7 @@ import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.rules.testing.InMemoryTable
 import org.kduda.greedy.rules.testing.RuleRow
 
+import java.util.Locale
 import scala.collection.mutable
 
 /** One decision table after preparation: distinct rows, inconsistencies resolved as `Semantics` says. A row is its
@@ -25,7 +26,9 @@ object Oracle {
 
   /** The decision tables of `table` in `mode` with at least two distinct decisions, prepared under `semantics`. */
   def prepare(table: InMemoryTable, mode: Mode, semantics: Semantics): Vector[PreparedTable] =
-    decisionTables(table, mode).map(resolveInconsistencies(_, semantics)).filter(_.rows.map(_._2).distinct.size > 1)
+    decisionTables(table, mode, semantics.missingValues)
+      .map(resolveInconsistencies(_, semantics))
+      .filter(_.rows.map(_._2).distinct.size > 1)
 
   /** The rules of every decision table, as legacy's greedy loop builds them under `semantics`.
     *
@@ -47,7 +50,7 @@ object Oracle {
     * Groups with an empty condition are skipped, as legacy never merged them.
     */
   def mcdTieClasses(table: InMemoryTable, mode: Mode): Map[String, Seq[Seq[String]]] =
-    decisionTables(table, mode).flatMap { t =>
+    decisionTables(table, mode, MissingValuesReading.Legacy).flatMap { t =>
       val counts = decisionCounts(t.rows)
       val tied = inconsistentGroups(t.rows)
         .collect {
@@ -67,9 +70,17 @@ object Oracle {
       }
     }.toMap
 
-  /** Mode `dt`: the last column is the decision. Mode `is`: one table per column, that column last, rows distinct. */
-  private def decisionTables(table: InMemoryTable, mode: Mode): Vector[PreparedTable] = {
+  /** Mode `dt`: the last column is the decision. Mode `is`: one table per column, that column last. Rows are distinct,
+    * once `missing` has said what counts as a value.
+    */
+  private def decisionTables(table: InMemoryTable, mode: Mode, missing: MissingValuesReading): Vector[PreparedTable] = {
     val width = table.columns.size
+    val rows = missing match {
+      case MissingValuesReading.Legacy   => table.rows
+      case MissingValuesReading.OneValue => table.rows.map(_.map(value => if (isMissing(value)) "" else value))
+    }
+    def decided(row: Vector[String], decision: Int) =
+      missing == MissingValuesReading.Legacy || row(decision).nonEmpty
     val decisions =
       if (width == 0) Vector.empty else if (mode == Mode.DECISION_TABLE) Vector(width - 1) else 0 until width
     decisions.toVector.map { decision =>
@@ -77,10 +88,13 @@ object Oracle {
       PreparedTable(
         table.columns(decision),
         conditions.map(table.columns),
-        table.rows.map(row => (conditions.map(row), row(decision))).distinct
+        rows.filter(decided(_, decision)).map(row => (conditions.map(row), row(decision))).distinct
       )
     }
   }
+
+  private def isMissing(value: String): Boolean =
+    value.isEmpty || value == "?" || Set("missing", "null").contains(value.toLowerCase(Locale.ROOT))
 
   private def decisionCounts(rows: Vector[Row]): Map[String, Int] = rows.groupMapReduce(_._2)(_ => 1)(_ + _)
 

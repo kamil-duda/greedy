@@ -246,7 +246,7 @@ Every intended difference from legacy output. Each is delivered as a separate, s
 | 6 | CSV outputs quote cells that need it (legacy: none, so a value with a comma or a line break starts a new cell, which a spreadsheet may run as a formula: `x,=1+1`). | 5 |
 | 7 | CSV-with-metadata no longer crashes on an empty rule set. | 7 |
 | 8 | RSES `.rul` gets the full header (`RULE_SET`, `ATTRIBUTES`, `DECISION_VALUES`, `RULES`), quoted names/values with spaces, one rule set per decision attribute (zip in `is` mode), RSES-compatible encoding. Legacy rule-lines-only format kept as an option. | 7 |
-| 9 | Missing values `MISSING`, `NULL`, `?` handled as missing, per the RSES 2.2 guide. Exact semantics decided in Phase 7. | 7 |
+| 9 | Missing values: an empty cell and a cell with nothing but `MISSING`, `NULL` or `?` (in any case, per the RSES 2.2 guide) are one value. In a condition it is a value like any other. As a decision it takes the row out of that decision table (legacy: an empty decision gave rules that decide "null", and the words were texts). **(owner, 2026-12-26)** | 7 |
 | 10 | Inconsistent rows containing empty cells no longer crash the run (legacy: the MCD join never matches null conditions, so those inconsistent rows are left untouched, then the heuristic loop throws `NoSuchElementException`). | 3 |
 | 11 | Column names containing `.` work (legacy: Spark reads them as nested fields and fails); duplicate column names are rejected at upload with a clear message. | 4 |
 | 12 | Heuristic scores compared with exact math (**owner**); legacy `Float` rounding in RM/poly and `log10`-ratio rounding in log are not reproduced, so near-equal scores may pick a different attribute than legacy. | 3 |
@@ -263,8 +263,7 @@ Every intended difference from legacy output. Each is delivered as a separate, s
 New registry entries are proposed by the builder and approved by the owner before the change that needs them is built; #13–#18 came from Phase 0 and were approved on 2026-11-07; #19–#20 came with the PostgreSQL upload path and were approved on 2026-11-08; #21 came with the Phase 4 plan (the UX principles' "at least two columns") and was approved on 2026-12-12.
 
 ### Decisions from the plan review **(proposed)**
-- Empty CSV cells, until #9 lands: an ordinary value, as legacy treats them everywhere except MCD. Stored as an empty string; legacy-compatible formats print it as `null`, as legacy does; grouping and joins are null-safe.
-- Empty decisions in MCD, until #9 lands: they never compete, as in legacy (`collect_set` dropped nulls), so a conflicting group takes its best non-empty decision even when empty is more common **(owner, 2026-12-06)**. #10 changes only empty conditions.
+- Empty CSV cells are stored as empty strings, and the words of #9 as they are in the file. In rules every missing value is an empty string; the legacy-compatible formats print it as `null`, as legacy did.
 - Condition order inside a rule once conditions are a set (#1): the order in which they were chosen **(owner, 2026-12-06)**. #1 never merges two rules: rows that reach the same condition set with the same decision pick its conditions in the same order (0 such duplicates in the golden corpus), so column order would only have reordered 66,208 golden rule lines (`docs/plans/phase-3.md`).
 - Ordering of decision values in outputs: string order.
 - CSV-with-metadata numbers keep legacy formatting.
@@ -447,7 +446,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 - [x] Registry #7
 - [ ] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [ ] RSES `.tab` data import
-- [ ] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine
+- [x] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine
 - [ ] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.
   - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
   - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
