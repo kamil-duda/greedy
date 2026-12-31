@@ -45,6 +45,7 @@ private[rules] object Rounds {
   private val ConditionSet = "condition_set"
   private val NewNode = "new_node"
   private val Way = "way"
+  private val Turns = "turns"
   private val Support = "support"
 
   def run(prepared: Prepared, heuristic: Heuristic, listener: RoundListener): DataFrame = {
@@ -125,7 +126,13 @@ private[rules] object Rounds {
         col(s"$Best.$NTad").as(NTd)
       )
       .localCheckpoint()
-    val behind = candidates(members, Decision, Values)
+    // A row goes on by the values that some rule of its node chose. Taking those alone out of it, and not every value it
+    // has left, keeps the rows few that carry all their values to the join; those of nodes without a rule drop out
+    val turns = nodes.groupBy(col(s"$Way.$Node").as(Node)).agg(collect_set(col(s"$Way.$Position")).as(Turns))
+    val behind = members
+      .join(turns, Seq(Node))
+      .select(col(Node), col(Decision), col(Values), explode(col(Turns)).as(Position))
+      .withColumn(Value, col(Values).getItem(col(Position)))
       .join(nodes.select(s"$Way.*", NewNode), Seq(Node, Position, Value))
       .select(col(NewNode).as(Node), col(Decision), without(col(Position)).as(Values))
       .localCheckpoint()
