@@ -10,13 +10,18 @@ import org.kduda.greedy.rules.DecisionTables.Decision
 import org.kduda.greedy.rules.DecisionTables.Prepared
 import org.kduda.greedy.rules.DecisionTables.RowId
 import org.kduda.greedy.rules.DecisionTables.Table
+import org.kduda.greedy.rules.DecisionTables.TableSpec
 import org.kduda.greedy.rules.DecisionTables.Values
 import org.kduda.greedy.rules.Scores.NT
 import org.kduda.greedy.rules.Scores.NTa
 import org.kduda.greedy.rules.Scores.NTad
 import org.kduda.greedy.rules.Scores.NTd
 
+import java.util.Collections.emptyList
+import java.util.concurrent.atomic.AtomicLong
 import scala.annotation.tailrec
+import scala.concurrent.duration.DurationInt
+import scala.concurrent.duration.FiniteDuration
 
 /** Grows every rule of every decision table at once, one condition per round, as legacy's greedy loop does row by row.
   *
@@ -27,8 +32,8 @@ import scala.annotation.tailrec
   * value, the rows N(T(a)) and those with each decision N(T(a),d); every rule picks its eligible candidate (its source
   * row's value of an attribute it does not use yet) with the smallest [[Scores.key]], the earliest attribute on a tie.
   * A rule whose T(a) has only its decision is finished, with support N(T(a),d); the others move to their new node.
-  * Every round's state is checkpointed afresh, so the previous round's checkpoints become unreachable and the cleaners
-  * release them.
+  * Every round's state is checkpointed afresh, and once the round is over nothing refers to the state before it, so
+  * Spark can release its checkpoints ([[Releases]]).
   *
   * An attribute is known by its position among the values until the rules get their names. A value that is null is one
   * the node uses; a missing value is the empty text and a value like any other (registry #9).
@@ -48,11 +53,67 @@ private[rules] object Rounds {
   private val Turns = "turns"
   private val Support = "support"
 
-  def run(prepared: Prepared, heuristic: Heuristic, listener: RoundListener): DataFrame = {
+  /** What one round hands to the next.
+    *
+    * @param tables
+    *   the decision tables
+    * @param rounds
+    *   how many rounds are over
+    * @param active
+    *   the unfinished rules: `table`, `rule`, `decision`, `vals`, `node`, `conditions`, N(T) and N(T,d)
+    * @param unfinished
+    *   how many they are
+    * @param members
+    *   the rows behind their nodes: `node`, `decision`, `vals`
+    * @param finished
+    *   the rules that each round finished
+    */
+  private final case class State(
+      tables: Vector[TableSpec],
+      rounds: Int,
+      active: DataFrame,
+      unfinished: Long,
+      members: DataFrame,
+      finished: Vector[DataFrame]
+  )
+
+  /** Asks Spark to release the checkpoints that nothing refers to any more, at most every two seconds.
+    *
+    * Spark has no call that releases a checkpoint. It notices that a DataFrame is gone when the garbage collector finds
+    * it, which a process with little to do may not start for minutes, while the tables of every round stay with the
+    * executors. A collection stops the whole process for a moment, hence the time between two.
+    */
+  private final class Releases {
+    private val last = new AtomicLong(System.nanoTime())
+
+    def ask(): Unit = {
+      val now = System.nanoTime()
+      if (now - last.get >= Releases.Every.toNanos) {
+        System.gc()
+        last.set(System.nanoTime())
+      }
+    }
+  }
+
+  private object Releases {
+    val Every: FiniteDuration = 2.seconds
+  }
+
+  /** The rules of `prepared`, which is passed by name so that this call does not hold on to its rows: they are as large
+    * as the uploaded table, and only the first round needs them. For the same reason the first state has no name here.
+    */
+  def run(prepared: => Prepared, heuristic: Heuristic, listener: RoundListener): DataFrame = {
+    val end = grow(new Releases, heuristic, listener, started(prepared))
+    if (end.finished.isEmpty) end.active.sparkSession.createDataFrame(emptyList[Row](), RuleColumns.schema)
+    else names(end.tables, end.finished.reduce(_ unionByName _).distinct())
+  }
+
+  /** Every rule and every row at the only node of its table. */
+  private def started(prepared: Prepared): State = {
     val totals = prepared.rows.groupBy(Table).agg(count(lit(1)).as(NT))
     val decisionTotals = prepared.rows.groupBy(Table, Decision).agg(count(lit(1)).as(NTd))
-    // every table starts as one node; a row is in one table only, so its number is the number of its rule
     val root = col(Table).cast(LongType).as(Node)
+    // a row is in one table only, so its number is the number of its rule
     val active = prepared.rows
       .withColumnRenamed(RowId, Rule)
       .join(totals, Seq(Table))
@@ -60,9 +121,7 @@ private[rules] object Rounds {
       .select(col(Table), col(Rule), col(Decision), col(Values), root, noConditions.as(Conditions), col(NT), col(NTd))
       .localCheckpoint()
     val members = prepared.rows.select(root, col(Decision), col(Values))
-    val finished = grow(prepared, heuristic, listener, round = 1, active, active.count(), members, Vector.empty)
-    if (finished.isEmpty) emptyRules(prepared)
-    else names(prepared, finished.reduce(_ unionByName _).distinct())
+    State(prepared.tables, rounds = 0, active, active.count(), members, Vector.empty)
   }
 
   /** The empty condition list, typed `array<struct<position int, value string>>`. */
@@ -80,34 +139,33 @@ private[rules] object Rounds {
   /** The values without the one at `position`, which the node uses from now on. */
   private def without(position: Column): Column = transform(col(Values), (value, at) => when(at =!= position, value))
 
+  // Once a call begins with the new state nothing refers to the one before, so this is the place to release that one. A
+  // local variable for a state would hold on to it until it is set again
   @tailrec
-  private def grow(
-      prepared: Prepared,
-      heuristic: Heuristic,
-      listener: RoundListener,
-      round: Int,
-      active: DataFrame,
-      activeCount: Long,
-      members: DataFrame,
-      finished: Vector[DataFrame]
-  ): Vector[DataFrame] =
-    if (activeCount == 0) finished
-    else {
-      val next = active.join(winners(heuristic, active, members), Seq(Rule), "left").localCheckpoint()
-      val done = col(s"$Best.$NTa") === col(s"$Best.$NTad")
-      val (stuck, unfinished) = howMany(next, col(Best).isNull, !done)
-      if (stuck > 0) failOnStuckRules(prepared, next)
-      val longer = concat(col(Conditions), array(condition(col(s"$Best.$Position"), col(s"$Best.$Value"))))
-      val finishedNow = next
-        .where(done)
-        .select(col(Table), longer.as(Conditions), col(Decision), col(s"$Best.$NTad").as(Support))
-        .localCheckpoint()
-      val (nextActive, nextMembers) =
-        if (unfinished == 0) (active, members)
-        else moved(next.where(!done).withColumn(Conditions, longer), members)
-      listener.roundFinished(round, unfinished)
-      grow(prepared, heuristic, listener, round + 1, nextActive, unfinished, nextMembers, finished :+ finishedNow)
-    }
+  private def grow(releases: Releases, heuristic: Heuristic, listener: RoundListener, state: State): State = {
+    if (state.unfinished > 0) releases.ask()
+    if (state.rounds > 0) listener.roundFinished(state.rounds, state.unfinished)
+    if (state.unfinished == 0) state
+    else grow(releases, heuristic, listener, grown(heuristic, state))
+  }
+
+  /** One round: every rule gets one more condition. */
+  private def grown(heuristic: Heuristic, state: State): State = {
+    val next =
+      state.active.join(winners(heuristic, state.active, state.members), Seq(Rule), "left").localCheckpoint()
+    val done = col(s"$Best.$NTa") === col(s"$Best.$NTad")
+    val (stuck, unfinished) = howMany(next, col(Best).isNull, !done)
+    if (stuck > 0) failOnStuckRules(state.tables, next)
+    val longer = concat(col(Conditions), array(condition(col(s"$Best.$Position"), col(s"$Best.$Value"))))
+    val finished = next
+      .where(done)
+      .select(col(Table), longer.as(Conditions), col(Decision), col(s"$Best.$NTad").as(Support))
+      .localCheckpoint()
+    val (active, members) =
+      if (unfinished == 0) (state.active, state.members)
+      else moved(next.where(!done).withColumn(Conditions, longer), state.members)
+    State(state.tables, state.rounds + 1, active, unfinished, members, state.finished :+ finished)
+  }
 
   /** The unfinished rules, with the condition they chose, and the members at their new nodes. */
   private def moved(growing: DataFrame, members: DataFrame): (DataFrame, DataFrame) = {
@@ -178,9 +236,9 @@ private[rules] object Rounds {
     * table is inconsistent. Preparation resolves every such group (registry #10), so this guards an invariant; rows
     * handed to [[run]] without [[DecisionTables.prepare]] can still trip it.
     */
-  private def failOnStuckRules(prepared: Prepared, next: DataFrame): Nothing = {
+  private def failOnStuckRules(tables: Vector[TableSpec], next: DataFrame): Nothing = {
     val stuck = next.where(col(Best).isNull)
-    val attributes = prepared.tables.filter(t => stuck.where(col(Table) === t.index).count() > 0)
+    val attributes = tables.filter(t => stuck.where(col(Table) === t.index).count() > 0)
     throw new IllegalStateException(
       s"no condition is left to separate the decisions of ${attributes.map(_.decisionAttribute).mkString(", ")}: " +
         "rows with equal conditions and different decisions remain after preparation"
@@ -188,10 +246,10 @@ private[rules] object Rounds {
   }
 
   /** The finished rules in [[RuleColumns]]: positions mapped to the attribute names through literal arrays. */
-  private def names(prepared: Prepared, rules: DataFrame): DataFrame = {
-    val width = prepared.tables.flatMap(t => t.index +: t.conditionAttributes.map(_._1)).max + 1
+  private def names(tables: Vector[TableSpec], rules: DataFrame): DataFrame = {
+    val width = tables.flatMap(t => t.index +: t.conditionAttributes.map(_._1)).max + 1
     val byPosition = Array.fill(width)("")
-    prepared.tables.foreach { t =>
+    tables.foreach { t =>
       byPosition(t.index) = t.decisionAttribute
       t.conditionAttributes.foreach { case (position, name) => byPosition(position) = name }
     }
@@ -211,7 +269,4 @@ private[rules] object Rounds {
       coalesce(col(Support), lit(0L)).as(RuleColumns.Support)
     )
   }
-
-  private def emptyRules(prepared: Prepared): DataFrame =
-    prepared.rows.sparkSession.createDataFrame(java.util.Collections.emptyList[Row](), RuleColumns.schema)
 }

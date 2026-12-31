@@ -143,23 +143,21 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     now.bytes should be <= limit
   }
 
-  // Rounds re-roots every round in fresh checkpoints: once the client drops the frames of a round (Connect's
-  // SessionCleaner, at a client GC) and the server collects them (periodic GC), only what the rules read is left. The
-  // server's plan cache (16 resolved plans per session) would hold the checkpoints of the last plans until the session
-  // closes, 25 RDDs instead of 8 here, so it is off for this session
-  test("while its session is open, a run holds only the checkpoints its rules read: one per round") {
+  // Rounds asks for a collection after a round, at most every two seconds, so the client lets go of the tables of the
+  // rounds before (Connect's SessionCleaner), and the server drops them at its own next GC (periodic). Its plan cache,
+  // which would hold the tables of the last 16 plans, is off (docker/spark/spark-defaults.conf). This test asks for no
+  // collection itself
+  test("while its session is open, a run holds the checkpoints its rules read and those of its last rounds only") {
     val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()
     try {
-      session.conf.set("spark.connect.session.planCache.enabled", "false")
       val before = ui.storage()
       var rounds = 0
       val rules = induced(session, nursery, Mode.INFORMATION_SYSTEM, Heuristic.M, (round, _) => rounds = round)
       val atEnd = ui.storage()
-      val limit = before.rdds + rounds
+      val limit = before.rdds + rounds + LastRounds * TablesPerRound
       val started = System.nanoTime()
       var now = atEnd
       while (now.rdds > limit && System.nanoTime() - started < ReleaseWait.toNanos) {
-        System.gc()
         Thread.sleep(5000)
         now = ui.storage()
       }
@@ -243,6 +241,14 @@ object AcceptanceSpec {
 
   /** Storage memory allowed above the level before the runs, when that level is near 0. */
   val ReleaseSlack: Long = 1024L * 1024
+
+  /** The rounds of nursery that may pass between two collections, and the one whose tables are still in use. */
+  val LastRounds = 3
+
+  /** The tables of a round besides the rules it finished: the rules with their choice, the new nodes, the rules and the
+    * members at them.
+    */
+  val TablesPerRound = 4
 
   /** How long the released blocks may take to go. */
   val ReleaseWait: FiniteDuration = 3.minutes
