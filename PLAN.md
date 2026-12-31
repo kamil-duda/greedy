@@ -459,7 +459,13 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
     - Spark's UI, REST API, event logs and History Server;
     - Spark's metrics system (JMX or Prometheus).
   - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect.
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] `make trivy` reports from Medium up **(owner, 2026-12-31)**: `TRIVY_SEVERITY ?= MEDIUM,HIGH,CRITICAL` in the `Makefile`, before the scans at the end of this phase; the Medium findings get their entries in the register, and its text no longer says that only High and Critical are reported.
+- [ ] Static analysis of our own code with OpenGrep, `make sast` **(owner, 2026-12-31)**; it runs on the host, where the owner installs it, as Trivy, and no code leaves the machine. Chosen over Semgrep CE because it follows data between the functions of a file; SonarQube is ruled out.
+  - First check: that the version in use follows data between functions in Kotlin and Scala, and that the license of the rules allows this use.
+  - Rules for Kotlin, Scala, JavaScript and Dockerfiles, pinned to one version so that results repeat; `golden/`, `datasets/` and build outputs are left out.
+  - A report, not a gate, as `make trivy`. Every finding of the first scan is fixed or gets an entry with its reason; where these entries live is decided then, since the register is keyed by CVE and package.
+  - From then on it is part of the security scans at the end of each phase; `AGENTS.md` (also its rule on what to do after a scan), the versions table in `README.md` and the table of `make` targets here name it.
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 8: Infra and docs
 - [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
@@ -474,7 +480,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 - [ ] Retention for Spark's event logs (`spark.history.fs.*` and rolling-log compaction), checked with the long-running Connect server
 - [ ] Clean up working comments **(owner, 2026-12-12)**: remove references to phases and tasks from code, tests and build files (`Phase N`, `Task N`, the `@Pending` markers once their phases have landed); move the behavior-change registry to a permanent document (`docs/behavior-changes.md`) so the `registry #N` references in code stay meaningful, or replace them with plain descriptions
 - [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 9: Security hardening **(owner, 2026-12-23)**
 Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing before other machines can reach the app ("Beyond one machine"); until it is done, the app stays on `127.0.0.1`. Details marked **(proposed)** are settled in the phase's task plan.
@@ -498,7 +504,7 @@ Watching and checking:
 - [ ] A dynamic scan of the running app (e.g. OWASP ZAP from its Docker image; the owner is asked first) and a security review of the whole app by a fresh reviewer; findings fixed
 - [ ] Backup and restore of PostgreSQL: decide whether it joins the scope (now it does not), including who may read the backups
 - [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
 An admin follows what Spark does without leaving the app: its logs live, and the plans of the jobs that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
@@ -513,14 +519,14 @@ An admin follows what Spark does without leaving the app: its logs live, and the
 - [ ] What an admin may see: logs and plans can contain names of files and columns, and values. Today the help page and `docs/operations.md` promise that an admin cannot see other users' files, so either the panel hides these, or the promise changes **(owner decides)**. Passwords stay masked
 - [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
 - [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 11: Progress of a search, for the user **(owner, 2026-12-23)**
 Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far.
 
 - [ ] Brainstorming with the owner
 - [ ] A task plan from its outcome
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 12: A second engine, without Spark **(owner, 2026-12-26)**
 Today Spark computes every kind of rules. This phase adds one or more algorithms that compute the same kinds of rules (both modes, all five heuristics) without Spark, in Kotlin on the JVM. Spark stays; the user chooses for each search which algorithm to use and where it runs.
@@ -537,7 +543,7 @@ The new engine is a service of its own, with its own process and container **(ow
 - [ ] Names for the choice, on the page and in the code **(owner, 2026-12-26)**. On the page "Where to compute": "On one machine" (Polish „Na jednej maszynie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. In the code the engines `jvm` and `spark`. Which is the default, and whether the app suggests one by the size of the file, comes out of the research
 - [ ] A task plan from the outcome, approved by the owner
 - [ ] Implementation: a Gradle module and an image of its own, started with the local stack and covered by its checks; the same rules as the reference implementation and the golden files, whichever engine computes them; the choice on the form, in the list of results and in the comparison; time and memory next to Spark's with the benchmark of Phase 7; a test that kills the engine during a search while the pages go on answering
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 13: REST API and OpenAPI **(owner, 2026-12-26)**
 Programs can do what users do on the pages: send a file, start a search, follow it, read the rules and save them. Not planned in detail yet: the task plan is written at the start of the phase and approved by the owner. It needs the limits of Phase 9.
@@ -546,7 +552,7 @@ Programs can do what users do on the pages: send a file, start a search, follow 
 - [ ] Tokens of its own instead of the session cookie: made and revoked by their owner, stored only as a hash, with an end date **(proposed)**
 - [ ] The API itself, under the same ownership rules, limits and problem codes as the pages; every route in `AuthorizationMatrixIT`
 - [ ] An OpenAPI description that a test compares with the routes, so that the two cannot drift apart
-- [ ] Security scans at the end of the phase: `make audit` and `make trivy`, and every finding with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**
+- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Later (not scheduled)
 - [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
