@@ -71,7 +71,7 @@ Tried and left out: telling Spark that the tables with one row per decision tabl
 
 Accepted by the owner on 2026-12-26 as proposed.
 
-1. **Order: what pays most comes first,** and each step is a commit of its own that stays only if its numbers are better in time or in memory and not worse in the other by more than 5 %.
+1. **Order: what pays most comes first,** and each step is a commit of its own that stays only if its numbers are better in time or in memory and not worse in the other by more than 5 %. For the step that copies only the rows that move on, which was added during the work, a slight growth of what Spark keeps is accepted (owner, 2026-12-31): 530 MB instead of 445 MB with 100,000 rows, for 11 % less time.
 2. **The limit for "worse" on small files:** nothing gets slower by more than 5 %. A search on a file of a few rows takes under 2 seconds today, most of it Spark's own start.
 3. **`log` keeps its score as it is.** 2.5 % of the time is not worth a second way to compute it.
 4. **Not in this part:** numbers instead of texts for the values, and another storage format for what is kept. Both need an extra pass over the data; they are tried only if a step below leaves memory as the limit.
