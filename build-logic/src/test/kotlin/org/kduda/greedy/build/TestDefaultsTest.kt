@@ -4,7 +4,6 @@ import org.gradle.api.internal.TaskInternal
 import org.gradle.api.internal.TaskOutputsInternal
 import org.gradle.api.tasks.testing.Test
 import org.gradle.testfixtures.ProjectBuilder
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
@@ -32,13 +31,28 @@ class TestDefaultsTest {
 	}
 
 	@JUnitTest
-	fun `an integration test task is never up to date`() {
+	fun `an integration test task may be up to date`() {
 		val project = project()
 		val integrationTest = project.tasks.register("integrationTest", Test::class.java).get()
 
 		integrationTest.applyGreedyIntegrationTestDefaults(project)
 
-		assertFalse(upToDateAllowed(integrationTest))
+		assertTrue(upToDateAllowed(integrationTest))
+	}
+
+	@JUnitTest
+	fun `what the Spark image is built from is an input of an integration test task`() {
+		val settings = root.resolve("docker/spark/spark-defaults.conf").apply { parentFile.mkdirs() }
+		settings.writeText("spark.ui.enabled true")
+		val project = project()
+		val integrationTest = project.tasks.register("integrationTest", Test::class.java).get()
+
+		integrationTest.applyGreedyIntegrationTestDefaults(project)
+
+		val inputs =
+			integrationTest.inputs.files.files
+				.map { it.canonicalFile }
+		assertTrue(settings.canonicalFile in inputs, "inputs of integrationTest: $inputs")
 	}
 
 	@JUnitTest

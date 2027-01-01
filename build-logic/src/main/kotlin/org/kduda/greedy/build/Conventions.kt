@@ -77,17 +77,21 @@ val SPARK_CLASSIC_JVM_ARGS: List<String> =
 const val SPARK_CONNECT_JVM_ARG = "--add-opens=java.base/java.nio=ALL-UNNAMED"
 
 /**
- * What the integration test tasks share: the Spark Connect client's JVM flag, a place after the unit tests, a run every
- * time (never up to date: they run against Docker images and containers, which are not declared inputs), and
- * Testcontainers on Colima. With `DOCKER_HOST` at Colima's socket on the host (`~/.colima/<profile>/docker.sock`),
- * Testcontainers would mount that host path into its Ryuk container, where it does not exist; inside the VM the
- * socket is `/var/run/docker.sock`. An override already in the environment wins.
+ * What the integration test tasks share: the Spark Connect client's JVM flag, a place after the unit tests, what the
+ * Spark image is built from as an input, and Testcontainers on Colima. Like every test task they are up to date until an
+ * input changes; the versions of the other images are in the test code or in a system property, which are inputs too.
+ * With `DOCKER_HOST` at Colima's socket on the host (`~/.colima/<profile>/docker.sock`), Testcontainers would mount that
+ * host path into its Ryuk container, where it does not exist; inside the VM the socket is `/var/run/docker.sock`. An
+ * override already in the environment wins.
  */
 fun Test.applyGreedyIntegrationTestDefaults(project: Project) {
 	group = "verification"
 	jvmArgs(SPARK_CONNECT_JVM_ARG)
 	shouldRunAfter(project.tasks.named("test"))
-	outputs.upToDateWhen { false }
+	inputs
+		.files(project.fileTree(project.rootDir.resolve("docker/spark")))
+		.withPropertyName("sparkImage")
+		.withPathSensitivity(PathSensitivity.RELATIVE)
 	val providers = project.providers
 	val colima = providers.environmentVariable("DOCKER_HOST").orNull?.contains("/.colima/") == true
 	if (colima && !providers.environmentVariable("TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE").isPresent) {

@@ -54,7 +54,7 @@ test: ## All tests: unit tests, then the integration tests (Docker)
 test-unit: ## Unit tests of every module (no Docker)
 	$(GRADLE) test
 
-test-it: ## Integration tests: spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers)
+test-it: ## Integration tests: spark-rules specs over Spark Connect, app *IT against PostgreSQL (Testcontainers); a module is left out while nothing its tests depend on has changed since they passed
 	$(GRADLE) integrationTest
 
 # --tests applies to the task named just before it, so each task gets its own copy
