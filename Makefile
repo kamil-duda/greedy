@@ -34,7 +34,7 @@ SAST_SETS := kotlin scala java javascript html dockerfile yaml/docker-compose ba
 LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy sast deps-updates run
+.PHONY: help build lint format verify test test-unit test-it test-one coverage golden golden-update acceptance audit trivy sast deps-updates run
 .PHONY: run-dev lock clean benchmark benchmark-report docs-check
 .PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up smoke down
 
@@ -49,6 +49,11 @@ lint: ## Check formatting (Spotless: scalafmt, ktlint), scalafix, detekt and the
 
 format: ## Apply scalafmt, ktlint and scalafix fixes
 	$(GRADLE) spotlessApply scalafix
+
+# Without the golden corpus: only a change to the engine's logic, its libraries or golden/ can change that (make golden),
+# and Gradle would run it after a changed comment too
+verify: ## What every change has to pass: build and the integration tests, in one Gradle call; modules that the change does not touch are left out
+	$(GRADLE) --parallel --continue build integrationTest
 
 test: ## All tests: unit tests, then the integration tests (Docker)
 	$(GRADLE) test integrationTest

@@ -90,6 +90,7 @@ While the app runs, Spark shows what it does on pages of its own, on this machin
 
 ```bash
 make              # lists every command
+make verify       # what every change has to pass: the next two together
 make build        # compile, lint, unit tests, coverage; without Docker
 make test-it      # integration tests, in containers of their own
 make golden       # the rules for 126 inputs, compared with those of the 2017 program
