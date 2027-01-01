@@ -458,7 +458,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
     - `jcmd`, `jstat` and GC logs;
     - Spark's UI, REST API, event logs and History Server;
     - Spark's metrics system (JMX or Prometheus).
-  - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect.
+  - JVM and Spark settings tuned to this workload **(owner, 2026-12-12)**: heap sizes of the Connect driver and the executors, the garbage collector (G1, Parallel, ZGC), Spark's memory fractions, shuffle partitions and AQE, codegen limits. Every setting is kept only with a measurement that shows its effect. None is fitted to the tables it was measured with: nobody knows what files the app will get, so a setting either holds for any size and shape or follows from the size of the data **(owner, 2027-01-01)**.
 - [ ] `make trivy` reports from Medium up **(owner, 2026-12-31)**: `TRIVY_SEVERITY ?= MEDIUM,HIGH,CRITICAL` in the `Makefile`, before the scans at the end of this phase; the Medium findings get their entries in the register, and its text no longer says that only High and Critical are reported.
 - [ ] Static analysis of our own code with OpenGrep, `make sast` **(owner, 2026-12-31)**; it runs on the host, where the owner installs it, as Trivy, and no code leaves the machine. Chosen over Semgrep CE because it follows data between the functions of a file; SonarQube is ruled out.
   - First check: that the version in use follows data between functions in Kotlin and Scala, and that the license of the rules allows this use.
