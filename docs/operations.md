@@ -32,7 +32,7 @@ The next login with it asks for a new password at once, and sessions that were o
 | `greedy.limits.waiting-searches-per-user` | 5 | searches of a user that have not started |
 | `greedy.searches.at-once` | 2 | searches going at the same time, for all users together; users take turns |
 | `greedy.downloads.at-once`, `per-user` | 5, 2 | downloads at the same time: each holds a database connection until its client has read it all |
-| `greedy.web.max-sessions` | 50,000 | sessions, of people signed in and of strangers together; about 32 MB when all are taken |
+| `greedy.web.max-sessions` | 50,000 | sessions, of people signed in and of strangers together; about 32 MB when all are taken, and 200 MB when somebody fills each as far as it goes |
 
 Any of them can come from the environment, for example `GREEDY_LIMITS_STORAGEPERUSER=20GB` for `make run`; for `make up` add the variable to the service `app` in `compose.yaml`.
 

@@ -40,7 +40,7 @@ class LoginIT {
 		val before = browser.session
 
 		browser.post("/login", "username" to ewa.username.uppercase(), "password" to ewa.password).location shouldBe
-			"/account/password?continue"
+			"/account/password"
 
 		val session = browser.session!!
 		session shouldNotBe before
@@ -56,7 +56,7 @@ class LoginIT {
 		browser.get("/help").location shouldBe "/login"
 		browser.get("/login")
 
-		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe "/help?continue"
+		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe "/help"
 	}
 
 	@Test
@@ -67,7 +67,7 @@ class LoginIT {
 		for (path in listOf("/favicon.ico", "/apple-touch-icon.png", "/.well-known/change-password")) browser.get(path)
 
 		browser.post("/login", "username" to ewa.username, "password" to ewa.password).location shouldBe
-			"/account/password?continue"
+			"/account/password"
 	}
 
 	@Test
@@ -179,7 +179,7 @@ class LoginIT {
 
 	companion object {
 		/** What no answer may hold: traces of the inside, or a text without a translation. */
-		private val INSIDES = listOf("xception", "secret detail", "org.kduda", "not-found", "??")
+		val INSIDES = listOf("xception", "secret detail", "org.kduda", "not-found", "??")
 
 		@JvmStatic
 		@DynamicPropertySource

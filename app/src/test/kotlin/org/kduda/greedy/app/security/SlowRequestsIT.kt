@@ -44,8 +44,9 @@ class SlowRequestsIT {
 	private fun form(
 		length: Int,
 		body: String,
+		method: String = "POST",
 	) = connection(
-		"POST /login HTTP/1.1\nHost: 127.0.0.1\nConnection: close\n" +
+		"$method /login HTTP/1.1\nHost: 127.0.0.1\nConnection: close\n" +
 			"Content-Type: application/x-www-form-urlencoded\nContent-Length: $length\n\n",
 		body,
 	)
@@ -66,6 +67,16 @@ class SlowRequestsIT {
 			waited.inWholeMilliseconds shouldBeLessThan 5 * TIMEOUT
 		} finally {
 			unfinished.forEach(Socket::close)
+		}
+	}
+
+	@Test
+	fun `a form that is no POST, which no page sends, is answered without being read`() {
+		for (method in listOf("PUT", "PATCH", "DELETE")) {
+			form(length = Int.MAX_VALUE, body = "a=", method = method).use {
+				val waited = measureTime { it.getInputStream().bufferedReader().readLine() shouldContain "302" }
+				waited.inWholeMilliseconds shouldBeLessThan TIMEOUT / 2
+			}
 		}
 	}
 

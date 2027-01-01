@@ -29,6 +29,12 @@ spring:
   servlet:
     multipart:
       enabled: false
+  # Nor does a page send a form by PUT, PATCH or DELETE. Spring would read one into memory whatever its size, also from
+  # a stranger: the limit below is only for POST
+  mvc:
+    formcontent:
+      filter:
+        enabled: false
   # Without a sentence in the language asked for it is English, whatever this machine speaks
   messages:
     fallback-to-system-locale: false

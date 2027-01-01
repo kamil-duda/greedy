@@ -15,8 +15,6 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 import org.springframework.security.web.firewall.HttpFirewall
 import org.springframework.security.web.firewall.StrictHttpFirewall
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache
-import org.springframework.security.web.savedrequest.RequestCache
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
 
 /** Who gets where: nobody anywhere without a login, but to the login page and to the health check. */
@@ -51,7 +49,7 @@ class SecurityConfiguration {
 				authenticationEntryPoint = refusals
 				accessDeniedHandler = refusals
 			}
-			requestCache { requestCache = pageAskedFor() }
+			requestCache { requestCache = PageAskedFor() }
 			headers {
 				contentSecurityPolicy { policyDirectives = CONTENT_SECURITY_POLICY }
 				referrerPolicy { policy = ReferrerPolicy.SAME_ORIGIN }
@@ -73,24 +71,9 @@ class SecurityConfiguration {
 		return StrictHttpFirewall().apply { setAllowedHostnames { hostName(it) in allowed } }
 	}
 
-	/**
-	 * Remembers the page a stranger asked for, to show it after the login: only pages, not what a script asked for or
-	 * what a browser asks for by itself, such as an icon.
-	 */
-	private fun pageAskedFor(): RequestCache =
-		HttpSessionRequestCache().apply {
-			setRequestMatcher { request ->
-				request.method == HttpMethod.GET.name() && !Refusals.isScript(request) &&
-					PAGES.any { "${request.requestURI}/".startsWith(it) }
-			}
-		}
-
 	private fun hostName(host: String) = host.lowercase().removeSurrounding("[", "]")
 
 	private companion object {
-		/** What the addresses of pages begin with; the first page itself is where a login leads anyway. */
-		val PAGES = listOf("/files/", "/results/", "/help/", "/account/", "/admin/")
-
 		const val CONTENT_SECURITY_POLICY =
 			"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; " +
 				"form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
