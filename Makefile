@@ -15,7 +15,7 @@ SPARK_SERVICES := spark-volumes spark-master spark-worker spark-connect spark-hi
 # file per test class; TEST-Gradle-Test-Run-*.xml is the run's own suite, where the ScalaTest engine reports each suite
 # whose tests a pattern starting with * filtered out as one test, so it does not count.
 TEST_ONE_STAMP := build/test-one.stamp
-OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
+OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.8.1
 # Trivy is installed on the host (e.g. brew install trivy); it reaches the local images through DOCKER_HOST
 TRIVY := trivy
 # The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=HIGH,CRITICAL

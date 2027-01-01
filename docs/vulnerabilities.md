@@ -6,7 +6,7 @@ What the security scans report, and what it means for this application. The scan
 
 | Scan | Date | Commit | Result |
 |---|---|---|---|
-| `make audit` (OSV-Scanner 2.7.0, lockfiles) | 2027-01-01 | `041c5a1` | 50 findings: 46 in `spark-rules`, 3 in `build-logic`, 1 in `app`, none in `test-support` |
+| `make audit` (OSV-Scanner 2.8.1, lockfiles) | 2027-01-01 | `3266142`, with the updates after it | 50 findings: 46 in `spark-rules`, 3 in `build-logic`, 1 in `app`, none in `test-support` |
 | `make trivy` (Trivy 0.77.0, repository and images, from Medium up) | 2027-01-01 | `041c5a1` | 12 in the lockfiles, 72 in `greedy-app:dev`, 651 in `greedy-spark:4.3.0`, 345 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
 
 Together 376 different vulnerabilities and one secret, in 117 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.

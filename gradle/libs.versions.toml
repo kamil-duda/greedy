@@ -5,12 +5,12 @@ kotlin = "2.3.21"
 spring-boot = "4.1.4"
 scala = "2.13.18"
 spark = "4.3.0"
-scalatest = "3.2.19"
-scalatestplus-junit5 = "3.2.19.0"
-scalacheck = "1.19.0"
-scalatestplus-scalacheck = "3.2.19.0"
+scalatest = "3.2.20"
+scalatestplus-junit5 = "3.2.20.0"
+scalacheck = "1.20.0"
+scalatestplus-scalacheck = "3.2.20.0"
 junit = "6.0.3"
-kotest = "6.2.6"
+kotest = "6.3.0"
 mockk = "1.14.13"
 tus = "1.0.0-3.3"
 # As Spring Boot gives it to the app, so that the tests run with what is shipped
@@ -19,22 +19,22 @@ assertj = "3.27.7"
 jline = "3.30.17"
 postgresql = "42.7.15"
 testcontainers = "2.0.5"
-fastcsv = "4.4.0"
-spotless = "8.11.0"
+fastcsv = "4.4.1"
+spotless = "8.12.0"
 scalafmt = "3.11.5"
 ktlint = "1.8.0"
-scalafix-plugin = "0.3.0"
+scalafix-plugin = "0.3.1"
 semanticdb = "4.17.4"
 detekt = "1.23.8"
 asm = "9.11.1"
 scoverage-plugin = "9.1"
-scoverage = "2.5.2"
+scoverage = "2.5.3"
 kover = "0.9.11"
 tailwind = "4.3.5"
 daisyui = "5.8.3"
 htmx = "2.0.11"
 tus-js = "4.3.1"
-playwright = "1.66.0"
+playwright = "1.66.1"
 
 [libraries]
 # Gradle plugins: dependencies of build-logic, so module build files apply them by id without a version
@@ -55,9 +55,9 @@ spark-sql-api = { module = "org.apache.spark:spark-sql-api_2.13", version.ref = 
 spark-sql = { module = "org.apache.spark:spark-sql_2.13", version.ref = "spark" }
 spark-connect-client = { module = "org.apache.spark:spark-connect-client-jvm_2.13", version.ref = "spark" }
 scalatest = { module = "org.scalatest:scalatest_2.13", version.ref = "scalatest" }
-scalatestplus-junit5 = { module = "org.scalatestplus:junit-5-13_2.13", version.ref = "scalatestplus-junit5" }
+scalatestplus-junit5 = { module = "org.scalatestplus:junit-5-14_2.13", version.ref = "scalatestplus-junit5" }
 scalacheck = { module = "org.scalacheck:scalacheck_2.13", version.ref = "scalacheck" }
-scalatestplus-scalacheck = { module = "org.scalatestplus:scalacheck-1-19_2.13", version.ref = "scalatestplus-scalacheck" }
+scalatestplus-scalacheck = { module = "org.scalatestplus:scalacheck-1-20_2.13", version.ref = "scalatestplus-scalacheck" }
 
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }

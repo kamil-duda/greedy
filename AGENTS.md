@@ -37,7 +37,7 @@ Orphaned `caffeinate` processes have kept the Mac awake with no Claude session r
 
 ## Layout
 
-- The Gradle build (root `settings.gradle.kts`, wrapper 9.9.0, on the host's JDK 21): `spark-rules` (Scala 2.13, the engine, compiled against `spark-sql-api` only, so the same code runs on a classic session and over Spark Connect), `test-support` (Kotlin, test code shared by both suites: golden corpus access, `@Pending`, the Spark Connect test container), `app` (Kotlin, Spring Boot 4.1, `127.0.0.1:8081`) and the included build `build-logic` (convention plugins `greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`; every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version). Versions live in `gradle/libs.versions.toml`.
+- The Gradle build (root `settings.gradle.kts`, wrapper 9.9.4, on the host's JDK 21): `spark-rules` (Scala 2.13, the engine, compiled against `spark-sql-api` only, so the same code runs on a classic session and over Spark Connect), `test-support` (Kotlin, test code shared by both suites: golden corpus access, `@Pending`, the Spark Connect test container), `app` (Kotlin, Spring Boot 4.1, `127.0.0.1:8081`) and the included build `build-logic` (convention plugins `greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`; every third-party Gradle plugin is its dependency, so module build files apply plugins by id without a version). Versions live in `gradle/libs.versions.toml`.
 - `golden/`: the corpus the code is tested against (`golden/README.md`). `compose.yaml` and `docker/`: the local stack (PostgreSQL 18.7, Spark master, worker, Connect server, History Server, and the app in Compose profile `app`).
 
 ## Environment
@@ -52,7 +52,7 @@ The local stack runs through `$(COMPOSE)`: `docker compose`, or the standalone `
 
 ## Toolchain
 
-Gradle 9.9.0 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.3.21, Spring Boot 4.1.4, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). `integrationTest` is never up to date, so `make test-it` always runs.
+Gradle 9.9.4 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.3.21, Spring Boot 4.1.4, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). `integrationTest` is never up to date, so `make test-it` always runs.
 
 ## Commands
 

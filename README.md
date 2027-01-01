@@ -62,7 +62,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Flyway | Library | — | 12.4.0 (managed by Spring Boot 4.1.4) |
 | Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table (Phase 1) |
 | tus (resumable uploads) | Library | — (single multipart request) | tus-java-server 1.0.0-3.3 |
-| FastCSV | Library | — (Spark's CSV reader) | 4.4.0 |
+| FastCSV | Library | — (Spark's CSV reader) | 4.4.1 |
 | Hadoop client | Library | 2.2.0 | 3.5.0 (as bundled by Spark 4.3.0) |
 | Jackson | Library | 2.6.7 (forced for Spark) | 3.1.9 (app) + 2.x required by Spark |
 | Janino | Library | 3.0.6 (forced for Spark) | as required by Spark 4.3 |
@@ -73,24 +73,24 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Apache Commons Configuration 2 | Library | 2.1 | — (replaced by Spring `@ConfigurationProperties`) |
 | Apache Commons IO | Library | 2.5 | — (removed) |
 | Maven (wrapper) | Build tool | 3.3.9 | — (replaced by Gradle) |
-| Gradle | Build tool | — | 9.9.0 (wrapper), Kotlin DSL |
+| Gradle | Build tool | — | 9.9.4 (wrapper), Kotlin DSL |
 | Make | Build tool | — | Makefile wrapping Gradle |
 | maven-scala-plugin | Build plugin | 2.15.2 | — (Gradle `scala` plugin) |
 | maven-failsafe-plugin | Build plugin | 2.19.1 | — (Gradle test suites) |
 | docker-maven-plugin (Spotify) | Build plugin | 0.4.11 | — (Spring Boot `bootBuildImage`) |
 | JUnit | Test framework | 4.12 | JUnit Jupiter 6.0.3 |
-| ScalaTest | Test framework | — | 3.2.19, on JUnit Platform 1.13 through scalatestplus `junit-5-13` 3.2.19.0 |
-| ScalaCheck | Test library (generated tables) | — | 1.19.0, through scalatestplus `scalacheck-1-19` 3.2.19.0 |
+| ScalaTest | Test framework | — | 3.2.20, on JUnit Platform 1.14 through scalatestplus `junit-5-14` 3.2.20.0 |
+| ScalaCheck | Test library (generated tables) | — | 1.20.0, through scalatestplus `scalacheck-1-20` 3.2.20.0 |
 | Mockito | Test library | 1.10.19 | — (replaced by MockK) |
 | MockK | Test library | — | 1.14.13 |
 | AssertJ | Test library | 2.5.0 | — (replaced by Kotest assertions) |
-| Kotest assertions | Test library | — | 6.2.6 |
+| Kotest assertions | Test library | — | 6.3.0 |
 | Testcontainers | Test library | — | 2.0.5 |
-| scoverage | Coverage (Scala) | — | 2.5.2 (Gradle plugin 9.1) |
+| scoverage | Coverage (Scala) | — | 2.5.3 (Gradle plugin 9.1) |
 | Kover | Coverage (Kotlin) | — | 0.9.11 |
-| scalafmt / scalafix | Code quality (Scala) | — | 3.11.5 / plugin 0.3.0 (SemanticDB 4.17.4) |
-| ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 (run by Spotless 8.11.0) / 1.23.8 |
-| OSV-Scanner | Dependency audit | — | 2.7.0 (Docker image, `make audit`) |
+| scalafmt / scalafix | Code quality (Scala) | — | 3.11.5 / plugin 0.3.1 (SemanticDB 4.17.4) |
+| ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 (run by Spotless 8.12.0) / 1.23.8 |
+| OSV-Scanner | Dependency audit | — | 2.8.1 (Docker image, `make audit`) |
 | Trivy | Security scan (repository and images) | — | installed on the host, 0.77.0 when added (`make trivy`, report only) |
 | OpenGrep | Static analysis of our own code | — | installed on the host, 2.3.0 when added (`make sast`, report only); rules: `semgrep-rules` at commit `8e3789b` |
 | Gradle Versions Plugin | Build plugin | — | 0.67.0 (`make deps-updates`) |
