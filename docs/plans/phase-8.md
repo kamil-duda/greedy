@@ -56,6 +56,7 @@ Accepted by the owner on 2027-01-01 as proposed:
 - **No setting is fitted to particular data sets** (owner, 2027-01-01).
 - **Nothing is installed on the host;** new tools come as Docker images with a fixed version.
 - **`make up` on today's `.env` and volumes starts without a manual step.** The database may be empty afterwards (decision 1).
+- **Tests are chosen by what changed** (owner, 2027-01-01), as `AGENTS.md` says under Tests; everything runs once in Task 10.
 - **Documents are in plain English** and say only what was looked up in the code or tried; a number names where it was measured.
 - **A library or image that changes** gets its entries in `docs/vulnerabilities.md` in the same commit.
 - Commits as `AGENTS.md` says; long runs in the background with a log.
@@ -89,7 +90,7 @@ Spring Boot 4.2.1 brings Kotlin 2.4.21, JUnit 6.1.3, Spring Framework 7.1, Sprin
 
 - [ ] **Step 1:** Read the release notes of Spring Boot 4.2 and of Spring Security 7.2 and list in the ledger what concerns this app. Known: `server.forward-headers-strategy`, `server.tomcat.redirect-context-root` and `RestTemplate` are deprecated.
 - [ ] **Step 2:** Raise the version, `make lock`, `make build`. Every deprecation the compiler reports is resolved, none silenced.
-- [ ] **Step 3:** `make test-it`; then `make image`, `make up` and `make smoke`. The log of the app at its start has no new warning.
+- [ ] **Step 3:** `./gradlew :app:integrationTest`; then `make image`, `make up` and `make smoke`. The log of the app at its start has no new warning.
 - [ ] **Step 4:** Commit `build: move to Spring Boot 4.2`.
 
 ### Task 3: htmx 4
@@ -108,7 +109,7 @@ What changes for these pages: events have other names and other details (`htmx:c
 **Files:** `compose.yaml:19,130`, `TestStack.kt:20-22`, `README.md`, `AGENTS.md`, `PLAN.md` (target stack), `docs/operations.md`, `docs/vulnerabilities.md`
 
 - [ ] **Step 1:** Read the incompatibilities of release 19 and compare them with the migrations, `COPY`, large objects, `REINDEX` and the roles; what concerns us goes into the ledger.
-- [ ] **Step 2:** `postgres:19.0` in both places; `make test-it`.
+- [ ] **Step 2:** `postgres:19.0` in both places; `./gradlew :app:integrationTest`.
 - [ ] **Step 3:** `make up` on today's volume. The image keeps its data in a directory per version (`/var/lib/postgresql/19/docker`), so it starts with an empty database next to the old one: the schema and `admin` are there, `make stack-check` and `make smoke` pass. Then the old directory `18` is deleted from the volume.
 - [ ] **Step 4:** `docs/operations.md`: what happens to the data when the version changes, and how to take them along (`pg_dump` with the new version, restore). `REPACK (CONCURRENTLY)` is new in 19: whether it replaces the advice on `VACUUM FULL` there is tried on a table of a few MB before it is written.
 - [ ] **Step 5:** `make acceptance`, which reads and writes through PostgreSQL. Commit `build: move to PostgreSQL 19`.
