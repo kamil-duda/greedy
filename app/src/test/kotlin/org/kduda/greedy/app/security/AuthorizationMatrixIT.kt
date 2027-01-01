@@ -8,19 +8,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.kduda.greedy.app.Browser
 import org.kduda.greedy.app.Page
-import org.kduda.greedy.app.TestUser
 import org.kduda.greedy.app.TestUsers
 import org.kduda.greedy.app.accounts.Role
-import org.kduda.greedy.app.datasets.DatasetStatus
 import org.kduda.greedy.app.datasets.DatasetStore
-import org.kduda.greedy.app.datasets.TusTestClient
 import org.kduda.greedy.app.domain.OwnerId
 import org.kduda.greedy.app.runs.RunRepository
-import org.kduda.greedy.app.runs.SparkStack
 import org.kduda.greedy.app.web.Failing
 import org.kduda.greedy.app.web.Libraries
-import org.kduda.greedy.rules.Heuristic
-import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.testing.containers.TestStack
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier
@@ -33,22 +27,12 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 import java.net.URLEncoder
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
 
 /** Who may use which route: a line for every route there is, and nobody reaches or changes what is another's. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class AuthorizationMatrixIT {
-	/** What a line asks for: the things of one owner, or things that do not exist. */
-	private class Things(
-		val account: OwnerId,
-		val username: String,
-		val file: String,
-		val result: String,
-		val upload: String,
-	)
-
 	private enum class Who { NOBODY, OWNER, USER, ADMIN, TEMPORARY }
 
 	/** The answers in the order of [Who]: a status, and where a redirect leads if that says who was refused. */
@@ -78,6 +62,8 @@ class AuthorizationMatrixIT {
 
 	@Autowired
 	private lateinit var jdbc: JdbcTemplate
+
+	private val own by lazy { OwnThings(store, runs, jdbc, directory) }
 
 	/** Pages of what belongs to a user: for another one, an admin too, they do not exist. */
 	private fun own(answer: String) = listOf(LOGIN, answer, "404", "404", PASSWORD)
@@ -164,21 +150,69 @@ class AuthorizationMatrixIT {
 			for (line in lines) {
 				val owner = TestUsers.withPassword(jdbc, "owner")
 				val browsers = others + (Who.OWNER to Browser(port).signIn(owner))
-				val things = thingsOf(owner, browsers.getValue(Who.OWNER))
-				val before = state(owner)
+				val things = own.of(owner, browsers.getValue(Who.OWNER))
+				val before = own.state(owner)
 
 				if (line.changes) withoutToken(line, things, browsers)
 				val (refused, allowed) = line.expected.entries.partition { it.value in REFUSALS }
 				for ((who, answer) in refused) {
 					withClue("$who ${line.method} ${line.path(things)}") { refused(line, things, browsers.getValue(who), answer) }
 				}
-				withClue("the owner's things after ${line.method} ${line.path(things)}") { state(owner) shouldBe before }
+				withClue("the owner's things after ${line.method} ${line.path(things)}") { own.state(owner) shouldBe before }
 				for ((who, answer) in allowed.sortedBy { it.key == Who.OWNER }) {
 					withClue(
 						"$who ${line.method} ${line.path(things)}",
 					) { answer(send(line, things, browsers.getValue(who))) shouldBe answer }
 				}
 			}
+		}
+	}
+
+	@Test
+	fun `a method that a route does not have is refused and changes nothing`() {
+		val owner = TestUsers.withPassword(jdbc, "methods")
+		val browser = Browser(port).signIn(owner)
+		val admin = signedIn("methods-admin", Role.ADMIN)
+		val things = own.of(owner, browser)
+		val before = own.state(owner)
+		assertSoftly {
+			for ((path, known) in lines.filterNot { it.route.startsWith("ANY") }.groupBy({ it.path(things) }, { it.method })) {
+				// Spring Security takes the login's form, before any route
+				val others = METHODS - known.toSet() - if (path == "/login") setOf("POST") else emptySet()
+				val who = if (path.startsWith("/admin")) admin else browser
+				for (method in others) withClue("$method $path") { who.directly(method, path).status shouldBe 405 }
+				withClue("TRACE $path") { who.directly("TRACE", path).status shouldBe 405 }
+				withClue("FOO $path") { who.directly("FOO", path).status shouldBe 400 }
+			}
+			own.state(owner) shouldBe before
+		}
+	}
+
+	@Test
+	fun `a token of somebody else does not count, nor one from before the login`() {
+		val owner = TestUsers.withPassword(jdbc, "tokens")
+		val browser = Browser(port)
+		browser.get("/login")
+		val early = browser.token
+		browser.post("/login", "username" to owner.username, "password" to owner.password).location shouldBe "/"
+		browser.get("/")
+		val foreign =
+			mapOf(
+				"from before the login" to early,
+				"of another user" to signedIn("tokens-other", Role.USER).token,
+				"of a stranger" to Browser(port).apply { get("/login") }.token,
+			)
+		val things = own.of(owner, browser)
+		val before = own.state(owner)
+		assertSoftly {
+			for (line in lines.filter { it.changes }) {
+				for ((whose, token) in foreign) {
+					withClue("${line.method} ${line.path(things)} with the token $whose") {
+						answer(send(line, things, browser, token)) shouldBe "403"
+					}
+				}
+			}
+			own.state(owner) shouldBe before
 		}
 	}
 
@@ -228,7 +262,7 @@ class AuthorizationMatrixIT {
 					if (line.method == "PATCH") {
 						request.header("Upload-Offset", "0").header("Content-Type", "application/offset+octet-stream")
 					}
-					if (line.method == "PATCH") CSV else ""
+					if (line.method == "PATCH") OwnThings.CSV else ""
 				}
 			}
 		request.method(line.method, HttpRequest.BodyPublishers.ofString(body))
@@ -246,58 +280,17 @@ class AuthorizationMatrixIT {
 			get("/account/password")
 		}
 
-	/** A file ready to be searched, with a finished search, and an upload that has not begun. */
-	private fun thingsOf(
-		owner: TestUser,
-		browser: Browser,
-	): Things {
-		val file = store.store(owner.id, "own.csv", CSV.byteInputStream())
-		SparkStack.eventually(WAIT_SECONDS) { store.find(owner.id, file)?.status == DatasetStatus.READY } shouldBe true
-		val run = checkNotNull(runs.create(owner.id, file, Mode.DECISION_TABLE, Heuristic.M))
-		jdbc.update("update runs set status = 'SUCCEEDED' where id = ?", run.id.value)
-		val upload = TusTestClient(browser).created(CSV.length.toLong(), "arriving.csv")
-		return Things(
-			owner.id,
-			owner.username,
-			"${store.find(owner.id, file)!!.key}",
-			"${run.key}",
-			upload.substringAfterLast('/'),
-		)
-	}
-
-	/** All there is of [owner] in the database and among the files on their way. */
-	private fun state(owner: TestUser): String {
-		val rows =
-			listOf("users where id", "datasets where owner_id", "runs where owner_id").flatMap {
-				jdbc.queryForList("select t::text from (select * from $it = ? order by id) t", String::class.java, owner.id.value)
-			}
-		val uploads =
-			jdbc.queryForList(
-				"select upload_id from datasets where owner_id = ? and upload_id is not null",
-				String::class.java,
-				owner.id.value,
-			)
-		val files =
-			Files.walk(directory).use { paths ->
-				paths
-					.filter { path -> Files.isRegularFile(path) && uploads.any { "$it" in "$path" } }
-					.map { "$it ${Files.size(it)}" }
-					.sorted()
-					.toList()
-			}
-		return (rows + files).joinToString("\n")
-	}
-
 	companion object {
 		/** Controllers of the tests. */
 		private val TEST_PAGES = setOf(Failing::class.java, Libraries::class.java)
 
-		private const val CSV = "a,d\n1,y\n"
 		private const val FOUND = 302
 		private const val HOME = "302 /"
 		private const val LOGIN = "302 /login"
 		private const val PASSWORD = "302 /account/password"
-		private const val WAIT_SECONDS = 30
+
+		/** What a browser or a script may send; a HEAD is answered like a GET. */
+		private val METHODS = setOf("GET", "POST", "PUT", "PATCH", "DELETE")
 
 		/** The answers that say no. The password page refuses a wrong password by 422, which changes nothing either. */
 		private val REFUSALS = setOf(LOGIN, PASSWORD, "401", "403", "404")
