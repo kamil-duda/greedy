@@ -468,7 +468,7 @@ Every endpoint can be called without the pages, by a script with or without an a
 
 Not in this phase **(owner, 2027-01-01)**: limits per address, for requests without a login and for failed logins, because every client is on this machine and such a limit would hit all users at once; and a softer lock of accounts, because an admin can end a lock (`docs/operations.md`). Limits per user come with the API (Phase 13).
 
-Detailed task plan: [docs/plans/phase-9.md](docs/plans/phase-9.md), proposed on 2027-01-01, waits for the owner's approval.
+Detailed task plan: [docs/plans/phase-9.md](docs/plans/phase-9.md), approved on 2027-01-01; the owner's decisions are at its top.
 
 Requests that do not come from the pages:
 - [ ] Slow and oversized requests: timeouts for headers and bodies, limits on form and header size, the number of connections. The settings name none of them, so Tomcat's defaults hold: look them up, write them down, and set only what is missing **(proposed)**

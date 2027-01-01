@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposed on 2027-01-01, waits for the owner's approval.
+**Status:** approved by the owner on 2027-01-01 as proposed, to be executed in the session itself with one review at the end, as Phases 4 to 8. Open: whether the owner has RSES 2.2 (decision 9).
 
 **Goal:** A script that talks to the app without its pages can neither stop it for everybody nor get an answer that no test knows, and whoever runs the app can read afterwards who signed in and what was refused.
 
@@ -38,7 +38,7 @@ With a limit of 64 KB for forms and a timeout of 10 s, the same attack held the 
 
 ## Owner decisions
 
-To be answered with the approval of this plan. Each has the recommendation in it:
+Accepted by the owner on 2027-01-01 as proposed, except for the question in decision 9, which is still open:
 
 1. **Limits of the server:** forms up to 64 KB (today 2 MB), 20 s without a byte end a connection (today 60 s), requests with `multipart/form-data` are not read at all. A script that keeps at it can still take all threads for as long as it runs. Only a limit per address would stop that, and you have ruled it out, because every client is on this machine.
 2. **At most 50,000 sessions** (about 32 MB). When they are used up, a stranger gets 503, and who is signed in goes on. It ends when the sessions do, after 2 hours, or with a restart. Without the limit the app runs out of memory and stops for everybody.
