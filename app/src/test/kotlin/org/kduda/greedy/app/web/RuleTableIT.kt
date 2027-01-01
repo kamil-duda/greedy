@@ -1,11 +1,13 @@
 package org.kduda.greedy.app.web
 
 import com.microsoft.playwright.Browser.NewContextOptions
+import com.microsoft.playwright.Locator.ClickOptions
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.Route.FulfillOptions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.AriaRole
+import com.microsoft.playwright.options.KeyboardModifier
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -115,6 +117,19 @@ class RuleTableIT {
 			assertThat(page.rows()).hasCount(2)
 			page.getByText("Show all rules").click()
 			assertThat(page.rows()).hasCount(PAGE)
+		}
+	}
+
+	@Test
+	fun `a page of rules can be opened in a new tab`() {
+		open(result(MANY)) { page ->
+			val tab =
+				page.context().waitForPage {
+					page.getByText("More rules").click(ClickOptions().setModifiers(listOf(KeyboardModifier.CONTROL)))
+				}
+
+			assertThat(tab.rows().first()).containsText("d51")
+			assertThat(page.rows().first()).containsText(A_RULE)
 		}
 	}
 

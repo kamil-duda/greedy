@@ -49,6 +49,16 @@
 	// No answer at all, or none in time
 	document.addEventListener("htmx:error", (event) => isAboutRules(event) && showTrouble(true));
 
+	// Opening in a new tab or window is the browser's work: htmx would cancel the click and then not send a request either
+	document.addEventListener(
+		"click",
+		(event) => {
+			const elsewhere = event.ctrlKey || event.metaKey || event.shiftKey;
+			if (elsewhere && event.target.closest("#rules a[href]")) event.stopPropagation();
+		},
+		true,
+	);
+
 	// A menu closes when something else is clicked, or with Escape
 	const closeMenus = (except) => {
 		for (const menu of document.querySelectorAll("details.dropdown[open]")) {
