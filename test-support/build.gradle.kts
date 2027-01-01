@@ -1,5 +1,5 @@
 // Test helpers shared by the spark-rules and app test suites. They do not use JUnit, and must not: each suite brings its
-// own JUnit Platform (1.13 under ScalaTest in spark-rules, JUnit 6 in app). Testcontainers has no JUnit dependency
+// own JUnit Platform (1.14 under ScalaTest in spark-rules, JUnit 6 in app). Testcontainers has no JUnit dependency
 // since 2.0.
 
 plugins {
