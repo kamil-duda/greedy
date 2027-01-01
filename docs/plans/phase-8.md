@@ -36,7 +36,7 @@ Answered on 2027-01-01:
 2. **No rules of our own for Kotlin** in `make sast`.
 3. **The RSES guide leaves the repository, only a link stays.** Everything the code needs from it is in `rses-overview.md`. The file stays on the owner's disk, ignored by git. The history keeps it; taking it out of there would mean rewriting every commit since November, which is not planned.
 4. **The README's references** are RSES, Rseslib and the UCI data, nothing else.
-5. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Security), and an admin may see parts of other users' files in Spark's logs and plans (Phase 10).
+5. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Security), and an admin may see parts of other users' files in Spark's logs and plans (Phases 14 and 15).
 
 Accepted by the owner on 2027-01-01 as proposed:
 
@@ -137,7 +137,7 @@ Settings of the History Server: `spark.history.fs.cleaner.enabled=true`, `.clean
 - [x] **Step 1: The cleaner, seen failing first:** give the log of an application that has ended a date 8 days back (`touch -d` in the volume) and restart the History Server. Today it stays; with the settings it is gone within a minute, and a log of today stays.
 - [ ] **Step 2: Does compaction help?** (Not tried; the notes say why.) Connect server with `spark.eventLog.rolling.maxFileSize=10m`, so that files roll early; one run of `AcceptanceSpec`; sizes of the log before and after `maxFilesToRetain=2`. Spark skips it when little would be saved or when a line is longer than `spark.history.fs.eventLog.maxLineLength`, and our queries write long lines. It stays on if the log shrinks to half or less and the History Server still opens the application with its 256 MB. Otherwise it is left out, and `docs/operations.md` says that restarting the Connect server starts a new log.
 - [x] **Step 3: A server idle for more than 7 days:** set the date of the running application's log back by 8 days, wait for the cleaner, then start a search. Expected: it finds its rules. If it does not, the cleaner is not safe for a server that keeps running: stop, and put it to the owner with what was seen.
-- [x] **Step 4:** `docker/stack/check.sh`: a line that the cleaner is on. `docs/operations.md`: how long logs are kept, how much room they take (MB for one search on Nursery, measured), and how to keep them longer. Notes for Phase 10, which shares these logs.
+- [x] **Step 4:** `docker/stack/check.sh`: a line that the cleaner is on. `docs/operations.md`: how long logs are kept, how much room they take (MB for one search on Nursery, measured), and how to keep them longer. Notes for Phase 14, which shares these logs.
 - [x] **Step 5:** Commit `build(make): delete Spark's event logs after a week`.
 
 ### Task 7: The registry and the comments

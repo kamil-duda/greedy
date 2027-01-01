@@ -24,7 +24,7 @@ The project is a 2017 Spring Boot app that induces decision rules with five gree
 
 ### Non-goals
 - GitHub Actions or any other CI. **(owner)**
-- Dropping Spark or replacing it with an in-memory implementation. **(owner)** Phase 12 adds an engine without Spark next to it, for the user to choose **(owner, 2026-12-26)**.
+- Dropping Spark or replacing it with an in-memory implementation. **(owner)** Phases 11 and 12 add an engine without Spark next to it, for the user to choose **(owner, 2026-12-26)**.
 - A single-page app (React/Vue/etc.) or Vaadin. **(owner)**
 - Running on a remote or production cluster now: everything runs on one machine for the time being. The design must not rule a large cluster out (see Goals). **(owner)**
 - Migrating data from a legacy deployment: there is none; the new app starts empty. **(owner)**
@@ -290,6 +290,13 @@ Server-rendered Thymeleaf pages; htmx for partial updates (run status via pollin
 
 ## Phases
 
+### How a phase ends
+The last point of every phase from Phase 9 on:
+- Security scans: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+- A review by someone with a fresh context, and its findings fixed or explained
+- `make verify` once after the last change, and `make golden` when the logic of an engine, a library it uses or `golden/` has changed **(owner, 2027-01-01)**
+- Notes in `docs/plans/phase-<n>-notes.md`: what was built, measured, decided and left for later
+
 ### Phase 0: Safety net on legacy code
 Detailed task plan: [docs/plans/phase-0.md](docs/plans/phase-0.md).
 
@@ -456,72 +463,96 @@ Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), approved on 
 - [x] RSES 2.2 guide: the PDF leaves the repository, a link stays **(owner, 2027-01-01)**
 - [x] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
-### Phase 9: Security hardening **(owner, 2026-12-23)**
-Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing there. The app stays on `127.0.0.1`: what it would need before other machines can reach it is not part of this plan **(owner, 2027-01-01)**. Details marked **(proposed)** are settled in the phase's task plan.
+### Phase 9: Security hardening and loose ends **(owner, 2026-12-23)**
+Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing there, and finishes what earlier phases left for later. The app stays on `127.0.0.1`: what it would need before other machines can reach it is not part of this plan **(owner, 2027-01-01)**. Details marked **(proposed)** are settled in the phase's task plan.
+
+Not in this phase **(owner, 2027-01-01)**: limits per address, for requests without a login and for failed logins, because every client is on this machine and such a limit would hit all users at once; and a softer lock of accounts, because an admin can end a lock (`docs/operations.md`). Limits per user come with the API (Phase 13).
 
 Requests that do not come from the pages:
-- [ ] Rate limits **(proposed)**: per address for requests without a login, per user after it, answered with 429 and `Retry-After`. Uploads in chunks and the pages that ask again every 2 seconds must stay within them
-- [ ] Guessing passwords across many accounts: failed logins also limited per address, since the lock counts per account only. Someone who knows a user name can keep that account locked; decide how to soften that
-- [ ] Slow and oversized requests: timeouts for headers and bodies, limits on form and header size, the number of connections
-- [ ] Tests that call every route directly, without the pages: another user's keys, wrong methods, altered parameters, missing or foreign CSRF tokens (extends `AuthorizationMatrixIT`)
+- [ ] Slow and oversized requests: timeouts for headers and bodies, limits on form and header size, the number of connections. The settings name none of them, so Tomcat's defaults hold: look them up, write them down, and set only what is missing **(proposed)**
+- [ ] Tests that call every route directly, without the pages: wrong methods, altered parameters, foreign CSRF tokens. `AuthorizationMatrixIT` has another user's keys and missing tokens already, and is extended
 
 Watching and checking:
-- [ ] A security log: logins, failed logins, locks, changes to accounts, refused requests; no passwords, tokens, session ids or unknown names as typed
-- [ ] The containers: no root, read-only file systems and dropped capabilities where possible
-- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+- [ ] A security log: logins, failed logins, locks, changes to accounts, refused requests; no passwords, tokens, session ids or unknown names as typed. Logins and changes to accounts are in the app's log already; missing are refused requests and a lock that can be told from a wrong password
+- [ ] The containers: read-only file systems and dropped capabilities where possible, and no root. The app and the Spark services run without root already; PostgreSQL's image and the two containers that prepare the volumes start as root. Containers that later phases add follow the same rules
 
-### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
-An admin follows what Spark does without leaving the app: its logs live, and the plans of the jobs that are going and of the last ones as graphs. Old ones disappear by themselves unless they were saved. Details marked **(proposed)** are settled in the phase's task plan.
+Loose ends of earlier phases:
+- [ ] `make spark-up` or `make up` next to running services no longer starts all of them again, which ends a search that is going (`docs/plans/phase-8-notes.md`, Left for later)
+- [ ] A rule set opened in RSES itself; until now only a parser of our own has read one
+- [ ] The help says that equal rows count once, and that a file uploaded before its columns had kinds has to be uploaded again to get them into its rule sets
+- [ ] `make docs-check` notices a Markdown file that is deleted but still in git; the test tag `fixture`, which nothing uses, goes from `greedy.kotlin`
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
 
-- [ ] A job is the way of the data from the upload to the rules: a file is brought in and the rules in it are found **(owner, 2026-12-23)**. Its page shows both parts. The app stores the file without Spark, so that part has steps and times but no plan; the search is many Spark queries (one or more for every round), listed with Spark's jobs and stages under each. A second search in the same file is a job of its own that starts from the stored data **(proposed)**
-- [ ] A page for admins only: the jobs going now and the last X, with their state, start and duration. X is a setting, 50 **(proposed)**. Spark's own words are allowed here; everywhere else the rule about internal terms stays
-- [ ] The plan of a query as a graph: operators, the way of the data, rows, sizes and times; it refreshes while the query runs. Source **(proposed)**: the driver's REST API (`/api/v1/applications/{app}/sql`), read by the app, so Spark's UIs still need not be reachable or linked
-- [ ] Spark's logs live: driver, worker and executors, the newest lines first in view, filtered by level and text; and the lines of one job where they can be told apart. The app gets them from rolling files on a volume it can only read **(proposed)**, never through the Docker socket, which would give it the whole machine
-- [ ] Graphs and log lines of a finished job are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries
-- [ ] "Save" keeps a job in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
-- [ ] The panel's deletion never touches the user's files and results. A job whose file its user deletes leaves the panel too, saved or not **(proposed)**
-- [ ] What an admin may see: logs and plans can contain names of files and columns, and values. An admin may see them, those of other users too **(owner, 2027-01-01)**. So the promise changes together with the panel: the help page ("Who sees your files", both languages) and `docs/operations.md` say today that an admin cannot see other users' files. Passwords stay masked
-- [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
-- [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
-- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+### Phase 10: Progress of a search, for the user **(owner, 2026-12-23)**
+Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far. The engine also reports after every round how many rules are still growing (`RoundListener`), which the app does not use.
 
-### Phase 11: Progress of a search, for the user **(owner, 2026-12-23)**
-Users get a better view of how far the finding of rules is. Not planned yet, on purpose: the phase starts with a brainstorming with the owner, and only then is it decided what to show and how, and the work is planned. Today a result shows its step and the number of conditions so far.
+It comes before the second engine, because what it needs to know is what every engine has to report.
 
 - [ ] Brainstorming with the owner
 - [ ] A task plan from its outcome
-- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+- [ ] Implementation
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
 
-### Phase 12: A second engine, without Spark **(owner, 2026-12-26)**
-Today Spark computes every kind of rules. This phase adds one or more algorithms that compute the same kinds of rules (both modes, all five heuristics) without Spark, in Kotlin on the JVM. Spark stays; the user chooses for each search which algorithm to use and where it runs.
-
-The new engine is a service of its own, with its own process and container **(owner, 2026-12-26)**: a heavy search must not take the pages or the main app down with it. On one laptop this separates only memory and failures, not the processor; in production the two can run on different hosts, so neither may rely on sharing a machine, a disk or memory with the other. Not planned in detail yet, on purpose: research comes first, and its outcome decides the plan.
+### Phase 11: A second engine, without Spark: the algorithm **(owner, 2026-12-26)**
+Today Spark computes every kind of rules. Phases 11 and 12 add one or more algorithms that compute the same kinds of rules (both modes, all five heuristics) without Spark, in Kotlin on the JVM. Spark stays; the user chooses for each search which algorithm to use and where it runs. This phase builds the algorithm as a module that only tests and the benchmark call; Phase 12 makes a service of it. Not planned in detail yet, on purpose: research comes first, and its outcome decides the plan.
 
 - [ ] Research, written down with a recommendation for the owner:
   - Whether to use libraries (for example for compact collections, bit sets, data frames or parallel work) or to write it with the JDK and Kotlin alone; for each candidate its licence, upkeep, known vulnerabilities and what it would save
   - How to implement it: how a table is held in memory, how rules grow, what runs in parallel, what a search costs in time and memory, and up to which size of a file it makes sense. Whether one algorithm is enough or several are worth having
+  - What the reference implementation in the tests can lend, and how the two stay independent, so that a mistake in one is still found by the other
+- [ ] A task plan from the outcome, approved by the owner
+- [ ] Implementation: a Gradle module of its own; the same rules as the reference implementation and the golden files; it reports its progress as the engine in Spark does, and can be stopped. In the code the engines are called `jvm` and `spark` **(owner, 2026-12-26)**
+- [ ] Time and memory next to Spark's with the benchmark of Phase 7, and up to which size of a file it is the better choice
+- [ ] The owner decides from these numbers whether Phase 12 follows **(owner, 2027-01-01)**
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
+
+### Phase 12: A second engine, without Spark: the service **(owner, 2026-12-26)**
+The new engine is a service of its own, with its own process and container **(owner, 2026-12-26)**: a heavy search must not take the pages or the main app down with it. On one laptop this separates only memory and failures, not the processor; in production the two can run on different hosts, so neither may rely on sharing a machine, a disk or memory with the other.
+
+- [ ] Research, written down with a recommendation for the owner:
   - How the two services work together: how the app hands over a search and learns of its progress and end, how the engine gets the rows and stores the rules (for example a database role of its own, as Spark has; the app's role may not read rows today), how a search is stopped, and how the two prove to each other who they are when a network lies between them
   - What happens when the engine is down, restarts or runs out of memory in the middle of a search: the app keeps working, says so plainly, and no search is left hanging
   - Limits: memory and processors of its container, how many searches at once, and whether several copies of the service may run side by side
-  - What the reference implementation in the tests can lend, and how the two stay independent, so that a mistake in one is still found by the other
-- [ ] Names for the choice, on the page and in the code **(owner, 2026-12-26)**. On the page "Where to compute": "On one machine" (Polish „Na jednej maszynie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. In the code the engines `jvm` and `spark`. Which is the default, and whether the app suggests one by the size of the file, comes out of the research
+- [ ] Names for the choice on the page **(owner, 2026-12-26)**: "Where to compute": "On one machine" (Polish „Na jednej maszynie”) and "Distributed" („Rozproszenie”), each with a sentence on which files it suits; the pages do not say Spark or JVM. Which is the default, and whether the app suggests one by the size of the file, comes out of the measurements of Phase 11
 - [ ] A task plan from the outcome, approved by the owner
-- [ ] Implementation: a Gradle module and an image of its own, started with the local stack and covered by its checks; the same rules as the reference implementation and the golden files, whichever engine computes them; the choice on the form, in the list of results and in the comparison; time and memory next to Spark's with the benchmark of Phase 7; a test that kills the engine during a search while the pages go on answering
-- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+- [ ] Implementation: an image of its own, started with the local stack and covered by its checks; the same rules whichever engine computes them; the choice on the form, in the list of results and in the comparison; a test that kills the engine during a search while the pages go on answering
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
 
 ### Phase 13: REST API and OpenAPI **(owner, 2026-12-26)**
-Programs can do what users do on the pages: send a file, start a search, follow it, read the rules and save them. Not planned in detail yet: the task plan is written at the start of the phase and approved by the owner. It needs the limits of Phase 9.
+Programs can do what users do on the pages: send a file, start a search, follow it, read the rules and save them. Not planned in detail yet: the task plan is written at the start of the phase and approved by the owner. It comes after Phases 10 to 12, because the progress of a search and the choice of the engine become part of what it promises to programs. It does not depend on the admin panel, so the two can change places.
 
 - [ ] A task plan, approved by the owner. To be decided in it: which operations the API offers, how it is versioned, who may use it, and whether its description and a page to try it out are open to everyone who is signed in
-- [ ] Tokens of its own instead of the session cookie: made and revoked by their owner, stored only as a hash, with an end date **(proposed)**
+- [ ] Tokens of its own instead of the session cookie: made and revoked by their owner, stored only as a hash, with an end date **(proposed)**. Making and revoking one goes into the security log of Phase 9
+- [ ] Rate limits per user, for the pages and the API **(proposed)**, answered with 429 and `Retry-After`. Uploads in chunks and the pages that ask again every 2 seconds must stay within them
 - [ ] The API itself, under the same ownership rules, limits and problem codes as the pages; every route in `AuthorizationMatrixIT`
 - [ ] An OpenAPI description that a test compares with the routes, so that the two cannot drift apart
-- [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
+
+### Phase 14: Admin panel: jobs and plans **(owner, 2026-12-23)**
+An admin follows what Spark does without leaving the app: the plans of the jobs that are going and of the last ones as graphs, and with Phase 15 its logs live. Old ones disappear by themselves unless they were saved. It comes after the second engine, so that the list of jobs is made once, for both engines. Details marked **(proposed)** are settled in the phase's task plan.
+
+- [ ] A job is the way of the data from the upload to the rules: a file is brought in and the rules in it are found **(owner, 2026-12-23)**. Its page shows both parts. The app stores the file without Spark, so that part has steps and times but no plan; the search is many Spark queries (one or more for every round), listed with Spark's jobs and stages under each. A search of the engine without Spark has steps and times only **(proposed)**. A second search in the same file is a job of its own that starts from the stored data **(proposed)**
+- [ ] The times of storing and preparing a file, which the database does not keep today: a migration, and files uploaded before it have none
+- [ ] A page for admins only: the jobs going now and the last X, with their state, start and duration. X is a setting, 50 **(proposed)**. Spark's own words are allowed here; everywhere else the rule about internal terms stays
+- [ ] The plan of a query as a graph: operators, the way of the data, rows, sizes and times; it refreshes while the query runs. Source **(proposed)**: the driver's REST API (`/api/v1/applications/{app}/sql`), read by the app, so Spark's UIs still need not be reachable or linked
+- [ ] Graphs of a finished job are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries. To be settled in the task plan: whether the History Server, whose event logs are kept for a week (Phase 8), can take over a part, so that the same is not kept twice
+- [ ] "Save" keeps a job in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
+- [ ] The panel's deletion never touches the user's files and results. A job whose file its user deletes leaves the panel too, saved or not **(proposed)**
+- [ ] What an admin may see: logs and plans can contain names of files and columns, and values. An admin may see them, those of other users too **(owner, 2027-01-01)**. So the promise changes together with the panel: the help page ("Who sees your files", both languages) and `docs/operations.md` say today that an admin cannot see other users' files. Passwords stay masked
+- [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
+
+### Phase 15: Admin panel: live logs **(owner, 2026-12-23)**
+The second half of the panel, a phase of its own because it needs something new in the stack, files of logs that the app can read, and because it is not known yet how well lines can be told apart by job.
+
+- [ ] Spark's logs live: driver, worker and executors, and those of the second engine **(proposed)**, the newest lines first in view, filtered by level and text; and the lines of one job where they can be told apart. The app gets them from rolling files on a volume it can only read **(proposed)**, never through the Docker socket, which would give it the whole machine
+- [ ] Log lines of a finished job are stored with its graphs, under the same limits, "Save" and deletion as in Phase 14
+- [ ] Tests: the routes for admins only (`AuthorizationMatrixIT`), no password in any line, limits, logs followed live in the browser; the cost for a running search measured
+- [ ] The end of the phase, as [above](#how-a-phase-ends)
 
 ### Later (not scheduled)
-- [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES
-- [ ] Rseslib 3 as a test-only reference (check its GPL version against this repo's AGPL-3.0 before any runtime use)
-- [ ] Numeric attributes via Spark discretization
+- [ ] Classify with induced rules (voting by support) and cross-validation, comparable with RSES; Rseslib 3 as a test-only reference for it (check its GPL version against this repo's AGPL-3.0 before any runtime use)
+- [ ] Numeric attributes: their values put into ranges while a file is prepared, and not by an engine, so that every engine gets the same **(proposed)**
 
 ## Risks
 - Spark Connect must support everything `spark-rules` needs: Phase 1 confirmed window functions, cache, local checkpoints, the JDBC data source, job tags and interruption on small data. Phase 3 confirmed many local checkpoints per run and two concurrent sessions under FAIR. Untested: joins on millions of rows, Scala UDFs over Connect (artifact upload; none are used). Contingency: one Spark application per run.

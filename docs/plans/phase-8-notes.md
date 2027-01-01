@@ -54,7 +54,7 @@ A start of the Connect server makes a new log, and nothing deletes any: 154 logs
 - **The History Server's own cleaner** (`spark.history.fs.cleaner.enabled`, 7 days, every hour) works: a log made to look 8 days old was gone within 10 seconds, the others stayed. It also deletes the log of a server that is running and has been idle for a week. Searches go on and find the right rules, but the history does not show them until the server is started again. And once Spark wants to begin the next log file, it reports an error for every event: 3,677 times in two minutes, in the container's log.
 - **Deleting at the start**, which the owner chose on 2027-01-01: the container `spark-volumes`, which runs before Spark, deletes logs older than a week, but never the newest. Tried with made-up logs: an old one is gone after `make spark-up`, a fresh one stays, and so does that of the running server when all its files look 8 days old. A search after that gives the right rules.
 
-Compaction (`spark.history.fs.eventLog.rolling.maxFilesToRetain`) was not tried. It throws away finished queries, and a finished search is what the history is for. Phase 10 reads the same logs.
+Compaction (`spark.history.fs.eventLog.rolling.maxFilesToRetain`) was not tried. It throws away finished queries, and a finished search is what the history is for. Phase 14 may read the same logs.
 
 ## The disk of the Docker machine
 

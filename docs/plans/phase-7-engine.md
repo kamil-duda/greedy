@@ -63,7 +63,7 @@ Each prototype adds to the one before: **A** rows carry their values, candidates
 Two things to know before reading more into it:
 
 - **The peak of the containers hardly changes** (3.7 GB with a million rows today, 3.9 GB with C). Java takes the memory it is allowed to have and gives little back, so the peak shows the limit, not the need. The need shows in what is still in use after a collection, in what goes to disk, and in how little memory a search can do with; the last is measured in Task 6.
-- **Small files gain least.** Nursery's 8.7 s are mostly planning and starting 178 jobs. Fewer than that needs an engine without Spark, which is Phase 12.
+- **Small files gain least.** Nursery's 8.7 s are mostly planning and starting 178 jobs. Fewer than that needs an engine without Spark, which is Phase 11.
 
 Tried and left out: telling Spark that the tables with one row per decision table are small (`broadcast`): 109 s instead of 111 s, no more than runs differ by; Spark finds out by itself.
 
