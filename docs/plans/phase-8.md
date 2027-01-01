@@ -2,13 +2,13 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** proposed on 2027-01-01, waits for the owner.
+**Status:** approved by the owner on 2027-01-01, to be executed in the session itself with one review at the end, as Phases 4 to 7.
 
 **Goal:** Someone who sees the repository for the first time understands it and gets it running from its documents alone, and the local stack neither changes nor fills the disk by itself.
 
-**Architecture:** Nothing in how rules are found or shown changes: no registry change, no golden file, no migration. Three tasks touch what runs (library versions, the image and the stack, Spark's event logs), three touch what is read (registry and comments, diagrams, README with the RSES guide). The last one brings `AGENTS.md` up to date, verifies everything and has it reviewed.
+**Architecture:** Nothing in how rules are found or shown changes: no registry change, no golden file, no migration. Four tasks raise versions, from the small ones to PostgreSQL 19, each with the whole test suite behind it. Two touch the stack (the image and its limits, Spark's event logs), three what is read (registry and comments, diagrams, README with the RSES guide). The last one brings `AGENTS.md` up to date, verifies everything and has it reviewed.
 
-**Tech Stack:** as in Phase 7. New: `minlag/mermaid-cli` as a Docker image for `make docs-check`, nothing on the host.
+**Tech Stack:** as in Phase 7, with Spring Boot 4.2.1 (Kotlin 2.4.21, JUnit 6.1.3), htmx 4.0.2 and PostgreSQL 19.0. New: `minlag/mermaid-cli` as a Docker image for `make docs-check`, nothing on the host.
 
 **Spec:** `PLAN.md`: Phase 8, Behavior-change registry, Architecture, Makefile targets.
 
@@ -32,23 +32,22 @@ Looked up on 2027-01-01:
 
 Answered on 2027-01-01:
 
-1. **The remaining patch updates are part of this phase** (Task 1).
+1. **All updates that `make deps-updates` lists are part of this phase,** the large ones too: Spring Boot 4.2, htmx 4, PostgreSQL 19 (Tasks 1 to 4). The data in the local database may be lost: the migrations and the local files bring back what is needed.
 2. **No rules of our own for Kotlin** in `make sast`.
-3. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Phase 9), and an admin may see parts of other users' files in Spark's logs and plans (Phase 10).
+3. **The RSES guide leaves the repository, only a link stays.** Everything the code needs from it is in `rses-overview.md`. The file stays on the owner's disk, ignored by git. The history keeps it; taking it out of there would mean rewriting every commit since November, which is not planned.
+4. **The README's references** are RSES, Rseslib and the UCI data, nothing else.
+5. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Phase 9), and an admin may see parts of other users' files in Spark's logs and plans (Phase 10).
 
-Proposed, for the owner to accept or change:
+Accepted by the owner on 2027-01-01 as proposed:
 
-4. **Only patch updates.** These stay out, each a change of its own if wanted: Spring Boot 4.2.1 (with Kotlin and JUnit), PostgreSQL 19, htmx 4, Jackson 2.23, Kotest 6.3, ScalaCheck 1.20, Spotless 8.12, OSV-Scanner 2.8.
-5. **The builder of the app's image gets a fixed version,** and `make deps-updates` watches it. The price: fixes of the base system no longer arrive by themselves, but with a commit that raises the version. Base images stay pinned by tag, not by digest: a tag like `postgres:18.7` is rebuilt with fixes of its base system, and those are welcome.
-6. **No health check inside the app's container.** It would need one more program in the image, and nothing would act on it: Compose does not restart an unhealthy container, and `make up` asks the app already.
-7. **The Spark services get memory limits:** the highest use measured plus 20 %. They are ceilings and add up to more than the 8 GB of the virtual machine. What they change is who dies when memory runs out: the service that took too much, and not PostgreSQL.
-8. **Event logs are deleted after 7 days,** and the log of a server that keeps running is compacted if Task 3 shows that this helps. Compaction throws away the details of finished queries in the History Server. The 1.1 GB of today go the same way; they come from tests and benchmarks.
-9. **`docs/behavior-changes.md` takes over the registry,** and `registry #N` in the code stays as it is. `PLAN.md` keeps a link.
-10. **`@Pending` is deleted** with its extension and tests. What is pending by registry number in `spark-rules` (`Inducer.pendingRegistry`) stays: the next behavior change goes into the reference implementation first again.
-11. **The RSES guide leaves the repository** and is linked instead. Everything the code needs from it is in `rses-overview.md`. The file stays on the owner's disk, ignored by git. The history keeps it; taking it out of there would mean rewriting every commit since November, which is not proposed.
+6. **The builder of the app's image gets a fixed version,** and `make deps-updates` watches it. The price: fixes of the base system no longer arrive by themselves, but with a commit that raises the version. Base images stay pinned by tag, not by digest: a tag like `postgres:18.7` is rebuilt with fixes of its base system, and those are welcome.
+7. **No health check inside the app's container.** It would need one more program in the image, and nothing would act on it: Compose does not restart an unhealthy container, and `make up` asks the app already.
+8. **The Spark services get memory limits:** the highest use measured plus 20 %. They are ceilings and add up to more than the 8 GB of the virtual machine. What they change is who dies when memory runs out: the service that took too much, and not PostgreSQL.
+9. **Event logs are deleted after 7 days,** and the log of a server that keeps running is compacted if Task 6 shows that this helps. Compaction throws away the details of finished queries in the History Server. The 1.1 GB of today go the same way; they come from tests and benchmarks.
+10. **`docs/behavior-changes.md` takes over the registry,** and `registry #N` in the code stays as it is. `PLAN.md` keeps a link.
+11. **`@Pending` is deleted** with its extension and tests. What is pending by registry number in `spark-rules` (`Inducer.pendingRegistry`) stays: the next behavior change goes into the reference implementation first again.
 12. **Seven diagrams** in `docs/architecture.md`, as listed in `PLAN.md`, and `make docs-check`, which draws each of them and looks for links that lead nowhere. It is a command of its own, not part of `make build`, because it needs Docker.
 13. **The README is in English** and keeps the directories and the versions table, at its end.
-14. **A question:** is there a thesis or a paper on these heuristics that the README should name? Without an answer it names RSES, Rseslib and the UCI data only.
 
 ## Global Constraints
 
@@ -56,33 +55,65 @@ Proposed, for the owner to accept or change:
 - **Code and comments name no phases, tasks or plans;** `registry #N` is allowed.
 - **No setting is fitted to particular data sets** (owner, 2027-01-01).
 - **Nothing is installed on the host;** new tools come as Docker images with a fixed version.
-- **Files and volumes that exist keep working:** `make up` on today's `.env` and volumes starts without a manual step.
+- **`make up` on today's `.env` and volumes starts without a manual step.** The database may be empty afterwards (decision 1).
 - **Documents are in plain English** and say only what was looked up in the code or tried; a number names where it was measured.
 - **A library or image that changes** gets its entries in `docs/vulnerabilities.md` in the same commit.
 - Commits as `AGENTS.md` says; long runs in the background with a log.
 
 ## Review Focus
 
-1. **A server that nobody used for more than 7 days:** the cleaner may delete the log of an application that is still running. Expected: the next search works; its log may be incomplete. (Task 3)
-2. **The largest searches under the new limits:** a million rows, and 40 columns. Expected: they pass, as fast as before. (Task 2)
-3. **A first start from a fresh clone,** with the README alone. Expected: the app answers and a search gives rules, without a step that the README leaves out. (Task 6)
-4. **Links to what has moved:** the registry, the guide, the section on Phase 9 in `docs/operations.md`. Expected: `make docs-check` finds none that is broken. (Task 5)
-5. **GitHub draws the diagrams with an older Mermaid.** Expected: only flowchart, sequence, state and entity-relationship diagrams, without newer syntax; the owner looks at the page after the push. (Task 5)
+1. **A server that nobody used for more than 7 days:** the cleaner may delete the log of an application that is still running. Expected: the next search works; its log may be incomplete. (Task 6)
+2. **The largest searches under the new limits:** a million rows, and 40 columns. Expected: they pass, as fast as before. (Task 5)
+3. **A first start from a fresh clone,** with the README alone. Expected: the app answers and a search gives rules, without a step that the README leaves out. (Task 9)
+4. **Links to what has moved:** the registry, the guide, the section on Phase 9 in `docs/operations.md`. Expected: `make docs-check` finds none that is broken. (Task 8)
+5. **GitHub draws the diagrams with an older Mermaid.** Expected: only flowchart, sequence, state and entity-relationship diagrams, without newer syntax; the owner looks at the page after the push. (Task 8)
 
 ---
 
-### Task 1: Patch updates
+### Task 1: Libraries and tools
 
 **Files:** `gradle/libs.versions.toml`, `gradle/wrapper/*`, the lockfiles, `Makefile` (`OSV_SCANNER_IMAGE`), `README.md` (versions table), `AGENTS.md` (Gradle's version), `docs/vulnerabilities.md`
 
-Versions: ScalaTest 3.2.20 and scalatestplus-scalacheck 3.2.20.0, Kotest 6.2.7, Jackson 2.21.10 (tests), FastCSV 4.4.1, scalafix plugin 0.3.1, scoverage 2.5.3, Playwright 1.66.1, Gradle 9.9.4, OSV-Scanner v2.7.1.
+Versions: ScalaTest 3.2.20, ScalaCheck 1.20.0 with the scalatestplus module that fits, Kotest 6.3.0, Jackson 2.23.1 (tests), FastCSV 4.4.1, Spotless 8.12.0, scalafix plugin 0.3.1, scoverage 2.5.3, Playwright 1.66.1, Gradle 9.9.4, OSV-Scanner v2.8.1.
 
-- [ ] **Step 1:** Run `make deps-updates` again; a newer patch in its column "fix" replaces the one above.
+- [ ] **Step 1:** Run `make deps-updates` again; what is newer than above replaces it. A version that another one in use does not support stays where it is, with the reason next to it in the catalog.
 - [ ] **Step 2:** Raise the versions, `./gradlew wrapper --gradle-version 9.9.4` twice (the second run uses the new wrapper), `make lock`. `git diff --stat` shows only these libraries and what they bring in the lockfiles.
 - [ ] **Step 3:** `make build` and `make audit`, then `make test-it` and `make golden` in one Gradle call. Expected: all pass, no golden file changes.
-- [ ] **Step 4:** Entries of the register that are gone are deleted, versions updated. Commit `build: take the patch updates of our libraries and tools`.
+- [ ] **Step 4:** Entries of the register that are gone are deleted, versions updated. Commit `build: raise the libraries and tools that have a newer version`.
 
-### Task 2: The image and the limits of the stack
+### Task 2: Spring Boot 4.2
+
+**Files:** `gradle/libs.versions.toml`, the lockfiles, `app/src/main/resources/application*.yaml`, whatever in `app` the compiler or a test names; `README.md`, `AGENTS.md`, `docs/vulnerabilities.md`
+
+Spring Boot 4.2.1 brings Kotlin 2.4.21, JUnit 6.1.3, Spring Framework 7.1, Spring Security 7.2, Flyway 12.11 and Logback 1.6. Kotlin and JUnit stay at what Spring Boot manages, although newer ones exist.
+
+- [ ] **Step 1:** Read the release notes of Spring Boot 4.2 and of Spring Security 7.2 and list in the ledger what concerns this app. Known: `server.forward-headers-strategy`, `server.tomcat.redirect-context-root` and `RestTemplate` are deprecated.
+- [ ] **Step 2:** Raise the version, `make lock`, `make build`. Every deprecation the compiler reports is resolved, none silenced.
+- [ ] **Step 3:** `make test-it`; then `make image`, `make up` and `make smoke`. The log of the app at its start has no new warning.
+- [ ] **Step 4:** Commit `build: move to Spring Boot 4.2`.
+
+### Task 3: htmx 4
+
+**Files:** `gradle/libs.versions.toml`, `app/build.gradle.kts` (the file taken from the WebJar), `app/src/main/resources/templates/{layout,files,file,result,rules}.html`, `app/src/main/resources/static/assets/app.js`; tests: `LibrariesIT`, `RuleTableIT`, `SecurityConfigurationTest`
+
+What changes for these pages: events have other names and other details (`htmx:configRequest` → `htmx:config:request`, `htmx:responseError` → `htmx:response:error`, `htmx:sendError` and `htmx:timeout` → `htmx:error`); answers with 4xx and 5xx are swapped into the page unless `noSwap` forbids it; attributes are inherited only when they say so (`hx-target:inherited`), which the rule table relies on; requests use `fetch`, so `event.detail.xhr` is gone; the history keeps no copies.
+
+- [ ] **Step 1:** Raise the version and run the browser tests, without touching anything else. What fails is the list of what the tests know; what they should have noticed and did not gets a test first, above all: **an answer with an error leaves the page as it is** (the lists that ask every 2 seconds, and the rule table), and a search that ends while its page is open still changes the page.
+- [ ] **Step 2:** `app.js`, the templates and `htmx-config` for htmx 4; the same rules as today: no code and no styles in the page, requests to this app only, no copies of pages in the browser. The security policy stays as it is.
+- [ ] **Step 3:** All `*IT` with a browser pass; look at the pictures of `PagesIT` of a file, a result and the rules.
+- [ ] **Step 4:** Commit `build(web): move to htmx 4`.
+
+### Task 4: PostgreSQL 19
+
+**Files:** `compose.yaml:19,130`, `TestStack.kt:20-22`, `README.md`, `AGENTS.md`, `PLAN.md` (target stack), `docs/operations.md`, `docs/vulnerabilities.md`
+
+- [ ] **Step 1:** Read the incompatibilities of release 19 and compare them with the migrations, `COPY`, large objects, `REINDEX` and the roles; what concerns us goes into the ledger.
+- [ ] **Step 2:** `postgres:19.0` in both places; `make test-it`.
+- [ ] **Step 3:** `make up` on today's volume. The image keeps its data in a directory per version (`/var/lib/postgresql/19/docker`), so it starts with an empty database next to the old one: the schema and `admin` are there, `make stack-check` and `make smoke` pass. Then the old directory `18` is deleted from the volume.
+- [ ] **Step 4:** `docs/operations.md`: what happens to the data when the version changes, and how to take them along (`pg_dump` with the new version, restore). `REPACK (CONCURRENTLY)` is new in 19: whether it replaces the advice on `VACUUM FULL` there is tried on a table of a few MB before it is written.
+- [ ] **Step 5:** `make acceptance`, which reads and writes through PostgreSQL. Commit `build: move to PostgreSQL 19`.
+
+### Task 5: The image and the limits of the stack
 
 **Files:** `app/build.gradle.kts` (`bootBuildImage`), `compose.yaml`, `build.gradle.kts:53-66` (`imageFiles` of `pinnedVersions`), `build-logic/src/main/kotlin/org/kduda/greedy/build/PinnedVersions.kt`, `docker/stack/check.sh`, `docs/operations.md`; test: `build-logic/src/test/kotlin/org/kduda/greedy/build/PinnedVersionsTest.kt`
 
@@ -94,7 +125,7 @@ Versions: ScalaTest 3.2.20 and scalatestplus-scalacheck 3.2.20.0, Kotest 6.2.7, 
 - [ ] **Step 6:** `make benchmark L=limits CASES='1000000 rows|40 columns'`, whose `docs/benchmarks/engine/limits.json` is deleted after the comparison: both end, with the same rule hashes and within 10 % of the times in `docs/benchmarks/engine/after.json`. If one does not, its limit is raised and the reason written down.
 - [ ] **Step 7:** `docs/operations.md`, a section on memory: the table of limits, and what one sees when a service reaches its own. Commits `build(app): build the image with a fixed builder` and `build(make): limit the memory of the Spark services`.
 
-### Task 3: Spark's event logs
+### Task 6: Spark's event logs
 
 **Files:** `compose.yaml` (`SPARK_HISTORY_OPTS`), `docker/stack/check.sh`, `docs/operations.md`, `docs/plans/phase-8-notes.md` (new)
 
@@ -106,7 +137,7 @@ Settings of the History Server: `spark.history.fs.cleaner.enabled=true`, `.clean
 - [ ] **Step 4:** `docker/stack/check.sh`: a line that the cleaner is on. `docs/operations.md`: how long logs are kept, how much room they take (MB for one search on Nursery, measured), and how to keep them longer. Notes for Phase 10, which shares these logs.
 - [ ] **Step 5:** Commit `build(make): delete Spark's event logs after a week`.
 
-### Task 4: The registry and the comments
+### Task 7: The registry and the comments
 
 **Files:** create `docs/behavior-changes.md`; `PLAN.md` (Behavior-change registry), `AGENTS.md`, `golden/README.md`, `README.md`, `docs/operations.md:48`; delete `test-support/src/main/kotlin/org/kduda/greedy/testing/{Pending,PendingExtension}.kt` and `PendingExtensionTest.kt`
 
@@ -121,7 +152,7 @@ rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob
 
 - [ ] **Step 5:** Commits `docs: give the behavior changes a document of their own` and `refactor: let comments say reasons, not phases`.
 
-### Task 5: Diagrams
+### Task 8: Diagrams
 
 **Files:** create `docs/architecture.md`, `config/check-links.py`; `Makefile` (`MERMAID_IMAGE`, `docs-check`, `.PHONY`), `PinnedVersions.kt` and its test (the image `mermaid-cli`), `README.md`, `AGENTS.md`
 
@@ -140,7 +171,7 @@ rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob
 - [ ] **Step 3:** `make docs-check` passes. Look at the drawn pictures once: nothing overlaps, and they can be read at the width of a GitHub page.
 - [ ] **Step 4:** `AGENTS.md`: whoever changes what a diagram shows updates it in the same commit. Commit `docs: draw how the system works`.
 
-### Task 6: README and the RSES guide
+### Task 9: README and the RSES guide
 
 **Files:** `README.md`, `.gitignore`, `rses-overview.md:3`, `AGENTS.md` (RSES), `Makefile:120` (the exclusion of PDF files); remove `RSES_2.2_User’s_Guide.pdf` from git with `git rm --cached`
 
@@ -150,7 +181,7 @@ rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob
 - [ ] **Step 4: Follow the README to the letter** in a fresh clone in the scratch directory, with `COMPOSE_PROJECT_NAME=greedy-try` and the project's own stack down: the app answers, the example gives the rules the README shows. Afterwards remove the containers and volumes of `greedy-try`, and only those.
 - [ ] **Step 5:** `make docs-check`. Commits `docs: say what the app does and how to start it` and `docs: link to the RSES guide instead of keeping a copy`.
 
-### Task 7: AGENTS.md, scans, verification
+### Task 10: AGENTS.md, scans, verification
 
 **Files:** `AGENTS.md`, `PLAN.md`, `docs/vulnerabilities.md`, `docs/static-analysis.md`, `docs/plans/phase-8-notes.md`
 

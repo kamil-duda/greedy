@@ -469,9 +469,9 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 - [x] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 8: Infra and docs
-Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), proposed on 2027-01-01.
+Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), approved on 2027-01-01; the owner's decisions are at its top.
 
-- [ ] The patch updates that `make deps-updates` lists **(owner, 2027-01-01)**
+- [ ] The updates that `make deps-updates` lists, the large ones too: Spring Boot 4.2, htmx 4, PostgreSQL 19 **(owner, 2027-01-01)**. The data in the local database may be lost
 - [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
@@ -483,7 +483,7 @@ Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), proposed on 
   - From then on, a change to what a diagram shows updates it in the same commit (a rule for `AGENTS.md`).
 - [ ] Retention for Spark's event logs (`spark.history.fs.*` and rolling-log compaction), checked with the long-running Connect server
 - [ ] Clean up working comments **(owner, 2026-12-12)**: remove references to phases and tasks from code, tests and build files (`Phase N`, `Task N`, the `@Pending` markers once their phases have landed); move the behavior-change registry to a permanent document (`docs/behavior-changes.md`) so the `registry #N` references in code stay meaningful, or replace them with plain descriptions
-- [ ] RSES 2.2 guide: link to it or keep the PDF in the repo (owner decision; redistribution rights unclear)
+- [ ] RSES 2.2 guide: the PDF leaves the repository, a link stays **(owner, 2027-01-01)**
 - [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 9: Security hardening **(owner, 2026-12-23)**
