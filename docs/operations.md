@@ -22,6 +22,18 @@ SQL
 
 The next login with it asks for a new password at once, and sessions that were open have ended.
 
+**Who did what.** Logins, wrong passwords, locks, changes to accounts and refused requests are lines of the app's log under the name `security`:
+
+```bash
+docker-compose logs app | grep ' security '
+```
+
+- Accounts appear by their number: `docker-compose exec -T postgres psql -U greedy -d greedy -c 'select id, username from users'` has the names.
+- “A stranger: refused …, the form has no valid token” is mostly a page that was open for more than two hours. Many of them are a script.
+- “The host name is not one of GREEDY_ALLOWED_HOSTS” also shows up when that setting lacks a name you use yourself.
+- No line has a password or what somebody typed as a name. A stranger who is sent to the login page is not in there, nor is an address that does not exist or belongs to another user.
+- The log goes with the container: `make down` deletes it.
+
 ## Limits
 
 | Setting | Default | What it limits |

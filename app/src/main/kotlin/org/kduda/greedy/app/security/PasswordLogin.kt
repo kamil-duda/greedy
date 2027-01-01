@@ -2,6 +2,7 @@ package org.kduda.greedy.app.security
 
 import org.kduda.greedy.app.accounts.Account
 import org.kduda.greedy.app.accounts.PasswordCheck
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.security.authentication.AuthenticationProvider
 import org.springframework.security.authentication.BadCredentialsException
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -13,10 +14,12 @@ import org.springframework.stereotype.Component
 @Component
 class PasswordLogin(
 	private val check: PasswordCheck,
+	private val security: SecurityLog,
 ) : AuthenticationProvider {
 	override fun authenticate(authentication: Authentication): Authentication {
 		val password = authentication.credentials as? String ?: ""
 		val account = check.check(authentication.name, password) ?: throw BadCredentialsException("refused")
+		security.signedIn(account.id)
 		return authenticated(account)
 	}
 

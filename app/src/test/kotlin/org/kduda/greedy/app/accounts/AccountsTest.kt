@@ -7,12 +7,14 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifySequence
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 
 class AccountsTest {
@@ -20,7 +22,8 @@ class AccountsTest {
 	private val check = mockk<PasswordCheck>()
 	private val rules = PasswordRules(GreedyProperties())
 	private val encoder = BCryptPasswordEncoder(4)
-	private val accounts = Accounts(repository, rules, check, encoder)
+	private val security = mockk<SecurityLog>(relaxed = true)
+	private val accounts = Accounts(repository, rules, check, encoder, security)
 	private val admin = OwnerId(1)
 	private val ewa = account(2, "ewa").also { every { repository.find(it.id) } returns it }
 
@@ -115,6 +118,30 @@ class AccountsTest {
 		every { repository.changePassword(ewa.id, 4, any()) } returns null
 
 		accounts.changePassword(ewa.id, 4, CURRENT, NEW) shouldBe null
+	}
+
+	@Test
+	fun `what was done to an account is logged, and what was refused is not`() {
+		every { repository.insert("jan", any(), Role.ADMIN, true, admin) } returns OwnerId(3)
+		every { repository.resetPassword(ewa.id, any()) } returns true
+		every { repository.disable(ewa.id) } returnsMany listOf(false, true)
+		every { check.check("ewa", CURRENT) } returns ewa
+		every { repository.changePassword(ewa.id, 4, any()) } returnsMany listOf(null, 5)
+
+		accounts.create(admin, "jan", Role.ADMIN)
+		accounts.resetPassword(admin, ewa.id)
+		refusal { accounts.disable(admin, ewa.id) }
+		accounts.disable(admin, ewa.id)
+		accounts.enable(admin, ewa.id)
+		repeat(2) { accounts.changePassword(ewa.id, 4, CURRENT, NEW) }
+
+		verifySequence {
+			security.created(admin, OwnerId(3), "ADMIN")
+			security.passwordReset(admin, ewa.id)
+			security.disabled(admin, ewa.id)
+			security.enabled(admin, ewa.id)
+			security.passwordChanged(ewa.id)
+		}
 	}
 
 	@Test

@@ -4,6 +4,7 @@ import org.kduda.greedy.app.datasets.DatasetDeleted
 import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.domain.SecurityLog
 import org.slf4j.LoggerFactory
 import org.springframework.context.event.EventListener
 import org.springframework.dao.DataAccessException
@@ -19,6 +20,7 @@ class AccountDeletion(
 	private val accounts: AccountRepository,
 	private val leaving: LeavingAccounts,
 	private val datasets: DatasetDeletion,
+	private val security: SecurityLog,
 ) {
 	private val log = LoggerFactory.getLogger(javaClass)
 
@@ -41,7 +43,7 @@ class AccountDeletion(
 				else -> null
 			}
 		if (problem != null) throw AccountRefused(problem)
-		log.info("Admin {} deletes account {} with its data", admin.value, id.value)
+		security.deletionAsked(admin, id)
 		advance(id)
 	}
 
@@ -59,7 +61,7 @@ class AccountDeletion(
 
 	private fun remove(id: OwnerId) {
 		try {
-			if (leaving.remove(id)) log.info("Account {} is gone", id.value)
+			if (leaving.remove(id)) security.deleted(id)
 		} catch (e: DataAccessException) {
 			log.warn("Account {} cannot go yet, which is tried again later", id.value, e)
 		}

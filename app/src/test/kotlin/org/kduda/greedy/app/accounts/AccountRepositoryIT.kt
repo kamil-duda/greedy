@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import java.time.Duration
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -74,24 +75,24 @@ class AccountRepositoryIT {
 	fun `the fifth wrong password in a row locks the account, and each one after the lock twice as long`() {
 		val id = inserted("locked")
 
-		repeat(4) { logins.countAttempt(id) shouldBe true }
+		List(4) { logins.countAttempt(id)!!.run { inARow to lockedFor } } shouldBe (1..4).map { it to null }
 		lock(id) shouldBe null
-		logins.countAttempt(id) shouldBe true
+		logins.countAttempt(id)!!.run { inARow to lockedFor } shouldBe (5 to Duration.ofMinutes(1))
 		lock(id)!! shouldBe (60.0 plusOrMinus 5.0)
-		logins.countAttempt(id) shouldBe false
+		logins.countAttempt(id) shouldBe null
 
 		for (seconds in listOf(120.0, 240.0, 480.0, 900.0, 900.0)) {
 			endLock(id)
-			logins.countAttempt(id) shouldBe true
+			logins.countAttempt(id)!!.lockedFor shouldBe Duration.ofSeconds(seconds.toLong())
 			lock(id)!! shouldBe (seconds plusOrMinus 5.0)
 		}
 		jdbc.update("update users set failed_logins = 2000000, locked_until = null where id = ?", id.value)
-		logins.countAttempt(id) shouldBe true
+		logins.countAttempt(id)!!.inARow shouldBe 2_000_001
 		lock(id)!! shouldBe (900.0 plusOrMinus 5.0)
 
 		logins.signedIn(id)
 		lock(id) shouldBe null
-		repeat(4) { logins.countAttempt(id) shouldBe true }
+		repeat(4) { logins.countAttempt(id)!!.lockedFor shouldBe null }
 		lock(id) shouldBe null
 	}
 
@@ -101,7 +102,7 @@ class AccountRepositoryIT {
 
 		val counted = atOnce(20) { logins.countAttempt(id) }
 
-		counted.count { it } shouldBe 5
+		counted.filterNotNull().map { it.inARow }.sorted() shouldBe (1..5).toList()
 	}
 
 	@Test

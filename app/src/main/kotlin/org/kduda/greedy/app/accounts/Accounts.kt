@@ -2,7 +2,7 @@ package org.kduda.greedy.app.accounts
 
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
-import org.slf4j.LoggerFactory
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 
@@ -23,9 +23,8 @@ class Accounts(
 	private val rules: PasswordRules,
 	private val check: PasswordCheck,
 	private val encoder: PasswordEncoder,
+	private val security: SecurityLog,
 ) {
-	private val log = LoggerFactory.getLogger(javaClass)
-
 	/** Every account, by name. */
 	fun all(): List<Account> = accounts.all()
 
@@ -41,7 +40,7 @@ class Accounts(
 		val id =
 			accounts.insert(name, hash(password), role, mustChangePassword = true, createdBy = admin)
 				?: throw AccountRefused(NameTaken)
-		log.info("Admin {} created account {} with role {}", admin.value, id.value, role)
+		security.created(admin, id, role.name)
 		return TemporaryPassword(name, password)
 	}
 
@@ -53,7 +52,7 @@ class Accounts(
 		val account = other(admin, id)
 		val password = rules.temporary()
 		if (!accounts.resetPassword(id, hash(password))) throw NotFound()
-		log.info("Admin {} reset the password of account {}", admin.value, id.value)
+		security.passwordReset(admin, id)
 		return TemporaryPassword(account.username, password)
 	}
 
@@ -64,7 +63,7 @@ class Accounts(
 	) {
 		other(admin, id)
 		if (!accounts.disable(id)) throw AccountRefused(LastAdmin)
-		log.info("Admin {} disabled account {}", admin.value, id.value)
+		security.disabled(admin, id)
 	}
 
 	fun enable(
@@ -73,7 +72,7 @@ class Accounts(
 	) {
 		other(admin, id)
 		accounts.enable(id)
-		log.info("Admin {} enabled account {}", admin.value, id.value)
+		security.enabled(admin, id)
 	}
 
 	/**
@@ -94,7 +93,7 @@ class Accounts(
 				else -> null
 			}
 		if (problem != null) throw AccountRefused(problem)
-		return accounts.changePassword(id, version, hash(new))?.also { log.info("Account {} changed its password", id.value) }
+		return accounts.changePassword(id, version, hash(new))?.also { security.passwordChanged(id) }
 	}
 
 	/** The account an admin changes, which is never their own. */

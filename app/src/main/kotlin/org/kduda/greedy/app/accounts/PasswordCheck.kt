@@ -1,7 +1,6 @@
 package org.kduda.greedy.app.accounts
 
-import org.kduda.greedy.app.domain.OwnerId
-import org.slf4j.LoggerFactory
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Component
 
@@ -10,9 +9,8 @@ import org.springframework.stereotype.Component
 class PasswordCheck(
 	private val logins: LoginRepository,
 	private val encoder: PasswordEncoder,
+	private val security: SecurityLog,
 ) {
-	private val log = LoggerFactory.getLogger(javaClass)
-
 	/** A hash like the others, for names nobody has: checking it takes as long. */
 	private val nobody = checkNotNull(encoder.encode("nobody"))
 
@@ -25,21 +23,28 @@ class PasswordCheck(
 		password: String,
 	): Account? {
 		val credentials = username.lowercase().takeIf { it.matches(Accounts.NAME) }?.let(logins::credentials)
-		val counted = credentials != null && logins.countAttempt(credentials.account.id)
+		val attempt = credentials?.let { logins.countAttempt(it.account.id) }
 		// always checked, so that every refusal takes as long
 		val matches = encoder.matches(password, credentials?.passwordHash ?: nobody) && !PasswordRules.isTooLong(password)
-		val account = credentials?.account?.takeIf { matches }
-		if (account != null && counted) logins.signedIn(account.id)
-		return account?.takeIf { counted && it.isActive }.also { log(credentials?.account?.id, it != null) }
+		if (credentials == null) {
+			security.unknownName()
+			return null
+		}
+		return accepted(credentials.account, attempt, matches)
 	}
 
-	/** Not the name of an account that does not exist: it may be a password typed into the wrong field. */
-	private fun log(
-		id: OwnerId?,
-		accepted: Boolean,
-	) = when {
-		id == null -> log.info("Refused a name that has no account")
-		accepted -> log.info("Accepted the password of account {}", id.value)
-		else -> log.info("Refused account {}: wrong password, locked or disabled", id.value)
+	private fun accepted(
+		account: Account,
+		attempt: Attempt?,
+		matches: Boolean,
+	): Account? {
+		if (attempt != null && matches) logins.signedIn(account.id)
+		when {
+			attempt == null -> security.refusedLocked(account.id)
+			!matches -> security.wrongPassword(account.id, attempt.inARow, attempt.lockedFor)
+			!account.isActive -> security.refusedDisabled(account.id)
+			else -> return account
+		}
+		return null
 	}
 }

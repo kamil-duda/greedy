@@ -11,6 +11,7 @@ import org.kduda.greedy.app.datasets.DatasetDeleted
 import org.kduda.greedy.app.datasets.DatasetDeletion
 import org.kduda.greedy.app.domain.NotFound
 import org.kduda.greedy.app.domain.OwnerId
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.dao.DataIntegrityViolationException
 
 class AccountDeletionTest {
@@ -23,7 +24,8 @@ class AccountDeletionTest {
 		}
 	private val leaving = mockk<LeavingAccounts>(relaxed = true)
 	private val datasets = mockk<DatasetDeletion>(relaxed = true)
-	private val deletion = AccountDeletion(accounts, leaving, datasets)
+	private val security = mockk<SecurityLog>(relaxed = true)
+	private val deletion = AccountDeletion(accounts, leaving, datasets, security)
 
 	private fun refusal(block: () -> Unit) = shouldThrow<AccountRefused>(block).problem
 
@@ -36,6 +38,7 @@ class AccountDeletionTest {
 			datasets.requestAll(ewa.id)
 			leaving.remove(ewa.id)
 		}
+		verify(exactly = 1) { security.deletionAsked(admin, ewa.id) }
 	}
 
 	@Test
@@ -50,13 +53,16 @@ class AccountDeletionTest {
 		every { accounts.markDeleting(ewa.id) } returns false
 		refusal { deletion.request(admin, ewa.id, "ewa") } shouldBe LastAdmin
 		verify(exactly = 0) { datasets.requestAll(any()) }
+		verify(exactly = 0) { security.deletionAsked(any(), any()) }
 	}
 
 	@Test
 	fun `the account goes with the last of its files`() {
-		deletion.on(DatasetDeleted(ewa.id))
+		every { leaving.remove(ewa.id) } returnsMany listOf(false, true)
+		repeat(2) { deletion.on(DatasetDeleted(ewa.id)) }
 
-		verify { leaving.remove(ewa.id) }
+		verify(exactly = 2) { leaving.remove(ewa.id) }
+		verify(exactly = 1) { security.deleted(ewa.id) }
 		verify(exactly = 0) { datasets.requestAll(any()) }
 	}
 

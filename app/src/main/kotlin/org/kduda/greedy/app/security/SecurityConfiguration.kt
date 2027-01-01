@@ -4,6 +4,7 @@ import jakarta.servlet.DispatcherType
 import org.kduda.greedy.app.GreedyProperties
 import org.kduda.greedy.app.accounts.AccountRepository
 import org.kduda.greedy.app.accounts.Role
+import org.kduda.greedy.app.domain.SecurityLog
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -13,6 +14,8 @@ import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
 import org.springframework.security.web.firewall.HttpFirewall
+import org.springframework.security.web.firewall.HttpStatusRequestRejectedHandler
+import org.springframework.security.web.firewall.RequestRejectedHandler
 import org.springframework.security.web.firewall.StrictHttpFirewall
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
 import org.springframework.security.web.util.matcher.DispatcherTypeRequestMatcher
@@ -26,8 +29,9 @@ class SecurityConfiguration {
 	fun securityFilterChain(
 		http: HttpSecurity,
 		accounts: AccountRepository,
+		security: SecurityLog,
 	): SecurityFilterChain {
-		val refusals = Refusals()
+		val refusals = Refusals(security)
 		http {
 			authorizeHttpRequests {
 				// the error page of a request that was refused or failed
@@ -44,7 +48,12 @@ class SecurityConfiguration {
 				loginPage = Refusals.LOGIN
 				failureUrl = "${Refusals.LOGIN}?failed"
 			}
-			logout { logoutSuccessUrl = Refusals.LOGIN }
+			logout {
+				logoutSuccessUrl = Refusals.LOGIN
+				addLogoutHandler { _, _, authentication ->
+					(authentication?.principal as? SignedIn)?.let { security.signedOut(it.id) }
+				}
+			}
 			exceptionHandling {
 				authenticationEntryPoint = refusals
 				accessDeniedHandler = refusals
@@ -63,13 +72,29 @@ class SecurityConfiguration {
 	 * machine's address, and its scripts would then be in the app's origin.
 	 */
 	@Bean
-	fun httpFirewall(properties: GreedyProperties): HttpFirewall {
-		val allowed =
-			properties.web.allowedHosts
-				.map(::hostName)
-				.toSet()
-		return StrictHttpFirewall().apply { setAllowedHostnames { hostName(it) in allowed } }
+	fun httpFirewall(properties: GreedyProperties): HttpFirewall =
+		StrictHttpFirewall().apply { setAllowedHostnames { isAllowed(it, properties) } }
+
+	/** Answers what the firewall refuses by 400, as Spring does by itself, and writes it down. */
+	@Bean
+	fun requestRejectedHandler(
+		properties: GreedyProperties,
+		security: SecurityLog,
+	): RequestRejectedHandler {
+		val answer = HttpStatusRequestRejectedHandler()
+		return RequestRejectedHandler { request, response, rejection ->
+			// the error page of such a request is refused as well, which is no news
+			if (request.dispatcherType == DispatcherType.REQUEST) {
+				security.refusedAddress(isHostForeign = !isAllowed(request.serverName, properties))
+			}
+			answer.handle(request, response, rejection)
+		}
 	}
+
+	private fun isAllowed(
+		host: String,
+		properties: GreedyProperties,
+	) = properties.web.allowedHosts.any { hostName(it) == hostName(host) }
 
 	private fun hostName(host: String) = host.lowercase().removeSurrounding("[", "]")
 
