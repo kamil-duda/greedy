@@ -114,6 +114,8 @@ data class GreedyProperties(
 	data class Web(
 		/** The host names in the app's address; a request under any other name is refused. */
 		val allowedHosts: Set<String> = setOf("localhost", "127.0.0.1", "[::1]"),
+		/** Of people signed in and of strangers together. Each takes less than a kilobyte until it ends. */
+		val maxSessions: Int = 50_000,
 	)
 
 	private companion object {

@@ -25,6 +25,10 @@ spring:
     scheduling:
       pool:
         size: 3
+  # Files come over tus. Requests in several parts would go into temporary files for nothing, and a broken one ended in a 500
+  servlet:
+    multipart:
+      enabled: false
   # Without a sentence in the language asked for it is English, whatever this machine speaks
   messages:
     fallback-to-system-locale: false
@@ -49,6 +53,12 @@ spring:
 server:
   port: 8081
   address: 127.0.0.1
+  # Whoever sends a form holds one of the 200 threads until it has arrived, and room in memory for all it has announced:
+  # 200 forms of 2 MB, Tomcat's own limit, filled the heap. The largest form of the pages has a few hundred bytes.
+  # The timeout is the longest pause between two bytes, also in an upload or a download. Tomcat's own is 60 seconds.
+  tomcat:
+    max-http-form-post-size: 64KB
+    connection-timeout: 20s
   servlet:
     # Sessions live in memory: a restart ends them
     session:

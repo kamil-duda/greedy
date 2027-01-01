@@ -277,6 +277,19 @@ class UploadPageIT {
 	}
 
 	@Test
+	fun `a part that is cut off on its way is sent again without a click`() {
+		var parts = 0
+		open(expected = Regex("ERR_CONNECTION_RESET")) { page ->
+			page.route("**/uploads/*") { route ->
+				if (route.request().method() == "PATCH" && ++parts == 2) route.abort("connectionreset") else route.resume()
+			}
+			page.choose(large("cut.csv"))
+			page.says("#state", "The file has arrived.")
+		}
+		uploads("cut.csv") shouldHaveSize 1
+	}
+
+	@Test
 	fun `another file takes the place of one that is on its way`() {
 		open { page ->
 			val gate = Gate(page)

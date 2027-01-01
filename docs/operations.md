@@ -32,8 +32,22 @@ The next login with it asks for a new password at once, and sessions that were o
 | `greedy.limits.waiting-searches-per-user` | 5 | searches of a user that have not started |
 | `greedy.searches.at-once` | 2 | searches going at the same time, for all users together; users take turns |
 | `greedy.downloads.at-once`, `per-user` | 5, 2 | downloads at the same time: each holds a database connection until its client has read it all |
+| `greedy.web.max-sessions` | 50,000 | sessions, of people signed in and of strangers together; about 32 MB when all are taken |
 
 Any of them can come from the environment, for example `GREEDY_LIMITS_STORAGEPERUSER=20GB` for `make run`; for `make up` add the variable to the service `app` in `compose.yaml`.
+
+What the server takes from anyone, also without a login:
+
+| What | Limit | Set by |
+|---|---|---|
+| A form | 64 KB, otherwise 413 | `server.tomcat.max-http-form-post-size` |
+| A pause between two bytes, in either direction | 20 seconds, then the connection ends; an upload goes on where it stopped | `server.tomcat.connection-timeout` |
+| Headers of a request | 8 KB and 100 of them, otherwise 400 | Tomcat |
+| Parameters | 1,000 | Tomcat |
+| Requests being answered at the same time | 200 | Tomcat |
+| Open connections | 8,192 | Tomcat |
+
+**“Too many people have this application open”** (503) means that all sessions are taken. That many people are hardly the reason; a script that asks for pages without keeping its cookie is. Who is signed in goes on. Stop the script; its sessions end after 2 hours, or at once with a restart of the app. A script that holds 200 requests open still makes everybody wait for as long as it runs.
 
 ## A restart
 
