@@ -1,6 +1,8 @@
 package org.kduda.greedy.app.web
 
 import com.microsoft.playwright.Page
+import com.microsoft.playwright.Route
+import com.microsoft.playwright.Route.FulfillOptions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -26,6 +28,7 @@ import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Pages that show what is going on: they follow it by themselves, and rest once it is over. Nothing searches here. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -195,6 +198,24 @@ class ChangingPagesIT {
 			assertThat(page.locator("#state")).containsText("Done: no rules found.")
 			assertThat(page.locator("#stop")).hasCount(0)
 			page.rests()
+		}
+	}
+
+	@Test
+	fun `a page that gets no answer stays as it is and asks again`() {
+		val run = search(file("away.csv"))
+		BrowserStack.page(port, user, expected = Regex("Failed to load resource|Status Error Code 500|htmx:")) { page ->
+			page.navigate("/results/${run.key}")
+			for (failure in listOf<(Route) -> Unit>({ it.abort() }, { it.fulfill(FulfillOptions().setStatus(500)) })) {
+				val asked = AtomicInteger()
+				page.route("**/results/**") { failure(it).also { asked.incrementAndGet() } }
+				page.waitForCondition { asked.get() >= 2 }
+				assertThat(page.locator("[aria-current=step]")).hasText("Waiting for its turn")
+				page.unrouteAll()
+			}
+
+			becomes(run.id, "CANCELLED")
+			assertThat(page.locator("#state")).hasText("Stopped")
 		}
 	}
 

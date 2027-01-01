@@ -56,7 +56,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |
 | Uploads | tus 1.0 via tus-java-server 1.0.0-3.x | **(proposed, Phase 1)** Resumable chunked uploads. |
 | CSV parsing in the app | FastCSV 4.x | **(proposed, Phase 1)** RFC 4180, streaming. |
-| Templates / UI | Thymeleaf + htmx 2 + Tailwind CSS 4 + daisyUI 5 | **(owner)** Option B; Alpine.js, Tabulator and Apache ECharts dropped **(owner, 2026-12-23)**. |
+| Templates / UI | Thymeleaf + htmx 4 + Tailwind CSS 4 + daisyUI 5 | **(owner)** Option B; Alpine.js, Tabulator and Apache ECharts dropped **(owner, 2026-12-23)**. |
 
 ## Architecture
 

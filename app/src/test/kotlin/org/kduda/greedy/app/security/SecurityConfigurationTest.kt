@@ -116,7 +116,7 @@ class SecurityConfigurationTest : WithoutDatabase() {
 			mockMvc.get("/assets/$file") { with(temporary) }.andExpect { status { isOk() } }
 		}
 		mockMvc.post("/assets/app.js") { with(csrf()) }.andExpect { header { string("Location", "/login") } }
-		mockMvc.get("/webjars/htmx.org/2.0.11/package.json") { with(ewa) }.andExpect { status { isNotFound() } }
+		mockMvc.get("/webjars/htmx.org/4.0.2/package.json") { with(ewa) }.andExpect { status { isNotFound() } }
 	}
 
 	@Test

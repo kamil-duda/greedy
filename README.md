@@ -51,7 +51,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | jQuery (WebJar) | Frontend library | 3.1.1-1 | — (replaced by htmx and small scripts of our own) |
 | Tailwind CSS | Frontend library (at build time) | — | 4.3.5, the standalone program |
 | daisyUI | Frontend library (at build time) | — | 5.8.3 |
-| htmx | Frontend library | — | 2.0.11 (WebJar) |
+| htmx | Frontend library | — | 4.0.2 (WebJar) |
 | tus-js-client | Frontend library | — | 4.3.1 (WebJar) |
 | WebJars locator | Library | webjars-locator 0.32 | — (the build copies the two files it needs) |
 | MongoDB server | Database | `latest` (unpinned; legacy verified on 4.4) | — (replaced by PostgreSQL) |

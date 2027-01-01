@@ -167,9 +167,10 @@ class RuleTableIT {
 	fun `rules that do not arrive are not passed over in silence`() {
 		open(
 			result(MANY),
-			expected = Regex("Failed to load resource|Status Error Code 500|htmx:(sendError|afterRequest)"),
+			expected = Regex("Failed to load resource|Status Error Code 500|htmx:"),
 		) { page ->
 			for (failure in listOf<(Route) -> Unit>({ it.abort() }, { it.fulfill(FulfillOptions().setStatus(500)) })) {
+				val address = page.url()
 				page.route("**/results/*after=*", failure)
 				page.getByText("More rules").click()
 
@@ -178,6 +179,7 @@ class RuleTableIT {
 				assertThat(page.locator("#rules-trouble")).isInViewport()
 				assertThat(page.rows()).hasCount(PAGE)
 				assertThat(page.rows().first()).containsText("d1")
+				page.url() shouldBe address
 
 				page.unrouteAll()
 				page.getByText("More rules").click()
