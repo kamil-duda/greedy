@@ -441,10 +441,10 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 ### Phase 8: Infra and docs
 Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), approved on 2027-01-01; the owner's decisions are at its top.
 
-- [ ] The updates that `make deps-updates` lists, the large ones too: Spring Boot 4.2, htmx 4, PostgreSQL 19 **(owner, 2027-01-01)**. The data in the local database may be lost
-- [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
-- [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
-- [ ] Update `AGENTS.md`
+- [x] The updates that `make deps-updates` lists, the large ones too: Spring Boot 4.2, htmx 4, PostgreSQL 19 **(owner, 2027-01-01)**. The data in the local database may be lost
+- [x] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports. No limits of memory or CPU for the Spark services: the stack is a local one on a laptop **(owner, 2027-01-01)**
+- [x] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
+- [x] Update `AGENTS.md`
 - [x] Diagrams of the system in the documentation, as text inside Markdown **(owner, 2026-12-22)**, in `docs/architecture.md`, linked from the README:
   - Tool: Mermaid **(owner, 2026-12-22)**, as ```` ```mermaid ```` code blocks. GitHub and GitLab draw them in the page, so there are no image files to regenerate, and a change to a diagram shows in the diff.
   - Diagrams **(proposed)**: the parts of the running system and who connects to whom, with the database roles (flowchart); an upload from the browser to `dataset_rows` and a run from the request to the stored rules (two sequence diagrams); the statuses of a dataset and of a run (state diagrams); the tables (entity-relationship diagram); the Gradle modules (flowchart); one round of the engine (flowchart).
