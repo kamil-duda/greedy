@@ -77,33 +77,34 @@ private[rules] object Rounds {
       finished: Vector[DataFrame]
   )
 
-  /** Asks Spark to release the checkpoints that nothing refers to any more, at most every two seconds.
+  /** Asks Spark to release the checkpoints that nothing refers to any more, by `collect`, at most once in the time
+    * `every`.
     *
     * Spark has no call that releases a checkpoint. It notices that a DataFrame is gone when the garbage collector finds
     * it, which a process with little to do may not start for minutes, while the tables of every round stay with the
     * executors. A collection stops the whole process for a moment, hence the time between two.
     */
-  private final class Releases {
-    private val last = new AtomicLong(System.nanoTime())
+  private[rules] final class Releases(every: FiniteDuration, clock: () => Long, collect: () => Unit) {
+    private val last = new AtomicLong(clock())
 
     def ask(): Unit = {
-      val now = System.nanoTime()
-      if (now - last.get >= Releases.Every.toNanos) {
-        System.gc()
-        last.set(System.nanoTime())
+      val before = last.get
+      val now = clock()
+      if (now - before >= every.toNanos && last.compareAndSet(before, now)) {
+        collect()
+        last.set(clock())
       }
     }
   }
 
-  private object Releases {
-    val Every: FiniteDuration = 2.seconds
-  }
+  /** One for all searches of this process: a collection for one of them is a collection for all, and stops them all. */
+  private val releases = new Releases(2.seconds, () => System.nanoTime(), () => System.gc())
 
   /** The rules of `prepared`, which is passed by name so that this call does not hold on to its rows: they are as large
     * as the uploaded table, and only the first round needs them. For the same reason the first state has no name here.
     */
   def run(prepared: => Prepared, heuristic: Heuristic, listener: RoundListener): DataFrame = {
-    val end = grow(new Releases, heuristic, listener, started(prepared))
+    val end = grow(heuristic, listener, started(prepared))
     if (end.finished.isEmpty) end.active.sparkSession.createDataFrame(emptyList[Row](), RuleColumns.schema)
     else names(end.tables, end.finished.reduce(_ unionByName _).distinct())
   }
@@ -142,11 +143,11 @@ private[rules] object Rounds {
   // Once a call begins with the new state nothing refers to the one before, so this is the place to release that one. A
   // local variable for a state would hold on to it until it is set again
   @tailrec
-  private def grow(releases: Releases, heuristic: Heuristic, listener: RoundListener, state: State): State = {
+  private def grow(heuristic: Heuristic, listener: RoundListener, state: State): State = {
     if (state.unfinished > 0) releases.ask()
     if (state.rounds > 0) listener.roundFinished(state.rounds, state.unfinished)
     if (state.unfinished == 0) state
-    else grow(releases, heuristic, listener, grown(heuristic, state))
+    else grow(heuristic, listener, grown(heuristic, state))
   }
 
   /** One round: every rule gets one more condition. */
