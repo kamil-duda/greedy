@@ -50,7 +50,7 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Spring Boot | 4.2.x (4.2.1 current) | Includes Spring Security. |
 | Kotlin | 2.4.x | Version Spring Boot 4.2 targets. |
 | Gradle | 9.x, Kotlin DSL, wrapper, version catalog | **(owner)** |
-| PostgreSQL | 18.7 (`postgres:18.7`; 18.6 until Phase 7), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
+| PostgreSQL | 19.0 (`postgres:19.0`; 18 until Phase 8), password authentication | **(owner)** replaces MongoDB. |
 | PostgreSQL JDBC driver | 42.7.x (42.7.15 current) | In the app, and on the Spark Connect server's classpath for Spark's built-in JDBC data source; no separate Spark connector. |
 | Schema migrations | Flyway, version managed by Spring Boot | **(proposed)**; run by the app at startup as the schema owner, while every other connection of the app uses the least-privilege role **(owner, 2026-12-12)** |
 | Upload storage | PostgreSQL only: originals as large objects, rows in one shared table **(owner, Phase 1)** | No object store (see the data model and `docs/plans/phase-1-notes.md`). |

@@ -55,7 +55,7 @@ Accepted by the owner on 2027-01-01 as proposed:
 - **Code and comments name no phases, tasks or plans;** `registry #N` is allowed.
 - **No setting is fitted to particular data sets** (owner, 2027-01-01).
 - **Nothing is installed on the host;** new tools come as Docker images with a fixed version.
-- **`make up` on today's `.env` and volumes starts without a manual step.** The database may be empty afterwards (decision 1).
+- **`make up` on today's `.env` and volumes starts without a manual step,** but for the volume of PostgreSQL 18, which has to be deleted (decision 1).
 - **Tests are chosen by what changed** (owner, 2027-01-01), as `AGENTS.md` says under Tests; everything runs once in Task 10.
 - **Documents are in plain English** and say only what was looked up in the code or tried; a number names where it was measured.
 - **A library or image that changes** gets its entries in `docs/vulnerabilities.md` in the same commit.
@@ -110,7 +110,7 @@ What changes for these pages: events have other names and other details (`htmx:c
 
 - [ ] **Step 1:** Read the incompatibilities of release 19 and compare them with the migrations, `COPY`, large objects, `REINDEX` and the roles; what concerns us goes into the ledger.
 - [ ] **Step 2:** `postgres:19.0` in both places; `./gradlew :app:integrationTest`.
-- [ ] **Step 3:** `make up` on today's volume. The image keeps its data in a directory per version (`/var/lib/postgresql/19/docker`), so it starts with an empty database next to the old one: the schema and `admin` are there, `make stack-check` and `make smoke` pass. Then the old directory `18` is deleted from the volume.
+- [ ] **Step 3:** The image does not start on a volume with data of version 18. Delete the volume `greedy_pgdata`, then `make up`: the schema and `admin` are there, `make stack-check` and `make smoke` pass.
 - [ ] **Step 4:** `docs/operations.md`: what happens to the data when the version changes, and how to take them along (`pg_dump` with the new version, restore). `REPACK (CONCURRENTLY)` is new in 19: whether it replaces the advice on `VACUUM FULL` there is tried on a table of a few MB before it is written.
 - [ ] **Step 5:** `make acceptance`, which reads and writes through PostgreSQL. Commit `build: move to PostgreSQL 19`.
 

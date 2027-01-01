@@ -158,7 +158,7 @@ clean: ## Delete the Gradle build outputs
 env-file: .env
 	@docker/stack/make-env.sh --complete .env
 
-db-up: env-file ## Start PostgreSQL 18 on 127.0.0.1:5432 and wait until it is healthy
+db-up: env-file ## Start PostgreSQL on 127.0.0.1:5432 and wait until it is healthy
 	$(COMPOSE) up -d --wait $(DB_SERVICES)
 
 db-down: ## Stop and remove the PostgreSQL container (the pgdata volume stays)

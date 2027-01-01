@@ -17,9 +17,9 @@ object TestStack {
 	/** The network the PostgreSQL container is on. */
 	val network: Network by lazy { Network.newNetwork() }
 
-	/** PostgreSQL 18.7, the local stack's version, as `postgres` on [network]. */
+	/** PostgreSQL 19.0, the local stack's version, as `postgres` on [network]. */
 	val postgres: PostgreSQLContainer by lazy {
-		PostgreSQLContainer("postgres:18.7")
+		PostgreSQLContainer("postgres:19.0")
 			.withNetwork(network)
 			.withNetworkAliases(POSTGRES_ALIAS)
 			.apply { start() }

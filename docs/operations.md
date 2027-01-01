@@ -86,9 +86,36 @@ Nothing has to be done as long as uploads and deletions balance.
 Worth it only after much has been deleted for good. Run as the schema owner `greedy`, by hand, never on a schedule:
 
 ```bash
-docker-compose exec postgres psql -U greedy -d greedy -c 'REINDEX INDEX CONCURRENTLY dataset_rows_pkey'
+docker-compose exec postgres psql -U greedy -d greedy -c 'REPACK (CONCURRENTLY) dataset_rows'
 ```
 
-It rebuilds the index beside the old one while the app works, so it needs free disk the size of the new index.
+It writes the table and its index again beside the old ones while the app works, so it needs free disk the size of what is left in them. Tried on a small table: with half of the rows deleted, 28 MB became 15 MB.
 
-`VACUUM FULL dataset_rows` and `VACUUM FULL pg_largeobject` rewrite a whole table. They lock it until they finish, so stop the app first, and need free disk the size of what is left in the table. `pg_repack` does the same without the lock, but is not in the `postgres` image and cannot handle `pg_largeobject`.
+The originals are in a table of PostgreSQL's own, which it does not write again while others use it: stop the app first, then run `REPACK pg_largeobject`.
+
+### A new major version of PostgreSQL
+
+A major version cannot read the files of another, and the image does not start when it finds them: `make db-up` ends with an error, and the log of the container names the old directory. Without the old data the way is short, because the app makes its tables and the account `admin` anew:
+
+```bash
+make down
+docker volume rm greedy_pgdata
+make up
+```
+
+**This deletes every uploaded file, result and account.** To take them along, write them out first, with the old version still running:
+
+```bash
+docker-compose exec -T postgres pg_dump -U greedy -Fc greedy > greedy.dump
+```
+
+Then delete the volume as above and read them into the new version, before the app starts for the first time:
+
+```bash
+make db-up
+docker-compose exec -T postgres psql -U greedy -d greedy -c 'create role greedy_app' -c 'create role greedy_spark'
+docker-compose exec -T postgres pg_restore -U greedy -d greedy < greedy.dump
+make up
+```
+
+Tried from 18.7 to 19.0, with one small file.
