@@ -8,7 +8,7 @@ OpenGrep runs on the host, and nothing of the project leaves the machine. The ru
 
 | Date | OpenGrep | Rules | Result |
 |---|---|---|---|
-| 2027-01-01 | 2.3.0 | `8e3789b` (2026-12-14) | 442 files, 13 findings, none of them in the application's code |
+| 2027-01-01 | 2.3.0 | `8e3789b` (2026-12-14) | 471 files, 13 findings, none of them in the application's code |
 
 ## Findings
 

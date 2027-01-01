@@ -6,10 +6,10 @@ What the security scans report, and what it means for this application. The scan
 
 | Scan | Date | Commit | Result |
 |---|---|---|---|
-| `make audit` (OSV-Scanner 2.8.1, lockfiles) | 2027-01-01 | `ebf0f5a`, with Spring Boot 4.2.1 | 49 findings: 46 in `spark-rules`, 2 in `build-logic`, 1 in `app`, none in `test-support` |
-| `make trivy` (Trivy 0.77.0, repository and images, from Medium up) | 2027-01-01 | `041c5a1` | 12 in the lockfiles, 72 in `greedy-app:dev`, 651 in `greedy-spark:4.3.0`, 345 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
+| `make audit` (OSV-Scanner 2.8.1, lockfiles) | 2027-01-01 | `974c188` | 49 findings: 46 in `spark-rules`, 2 in `build-logic`, 1 in `app`, none in `test-support` |
+| `make trivy` (Trivy 0.77.0, repository and images, from Medium up) | 2027-01-01 | `974c188` | 11 in the lockfiles, 78 in `greedy-app:dev`, 651 in `greedy-spark:4.3.0`, 345 and one secret in `postgres:19.0`; a finding counts once for every file or package it is in |
 
-Together 375 different vulnerabilities and one secret, in 116 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.
+Together 378 different vulnerabilities and one secret, in 116 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.
 
 ## Findings
 
@@ -20,7 +20,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [libxml2 (16)](#libxml2) | `libxml2` 2.9.13+dfsg-1ubuntu0.14 / 2.12.7+dfsg+really2.9.14-2.1+deb13u3 | critical 9.8 | no | low |
 | [krb5, library (5)](#krb5-library) | `libkrb5-3` 1.19.2-2ubuntu0.10 / 1.21.3-5+deb13u2 | high 8.2 | no | low |
 | [CVE-2026-89407](#cve-2026-89407) | `jackson-core` 2.21.2 | high 7.5 | no | low |
-| [gcc (7)](#gcc) | `libstdc++6` 14.2.0-4ubuntu2~24.04.2 / 12.3.0-1ubuntu1~22.04.3 / 14.2.0-19 | medium 7.7 | no | low |
+| [gcc (7)](#gcc) | `libstdc++6` 16-20260322-1ubuntu1.1 / 12.3.0-1ubuntu1~22.04.3 / 14.2.0-19 | medium 7.7 | no | low |
 | [CVE-2026-50560](#cve-2026-50560) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | no | low |
 | [CVE-2026-47244](#cve-2026-47244) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | no | low |
 | [CVE-2026-45674](#cve-2026-45674) | `netty-resolver-dns` 4.2.13.Final | critical 10.0 | no | none |
@@ -48,7 +48,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-54512](#cve-2026-54512) | `jackson-databind` 2.21.2 | high 8.1 | no | none |
 | [CVE-2026-54513](#cve-2026-54513) | `jackson-databind` 2.21.2 | high 8.1 | no | none |
 | [util-linux (5)](#util-linux) | `util-linux` 2.41.5-0+deb13u1 | high 7.9 | no | none |
-| [glibc (17)](#glibc) | `libc6` 2.39-0ubuntu8.14 / 2.35-0ubuntu3.15 / 2.41-12+deb13u6 | high 7.8 | no | none |
+| [glibc (17)](#glibc) | `libc6` 2.43-2ubuntu2.9 / 2.35-0ubuntu3.15 / 2.41-12+deb13u6 | high 7.8 | no | none |
 | [ncurses](#ncurses) | `ncurses-bin` 6.5+20250216-2 | high 7.8 | no | none |
 | [CVE-2026-108106](#cve-2026-108106) | `snappy-java` 1.1.10.8 | high 7.5 | no | none |
 | [CVE-2026-45416](#cve-2026-45416) | `netty-handler` 4.2.13.Final | high 7.5 | no | none |
@@ -71,13 +71,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-106451](#cve-2026-106451) | `lz4-java` 1.11.0 | high 7.3 | no | none |
 | [CVE-2026-43869](#cve-2026-43869) | `libthrift` 0.16.0 | high 7.3 | no | none |
 | [acl (2)](#acl) | `libacl1` 2.3.2-2+b1 | high 7.1 | no | none |
-| [dpkg](#dpkg) | `dpkg` 1.22.22 | high 7.1 | no | none |
+| [dpkg](#dpkg) | `dpkg` 1.21.1ubuntu2.6 / 1.22.22 | high 7.1 | no | none |
 | [ssl-cert-snakeoil.key](#ssl-cert-snakeoilkey) | `ssl-cert` | secret, no score | no | none |
 | [expat (15)](#expat) | `libexpat1` 2.4.7-1ubuntu0.9 | medium 8.7 | no | none |
 | [pcre2 (7)](#pcre2) | `libpcre2-8-0` 10.39-3ubuntu0.1 | medium 8.2 | no | none |
 | [libtirpc (4)](#libtirpc) | `libtirpc3` 1.3.2-2ubuntu0.1 | medium 8.1 | no | none |
 | [binutils (22)](#binutils) | `binutils` 2.38-4ubuntu2.12 | medium 7.8 | no | none |
-| [openssl (11)](#openssl) | `openssl` 3.0.13-0ubuntu3.18 / 3.0.2-0ubuntu1.30 / 3.5.10-1~deb13u1 | medium 7.7 | no | none |
+| [openssl (14)](#openssl) | `openssl` 3.5.5-1ubuntu3.8 / 3.0.2-0ubuntu1.30 / 3.5.10-1~deb13u1 | medium 7.7 | no | none |
 | [CVE-2026-10051](#cve-2026-10051) | `jetty-server` 12.1.8 | medium 7.5 | no | none |
 | [CVE-2026-45205](#cve-2026-45205) | `commons-configuration2` 2.10.1 | medium 7.5 | no | none |
 | [cyrus-sasl (2)](#cyrus-sasl) | `libsasl2-2` 2.1.27+dfsg2-3ubuntu1.2 / 2.1.28+dfsg1-9 | medium 7.5 | no | none |
@@ -143,7 +143,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** PostgreSQL reads XML only when a query asks for it, and none of ours does. Whoever has a database password could send such a query. In the Spark image only tools for DNS bring the library, and Java does not load it.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### krb5, library
@@ -153,7 +153,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** We use no Kerberos: the login is a password. PostgreSQL is linked with the library, though, and answers a request for Kerberos encryption before the login, so a program on this machine might reach it. Not tried. In the Spark image nothing uses it: Java has its own Kerberos, which is not turned on.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2026-89407
@@ -172,7 +172,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** app image; Spark image; PostgreSQL image
 - **Fixed in:** app image: no version yet; Spark image: all in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** Java brings its own copy of the library (none of the JDK's files is linked with this one). In the PostgreSQL image, ICU and the compiler for queries are. The functions are rare ones: a parallel search, a set of bits read from wide characters, arrays larger than any memory. Whether ICU or the compiler call one was not looked up.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-50560
@@ -222,7 +222,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image (`gosu`)
 - **Fixed in:** all in newer packages
 - **Our assessment:** `gosu` is a small program that starts PostgreSQL as its own user when the container starts, and then is gone. It opens no connection and reads no data from outside.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a newer `gosu`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a newer `gosu`.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2022-46337
@@ -356,7 +356,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** Spark image: 10 of 12 in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** Other packages of the images bring the library (`gpg`, and in the Spark image `libnss3`). Neither PostgreSQL nor Java uses it, and there are no SQLite files.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### gnupg
@@ -434,7 +434,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container who may start programs, or a login over the network. Only PostgreSQL runs in the container, and nobody logs in there.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### glibc
@@ -444,7 +444,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** app image; Spark image; PostgreSQL image
 - **Fixed in:** app image: no version yet; Spark image: 15 of 17 in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** Nobody starts programs inside the containers. The database uses UTF-8 and none of those character sets, and PostgreSQL and Java have regular expressions of their own. The names that the containers look up are those of each other, which Docker answers.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### ncurses
@@ -454,7 +454,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Nobody runs the tool in the container.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:19.0` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-108106
@@ -626,7 +626,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** PostgreSQL and Spark run no Perl programs for us, and nobody sends such data to one.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2026-106451
@@ -655,17 +655,17 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container; nobody logs in there.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### dpkg
 
 - **Ids:** CVE-2026-91094
 - **What:** Unpacking a crafted source package changes files elsewhere.
-- **Where:** PostgreSQL image
-- **Fixed in:** no version yet
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: 1.21.1ubuntu2.7; PostgreSQL image: no version yet
 - **Our assessment:** No packages are unpacked in the running container.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
+- **What to do:** Debian has no fix yet. Fetch `postgres:19.0` again when it has been rebuilt. Spark image: the same with `apache/spark`.
 - **Recorded:** 2026-12-26
 
 ### ssl-cert-snakeoil.key
@@ -719,13 +719,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### openssl
 
-- **Ids:** CVE-2026-107493, CVE-2026-107495, CVE-2026-107496, CVE-2026-120666, CVE-2026-121481, CVE-2026-121482, CVE-2026-133887, CVE-2026-136763, CVE-2026-72896, CVE-2026-84786, CVE-2026-95690
-- **What:** Crafted certificates, signed messages or handshakes can crash a program, and forged messages can pass in some rare ciphers.
+- **Ids:** CVE-2026-107493, CVE-2026-107495, CVE-2026-107496, CVE-2026-120666, CVE-2026-121481, CVE-2026-121482, CVE-2026-133887, CVE-2026-136763, CVE-2026-35190, CVE-2026-72896, CVE-2026-84785, CVE-2026-84786, CVE-2026-88822, CVE-2026-95690
+- **What:** Crafted certificates, signed messages or handshakes can crash a program, and forged messages can pass in some rare ciphers. Three ids concern servers only: two QUIC, one the Suite B setting.
 - **Where:** app image; Spark image; PostgreSQL image
 - **Fixed in:** app image: no version yet; Spark image: 4 of 7 in newer packages; PostgreSQL image: no version yet
-- **Our assessment:** Java has its own cryptography. PostgreSQL is linked with the library, but its connections are not encrypted here (`ssl` is off), and for passwords it uses only hashes. None of the ids concerns those.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
-- **Recorded:** 2027-01-01
+- **Our assessment:** Java has its own cryptography, and the app's process does not load this library (looked up in its memory on 2027-01-01, after a search). PostgreSQL is linked with the library, but its connections are not encrypted here (`ssl` is off), and for passwords it uses only hashes. None of the ids concerns those.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **Recorded:** 2027-01-01, more ids on the same day, with the new base of the app image
 
 ### CVE-2026-10051
 
@@ -752,7 +752,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** PostgreSQL would use the library to ask an LDAP server about passwords, which is not set up.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-18401
@@ -938,7 +938,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container; nobody logs in there.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### CVE-2024-6763
@@ -997,7 +997,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** The library belongs to GnuTLS, which only `dirmngr` uses. It does not run.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-116590
@@ -1017,7 +1017,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** `gpg` checks the packages when the image is built, which others do. Nothing in the running container checks a signature.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-59921
@@ -1074,7 +1074,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Only the extension `xml2` of PostgreSQL uses the library, and our database does not have it.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### tar
@@ -1084,7 +1084,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
 - **Our assessment:** Nothing is unpacked in the running containers.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-26032
@@ -1192,7 +1192,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Nobody runs the tool.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### linux-pam
@@ -1202,7 +1202,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** PostgreSQL checks its passwords itself. The module is not set up.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### CVE-2026-45536
@@ -1222,7 +1222,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Only `dirmngr`, `curl` and the LDAP client in the Spark image use the library. None of them runs.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2027-01-01
 
 ### icu
@@ -1232,7 +1232,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** Spark image; PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a program that asks for that character set by a name from outside. PostgreSQL uses ICU to sort and compare texts, and our database has no ICU collation. In the Spark image Java does not load the library.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
 - **Recorded:** 2027-01-01
 
 ### less
@@ -1242,7 +1242,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** Nobody reads files inside the container.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **What to do:** Fetch `postgres:19.0` again when it has been rebuilt with a fix.
 - **Recorded:** 2027-01-01
 
 ### rtmpdump
