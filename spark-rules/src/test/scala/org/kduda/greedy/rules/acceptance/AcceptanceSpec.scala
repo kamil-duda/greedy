@@ -39,8 +39,7 @@ import scala.jdk.CollectionConverters._
 
 /** The engine on the local Spark services (`make acceptance`: `make spark-up`, then the Gradle task `acceptance`), over
   * Spark Connect. Each run gets its own Connect session, tagged `greedy-acceptance-<uuid>`, and its jobs are counted
-  * through the driver's REST API (`greedy.spark.ui`). The numbers go to standard output, prefixed `ACCEPTANCE`, for
-  * `docs/plans/phase-3-notes.md`.
+  * through the driver's REST API (`greedy.spark.ui`). The numbers go to standard output, prefixed `ACCEPTANCE`.
   *
   * A run calls `DecisionTables.prepare` and then `Rounds.run`, which is all `RuleInduction.induce` does, so the jobs of
   * the preparation, of each round and of reading the rules can be counted apart.
@@ -245,7 +244,7 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     now
   }
 
-  /** One induction in a new Connect session; with `countJobs`, the jobs of each phase are read from the REST API. */
+  /** One induction in a new Connect session; with `countJobs`, the jobs of each step are read from the REST API. */
   private def run(table: InMemoryTable, mode: Mode, heuristic: Heuristic, countJobs: Boolean = false): Run = {
     val tag = s"greedy-acceptance-${UUID.randomUUID()}"
     val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()

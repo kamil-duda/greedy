@@ -61,7 +61,7 @@ dependencies {
 	implementation(libs.kotlin.reflect)
 	implementation(project(":spark-rules"))
 	implementation(libs.spark.connect.client) {
-		// The client brings log4j as an SLF4J binding, which clashes with Spring Boot's log4j-to-slf4j (Phase 1);
+		// The client brings log4j as an SLF4J binding, which clashes with Spring Boot's log4j-to-slf4j;
 		// log4j-core itself stays: the client loads its classes at runtime
 		exclude(group = "org.apache.logging.log4j", module = "log4j-slf4j2-impl")
 		// jcl-over-slf4j duplicates org.apache.commons.logging, which commons-logging already provides

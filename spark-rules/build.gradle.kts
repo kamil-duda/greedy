@@ -139,8 +139,8 @@ tasks.register<Test>("golden") {
 	systemProperty("greedy.scalacheck.tests", providers.gradleProperty("scalacheck.tests").getOrElse("100"))
 	systemProperty("greedy.scalacheck.workers", "4")
 	// GoldenRulesSpec induces -Pgolden.threads cases at a time (default 8) on as many Spark cores. One JVM: the work is
-	// CPU-bound, and parallel test JVMs measured slower (docs/plans/phase-3-notes.md). With 2 GB a JVM inducing 4 cases
-	// at a time hit "Not enough memory to build and broadcast" once
+	// CPU-bound, and the same 190 cases took 124 s in three JVMs with 4 threads each, 102 s in one with 4 and 82 s in
+	// one with 8. With 2 GB a JVM inducing 4 cases at a time hit "Not enough memory to build and broadcast" once
 	val goldenThreads = providers.gradleProperty("golden.threads").getOrElse("8")
 	systemProperty("greedy.golden.threads", goldenThreads)
 	systemProperty("greedy.spark.master", "local[$goldenThreads]")

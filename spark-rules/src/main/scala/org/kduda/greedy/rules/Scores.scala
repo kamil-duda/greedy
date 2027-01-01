@@ -23,7 +23,7 @@ import org.apache.spark.sql.types.DoubleType
   *     `-((beta / k) / log2(c))` in double (0 when `beta` is 0). Equal scores have the same `c` and equal `beta / k`,
   *     so their keys are bitwise equal (both divisions are correctly rounded); the decomposition is exact below 2^53.
   *     Unequal scores closer than double precision (roughly 10^7 rows behind one rule) are ordered as double arithmetic
-  *     orders them, which may differ from the exact order (owner decision 3 of Phase 3).
+  *     orders them, which may differ from the exact order. The exact order would need a UDF.
   */
 private[rules] object Scores {
 

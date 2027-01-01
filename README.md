@@ -7,7 +7,7 @@
 * `app/src/main/styles/` – `app.css`, from which the build makes the pages' styles with Tailwind and daisyUI.
 * `app/src/main/resources/static/assets/` – the pages' own scripts (upload, theme, dialogs) and the example files of the help page.
 * `app/src/main/resources/db/migration/` – the PostgreSQL schema as Flyway migrations, run by the app at startup as the schema owner; `afterMigrate.sql` sets the passwords of the runtime roles `greedy_app` and `greedy_spark`.
-* `test-support/` – Kotlin library used only by the other modules' tests (the `@Pending` marker for tests whose code arrives in a later phase; `testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server and PostgreSQL (`TestStack`) in Testcontainers containers, for the integration tests).
+* `test-support/` – Kotlin library used only by the other modules' tests (`testing/golden`: access to the golden corpus, the order-insensitive output comparison, the legacy rule-line parser, the CSV input reader; `testing/containers`: the Spark Connect server and PostgreSQL (`TestStack`) in Testcontainers containers, for the integration tests).
 * `build-logic/` – Gradle included build with the convention plugins (`greedy.kotlin`, `greedy.scala`, `greedy.collect-guard`) the modules apply, and the collect guard: an ASM bytecode scan that fails the build when `spark-rules` collects Spark data to the driver (allowlist: `spark-rules/collect-guard.txt`).
 * `config/` – linter configuration: `detekt.yml` (overrides of detekt's defaults); scalafmt, scalafix and ktlint settings are the dotfiles in the repo root (`.scalafmt.conf`, `.scalafix.conf`, `.editorconfig`).
 * `gradle/` – Gradle version catalog (`libs.versions.toml`) and wrapper.
@@ -28,7 +28,7 @@
 
 #### Versions: legacy vs. current
 
-Legacy = what the project was built with in 2017 (resolved from the Maven build, which is in the history up to `c6dfebd`, directory `legacy/`). Current = target of the modernization in [PLAN.md](PLAN.md); "TBD" is pinned when that phase lands, "—" means not used.
+Legacy = what the project was built with in 2017 (resolved from the Maven build, which is in the history up to `c6dfebd`, directory `legacy/`). Current = what the app uses now, "—" means not used.
 
 | Name | Type | Legacy version | Current version |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | PostgreSQL JDBC driver | Database driver | — | 42.7.15 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |
 | Flyway | Library | — | 12.11.0 (managed by Spring Boot 4.2.1) |
-| Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table (Phase 1) |
+| Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table |
 | tus (resumable uploads) | Library | — (single multipart request) | tus-java-server 1.0.0-3.3 |
 | FastCSV | Library | — (Spark's CSV reader) | 4.4.1 |
 | Hadoop client | Library | 2.2.0 | 3.5.0 (as bundled by Spark 4.3.0) |

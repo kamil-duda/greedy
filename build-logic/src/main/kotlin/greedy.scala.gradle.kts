@@ -94,7 +94,7 @@ fun coverageCheck(
 	minimumRate = BigDecimal(rate)
 }
 
-// The plugin's reportScoverage runs every Test task; integrationTest needs Docker and golden fails until Phase 3, so the
+// The plugin's reportScoverage runs every Test task; integrationTest needs Docker and golden takes minutes, so the
 // report checkScoverage reads comes from `test` alone. After the plugin's own afterEvaluate, which wires all of them.
 afterEvaluate {
 	tasks.named("reportScoverage") {

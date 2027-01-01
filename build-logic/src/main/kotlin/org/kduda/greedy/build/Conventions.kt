@@ -52,7 +52,7 @@ fun Test.applyGreedyTestDefaults(project: Project) {
 
 /**
  * JVM flags of a test JVM that runs a classic in-process local Spark session (`test` and `golden` in spark-rules): the
- * JDK module opens needed in Phase 1, not Spark 4.3.0's own JavaModuleOptions list, which differs.
+ * JDK module opens that these tests turned out to need, not Spark 4.3.0's own JavaModuleOptions list, which differs.
  */
 val SPARK_CLASSIC_JVM_ARGS: List<String> =
 	listOf(

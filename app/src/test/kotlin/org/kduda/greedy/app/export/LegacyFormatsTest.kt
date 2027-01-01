@@ -10,7 +10,7 @@ import org.kduda.greedy.app.export.RuleFormat.RSES_RULES_ONLY
 
 /**
  * Port of the legacy `OutputFormatTest`: the exact text of the three legacy rule formats. The expected text is the
- * legacy one, verbatim; where legacy is to change, the test name gives the registry entry and the phase.
+ * legacy one, verbatim; where legacy is to change, the test name gives the registry entry.
  */
 class LegacyFormatsTest {
 	private val twoRules =
