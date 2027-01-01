@@ -448,7 +448,7 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 - [x] Registry #8: full RSES `.rul` export, zip in `is` mode; round-trip parser test
 - [x] RSES `.tab` data import
 - [x] Registry #9: missing values. Before the engine optimization below, because it changes what the engine must compute; first in the reference implementation, then in the engine
-- [ ] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.
+- [x] Engine optimization, time and computational complexity **(owner, 2026-12-12)**. Rules must stay equal to the reference implementation's; the measurements go into `make acceptance`.
   - Analyze and document what a run costs as a function of rows, attributes and distinct values: rounds (at most the number of attributes), Spark jobs per round, the rows each round's joins and aggregations produce, and the score's cost per candidate.
   - Reduce what dominates. Spark jobs per round: about 25 from 3 rows up, so nursery takes 10–21 s per heuristic and mode against under 1.2 s for the in-memory reference implementation. The join order in `Rounds.nextMembers`: joining cells first bounds the intermediate at members × attributes. The log key: still about 10–20 times the CPU of the other keys per candidate; deciding the decomposition once per distinct `alpha + 2` would make it follow distinct values.
   - Benchmark on nursery, Mushroom and generated tables of millions of rows (the large-input target), with time and jobs per round recorded.

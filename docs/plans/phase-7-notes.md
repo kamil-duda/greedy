@@ -55,3 +55,54 @@ Left for later:
 - The name inside a rule set loses letters that the file's encoding does not have, such as Cyrillic ones; it is only a label.
 - A connection that stalls without breaking says nothing while more rules are loading: htmx has no time limit set, so the handler for it never runs.
 - The help does not say that uploading an old file again gives its rule sets the kinds of its columns.
+
+## Part 2: a faster engine that needs less memory
+
+Executed from 2026-12-26 to 2027-01-01 by the plan `docs/plans/phase-7-engine.md`. What was slow, what changed, why it helps and all numbers: [docs/benchmarks/engine-optimizations.md](../benchmarks/engine-optimizations.md).
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | `c4d95e2` | Rows carry their values, and candidates are counted once |
+| 2 | `1aad4e7` | A node is a number |
+| 3 | `b2a61e9` | Only the rows that move on are copied; not in the approved plan, added because steps 1 and 2 kept more with many columns |
+| 4 | `14db323`, `0b2da41` | The tables of old rounds are released while a search goes on |
+| 5 | `c936fa7` | The preparation reads the table fewer times |
+| 6 | `97b9d2f` | Parts of at most 8 MB, so that a table with many columns does not run out of memory |
+| Report | `ecfc0bc`, `dd411a5` | The report compares the steps; one page for the numbers and the optimizations |
+| Scans | `029e9db` | `make sast`; [docs/static-analysis.md](../static-analysis.md) |
+
+With a million rows a search takes 100 seconds instead of 412, and Spark keeps 0.9 GB from round to round instead of 2.5 GB. The rules are the same one for one, and no golden file changed.
+
+### Decisions on the way
+
+- Step 3 kept 19 % more with 100,000 rows than step 2, over the limit of 5 %. The owner accepted it (2026-12-31); step 4 took it away again.
+- No setting is fitted to the tables it was measured with (owner, 2027-01-01). Fewer shuffle partitions would have made Nursery a tenth faster and were left out; the parts of 8 MB are a size and not a number, and follow the data.
+- Spark's plan cache is off: nothing in the engine is sent twice, and it kept the tables of the last 16 queries.
+- The executor keeps its 2 GB, although a million rows fit into 1 GB: the files people bring may have another shape.
+- The bound for the jobs of a round is taken from the first 300 rows of Nursery. It was a table with 3 rows, whose only round is also its last and makes nothing for a next one.
+- The rules of `make sast` come from `semgrep-rules`, at a pinned commit, and not from `opengrep-rules`, which has been archived since November 2025 and stands at January 2025. They find the same in this project. Their license allows internal use and no distribution, so they are fetched into `build/`.
+
+### Found on the way
+
+- The benchmark's case with 40 columns ran out of memory after step 5, where the engine at first had finished. The steps had been measured with 20 columns only. Step 6 repairs it, and an acceptance test holds it.
+- Closing the lid of the Mac stops Spark for good: the worker counts as lost when the Mac wakes up, and its checkpoints are gone. `caffeinate` does not prevent that. Two runs were lost to it and repeated.
+- Two runs of the same engine differ by up to 7 % within a day and by more across days on small files. Small differences were measured again within the same hour.
+
+### The final review
+
+A fresh reviewer read `cb58b45..029e9db`, compared the old and the new algorithm by hand and on 16,000 random runs, and found nothing critical and no change of a rule: ready with fixes. Fixed:
+
+- The two seconds between two garbage collections held for each search by itself; all searches share one clock now.
+- The page named one number that did not get better and left others out; it did not explain why its tables show some small files as slower.
+- The acceptance tests were weaker than they could be about released tables and the jobs of later rounds. The first stricter version of the one about released tables failed once: on a warm server several rounds of Nursery fit into the two seconds between two collections, so how many tables were left was a matter of luck. Each round waits two seconds there now, and the test begins with an empty server; before, tables left by the run before it let the test pass even without the engine's collections.
+- `make sast` ended on a deleted file, and a broken fetch could leave an empty directory in place of the rules.
+- A column of numbers that are all different had not been measured. It was: with 100,000 rows 50 seconds instead of 208, and 169 MB kept instead of 1,849.
+
+### The whole verification
+
+On 2027-01-01, on the final engine, about 40 minutes: `make sast` 13 findings, all explained; `make audit` 50 and Trivy 1,080 findings and one secret, all in the register; build, lint, coverage and the image; integration tests and golden 2,835 passed, 34 skipped, none failed; the stack with the app and its smoke test; `make acceptance` passed in full once the test above was repaired.
+
+### What was not checked
+
+- A table with both very many columns and very many rows. Spark splits what goes between two stages into 200 parts at most, so beyond 1.6 GB the parts of step 6 grow again.
+- How long a garbage collection stops the app when many people use it: at most 94 milliseconds were measured in its container, during one search.

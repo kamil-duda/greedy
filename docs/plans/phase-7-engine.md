@@ -106,17 +106,17 @@ Accepted by the owner on 2026-12-26 as proposed.
 
 **Interfaces:** `Prepared(rows: DataFrame, tables: Vector[TableSpec])` with `rows`: `table int, row long, decision string, vals array<string>`; `cells` is gone.
 
-- [ ] **Step 1: Failing tests.** `DecisionTablesSpec`: the prepared rows of a small table in both modes, with their values in the order of the condition columns. `RoundsSpec`: rules that reach the same conditions in another order share one group of members, and each of its rows is there once (seen in the counts of the round after).
-- [ ] **Step 2:** Members and rules hold `vals`; a round takes them apart with `posexplode`, without the attributes that the node uses already. The count per decision is summed up per value with a window, so the members are read once. One way into a new node is enough, because its rows are the same from everywhere: `min` over the ways instead of `distinct` over the members. Stuck and unfinished rules are counted in one query of one row.
-- [ ] **Step 3:** `make test-one T='*EngineOracleSpec'`, `make golden`, `make benchmark L=rows-with-values CASES='nursery|10000|columns: 20'`; the section in `engine-optimizations.md` with its charts. Commit `perf(rules): …`.
+- [x] **Step 1: Failing tests.** `DecisionTablesSpec`: the prepared rows of a small table in both modes, with their values in the order of the condition columns. `RoundsSpec`: rules that reach the same conditions in another order share one group of members, and each of its rows is there once (seen in the counts of the round after).
+- [x] **Step 2:** Members and rules hold `vals`; a round takes them apart with `posexplode`, without the attributes that the node uses already. The count per decision is summed up per value with a window, so the members are read once. One way into a new node is enough, because its rows are the same from everywhere: `min` over the ways instead of `distinct` over the members. Stuck and unfinished rules are counted in one query of one row.
+- [x] **Step 3:** `make test-one T='*EngineOracleSpec'`, `make golden`, `make benchmark L=rows-with-values CASES='nursery|10000|columns: 20'`; the section in `engine-optimizations.md` with its charts. Commit `perf(rules): …`.
 
 Expected: time with 100,000 rows −35 %, with a million −50 %, nursery −20 %; what goes between stages with a million rows −45 %; jobs per round from 31 to 16. What is kept grows for small tables until Task 4.
 
 ### Task 3: A node is a number
 
-- [ ] **Step 1: Failing test.** `RoundsSpec`: two rules with the conditions A then B and B then A are in the same node in round 3.
-- [ ] **Step 2:** The new nodes of a round are found by their sorted conditions once, get a number each, and that number is the only key of the joins and counts of the next round. A value that a node uses is taken out of the row (null), so the members need no list of conditions.
-- [ ] **Step 3:** The same checks and measurements (`L=numbered-nodes`), section, commit.
+- [x] **Step 1: Failing test.** `RoundsSpec`: two rules with the conditions A then B and B then A are in the same node in round 3.
+- [x] **Step 2:** The new nodes of a round are found by their sorted conditions once, get a number each, and that number is the only key of the joins and counts of the next round. A value that a node uses is taken out of the row (null), so the members need no list of conditions.
+- [x] **Step 3:** The same checks and measurements (`L=numbered-nodes`), section, commit.
 
 Expected, together with Task 4: time with a million rows from 205 to 129 s; what goes between stages from 4.8 to 3.0 GB.
 
@@ -124,27 +124,27 @@ Expected, together with Task 4: time with a million rows from 205 to 129 s; what
 
 **Files:** `Rounds.scala`; `docker/spark/spark-defaults.conf`; `AcceptanceSpec` (checkpoints during a run).
 
-- [ ] **Step 1: Failing test** in `AcceptanceSpec`: once a search on nursery has ended and before its session closes, Spark keeps no more than the finished rules and the tables of the last two rounds.
-- [ ] **Step 2:** Two things hold on to old tables, and both have to go. For nursery, at most and after the last round: 67 and 49 MB today, 71 and 12 MB when only the first is dealt with, 49 and 31 MB when only the second is, 44 and 13 MB with both.
+- [x] **Step 1: Failing test** in `AcceptanceSpec`: once a search on nursery has ended and before its session closes, Spark keeps no more than the finished rules and the tables of the last two rounds.
+- [x] **Step 2:** Two things hold on to old tables, and both have to go. For nursery, at most and after the last round: 67 and 49 MB today, 71 and 12 MB when only the first is dealt with, 49 and 31 MB when only the second is, 44 and 13 MB with both.
   - The server remembers the last 16 plans of a session with all their tables. `spark.connect.session.planCache.enabled false` in `docker/spark/spark-defaults.conf`; the engine never sends the same plan twice, so nothing is lost.
   - The client tells the server that a table is no longer needed when its own garbage collector finds the reference gone, which in a quiet JVM may take minutes. Spark has no call to release a checkpoint. `Rounds` asks for a collection after a round, at most every 2 seconds; how long it takes in the app's container is measured (expected: under 100 ms).
-- [ ] **Step 3:** The same checks and measurements (`L=released-rounds`), section, commit.
+- [x] **Step 3:** The same checks and measurements (`L=released-rounds`), section, commit.
 
 Expected: at most 0.95 GB kept with a million rows instead of 2.5 GB, 44 MB instead of 67 MB for nursery.
 
 ### Task 5: The preparation reads the table fewer times
 
-- [ ] **Step 1:** `DecisionTablesSpec` covers groups of equal rows, ties and columns with one value already; add a table where every row is in such a group, and one in `is` mode where only the middle column has two decisions.
-- [ ] **Step 2:** Every group of equal conditions takes its most common decision in one aggregation (a group of one row is no special case); tables with fewer than two decisions are left out after the rows are kept, not before. Today the kept rows of a decision table all end up in one part, which one processor works on, because the last step joins them by the number of their table; keeping them before that step leaves them spread.
-- [ ] **Step 3:** The same checks and measurements (`L=preparation`), section, commit.
+- [x] **Step 1:** `DecisionTablesSpec` covers groups of equal rows, ties and columns with one value already; add a table where every row is in such a group, and one in `is` mode where only the middle column has two decisions.
+- [x] **Step 2:** Every group of equal conditions takes its most common decision in one aggregation (a group of one row is no special case); tables with fewer than two decisions are left out after the rows are kept, not before. Today the kept rows of a decision table all end up in one part, which one processor works on, because the last step joins them by the number of their table; keeping them before that step leaves them spread.
+- [x] **Step 3:** The same checks and measurements (`L=preparation`), section, commit.
 
 Expected: the first round with a million rows from 32 to 18 s.
 
 ### Task 6: The state after, and the document
 
-- [ ] **Step 1:** The report draws the charts of a step from its series and the one before (`engine/<step>-time.svg`, `engine/<step>-memory.svg`); failing tests in `BenchmarkReportSpec` first.
-- [ ] **Step 2:** `make benchmark L=after` on all cases, `make benchmark-report`: both sides in `docs/benchmarks/engine-optimizations.md`.
-- [ ] **Step 3:** How little memory is enough: the case with a million rows with an executor of 2, 1.5 and 1 GB, with the engine of before and of after; seconds and what goes to disk, or that it fails. Both in the document.
-- [ ] **Step 4:** `docs/benchmarks/engine-optimizations.md`: first the result in one chart for time and one for memory; then for each optimization what was slow or large and how that was seen, what was changed, with a small example, why it helps, its charts and numbers; last what was tried and left out. Linked from `README.md` and `engine.md`.
-- [ ] **Step 5:** `AcceptanceSpec` takes the new numbers as its limits: jobs per round, tables kept during a run.
-- [ ] **Step 6:** The whole verification (audit, build, integration tests, golden, acceptance, trivy, smoke), the register of vulnerabilities, notes, `PLAN.md`; one review by a fresh reviewer; `make down`.
+- [x] **Step 1:** The report draws the charts of a step from its series and the one before (`engine/<step>-time.svg`, `engine/<step>-memory.svg`); failing tests in `BenchmarkReportSpec` first.
+- [x] **Step 2:** `make benchmark L=after` on all cases, `make benchmark-report`: both sides in `docs/benchmarks/engine-optimizations.md`.
+- [x] **Step 3:** How little memory is enough: the case with a million rows with an executor of 2, 1.5 and 1 GB, with the engine of before and of after; seconds and what goes to disk, or that it fails. Both in the document.
+- [x] **Step 4:** `docs/benchmarks/engine-optimizations.md`: first the result in one chart for time and one for memory; then for each optimization what was slow or large and how that was seen, what was changed, with a small example, why it helps, its charts and numbers; last what was tried and left out. Linked from `README.md` and `engine.md`.
+- [x] **Step 5:** `AcceptanceSpec` takes the new numbers as its limits: jobs per round, tables kept during a run.
+- [x] **Step 6:** The whole verification (audit, build, integration tests, golden, acceptance, trivy, smoke), the register of vulnerabilities, notes, `PLAN.md`; one review by a fresh reviewer; `make down`.
