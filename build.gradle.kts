@@ -57,6 +57,7 @@ tasks.register<PinnedVersionsTask>("pinnedVersions") {
 	catalog = layout.projectDirectory.file("gradle/libs.versions.toml")
 	reports.from("build/dependencyUpdates/report.json", "build-logic/build/dependencyUpdates/report.json")
 	imageFiles.from(
+		"app/build.gradle.kts",
 		"compose.yaml",
 		"docker/spark/Dockerfile",
 		"Makefile",

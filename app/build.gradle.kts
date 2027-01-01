@@ -224,6 +224,10 @@ tasks.bootRun {
 // for Spring Cloud, which we do not use, keep an app on Spring Boot 4.2 from starting.
 tasks.bootBuildImage {
 	imageName.set("greedy-app:dev")
+	// Spring Boot names both without a version, so the same commit would give another image on another day. They are
+	// raised together: the builder brings the JDK and the steps, the run image the system under the app
+	builder.set("paketobuildpacks/ubuntu-resolute-builder:0.1.94")
+	runImage.set("paketobuildpacks/ubuntu-resolute-run-tiny:0.0.68")
 	environment.set(
 		mapOf(
 			"BP_JVM_VERSION" to "21",

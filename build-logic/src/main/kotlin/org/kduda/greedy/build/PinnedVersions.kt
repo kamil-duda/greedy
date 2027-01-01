@@ -130,7 +130,14 @@ object PinnedVersions {
 				"minlag/mermaid-cli",
 				DOCKER_HUB_TOKENS,
 			),
+			paketo("app builder", "ubuntu-resolute-builder"),
+			paketo("app run image", "ubuntu-resolute-run-tiny"),
 		)
+
+	private fun paketo(
+		name: String,
+		image: String,
+	) = Image(name, Regex("paketobuildpacks/$image:([\\w.-]+)"), DOCKER_HUB, "paketobuildpacks/$image", DOCKER_HUB_TOKENS)
 
 	private val remarks = mapOf("kotlin" to "set by Spring Boot", "junit" to "set by Spring Boot")
 

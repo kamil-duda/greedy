@@ -119,7 +119,7 @@ trivy: env-file ## Trivy scans (local trivy): repository dependencies, secrets a
 # ignores (build outputs, .env) is not named. Nothing of the project leaves the machine.
 sast: $(SAST_RULES) ## Static analysis of our own code (local OpenGrep): what docs/static-analysis.md explains is known
 	@command -v $(OPENGREP) >/dev/null || { echo "opengrep is not installed (github.com/opengrep/opengrep)" >&2; exit 1; }
-	@git ls-files -z -co --exclude-standard -- ':!golden' ':!datasets' ':!*.pdf' \
+	@git ls-files -z -co --exclude-standard -- ':!golden' ':!datasets' \
 		| xargs -0 sh -c 'for file; do [ ! -f "$$file" ] || printf "%s\0" "$$file"; done' sh \
 		| xargs -0 $(OPENGREP) scan $(addprefix --config $(SAST_RULES)/,$(SAST_SETS))
 

@@ -126,3 +126,5 @@ resume-claude-session.md
 # generated secrets for the local services (.env.tmp while make writes .env)
 .env
 .env.tmp
+# the RSES guide, if somebody keeps a copy here; README.md links to the original
+RSES_2.2_User*.pdf

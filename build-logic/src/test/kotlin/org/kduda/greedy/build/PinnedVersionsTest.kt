@@ -133,6 +133,8 @@ class PinnedVersionsTest {
 				"TestStack.kt" to "PostgreSQLContainer(\"postgres:18.5\")",
 				"Dockerfile" to "FROM apache/spark:4.3.0-scala2.13-java21-ubuntu",
 				"Makefile" to "IMAGE := ghcr.io/google/osv-scanner:v2.7.0\nOTHER := minlag/mermaid-cli:11.17.1",
+				"build.gradle.kts" to
+					"paketobuildpacks/ubuntu-resolute-builder:0.1.93 paketobuildpacks/ubuntu-resolute-run-tiny:0.0.68",
 			)
 
 		val published =
@@ -140,6 +142,8 @@ class PinnedVersionsTest {
 				"postgres" to listOf("18.7"),
 				"spark image" to listOf("4.3.0"),
 				"mermaid-cli" to listOf("12.0.1"),
+				"app builder" to listOf("0.1.94", "latest"),
+				"app run image" to listOf("0.0.68"),
 			)
 		val pins = PinnedVersions.ofImages(files) { published[it.name] }
 
@@ -150,6 +154,8 @@ class PinnedVersionsTest {
 				Pin("spark image", "4.3.0-scala2.13-java21-ubuntu", fix = null, newest = null, remark = "Dockerfile"),
 				Pin("osv-scanner", "v2.7.0", fix = null, newest = null, checked = false, remark = "Makefile"),
 				Pin("mermaid-cli", "11.17.1", fix = null, newest = "12.0.1", remark = "Makefile"),
+				Pin("app builder", "0.1.93", fix = "0.1.94", newest = "0.1.94", remark = "build.gradle.kts"),
+				Pin("app run image", "0.0.68", fix = null, newest = null, remark = "build.gradle.kts"),
 			),
 			pins,
 		)

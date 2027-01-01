@@ -1,6 +1,6 @@
 # RSES 2.2 file formats: overview
 
-Source: *RSES 2.2 User's Guide*, Warsaw University, 19 January 2005, Appendix A "Selected RSES 2.2 file formats" (pp. 81–86) and section 3.3 "Rule sets" (pp. 34–36). A copy is in the repo root: [`RSES_2.2_User’s_Guide.pdf`](RSES_2.2_User’s_Guide.pdf). Original: <https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf> (older address: <http://logic.mimuw.edu.pl/~rses/RSES_doc_eng.pdf>).
+Source: *RSES 2.2 User's Guide*, Warsaw University, 19 January 2005, Appendix A "Selected RSES 2.2 file formats" (pp. 81–86) and section 3.3 "Rule sets" (pp. 34–36). It is at <https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf> (older address: <http://logic.mimuw.edu.pl/~rses/RSES_doc_eng.pdf>).
 
 RSES has not been developed since 2005; its successor is [Rseslib 3](https://github.com/awojna/Rseslib).
 
