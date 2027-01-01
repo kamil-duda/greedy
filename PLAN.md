@@ -468,8 +468,6 @@ Requests that do not come from the pages:
 Watching and checking:
 - [ ] A security log: logins, failed logins, locks, changes to accounts, refused requests; no passwords, tokens, session ids or unknown names as typed
 - [ ] The containers: no root, read-only file systems and dropped capabilities where possible
-- [ ] The register of vulnerabilities reviewed for an app that other machines can reach: its own severities assume that only this machine can; every finding fixed or accepted with a reason
-- [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
 - [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 10: Admin panel for Spark **(owner, 2026-12-23)**
