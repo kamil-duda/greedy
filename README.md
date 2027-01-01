@@ -33,17 +33,17 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 |---|---|---|---|
 | JDK | Runtime | 1.8 | 21 |
 | Java | Language (app code) | 8 | — (replaced by Kotlin) |
-| Kotlin | Language (app code) | — | 2.3.21 |
+| Kotlin | Language (app code) | — | 2.4.21 |
 | Scala | Language (Spark code) | 2.11.8 | 2.13.18 (as built by Spark 4.3.0) |
 | Apache Spark (spark-core, spark-sql) | Framework | 2.1.0 | 4.3.0 |
 | Spark runtime | Infrastructure | embedded in the app, `local[4]` | separate local Spark services (standalone master, worker, Spark Connect server, History Server), official `apache/spark` image |
 | Spark Connect client | Library | — (app was the Spark driver) | 4.3.0 |
-| Spring Boot | Framework | 1.4.3.RELEASE | 4.1.4 |
+| Spring Boot | Framework | 1.4.3.RELEASE | 4.2.1 |
 | Spring Framework | Framework | 4.3.5.RELEASE | 7.0.12 |
 | Spring Data MongoDB | Library | 1.9.6.RELEASE | — (replaced by PostgreSQL access through Spring's `JdbcClient` and `JdbcTemplate`) |
 | Spring Data REST | Library | 2.5.6.RELEASE | — (removed) |
-| Spring Security | Library | — (no security) | managed by Spring Boot 4.1.4 |
-| Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.1.4 (health only) |
+| Spring Security | Library | — (no security) | managed by Spring Boot 4.2.1 |
+| Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.2.1 (health only) |
 | Embedded Tomcat | Server | 8.5.6 | 11.0.30 |
 | Servlet API | API | javax.servlet 3.1 | jakarta.servlet 6.1.0 |
 | Thymeleaf | Template engine | 2.1.5.RELEASE | 3.1.7.RELEASE |
@@ -59,7 +59,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | MongoDB Java driver | Database driver | mongodb-driver 3.2.2 | — (replaced by the PostgreSQL JDBC driver) |
 | PostgreSQL JDBC driver | Database driver | — | 42.7.15 |
 | MongoDB Spark Connector | Library | — | — (Spark's built-in JDBC data source) |
-| Flyway | Library | — | 12.4.0 (managed by Spring Boot 4.1.4) |
+| Flyway | Library | — | 12.11.0 (managed by Spring Boot 4.2.1) |
 | Upload storage | Infrastructure | MongoDB GridFS | PostgreSQL large objects (originals) + one rows table (Phase 1) |
 | tus (resumable uploads) | Library | — (single multipart request) | tus-java-server 1.0.0-3.3 |
 | FastCSV | Library | — (Spark's CSV reader) | 4.4.1 |
@@ -78,7 +78,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | maven-scala-plugin | Build plugin | 2.15.2 | — (Gradle `scala` plugin) |
 | maven-failsafe-plugin | Build plugin | 2.19.1 | — (Gradle test suites) |
 | docker-maven-plugin (Spotify) | Build plugin | 0.4.11 | — (Spring Boot `bootBuildImage`) |
-| JUnit | Test framework | 4.12 | JUnit Jupiter 6.0.3 |
+| JUnit | Test framework | 4.12 | JUnit Jupiter 6.1.3 |
 | ScalaTest | Test framework | — | 3.2.20, on JUnit Platform 1.14 through scalatestplus `junit-5-14` 3.2.20.0 |
 | ScalaCheck | Test library (generated tables) | — | 1.20.0, through scalatestplus `scalacheck-1-20` 3.2.20.0 |
 | Mockito | Test library | 1.10.19 | — (replaced by MockK) |

@@ -41,7 +41,7 @@ class ApplicationIT {
 			.expectStatus()
 			.isFound
 			.expectHeader()
-			.valueMatches("Location", "http://127.0.0.1:\\d+/login")
+			.valueEquals("Location", "/login")
 	}
 
 	companion object {

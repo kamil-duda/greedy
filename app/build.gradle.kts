@@ -220,12 +220,14 @@ tasks.bootRun {
 
 // Image greedy-app:dev (`make image`): Paketo buildpacks on JDK 21. The Connect client needs java.nio opened for Arrow;
 // the buildpack's JAVA_TOOL_OPTIONS is appended to, with a space as the delimiter. The client also needs direct memory:
-// of the 10 MB the buildpack leaves, Arrow gets none and every search fails ("... access sun.misc.Unsafe").
+// of the 10 MB the buildpack leaves, Arrow gets none and every search fails ("... access sun.misc.Unsafe"). The bindings
+// for Spring Cloud, which we do not use, keep an app on Spring Boot 4.2 from starting.
 tasks.bootBuildImage {
 	imageName.set("greedy-app:dev")
 	environment.set(
 		mapOf(
 			"BP_JVM_VERSION" to "21",
+			"BP_SPRING_CLOUD_BINDINGS_DISABLED" to "true",
 			"BPE_DELIM_JAVA_TOOL_OPTIONS" to " ",
 			"BPE_APPEND_JAVA_TOOL_OPTIONS" to "$SPARK_CONNECT_JVM_ARG -XX:MaxDirectMemorySize=128M",
 		),

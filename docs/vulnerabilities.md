@@ -6,10 +6,10 @@ What the security scans report, and what it means for this application. The scan
 
 | Scan | Date | Commit | Result |
 |---|---|---|---|
-| `make audit` (OSV-Scanner 2.8.1, lockfiles) | 2027-01-01 | `3266142`, with the updates after it | 50 findings: 46 in `spark-rules`, 3 in `build-logic`, 1 in `app`, none in `test-support` |
+| `make audit` (OSV-Scanner 2.8.1, lockfiles) | 2027-01-01 | `ebf0f5a`, with Spring Boot 4.2.1 | 49 findings: 46 in `spark-rules`, 2 in `build-logic`, 1 in `app`, none in `test-support` |
 | `make trivy` (Trivy 0.77.0, repository and images, from Medium up) | 2027-01-01 | `041c5a1` | 12 in the lockfiles, 72 in `greedy-app:dev`, 651 in `greedy-spark:4.3.0`, 345 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
 
-Together 376 different vulnerabilities and one secret, in 117 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.
+Together 375 different vulnerabilities and one secret, in 116 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.
 
 ## Findings
 
@@ -90,7 +90,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 | [CVE-2026-75596](#cve-2026-75596) | `netty-handler` 4.2.13.Final | medium 6.9 | no | none |
 | [CVE-2026-45673](#cve-2026-45673) | `netty-resolver-dns` 4.2.13.Final | medium 6.8 | no | none |
 | [lmdb](#lmdb) | `liblmdb0` 0.9.24-1build2 | medium 6.8 | no | none |
-| [CVE-2026-53914](#cve-2026-53914) | `kotlin-gradle-plugin` 2.3.21 | medium 6.7 | no | none |
 | [curl (2)](#curl) | `curl` 7.81.0-1ubuntu1.30 | medium 6.5 | no | none |
 | [CVE-2025-48924](#cve-2025-48924) | `commons-lang3` 3.16.0 | medium 6.5 | no | none |
 | [CVE-2026-56746](#cve-2026-56746) | `netty-codec-http` 4.2.13.Final | medium 6.5 | no | none |
@@ -843,16 +842,6 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** Only tools for DNS use the library, and there are no such files.
 - **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
 - **Recorded:** 2027-01-01
-
-### CVE-2026-53914
-
-- **Also known as:** GHSA-r937-wjx7-w2jp
-- **What:** Whoever can write into the build cache can run code in the build.
-- **Where:** build (`build-logic`)
-- **Fixed in:** 2.4.20-Beta1
-- **Our assessment:** The Gradle build cache is switched off, and the build runs only on the developer's machine. Whoever can write there can change the build itself.
-- **What to do:** Goes with Kotlin 2.4.20, once Spring Boot supports it.
-- **Recorded:** 2026-12-26
 
 ### curl
 

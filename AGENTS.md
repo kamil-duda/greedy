@@ -52,7 +52,7 @@ The local stack runs through `$(COMPOSE)`: `docker compose`, or the standalone `
 
 ## Toolchain
 
-Gradle 9.9.4 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.3.21, Spring Boot 4.1.4, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). Gradle skips a test task, `integrationTest` and `golden` too, when nothing it depends on has changed since it last passed; `docker/spark`, from which the Spark image is built, counts as something they depend on **(owner, 2027-01-01)**. `--rerun` after the task runs it anyway.
+Gradle 9.9.4 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.4.21, Spring Boot 4.2.1, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). Gradle skips a test task, `integrationTest` and `golden` too, when nothing it depends on has changed since it last passed; `docker/spark`, from which the Spark image is built, counts as something they depend on **(owner, 2027-01-01)**. `--rerun` after the task runs it anyway.
 
 ## Commands
 

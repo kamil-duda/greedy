@@ -47,8 +47,8 @@ Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned t
 | Spark Connect client | 4.3.x, Scala 2.13 | The app's only link to Spark **(proposed)**. |
 | Scala | 2.13.18 (the patch version Spark 4.3.0 is built with) | Spark 4 supports only 2.13. **(owner)** Spark code stays in Scala. |
 | JDK | 21 | **(proposed)** Spark 4.3 images exist for Java 17, 21 and 25; 21 is installed locally. |
-| Spring Boot | 4.1.x (4.1.4 current) | Includes Spring Security. |
-| Kotlin | 2.3.x | Version Spring Boot 4.1 targets. |
+| Spring Boot | 4.2.x (4.2.1 current) | Includes Spring Security. |
+| Kotlin | 2.4.x | Version Spring Boot 4.2 targets. |
 | Gradle | 9.x, Kotlin DSL, wrapper, version catalog | **(owner)** |
 | PostgreSQL | 18.7 (`postgres:18.7`; 18.6 until Phase 7), password authentication | **(owner)** replaces MongoDB. 18 was the current major when Phase 2 started. |
 | PostgreSQL JDBC driver | 42.7.x (42.7.15 current) | In the app, and on the Spark Connect server's classpath for Spark's built-in JDBC data source; no separate Spark connector. |
