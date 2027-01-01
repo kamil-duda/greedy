@@ -1,6 +1,6 @@
 # Golden corpus
 
-What the 2017 implementation produces, recorded once, so every later implementation can be checked against it. The corpus is plain files: it does not depend on Java, Scala or the legacy build. That build is no longer in the tree; `c6dfebd` is the last commit that has it (`legacy/`, and the `make legacy-*` targets this page mentions). Background: `PLAN.md` (Testing strategy, Behavior-change registry) and `docs/plans/phase-0.md` (Tasks 8–10).
+What the 2017 implementation produces, recorded once, so every later implementation can be checked against it. The corpus is plain files: it does not depend on Java, Scala or the legacy build. That build is no longer in the tree; `c6dfebd` is the last commit that has it (`legacy/`, and the `make legacy-*` targets this page mentions). The differences that are intended are in [docs/behavior-changes.md](../docs/behavior-changes.md), under the numbers this page names (registry #N).
 
 ## Layout
 
@@ -73,7 +73,7 @@ Larger UCI sets (mushroom, nursery) are left out: the legacy code is too slow on
 - `outputs/nondeterministic.json`: cases whose output differed between the two runs.
 - `outputs/mcd-ties.json`: every input and mode whose output depends on a most-common-decision tie, with the tied group and decisions, computed from the inputs by `scripts/find_mcd_ties.py` (it models the legacy semantics; see its docstring). A superset of the cases in `nondeterministic.json`, which `GoldenCorpusTest` checks.
 
-Since Phase 3, `outputs/` is legacy's outputs plus the registry changes (`PLAN.md`, Behavior-change registry): each registry commit rewrites the cases its change affects through `GoldenCorpus.update` (in `test-support`) and records the number in the case's `registry` list in `manifest.json` (absent means unchanged since the legacy run). What legacy produced for a case is in the history: `git show 51cd31b:golden/outputs/<path>`.
+`outputs/` is legacy's outputs plus the registry changes ([docs/behavior-changes.md](../docs/behavior-changes.md)): each registry commit rewrites the cases its change affects through `GoldenCorpus.update` (in `test-support`) and records the number in the case's `registry` list in `manifest.json` (absent means unchanged since the legacy run). What legacy produced for a case is in the history: `git show 51cd31b:golden/outputs/<path>`.
 
 Registry changes applied to `outputs/` (regenerated with `make golden-update R=<n>`):
 
@@ -91,7 +91,7 @@ Since registry #3 the outputs are in the order the app downloads them, and what 
 
 ## Current outputs
 
-Generated 2026-11-07 by `make legacy-golden` from the legacy code (Spark 2.1.0, Scala 2.11.8, JDK 1.8.0_392). Details and the lists behind these counts: `docs/plans/phase-0-notes.md` (Golden corpus run).
+Generated 2026-11-07 by `make legacy-golden` from the legacy code (Spark 2.1.0, Scala 2.11.8, JDK 1.8.0_392).
 
 | | Count |
 |---|---|

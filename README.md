@@ -17,6 +17,7 @@
 * `golden/outputs/` – rule files for every input, mode, heuristic and format: legacy's, rewritten where a registry change changed them (the manifest's `registry` key), with the manifest and the nondeterminism reports.
 * `golden/scripts/` – Python scripts that produced the public and random inputs and the list of most-common-decision ties.
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`, `uci/mushroom.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
+* `docs/behavior-changes.md` – every intended difference between what the app does and what the 2017 program did, under the numbers that the code calls `registry #N`.
 * `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/vulnerabilities.md` – the register of vulnerabilities: what the security scans report and what each finding means for this app.
 * `docs/static-analysis.md` – what `make sast` reports about our own code, why each finding stays, and what the scan cannot see.

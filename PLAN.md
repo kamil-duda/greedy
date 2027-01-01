@@ -235,39 +235,9 @@ Phase 0 work:
 
 ## Behavior-change registry
 
-Every intended difference from legacy output. Each is delivered as a separate, self-contained change that updates the affected golden files and references the item number, so the owner can commit it on its own. Anything not listed here must match legacy output.
+Every intended difference from what the 2017 code produces, with its number, is in [docs/behavior-changes.md](docs/behavior-changes.md). Anything that is not there must match the 2017 output.
 
-| # | Change | Phase |
-|---|---|---|
-| 1 | Rule conditions are a set: rules with the same conditions in a different order are one rule. Holds by construction (conditions keep the order they were chosen in, owner decision of 2026-12-06): no code or golden changes; `RuleSetSpec` pins it. | 3 |
-| 2 | Deterministic MCD tie-break: frequency descending, then decision value ascending. Heuristic tie-break unchanged (column order). | 3 |
-| 3 | Deterministic output order: decision attribute (column order), decision, conditions. | 4 |
-| 4 | Output format chosen at download time instead of at run time. | 4 |
-| 5 | Stored/downloaded file name keeps the full base name (no truncation at the first dot). | 4 |
-| 6 | CSV outputs quote cells that need it (legacy: none, so a value with a comma or a line break starts a new cell, which a spreadsheet may run as a formula: `x,=1+1`). | 5 |
-| 7 | CSV-with-metadata no longer crashes on an empty rule set. | 7 |
-| 8 | RSES `.rul` gets the full header (`RULE_SET`, `ATTRIBUTES`, `DECISION_VALUES`, `RULES`), quoted names/values with spaces, one rule set per decision attribute (zip in `is` mode), RSES-compatible encoding. Legacy rule-lines-only format kept as an option, saved as `…-rules-only.rul`, so that the two files are told apart **(owner, 2026-12-26)**. | 7 |
-| 9 | Missing values: an empty cell and a cell with nothing but `MISSING`, `NULL` or `?` (in any case, per the RSES 2.2 guide) are one value. In a condition it is a value like any other. As a decision it takes the row out of that decision table (legacy: an empty decision gave rules that decide "null", and the words were texts). **(owner, 2026-12-26)** | 7 |
-| 10 | Inconsistent rows containing empty cells no longer crash the run (legacy: the MCD join never matches null conditions, so those inconsistent rows are left untouched, then the heuristic loop throws `NoSuchElementException`). | 3 |
-| 11 | Column names containing `.` work (legacy: Spark reads them as nested fields and fails); duplicate column names are rejected at upload with a clear message. | 4 |
-| 12 | Heuristic scores compared with exact math (**owner**); legacy `Float` rounding in RM/poly and `log10`-ratio rounding in log are not reproduced, so near-equal scores may pick a different attribute than legacy. | 3 |
-| 13 | A UTF-8 BOM at the start of an uploaded CSV is dropped (legacy: it stays in the first column name, so rules read `﻿a=1`; golden `edge/bom-crlf`). | 4 |
-| 14 | CSV parsing follows RFC 4180: `""` inside a quoted field is one `"` (legacy: Spark 2.1's escape character is `\`, so `"say ""hi"""` stays literally, quotes included; golden `edge/quoted-values`). A file with a quoted value that is never closed, or with text after a closing quote, is rejected with its row number (approved on 2026-12-22). | 4 |
-| 15 | Empty and header-only files are rejected at upload with a clear message (legacy: a 0-byte upload is refused with an unhandled `StorageException`, "Failed to store empty file", shown as HTTP 500; a header-only file is accepted and yields empty rule files and a csvm crash; golden `edge/empty-file` (pipeline only), `edge/header-only`). | 4 |
-| 16 | Files of any size within the upload limit are read completely (legacy: every file over 4 MiB fails: Spark splits it into several partitions, and `SparkMongo` deletes its temporary copy after reading only the first; `SparkException` caused by `FileNotFoundException`, pinned at 4 MiB ± 1 KiB by `SparkMongoIT`). | 4 |
-| 17 | The upload name is display text only (legacy: it is used as a temporary file path, so a name with a directory part makes the run fail with `Path does not exist`). | 4 |
-| 18 | Rule downloads carry their format's content type (`text/csv` for csv and csvm, `text/plain` for `.rul`; legacy: `application/json`, pinned by `EndToEndGoldenIT`). | 4 |
-| 19 | Uploads must be valid UTF-8 without NUL characters; other files are rejected at upload with a clear message (legacy: Spark 2.1 decodes as UTF-8 and silently replaces invalid bytes; PostgreSQL text can hold neither invalid UTF-8 nor NUL). Other encodings may come later as a separate change. | 4 |
-| 20 | A row with more or fewer values than the header is rejected with its row number (legacy: Spark 2.1's permissive CSV mode pads short rows with nulls and drops extra values; not pinned by a golden case). | 4 |
-| 21 | Files with fewer than two columns are rejected at upload with a clear message (legacy: a one-column file is accepted and yields no rules; not pinned by a golden case). | 4 |
-
-New registry entries are proposed by the builder and approved by the owner before the change that needs them is built; #13–#18 came from Phase 0 and were approved on 2026-11-07; #19–#20 came with the PostgreSQL upload path and were approved on 2026-11-08; #21 came with the Phase 4 plan (the UX principles' "at least two columns") and was approved on 2026-12-12.
-
-### Decisions from the plan review **(proposed)**
-- Empty CSV cells are stored as empty strings, and the words of #9 as they are in the file. In rules every missing value is an empty string; the legacy-compatible formats print it as `null`, as legacy did.
-- Condition order inside a rule once conditions are a set (#1): the order in which they were chosen **(owner, 2026-12-06)**. #1 never merges two rules: rows that reach the same condition set with the same decision pick its conditions in the same order (0 such duplicates in the golden corpus), so column order would only have reordered 66,208 golden rule lines (`docs/plans/phase-3.md`).
-- Ordering of decision values in outputs: string order.
-- CSV-with-metadata numbers keep legacy formatting.
+A new entry is proposed by the builder and approved by the owner before the change that needs it is built. Each change is delivered by itself, with the golden files it changes, and names its number, so that the owner can commit it on its own.
 
 ## Makefile targets
 
