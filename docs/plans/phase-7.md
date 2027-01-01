@@ -37,7 +37,7 @@ Accepted by the owner on 2026-12-26 as proposed:
 Asked for by the owner on the same day:
 
 10. **The faster engine is shown against the old one (owner, 2026-12-26):** charts and concrete numbers from before and after the changes, for time and for memory. The benchmark of Task 8 measures both sides with the same code, data and settings, and draws the charts from the recorded numbers.
-11. **A document about the optimizations (owner, 2026-12-26):** `docs/benchmarks/optimizations.md` describes each optimization: what was slow or took memory, what was changed, why it helps, with the charts and numbers before and after it, for time and for memory. It belongs to part 2 and grows with it: every step leaves its series of the benchmark (`docs/benchmarks/engine/<step>.json`), from which the report draws the charts of that step against the one before.
+11. **A document about the optimizations (owner, 2026-12-26):** `docs/benchmarks/optimizations.md` (since 2027-01-01 `engine-optimizations.md`, one page with `engine.md`) describes each optimization: what was slow or took memory, what was changed, why it helps, with the charts and numbers before and after it, for time and for memory. It belongs to part 2 and grows with it: every step leaves its series of the benchmark (`docs/benchmarks/engine/<step>.json`), from which the report draws the charts of that step against the one before.
 
 ## Global Constraints
 

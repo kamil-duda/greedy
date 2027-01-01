@@ -3,9 +3,9 @@ package org.kduda.greedy.rules.benchmark
 import java.nio.file.Files
 import java.nio.file.Paths
 
-/** Makes `docs/benchmarks/engine.md` and its charts from the numbers of [[EngineBenchmark]] (`make benchmark-report`):
-  * the series `before`, and `after` once it is there. The series between them, one for each of the [[Steps]], go into
-  * charts and tables of `docs/benchmarks/optimizations.md`, whose text is written by hand.
+/** Fills `docs/benchmarks/engine-optimizations.md` with the numbers of [[EngineBenchmark]] and draws its charts (`make
+  * benchmark-report`): the series `before`, and `after` once it is there, and between them one for each of the
+  * [[Steps]]. The text of the page is written by hand; the report writes only between its marks.
   */
 object BenchmarkReport {
 
@@ -13,57 +13,57 @@ object BenchmarkReport {
   val Steps: Seq[String] =
     Seq("rows-with-values", "numbered-nodes", "rows-that-move-on", "released-rounds", "preparation", "smaller-parts")
 
-  private val Optimizations = "optimizations.md"
+  private val Page = "engine-optimizations.md"
 
   def main(args: Array[String]): Unit = {
     val directory = Paths.get(sys.props.getOrElse("greedy.repo.root", "."), "docs", "benchmarks")
     def series(labels: Seq[String]) =
       labels.map(label => directory.resolve(s"engine/$label.json")).filter(Files.exists(_)).map(Measured.read)
-    val ends = series(Seq("before", "after"))
-    val steps = series(Steps)
-    val ofSteps =
-      if (steps.isEmpty) Map.empty
-      else renderSteps(ends.head, steps.map(s => s.label -> s), Files.readString(directory.resolve(Optimizations)))
-    (render(ends) ++ ofSteps).foreach { case (name, content) =>
-      Files.writeString(directory.resolve(name), content)
-      println(s"docs/benchmarks/$name")
+    val steps = series(Steps).map(one => one.label -> one)
+    render(series(Seq("before", "after")), steps, Files.readString(directory.resolve(Page))).foreach {
+      case (name, content) =>
+        Files.writeString(directory.resolve(name), content)
+        println(s"docs/benchmarks/$name")
     }
   }
 
-  /** The files of the report, by their place in `docs/benchmarks`.
+  /** The charts, and `page` with the numbers between its marks, by their place in `docs/benchmarks`.
     *
-    * @throws IllegalArgumentException
-    *   when the series cannot be compared: another machine or data, or other rules
-    */
-  def render(series: Seq[Measured]): Map[String, String] = {
-    require(series.nonEmpty, "nothing has been measured")
-    series.drop(1).foreach(comparable(series.head, _))
-    val report = new Report(series)
-    report.charts.map { case (name, svg) => s"engine/$name.svg" -> svg } + ("engine.md" -> report.page)
-  }
-
-  /** The charts of the steps, and `page` with their numbers between its marks, by their place in `docs/benchmarks`.
-    *
-    * @param before
-    *   the engine before all steps
+    * @param ends
+    *   the engine before all steps and, once it is measured, after them
     * @param steps
     *   the engine after each step, by the step's label
     * @param page
-    *   has `<!-- numbers of LABEL -->` and `<!-- end of numbers -->` for each step and for `the largest case`
+    *   has `<!-- numbers of WHAT -->` and `<!-- end of numbers -->` for `the series`, `files`, `rows`, `columns` and
+    *   `the rounds`, with steps also for the label of each and for `the largest case`; and shows every chart
     * @throws IllegalArgumentException
-    *   when the series cannot be compared, or `page` has no place for a step
+    *   when the series cannot be compared (another machine or data, or other rules), or `page` has no place for a table
+    *   or a chart
     */
-  def renderSteps(before: Measured, steps: Seq[(String, Measured)], page: String): Map[String, String] = {
-    steps.foreach { case (_, step) => comparable(before, step) }
+  def render(ends: Seq[Measured], steps: Seq[(String, Measured)], page: String): Map[String, String] = {
+    require(ends.nonEmpty, "nothing has been measured")
+    (ends.drop(1) ++ steps.map(_._2)).foreach(comparable(ends.head, _))
+    val report = new Report(ends)
+    val (stepCharts, stepTables) = if (steps.isEmpty) (Nil, Nil) else ofSteps(ends.head, steps)
+    val written = (report.tables ++ stepTables).foldLeft(page) { case (text, (of, table)) => filled(text, of, table) }
+    val charts = (report.charts ++ stepCharts).map { case (name, svg) => s"engine/$name.svg" -> svg }
+    charts.keys.foreach(name => require(page.contains(s"($name)"), s"$Page does not show $name"))
+    charts + (Page -> written)
+  }
+
+  /** The charts and the tables of the steps, each compared with the one before it, by their names. */
+  private def ofSteps(
+      before: Measured,
+      steps: Seq[(String, Measured)]
+  ): (Seq[(String, String)], Seq[(String, String)]) = {
     val all = ("before" -> before) +: steps
     val each = all.zip(steps).map { case ((_, without), (label, step)) =>
       val cases = without.cases.filter(one => step.cases.exists(_.name == one.name))
       label -> new Report(Seq(without.copy(label = "without it", cases = cases), step.copy(label = "with it")))
     }
     val charts = each.flatMap { case (label, report) => report.stepCharts(label, before) }
-    val tables = each.map { case (label, report) => label -> report.stepNumbers } :+ ("the largest case" -> course(all))
-    val written = tables.foldLeft(page) { case (text, (of, table)) => filled(text, of, table) }
-    (charts ++ courseCharts(all)).toMap + (Optimizations -> written)
+    val tables = each.map { case (label, report) => label -> report.stepNumbers }
+    (charts ++ courseCharts(all), tables :+ ("the largest case" -> course(all)))
   }
 
   /** `page` with `table` between the marks of `of`. */
@@ -71,7 +71,7 @@ object BenchmarkReport {
     val start = s"<!-- numbers of $of -->\n"
     val end = "<!-- end of numbers -->"
     val from = page.indexOf(start) + start.length
-    require(from >= start.length && page.indexOf(end, from) >= 0, s"$Optimizations has no place for the numbers of $of")
+    require(from >= start.length && page.indexOf(end, from) >= 0, s"$Page has no place for the numbers of $of")
     page.take(from) + "\n" + table.trim + "\n\n" + page.drop(page.indexOf(end, from))
   }
 
@@ -89,8 +89,8 @@ object BenchmarkReport {
     def chart(title: String, unit: String, value: Value) =
       Charts.bars(title, unit, Seq(title), runs.map { case (label, one) => ChartRow(label, Seq(value(one))) })
     Seq(
-      "engine/steps-time.svg" -> chart("Time to find the rules, step by step", "seconds", seconds),
-      "engine/steps-memory.svg" -> chart("Most kept from round to round, step by step", "MB", kept)
+      "steps-time" -> chart("Time to find the rules, step by step", "seconds", seconds),
+      "steps-memory" -> chart("Most kept from round to round, step by step", "MB", kept)
     )
   }
 
@@ -216,47 +216,10 @@ object BenchmarkReport {
               })
     }
 
-    def page: String = {
-      val changed = if (series.size < 2) "" else ", and how much of it changed"
-      paragraphs(
-        "# What the engine costs",
-        s"Time and memory of the rule induction on the local Spark services$changed. Written by `make benchmark-report` " +
-          "from the numbers in [engine/](engine/), which `make benchmark` measures; not to be edited by hand.",
-        series.map(about).mkString("\n"),
-        differences,
-        "How it is measured: the Connect server starts anew before each case, the case runs once to warm up, then three " +
-          "times for the time, of which the one in the middle counts (a case whose first run takes more than two minutes " +
-          "is measured by that run). One more run stops after each round to collect the garbage and to see what is still " +
-          "in use. A run that takes more than 15 minutes is stopped. The rules are the same in all runs, or there is no " +
-          "report.",
-        "How to read the memory: *kept* is what Spark holds from round to round, in memory and, where that is full, on " +
-          "disk; *to disk* is what the work of a round did not find room for; *in use* is what is left on a process's heap " +
-          "after collecting the garbage at the end of a round, at most. All of them follow what the engine needs. The " +
-          "peak of the containers, under “What it is made of”, does not: Java keeps memory it has once taken, so the peak " +
-          "is near the limits (heaps of 1 GB and 2 GB) even for small files.",
-        section(
-          "Real files",
-          "Nursery has 12,960 rows and 9 columns, Mushroom 8,124 rows and 23. `dt` finds rules for the last column, `is` " +
-            "for each; `m` and `log` are the ways to choose conditions.",
-          Seq("files-time", "files-memory"),
-          "files"
-        ),
-        section(
-          "More rows",
-          "Generated tables with 10 columns, rules for the last by `m`. Both scales of the first chart grow by the factor " +
-            "of ten.",
-          Seq("rows-time", "rows-memory"),
-          "rows"
-        ),
-        section(
-          "More columns",
-          "Generated tables with 10,000 rows, rules for every column by `m`.",
-          Seq("columns-time", "columns-memory"),
-          "columns"
-        ),
-        byRound
-      ) + "\n"
-    }
+    /** What the page says of the series, by the name of its place. */
+    def tables: Seq[(String, String)] =
+      Seq("the series" -> paragraphs(series.map(about).mkString("\n"), differences)) ++
+        Seq("files", "rows", "columns").map(of => of -> cases(of)) :+ ("the rounds" -> byRound)
 
     /** One under another with an empty line between them. */
     private def paragraphs(parts: String*): String = parts.map(_.trim).filter(_.nonEmpty).mkString("\n\n")
@@ -281,10 +244,7 @@ object BenchmarkReport {
         )
     }
 
-    private def section(title: String, about: String, names: Seq[String], of: String): String = paragraphs(
-      s"## $title",
-      about,
-      names.map(name => s"![$title: ${name.replace('-', ' ')}](engine/$name.svg)").mkString("\n\n"),
+    private def cases(of: String): String = paragraphs(
       numbers(of),
       "<details>\n<summary>What it is made of</summary>",
       table(detailNames, group(of).flatMap { case (name, found) => found.zip(labels).flatMap(detail(name)) }),
@@ -320,8 +280,8 @@ object BenchmarkReport {
         Charts.bars(title, "%", labels, rows)
       }
       Seq(
-        s"engine/$label-time.svg" -> chart("Time, in percent of the engine at first", seconds),
-        s"engine/$label-memory.svg" -> chart("Most kept from round to round, in percent of the engine at first", kept)
+        s"$label-time" -> chart("Time, in percent of the engine at first", seconds),
+        s"$label-memory" -> chart("Most kept from round to round, in percent of the engine at first", kept)
       )
     }
 
@@ -385,7 +345,6 @@ object BenchmarkReport {
       }
 
     private def byRound: String = large.fold("") { case (name, runs) =>
-      val images = rounds.map { case (file, title, _) => s"![$title](engine/$file.svg)" }.mkString("\n\n")
       val header = "Round" +: labels.flatMap { label =>
         Seq("seconds", "jobs", "executor, MB", "server, MB", "kept, MB").map(what => s"$what, $label")
       }
@@ -397,12 +356,7 @@ object BenchmarkReport {
             rounds.map { case (_, _, value) => said(end.map(value)) }
         }
       }
-      paragraphs(
-        "## Round by round",
-        s"The run on $name: what is still in use when a round has ended and the garbage is collected.",
-        images,
-        table(header, body)
-      )
+      paragraphs(s"The run on $name:", table(header, body))
     }
   }
 }

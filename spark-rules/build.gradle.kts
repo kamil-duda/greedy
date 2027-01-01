@@ -115,9 +115,10 @@ tasks.register<JavaExec>("benchmark") {
 	)
 }
 
-// make benchmark-report: docs/benchmarks/engine.md and its charts from the numbers the task above wrote
+// make benchmark-report: the charts and tables of docs/benchmarks/engine-optimizations.md from the numbers the task above wrote
 tasks.register<JavaExec>("benchmarkReport") {
-	description = "Writes docs/benchmarks/engine.md and its charts from the measured numbers."
+	description =
+		"Draws the charts and fills the tables of docs/benchmarks/engine-optimizations.md from the measured numbers."
 	group = "verification"
 	classpath = sourceSets.main.get().output + sourceSets.test.get().output + connectTestRuntimeClasspath.get()
 	mainClass = "org.kduda.greedy.rules.benchmark.BenchmarkReport"

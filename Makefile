@@ -78,7 +78,7 @@ benchmark: spark-up ## Measure time and memory of the engine on the local Spark 
 	@test -n "$(L)" || { echo "usage: make benchmark L=<name of the series> [CASES=<regex>]" >&2; exit 2; }
 	$(GRADLE) :spark-rules:benchmark -Pbenchmark.label='$(L)' $(if $(CASES),-Pbenchmark.cases='$(CASES)')
 
-benchmark-report: ## Write docs/benchmarks/engine.md and its charts from the series before and after
+benchmark-report: ## Draw the charts of docs/benchmarks/engine-optimizations.md and fill its tables from the measured series
 	$(GRADLE) :spark-rules:benchmarkReport
 
 golden-update: ## Rewrite the golden outputs registry change R=<n> changes (2, 3, 6, 7, 9-15), from the reference implementation; DRY=1 reports only
