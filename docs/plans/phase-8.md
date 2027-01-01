@@ -187,6 +187,6 @@ rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob
 **Files:** `AGENTS.md`, `PLAN.md`, `docs/vulnerabilities.md`, `docs/static-analysis.md`, `docs/plans/phase-8-notes.md`
 
 - [ ] **Step 1: `AGENTS.md`:** every command, path, version, duration and count in it is checked against the repository. What only the rewrite needed goes (`@Pending`, the sentence on Phase 8); new are `docs/architecture.md`, `docs/behavior-changes.md` and `make docs-check`. No rule of the owner is dropped or loosened. It is read at the start of every session, so it must not get longer than today's 26 KB.
-- [ ] **Step 2:** The whole verification on the final code (`.superpowers/sdd/phase-7-engine/final-parallel.sh` with its directory changed, about 30 min), and `make docs-check`.
+- [ ] **Step 2:** `./gradlew --parallel --continue build integrationTest :spark-rules:golden` once, after the last change; Gradle leaves out what cannot have changed (owner, 2027-01-01). And `make docs-check`.
 - [ ] **Step 3:** `make audit`, `make trivy`, `make sast`: every finding has an up-to-date entry or is fixed.
 - [ ] **Step 4:** One review of the whole phase by a fresh reviewer; fixes; notes; `PLAN.md`; `make down`.
