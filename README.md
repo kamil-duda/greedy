@@ -1,6 +1,118 @@
-## Greedy algorithms implementation
+# Greedy
 
-#### Directories
+Greedy is a web application that finds decision rules in a table. You upload a file of examples, such as patients and their diagnoses or days and their weather, and it finds short sentences that say when something is the case.
+
+Eight days, and whether they were good for a trip:
+
+| weather | temperature | wind | day | trip |
+|---|---|---|---|---|
+| sunny | warm | weak | weekend | yes |
+| cloudy | warm | weak | weekend | yes |
+| rain | warm | weak | weekend | yes |
+| rain | warm | strong | weekend | no |
+| rain | warm | strong | weekday | no |
+| cloudy | cold | weak | weekday | no |
+| rain | cold | weak | weekday | no |
+| rain | cold | strong | weekday | no |
+
+These are the rules that heuristic M finds in them. The coverage is the number of rows that confirm a rule.
+
+| Rule | Coverage |
+|---|---|
+| If wind = strong then trip = no | 3 |
+| If temperature = cold then trip = no | 3 |
+| If day = weekend and wind = weak then trip = yes | 3 |
+| If weather = sunny then trip = yes | 1 |
+| If weather = cloudy and temperature = warm then trip = yes | 1 |
+
+Each user has an account and sees only their own files and results. The pages are in English and Polish. Files may have millions of rows: the search runs on Apache Spark, and the rows and the rules are in PostgreSQL.
+
+## Starting it
+
+You need Docker with Docker Compose, JDK 21 and `make`. Docker needs 8 GB of memory and about 10 GB of free disk for the images. Then, in this directory:
+
+```bash
+make up
+```
+
+The first time this takes several minutes, because it fetches and builds the images. Afterwards open <http://localhost:8081> and sign in as `admin` with the password `admin`. Change it under your name, Change password. The admin makes the accounts of the other users, under Users.
+
+The file with the eight days above is on the page How it works. Save it there, choose it under Find rules, and you get the rules shown here.
+
+`make down` stops everything and keeps the data. [docs/operations.md](docs/operations.md) is for whoever runs the app: limits, a lost password, disk use, a new version of PostgreSQL. The app is made for one machine and answers only to that machine.
+
+## The files it reads
+
+- **CSV** in UTF-8, with commas between the values, the names of the columns in the first row, and at least two columns. A value with a comma, a quote or a line break in it is in double quotes.
+- **Data files of RSES** (`.tab`), in UTF-8 or ISO-8859-2. [rses-overview.md](rses-overview.md) describes them.
+
+Every value is compared as text, letter by letter, so `5` and `5.0` are two values. Replace measurements by ranges first. An empty cell, `MISSING`, `NULL` and `?` all mean that the value is missing. A file may take up to 4 GB.
+
+## Looking for rules
+
+**What to look for.** Either the last column is the question and the others are the conditions (a decision table, `dt` in the code), or every column takes its turn as the question (an information system, `is`). The second takes longer and finds more rules.
+
+**How a rule is built.** The app takes a row and its decision `d`, and adds conditions from that row, one at a time, until all rows that are left have the decision `d`. It does this for every row and lists equal rules once. When rows contradict one another (the same conditions, different decisions), they first all get the one decision among theirs that is the most common in the whole table.
+
+**How a condition is chosen.** That is what the five heuristics differ in. Let `α` be the number of confirming rows that a condition loses (rows with the decision `d`), and `β` the number of contradicting rows that it removes. `N` is the number of rows left after it, and `M` the number of contradicting ones among them.
+
+| Heuristic | Takes the condition with | When to choose it |
+|---|---|---|
+| M | the smallest `M` | To begin with. Rules are short, but may cover few rows. |
+| RM | the smallest `M / N` | Like M, but by the share of contradicting rows, not by their number. |
+| maxCov | the smallest `α`, among those with `β > 0` | Rules should cover many rows, and may be long. |
+| poly | the largest `β / (α + 1)` | Between the two: it weighs what is removed against what is lost. |
+| log | the largest `β / log₂(α + 2)` | Like poly, but losing many rows matters less. |
+
+When two conditions are equally good, the column further left wins. None of them is the best for every file; the app compares the results of one file side by side.
+
+## Saving the rules
+
+| Format | For |
+|---|---|
+| CSV | a spreadsheet or a script: one rule in a row, with its length |
+| CSV with statistics | the same with coverage and the decided column, and at the end the smallest, average and largest coverage and length |
+| RSES | the program RSES: a complete rule set (`.rul`), for every column in a ZIP archive |
+| RSES, rules only | the same rules without the beginning of the file, as the version of 2017 wrote them |
+
+## Looking at Spark
+
+While the app runs, Spark shows what it does on pages of its own, on this machine only:
+
+| Address | What is there |
+|---|---|
+| <http://localhost:4040> | the searches that are going: their queries, stages and memory |
+| <http://localhost:18080> | the same for searches that are over (History Server) |
+| <http://localhost:8090> | the master: workers and applications |
+| <http://localhost:8091> | the worker and its executors |
+
+## Working on it
+
+```bash
+make              # lists every command
+make build        # compile, lint, unit tests, coverage; without Docker
+make test-it      # integration tests, in containers of their own
+make golden       # the rules for 126 inputs, compared with those of the 2017 program
+make run          # the app from the sources, on the local database and Spark
+```
+
+`make stack-check` and `make docs-check` also need `python3`, and `make trivy` and `make sast` the programs they are named after in the versions below.
+
+- [docs/architecture.md](docs/architecture.md): how it works, in diagrams.
+- [docs/behavior-changes.md](docs/behavior-changes.md): where it differs on purpose from the program of 2017 that it replaces.
+- [docs/benchmarks/engine-optimizations.md](docs/benchmarks/engine-optimizations.md): what a search costs in time and memory.
+- [docs/vulnerabilities.md](docs/vulnerabilities.md) and [docs/static-analysis.md](docs/static-analysis.md): what the security scans find, and what it means here.
+- [PLAN.md](PLAN.md): the plan of the rewrite, and what comes next. [AGENTS.md](AGENTS.md): the rules for working in this repository.
+
+## References
+
+- RSES 2.2, a program for the analysis of data with rough sets: its [user's guide](https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf). It has not been developed since 2005.
+- [Rseslib 3](https://github.com/awojna/Rseslib), its successor.
+- [UCI Machine Learning Repository](https://archive.ics.uci.edu), from which the public data sets in `golden/` and `datasets/` come. Their authors are named in [golden/README.md](golden/README.md) and [datasets/README.md](datasets/README.md).
+
+The code is under the [GNU Affero General Public License, version 3](LICENSE.md).
+
+## Directories
 
 * `spark-rules/` – Scala 2.13 module with the Spark rule-induction engine (`RuleInduction.induce`, `RuleStatistics.summarize`). Its tests hold the reference implementation (`rules/oracle`) and the behaviours shared with it (`rules/behaviours`); `rules/golden` is the golden corpus runner and `rules/differential` the engine-vs-reference run on wide generated tables (both `make golden`), `rules/acceptance` the run on the local Spark services (`make acceptance`), all outside `make build`; `rules/benchmark` measures the engine there (`make benchmark`) and draws the charts (`make benchmark-report`).
 * `app/` – Kotlin Spring Boot web app: accounts and login, uploads, the queue of searches, results and downloads, PostgreSQL access. The pages are Thymeleaf templates in Polish and English, light and dark (`src/main/resources/templates`, texts in `messages*.properties`). Test packages outside `make build` and `make test-it`: `acceptance` (runs through the local stack's PostgreSQL, `make acceptance`) and `measure` (storing and deleting a 4 GiB dataset, `./gradlew :app:measureStorage`).
@@ -27,7 +139,7 @@
 * `.claude/` – Claude Code project settings (permission rules for agents).
 
 
-#### Versions: legacy vs. current
+## Versions: 2017 and now
 
 Legacy = what the project was built with in 2017 (resolved from the Maven build, which is in the history up to `c6dfebd`, directory `legacy/`). Current = what the app uses now, "—" means not used.
 
@@ -41,10 +153,10 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Spark runtime | Infrastructure | embedded in the app, `local[4]` | separate local Spark services (standalone master, worker, Spark Connect server, History Server), official `apache/spark` image |
 | Spark Connect client | Library | — (app was the Spark driver) | 4.3.0 |
 | Spring Boot | Framework | 1.4.3.RELEASE | 4.2.1 |
-| Spring Framework | Framework | 4.3.5.RELEASE | 7.0.12 |
+| Spring Framework | Framework | 4.3.5.RELEASE | 7.1.1 |
 | Spring Data MongoDB | Library | 1.9.6.RELEASE | — (replaced by PostgreSQL access through Spring's `JdbcClient` and `JdbcTemplate`) |
 | Spring Data REST | Library | 2.5.6.RELEASE | — (removed) |
-| Spring Security | Library | — (no security) | managed by Spring Boot 4.2.1 |
+| Spring Security | Library | — (no security) | 7.2.1 (managed by Spring Boot 4.2.1) |
 | Spring Boot Actuator | Library | 1.4.3.RELEASE | 4.2.1 (health only) |
 | Embedded Tomcat | Server | 8.5.6 | 11.0.30 |
 | Servlet API | API | javax.servlet 3.1 | jakarta.servlet 6.1.0 |
@@ -68,7 +180,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Hadoop client | Library | 2.2.0 | 3.5.0 (as bundled by Spark 4.3.0) |
 | Jackson | Library | 2.6.7 (forced for Spark) | 3.1.9 (app) + 2.x required by Spark |
 | Janino | Library | 3.0.6 (forced for Spark) | as required by Spark 4.3 |
-| Logback | Library | 1.1.8 | 1.5.38 |
+| Logback | Library | 1.1.8 | 1.6.8 |
 | SLF4J | Library | 1.7.22 | 2.0.20 |
 | Lombok | Library | 1.16.12 | — (removed; Kotlin) |
 | Apache Commons Lang 3 | Library | 3.5 | — (removed) |
@@ -88,6 +200,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | AssertJ | Test library | 2.5.0 | — (replaced by Kotest assertions) |
 | Kotest assertions | Test library | — | 6.3.0 |
 | Testcontainers | Test library | — | 2.0.5 |
+| Playwright | Test library (pages in a real browser) | — | 1.66.1, with the image `mcr.microsoft.com/playwright` of the same version |
 | scoverage | Coverage (Scala) | — | 2.5.3 (Gradle plugin 9.1) |
 | Kover | Coverage (Kotlin) | — | 0.9.11 |
 | scalafmt / scalafix | Code quality (Scala) | — | 3.11.5 / plugin 0.3.1 (SemanticDB 4.17.4) |
@@ -96,11 +209,6 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | Trivy | Security scan (repository and images) | — | installed on the host, 0.77.0 when added (`make trivy`, report only) |
 | OpenGrep | Static analysis of our own code | — | installed on the host, 2.3.0 when added (`make sast`, report only); rules: `semgrep-rules` at commit `8e3789b` |
 | Gradle Versions Plugin | Build plugin | — | 0.67.0 (`make deps-updates`) |
-| Docker base image | Infrastructure | openjdk:8-jre-alpine | Paketo buildpacks via `bootBuildImage` |
+| mermaid-cli | Check of the diagrams in the documents | — | 12.0.1 (Docker image, `make docs-check`) |
+| Docker base image | Infrastructure | openjdk:8-jre-alpine | Paketo buildpacks via `bootBuildImage`: `ubuntu-resolute-builder:0.1.94`, `ubuntu-resolute-run-tiny:0.0.68` |
 | Docker Compose file | Infrastructure | format version 2 | Compose Specification |
-
-#### Development
-* To enable Spring Boot Live Reload for Scala in IntelliJ:
-  * Go to `Setting` -> `Build, Executions, Deplyment` -> `Compiler` -> enable `Build projects automatically`
-  * Press Ctrl+Alt+Shift+/ -> `Registry` -> enable `compiler.automake.allow.when.app.running`
-  * Restart application
