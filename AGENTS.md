@@ -64,7 +64,7 @@ make golden                   # golden corpus against the new code and the refer
 make golden-update R=3 DRY=1  # rewrite the goldens a registry change changes, from the reference implementation; DRY=1 reports only
 make acceptance               # db-up and spark-up, then the engine alone over Spark Connect (AcceptanceSpec) and runs through PostgreSQL (StackAcceptanceTest); about 12 min
 make benchmark L=before       # time and memory of the engine on the local Spark services, into docs/benchmarks/engine/<L>.json; CASES=<regex> picks cases; about an hour, with nothing else running
-make benchmark-report         # docs/benchmarks/engine.md and its charts from the series before and after; never edited by hand
+make benchmark-report         # docs/benchmarks/engine.md and its charts from the series before and after, never edited by hand; the charts and tables of each step in optimizations.md, whose text is written by hand
 make lint                     # check only; make format applies scalafmt, scalafix and ktlint
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
 make lock                     # rewrite the lockfiles after a dependency or plugin change

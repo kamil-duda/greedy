@@ -19,7 +19,7 @@
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`, `uci/mushroom.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
 * `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/vulnerabilities.md` – the register of vulnerabilities: what the security scans report and what each finding means for this app.
-* `docs/benchmarks/` – what the engine costs, in time and memory: `engine.md` with its charts, written by `make benchmark-report` from the numbers in `engine/*.json`.
+* `docs/benchmarks/` – what the engine costs, in time and memory: `engine.md` with its charts, written by `make benchmark-report` from the numbers in `engine/*.json`, and `optimizations.md`, which tells how the engine got faster and needs less memory.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
 

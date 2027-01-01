@@ -1,0 +1,734 @@
+{
+  "label" : "rows-that-move-on",
+  "machine" : {
+    "memory" : "8307171328",
+    "processors" : "4"
+  },
+  "settings" : {
+    "spark.cleaner.periodicGC.interval" : "1min",
+    "spark.connect.grpc.binding.port" : "15002",
+    "spark.driver.bindAddress" : "0.0.0.0",
+    "spark.driver.extraJavaOptions" : "-Djava.net.preferIPv6Addresses=false -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED",
+    "spark.driver.host" : "spark-connect",
+    "spark.driver.memory" : "1g",
+    "spark.eventLog.dir" : "file:///opt/spark/events",
+    "spark.eventLog.enabled" : "true",
+    "spark.eventLog.rolling.enabled" : "true",
+    "spark.eventLog.rolling.maxFileSize" : "128m",
+    "spark.executor.extraJavaOptions" : "-Djava.net.preferIPv6Addresses=false -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED",
+    "spark.executor.id" : "driver",
+    "spark.executor.memory" : "2g",
+    "spark.master" : "spark://spark-master:7077",
+    "spark.scheduler.mode" : "FAIR",
+    "spark.sql.adaptive.autoBroadcastJoinThreshold" : "10MB",
+    "spark.sql.artifact.isolation.alwaysApplyClassloader" : "true",
+    "spark.sql.artifact.isolation.enabled" : "true",
+    "spark.sql.autoBroadcastJoinThreshold" : "-1",
+    "spark.sql.redaction.string.regex" : "*********(redacted)"
+  },
+  "cases" : [ {
+    "name" : "nursery dt m",
+    "group" : "files",
+    "rows" : 12960,
+    "columns" : 9,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-243602882716174448137",
+    "rules" : 950,
+    "rulesHash" : "-213514629450470037598",
+    "seconds" : [ 9.587845042, 8.671756583, 8.229730167 ],
+    "roundSeconds" : [ 3.524337083, 1.036135084, 0.849936416, 0.855417084, 0.808157041, 0.61465325, 0.551338917, 0.234384083 ],
+    "cpuSeconds" : {
+      "driver" : 10.367009,
+      "executor" : 11.251187
+    },
+    "peak" : {
+      "driver" : 1.805570048E9,
+      "executor" : 2.057187328E9
+    },
+    "collecting" : {
+      "driver" : 0.31799999999999995,
+      "executor" : 0.16400000000000003
+    },
+    "rounds" : [ {
+      "jobs" : 39,
+      "tasks" : 42,
+      "heap" : {
+        "driver" : 1.397499904E8,
+        "executor" : 8.65145856E7
+      },
+      "checkpoints" : 2.9809064E7
+    }, {
+      "jobs" : 22,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.377309696E8,
+        "executor" : 1.056308224E8
+      },
+      "checkpoints" : 4.8717912E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 26,
+      "heap" : {
+        "driver" : 1.417791488E8,
+        "executor" : 1.225503744E8
+      },
+      "checkpoints" : 6.540916E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.41581824E8,
+        "executor" : 1.337320448E8
+      },
+      "checkpoints" : 7.6306368E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.46121728E8,
+        "executor" : 9.49221376E7
+      },
+      "checkpoints" : 3.7871296E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.425252352E8,
+        "executor" : 9.67627776E7
+      },
+      "checkpoints" : 3.9542136E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.429057536E8,
+        "executor" : 8.8293888E7
+      },
+      "checkpoints" : 3.1151304E7
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.439112192E8,
+        "executor" : 8.85035008E7
+      },
+      "checkpoints" : 3.1320136E7
+    } ],
+    "taskMemory" : 1.69935792E8,
+    "spilled" : 0.0,
+    "shuffled" : 2.9264065E7
+  }, {
+    "name" : "nursery dt log",
+    "group" : "files",
+    "rows" : 12960,
+    "columns" : 9,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-243602882716174448137",
+    "rules" : 872,
+    "rulesHash" : "-166926085873427952127",
+    "seconds" : [ 11.840838792, 10.933714292, 10.986697125 ],
+    "roundSeconds" : [ 3.578480375, 1.600895334, 1.534891958, 1.094379208, 0.861884042, 0.881029917, 0.796199625, 0.431747458 ],
+    "cpuSeconds" : {
+      "driver" : 12.436701,
+      "executor" : 14.324981
+    },
+    "peak" : {
+      "driver" : 1.697558528E9,
+      "executor" : 2.135437312E9
+    },
+    "collecting" : {
+      "driver" : 0.538,
+      "executor" : 0.18399999999999994
+    },
+    "rounds" : [ {
+      "jobs" : 39,
+      "tasks" : 42,
+      "heap" : {
+        "driver" : 1.470753792E8,
+        "executor" : 8.61786112E7
+      },
+      "checkpoints" : 2.863116E7
+    }, {
+      "jobs" : 22,
+      "tasks" : 26,
+      "heap" : {
+        "driver" : 1.485069312E8,
+        "executor" : 1.070572544E8
+      },
+      "checkpoints" : 4.808928E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 26,
+      "heap" : {
+        "driver" : 1.528364032E8,
+        "executor" : 1.230410752E8
+      },
+      "checkpoints" : 6.4244728E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.523743744E8,
+        "executor" : 1.03241216E8
+      },
+      "checkpoints" : 4.4465568E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.521506304E8,
+        "executor" : 1.083682816E8
+      },
+      "checkpoints" : 4.9309208E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.520950272E8,
+        "executor" : 9.1136512E7
+      },
+      "checkpoints" : 3.21268E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.52803328E8,
+        "executor" : 9.17661696E7
+      },
+      "checkpoints" : 3.2598456E7
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.573353472E8,
+        "executor" : 8.9269248E7
+      },
+      "checkpoints" : 3.0250752E7
+    } ],
+    "taskMemory" : 1.69935792E8,
+    "spilled" : 0.0,
+    "shuffled" : 3.5816083E7
+  }, {
+    "name" : "nursery is m",
+    "group" : "files",
+    "rows" : 12960,
+    "columns" : 9,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-243602882716174448137",
+    "rules" : 4903,
+    "rulesHash" : "-339974495055932798637",
+    "seconds" : [ 12.803922, 12.145544333, 11.295770708 ],
+    "roundSeconds" : [ 5.324434833, 1.396782625, 1.243819917, 1.084680125, 0.915460208, 0.889346, 0.728710792, 0.267083375 ],
+    "cpuSeconds" : {
+      "driver" : 10.807361,
+      "executor" : 20.138706
+    },
+    "peak" : {
+      "driver" : 1.52082432E9,
+      "executor" : 2.796015616E9
+    },
+    "collecting" : {
+      "driver" : 0.3420000000000001,
+      "executor" : 0.2739999999999999
+    },
+    "rounds" : [ {
+      "jobs" : 42,
+      "tasks" : 55,
+      "heap" : {
+        "driver" : 1.41783552E8,
+        "executor" : 1.631550464E8
+      },
+      "checkpoints" : 1.06531344E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 29,
+      "heap" : {
+        "driver" : 1.39467776E8,
+        "executor" : 2.226618368E8
+      },
+      "checkpoints" : 1.65592432E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 30,
+      "heap" : {
+        "driver" : 1.4026752E8,
+        "executor" : 2.717606912E8
+      },
+      "checkpoints" : 2.14283096E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 30,
+      "heap" : {
+        "driver" : 1.404848128E8,
+        "executor" : 2.106231808E8
+      },
+      "checkpoints" : 1.53172256E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.398151168E8,
+        "executor" : 2.2692096E8
+      },
+      "checkpoints" : 1.69220376E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.420255232E8,
+        "executor" : 2.357444608E8
+      },
+      "checkpoints" : 1.77760832E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.40600832E8,
+        "executor" : 2.395369472E8
+      },
+      "checkpoints" : 1.81379824E8
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.416456192E8,
+        "executor" : 1.713435648E8
+      },
+      "checkpoints" : 1.137626E8
+    } ],
+    "taskMemory" : 1.38411968E8,
+    "spilled" : 0.0,
+    "shuffled" : 8.8356626E7
+  }, {
+    "name" : "nursery is log",
+    "group" : "files",
+    "rows" : 12960,
+    "columns" : 9,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-243602882716174448137",
+    "rules" : 3590,
+    "rulesHash" : "-266991023779757729391",
+    "seconds" : [ 17.295682833, 15.52428375, 15.292643875 ],
+    "roundSeconds" : [ 6.281780542, 2.406183125, 1.701649625, 1.383291833, 1.157239209, 0.930102958, 0.859966375, 0.547935 ],
+    "cpuSeconds" : {
+      "driver" : 13.58637,
+      "executor" : 24.447793
+    },
+    "peak" : {
+      "driver" : 1.4962688E9,
+      "executor" : 2.551238656E9
+    },
+    "collecting" : {
+      "driver" : 0.655,
+      "executor" : 0.31100000000000017
+    },
+    "rounds" : [ {
+      "jobs" : 40,
+      "tasks" : 50,
+      "heap" : {
+        "driver" : 1.443300352E8,
+        "executor" : 1.686141952E8
+      },
+      "checkpoints" : 1.09223976E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 29,
+      "heap" : {
+        "driver" : 1.458485248E8,
+        "executor" : 2.312423424E8
+      },
+      "checkpoints" : 1.71343192E8
+    }, {
+      "jobs" : 24,
+      "tasks" : 33,
+      "heap" : {
+        "driver" : 1.471168512E8,
+        "executor" : 2.793715712E8
+      },
+      "checkpoints" : 2.19159424E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 30,
+      "heap" : {
+        "driver" : 1.479457792E8,
+        "executor" : 3.074940928E8
+      },
+      "checkpoints" : 2.46742456E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.515897856E8,
+        "executor" : 1.877607424E8
+      },
+      "checkpoints" : 1.28115264E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.500526592E8,
+        "executor" : 1.933792256E8
+      },
+      "checkpoints" : 1.33309272E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.507723264E8,
+        "executor" : 1.708172288E8
+      },
+      "checkpoints" : 1.10951856E8
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.532022784E8,
+        "executor" : 1.714619392E8
+      },
+      "checkpoints" : 1.11501896E8
+    } ],
+    "taskMemory" : 2.42222992E8,
+    "spilled" : 0.0,
+    "shuffled" : 8.8414666E7
+  }, {
+    "name" : "10000 rows",
+    "group" : "rows",
+    "rows" : 10000,
+    "columns" : 10,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-279126888474281288519",
+    "rules" : 7826,
+    "rulesHash" : "46202512898981932030",
+    "seconds" : [ 7.5491375, 6.7769045, 6.337140375 ],
+    "roundSeconds" : [ 2.655935333, 1.164994209, 0.969131041, 0.813399, 0.619773542, 0.303052208 ],
+    "cpuSeconds" : {
+      "driver" : 8.065404,
+      "executor" : 9.228103
+    },
+    "peak" : {
+      "driver" : 1.25157376E9,
+      "executor" : 1.832620032E9
+    },
+    "collecting" : {
+      "driver" : 0.20200000000000007,
+      "executor" : 0.12299999999999994
+    },
+    "rounds" : [ {
+      "jobs" : 40,
+      "tasks" : 42,
+      "heap" : {
+        "driver" : 1.230884864E8,
+        "executor" : 7.29710592E7
+      },
+      "checkpoints" : 1.6196216E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.252632576E8,
+        "executor" : 8.64654336E7
+      },
+      "checkpoints" : 2.9471592E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.2698624E8,
+        "executor" : 9.75352832E7
+      },
+      "checkpoints" : 4.031076E7
+    }, {
+      "jobs" : 23,
+      "tasks" : 23,
+      "heap" : {
+        "driver" : 1.268996096E8,
+        "executor" : 8.36091904E7
+      },
+      "checkpoints" : 2.6640064E7
+    }, {
+      "jobs" : 22,
+      "tasks" : 22,
+      "heap" : {
+        "driver" : 1.298605056E8,
+        "executor" : 8.3715072E7
+      },
+      "checkpoints" : 2.6727856E7
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.287632896E8,
+        "executor" : 8.37833728E7
+      },
+      "checkpoints" : 2.67288E7
+    } ],
+    "taskMemory" : 2.03490208E8,
+    "spilled" : 0.0,
+    "shuffled" : 1.7869112E7
+  }, {
+    "name" : "100000 rows",
+    "group" : "rows",
+    "rows" : 100000,
+    "columns" : 10,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-1990349353914536532732",
+    "rules" : 67622,
+    "rulesHash" : "-632301200032327298276",
+    "seconds" : [ 18.904006666, 16.8706925, 17.601222667 ],
+    "roundSeconds" : [ 5.004537625, 2.030702583, 3.087032042, 3.311965167, 2.010156333, 0.691018125, 0.666161875, 0.246680417 ],
+    "cpuSeconds" : {
+      "driver" : 9.314755,
+      "executor" : 36.557404
+    },
+    "peak" : {
+      "driver" : 1.283592192E9,
+      "executor" : 2.844463104E9
+    },
+    "collecting" : {
+      "driver" : 0.28200000000000003,
+      "executor" : 0.6890000000000001
+    },
+    "rounds" : [ {
+      "jobs" : 39,
+      "tasks" : 52,
+      "heap" : {
+        "driver" : 1.287066624E8,
+        "executor" : 2.146382848E8
+      },
+      "checkpoints" : 1.58021744E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 34,
+      "heap" : {
+        "driver" : 1.27115264E8,
+        "executor" : 3.366134784E8
+      },
+      "checkpoints" : 2.796496E8
+    }, {
+      "jobs" : 21,
+      "tasks" : 35,
+      "heap" : {
+        "driver" : 1.266081792E8,
+        "executor" : 4.243072E8
+      },
+      "checkpoints" : 3.659356E8
+    }, {
+      "jobs" : 21,
+      "tasks" : 35,
+      "heap" : {
+        "driver" : 1.27845888E8,
+        "executor" : 5.466882048E8
+      },
+      "checkpoints" : 4.88015392E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 36,
+      "heap" : {
+        "driver" : 1.285248E8,
+        "executor" : 5.895240704E8
+      },
+      "checkpoints" : 5.30454832E8
+    }, {
+      "jobs" : 23,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.283825664E8,
+        "executor" : 3.385473024E8
+      },
+      "checkpoints" : 2.80769536E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 22,
+      "heap" : {
+        "driver" : 1.277237248E8,
+        "executor" : 3.386660864E8
+      },
+      "checkpoints" : 2.80876016E8
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.296969728E8,
+        "executor" : 3.385858048E8
+      },
+      "checkpoints" : 2.80878144E8
+    } ],
+    "taskMemory" : 2.45433232E8,
+    "spilled" : 0.0,
+    "shuffled" : 2.31175111E8
+  }, {
+    "name" : "1000000 rows",
+    "group" : "rows",
+    "rows" : 1000000,
+    "columns" : 10,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-8982831961314375885737",
+    "rules" : 457386,
+    "rulesHash" : "756425642603813262696",
+    "seconds" : [ 109.747700958, 107.131660334, 105.664677916 ],
+    "roundSeconds" : [ 27.938722542, 9.437966375, 14.466982292, 19.192802458, 20.934599125, 10.071993583, 2.177665875, 0.791572792, 0.3227305 ],
+    "cpuSeconds" : {
+      "driver" : 12.518153,
+      "executor" : 229.267149
+    },
+    "peak" : {
+      "driver" : 1.092542464E9,
+      "executor" : 2.946658304E9
+    },
+    "collecting" : {
+      "driver" : 0.575,
+      "executor" : 5.7330000000000005
+    },
+    "rounds" : [ {
+      "jobs" : 39,
+      "tasks" : 52,
+      "heap" : {
+        "driver" : 1.168178176E8,
+        "executor" : 7.020890112E8
+      },
+      "checkpoints" : 4.86229087E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 32,
+      "heap" : {
+        "driver" : 1.192075264E8,
+        "executor" : 6.47418368E8
+      },
+      "checkpoints" : 5.30595744E8
+    }, {
+      "jobs" : 21,
+      "tasks" : 35,
+      "heap" : {
+        "driver" : 1.170661376E8,
+        "executor" : 6.112806912E8
+      },
+      "checkpoints" : 7.06137787E8
+    }, {
+      "jobs" : 20,
+      "tasks" : 39,
+      "heap" : {
+        "driver" : 1.189359616E8,
+        "executor" : 7.286662144E8
+      },
+      "checkpoints" : 1.268208034E9
+    }, {
+      "jobs" : 20,
+      "tasks" : 40,
+      "heap" : {
+        "driver" : 1.213743104E8,
+        "executor" : 3.990411264E8
+      },
+      "checkpoints" : 9.20229486E8
+    }, {
+      "jobs" : 20,
+      "tasks" : 38,
+      "heap" : {
+        "driver" : 1.1745536E8,
+        "executor" : 5.981832192E8
+      },
+      "checkpoints" : 9.60486179E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 36,
+      "heap" : {
+        "driver" : 1.17147136E8,
+        "executor" : 6.7458304E8
+      },
+      "checkpoints" : 1.036448427E9
+    }, {
+      "jobs" : 23,
+      "tasks" : 25,
+      "heap" : {
+        "driver" : 1.179654144E8,
+        "executor" : 6.801434624E8
+      },
+      "checkpoints" : 1.041668291E9
+    }, {
+      "jobs" : 11,
+      "tasks" : 11,
+      "heap" : {
+        "driver" : 1.189558272E8,
+        "executor" : 2.443814912E8
+      },
+      "checkpoints" : 5.71846157E8
+    } ],
+    "taskMemory" : 6.54443248E8,
+    "spilled" : 8.66600645E8,
+    "shuffled" : 1.958712823E9
+  }, {
+    "name" : "20 columns",
+    "group" : "columns",
+    "rows" : 10000,
+    "columns" : 20,
+    "commit" : "b2a61e9",
+    "date" : "2026-12-31",
+    "dataHash" : "-43120081942548060399",
+    "rules" : 180639,
+    "rulesHash" : "788851047158719337427",
+    "seconds" : [ 40.233112208, 39.822235875, 38.741214417 ],
+    "roundSeconds" : [ 9.728040459, 10.279782375, 17.6684935, 1.297535083, 0.286990333 ],
+    "cpuSeconds" : {
+      "driver" : 8.847877,
+      "executor" : 85.584976
+    },
+    "peak" : {
+      "driver" : 1.15316736E9,
+      "executor" : 2.899030016E9
+    },
+    "collecting" : {
+      "driver" : 0.31700000000000006,
+      "executor" : 1.1129999999999998
+    },
+    "rounds" : [ {
+      "jobs" : 39,
+      "tasks" : 60,
+      "heap" : {
+        "driver" : 1.133682688E8,
+        "executor" : 6.379682816E8
+      },
+      "checkpoints" : 5.80567224E8
+    }, {
+      "jobs" : 21,
+      "tasks" : 39,
+      "heap" : {
+        "driver" : 1.181277184E8,
+        "executor" : 7.399227392E8
+      },
+      "checkpoints" : 7.32265182E8
+    }, {
+      "jobs" : 21,
+      "tasks" : 36,
+      "heap" : {
+        "driver" : 1.09884416E8,
+        "executor" : 5.157142528E8
+      },
+      "checkpoints" : 5.25652948E8
+    }, {
+      "jobs" : 22,
+      "tasks" : 27,
+      "heap" : {
+        "driver" : 1.14468352E8,
+        "executor" : 2.19267584E8
+      },
+      "checkpoints" : 2.29453852E8
+    }, {
+      "jobs" : 12,
+      "tasks" : 12,
+      "heap" : {
+        "driver" : 1.132322816E8,
+        "executor" : 2.192958464E8
+      },
+      "checkpoints" : 2.29455868E8
+    } ],
+    "taskMemory" : 5.0331632E8,
+    "spilled" : 3.96549832E8,
+    "shuffled" : 9.18236562E8
+  } ]
+}
