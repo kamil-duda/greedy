@@ -132,10 +132,16 @@ class PinnedVersionsTest {
 				"compose.yaml" to "image: postgres:18.6\n url: jdbc:postgresql://postgres:5432/greedy\n image: postgres:18.6",
 				"TestStack.kt" to "PostgreSQLContainer(\"postgres:18.5\")",
 				"Dockerfile" to "FROM apache/spark:4.3.0-scala2.13-java21-ubuntu",
-				"Makefile" to "IMAGE := ghcr.io/google/osv-scanner:v2.7.0",
+				"Makefile" to "IMAGE := ghcr.io/google/osv-scanner:v2.7.0\nOTHER := minlag/mermaid-cli:11.17.1",
 			)
 
-		val pins = PinnedVersions.ofImages(files) { if (it.name == "osv-scanner") null else listOf("18.7") }
+		val published =
+			mapOf(
+				"postgres" to listOf("18.7"),
+				"spark image" to listOf("4.3.0"),
+				"mermaid-cli" to listOf("12.0.1"),
+			)
+		val pins = PinnedVersions.ofImages(files) { published[it.name] }
 
 		assertEquals(
 			listOf(
@@ -143,6 +149,7 @@ class PinnedVersionsTest {
 				Pin("postgres", "18.5", fix = "18.7", newest = "18.7", remark = "TestStack.kt"),
 				Pin("spark image", "4.3.0-scala2.13-java21-ubuntu", fix = null, newest = null, remark = "Dockerfile"),
 				Pin("osv-scanner", "v2.7.0", fix = null, newest = null, checked = false, remark = "Makefile"),
+				Pin("mermaid-cli", "11.17.1", fix = null, newest = "12.0.1", remark = "Makefile"),
 			),
 			pins,
 		)

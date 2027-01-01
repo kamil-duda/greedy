@@ -123,6 +123,13 @@ object PinnedVersions {
 				"google/osv-scanner",
 				"https://$GHCR/token?",
 			),
+			Image(
+				"mermaid-cli",
+				Regex("""minlag/mermaid-cli:([\w.-]+)"""),
+				DOCKER_HUB,
+				"minlag/mermaid-cli",
+				DOCKER_HUB_TOKENS,
+			),
 		)
 
 	private val remarks = mapOf("kotlin" to "set by Spring Boot", "junit" to "set by Spring Boot")

@@ -13,7 +13,7 @@ The repository holds the rewrite of a 2017 Maven project ("legacy" in the docs a
 `PLAN.md` is the source of truth for the rewrite (Gradle/Kotlin app, Scala 2.13 + Spark 4.3 via Spark Connect, multi-user security). Read it before changing anything:
 - Every intended change to rule output goes into the registry, `docs/behavior-changes.md`, once the owner has approved it, and is delivered as a separate, self-contained change with its updated golden files, so the owner can commit it on its own.
 - Comments explain the code as it is, not the rewrite: new code and comments do not refer to phases or tasks (`Phase N`, `Task N`); a `registry #N` reference names the behavior change it implements. Where a number or a measurement is the reason, the comment gives it, not the document it is from.
-- Tick `PLAN.md` checkboxes as work lands; keep the legacy-vs-current versions table in `README.md` current. `README.md`'s Directories section lists every important directory (`path` and one line on what it is); update it in the same commit that adds, moves or removes one.
+- Tick `PLAN.md` checkboxes as work lands; a change to what a diagram in `docs/architecture.md` shows changes the diagram in the same commit; keep the legacy-vs-current versions table in `README.md` current. `README.md`'s Directories section lists every important directory (`path` and one line on what it is); update it in the same commit that adds, moves or removes one.
 
 ## Agents work with the superpowers skills
 
@@ -75,6 +75,7 @@ make lock                     # rewrite the lockfiles after a dependency or plug
 make audit                    # OSV-Scanner over the lockfiles (Docker); fails on findings
 make trivy                    # Trivy on the host, Medium and up: repository, then the stack's images; a report, exits 0 with findings
 make sast                     # OpenGrep on the host: static analysis of our own code, tests included; about 5 s; a report, exits 0 with findings
+make docs-check               # every diagram in the documents can be drawn, no link leads nowhere (Docker); about 5 s
 make deps-updates             # the pinned versions, Docker images included, that have a newer stable one; about 10 s; a report, exits 0
 make db-up spark-up           # local stack; make stack-check checks it, make spark-down db-down stops it
 make run                      # the app from Gradle against the local stack (started first); make run-dev: profile dev
@@ -94,7 +95,7 @@ The app is on `http://localhost:8081`. A new database starts with the account `a
 
 Profiles of the app (`app/src/main/resources`): default (listens on `127.0.0.1:8081`), `dev` (devtools restarts, DEBUG for `org.kduda.greedy`; `make run-dev`), `container` (listens on `0.0.0.0` inside the app container; `make up`).
 
-The design is in `PLAN.md` (Architecture).
+The design is in `PLAN.md` (Architecture), and in diagrams in `docs/architecture.md`.
 
 ## Tests
 

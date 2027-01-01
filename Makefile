@@ -16,6 +16,8 @@ SPARK_SERVICES := spark-volumes spark-master spark-worker spark-connect spark-hi
 # whose tests a pattern starting with * filtered out as one test, so it does not count.
 TEST_ONE_STAMP := build/test-one.stamp
 OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.8.1
+# Draws the diagrams of the documents; about 2 GB on disk
+MERMAID_IMAGE := minlag/mermaid-cli:12.0.1
 # Trivy is installed on the host (e.g. brew install trivy); it reaches the local images through DOCKER_HOST
 TRIVY := trivy
 # The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=HIGH,CRITICAL
@@ -33,7 +35,7 @@ LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 
 .DEFAULT_GOAL := help
 .PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy sast deps-updates run
-.PHONY: run-dev lock clean benchmark benchmark-report
+.PHONY: run-dev lock clean benchmark benchmark-report docs-check
 .PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up smoke down
 
 help: ## List available targets
@@ -127,6 +129,16 @@ $(SAST_RULES):
 	cd $@.tmp && git fetch -q --depth 1 https://github.com/semgrep/semgrep-rules $(SAST_RULES_COMMIT) \
 		&& git archive -o rules.tar FETCH_HEAD && tar -xf rules.tar && rm -rf rules.tar .git
 	mv $@.tmp $@
+
+# The pictures stay in the container, which has no network and cannot write into the repository. Each file is named before
+# it is drawn, because the program's own message does not say which one is wrong.
+docs-check: ## Check the documents: every diagram can be drawn (mermaid-cli in Docker), no link leads nowhere
+	@for file in $$(git ls-files -co --exclude-standard -- '*.md' | xargs awk '/^```mermaid/ { print FILENAME; nextfile }'); do \
+		echo "== $$file"; \
+		docker run --rm --network none --tmpfs /tmp:mode=1777 -v "$(CURDIR)":/repo:ro $(MERMAID_IMAGE) \
+			-q -i "/repo/$$file" -o /tmp/drawn.md || exit 1; \
+	done
+	@python3 config/check-links.py
 
 # A report, never a gate. The full reports, with the libraries that others bring along, are in build/dependencyUpdates and
 # build-logic/build/dependencyUpdates.
