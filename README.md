@@ -39,7 +39,7 @@ The first time this takes several minutes, because it fetches and builds the ima
 
 The file with the eight days above is on the page How it works. Save it there, choose it under Find rules, and you get the rules shown here.
 
-`make down` stops everything and keeps the data. [docs/operations.md](docs/operations.md) is for whoever runs the app: limits, a lost password, disk use, a new version of PostgreSQL. The app is made for one machine and answers only to that machine.
+`make down` stops everything and keeps the data. [docs/operations.md](docs/operations.md) is for whoever runs the app: limits, a lost password, Spark's logs, disk use, a new version of PostgreSQL. The app is made for one machine and answers only to that machine.
 
 ## The files it reads
 

@@ -32,11 +32,23 @@ services:
       retries: 20
     networks: [greedy]
 
-  # Named volumes are created root-owned; the Spark image runs as the spark user (uid 185).
+  # Named volumes are created root-owned; the Spark image runs as the spark user (uid 185). Every start also deletes the
+  # event logs that nothing was written to for a week, but never the newest: it can be that of a server that is running,
+  # which would report an error for every event once it begins the next log file. The History Server's own cleaner knows
+  # no such exception, so it stays off.
   spark-volumes:
     <<: *spark
     user: root
-    entrypoint: ["sh", "-c", "mkdir -p /opt/spark/events && chown -R 185:185 /opt/spark/events"]
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        mkdir -p /opt/spark/events
+        chown -R 185:185 /opt/spark/events
+        cd /opt/spark/events
+        ls | sort | head -n -1 | while read -r log; do
+          [ -n "$$(find "$$log" -mtime -7 | head -n 1)" ] || rm -r "$$log"
+        done
     volumes: ["spark-events:/opt/spark/events"]
     restart: "no"
 

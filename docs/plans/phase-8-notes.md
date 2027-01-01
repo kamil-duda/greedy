@@ -15,7 +15,7 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21), Gradle daemon warm, Col
 | 8 | `edb3b5e` | Eight diagrams, `make docs-check` |
 | 5 | `7c3d745` | Fixed versions of the images that build and carry the app; no limits of memory (below) |
 | 9 | `7c3d745`, `974c188` | The RSES guide out of git; a new README |
-| 6 | none | Spark's event logs: tried, and a question for the owner (below) |
+| 6 | the commit with this line | Spark's event logs are deleted after a week, at the start of the stack (below) |
 
 Tasks 7 and 8 came before 5 and 6, because the image that builds the app (4.5 GB) and the one that draws the diagrams (1.9 GB) did not fit on Docker's disk together with the tests.
 
@@ -52,7 +52,7 @@ With limits a fifth above the first column, the two heaviest cases of the benchm
 A start of the Connect server makes a new log, and nothing deletes any: 154 logs took 1.2 GB, most of them from benchmarks. Two ways were looked at.
 
 - **The History Server's own cleaner** (`spark.history.fs.cleaner.enabled`, 7 days, every hour) works: a log made to look 8 days old was gone within 10 seconds, the others stayed. It also deletes the log of a server that is running and has been idle for a week. Searches go on and find the right rules, but the history does not show them until the server is started again. And once Spark wants to begin the next log file, it reports an error for every event: 3,677 times in two minutes, in the container's log.
-- **Deleting at the start:** the container `spark-volumes`, which runs before Spark, deletes logs older than a week, but never the newest. This has neither problem. It is not built: the safety check of the agent's tools stops commands that delete files by a name they compute, and only a person may let it through.
+- **Deleting at the start**, which the owner chose on 2027-01-01: the container `spark-volumes`, which runs before Spark, deletes logs older than a week, but never the newest. Tried with made-up logs: an old one is gone after `make spark-up`, a fresh one stays, and so does that of the running server when all its files look 8 days old. A search after that gives the right rules.
 
 Compaction (`spark.history.fs.eventLog.rolling.maxFilesToRetain`) was not tried. It throws away finished queries, and a finished search is what the history is for. Phase 10 reads the same logs.
 

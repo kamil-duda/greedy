@@ -47,6 +47,15 @@ Any of them can come from the environment, for example `GREEDY_LIMITS_STORAGEPER
 
 The app answers only under the names in `GREEDY_ALLOWED_HOSTS` (by default `localhost`, `127.0.0.1` and `[::1]`) and listens on this machine only. It is not made to be reached from other machines: it has no HTTPS, a new installation starts with the password `admin`, and Spark does what anyone who reaches it asks.
 
+## Spark's event logs
+
+Spark writes down what it does in every search, for the pages of searches that are over (<http://localhost:18080>). The rules are not in there. Every start of the Spark services begins a new log, and it grows with every search: eight searches on two files of 12,960 and 8,124 rows took 18 MB.
+
+Every start of the stack deletes the logs that nothing was written to for a week, except the newest, which can belong to a server that is running. The log of a running server only grows, so restart one that has run for months (`make spark-down spark-up`, when no search is going).
+
+- How much room they take: `docker-compose exec spark-history du -sh /opt/spark/events`.
+- To keep them longer, change the number of days in `compose.yaml` (service `spark-volumes`, `-mtime -7`) before the next start.
+
 ## Disk use of PostgreSQL
 
 Uploaded files live in PostgreSQL twice: the original as a large object (`pg_largeobject`) and its rows in the table `dataset_rows`, which Spark reads. Rules are in `rules`. This page says how much disk that takes and what happens to it after a dataset is deleted.
