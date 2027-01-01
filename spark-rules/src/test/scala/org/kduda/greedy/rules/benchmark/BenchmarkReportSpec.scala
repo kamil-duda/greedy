@@ -143,6 +143,54 @@ class BenchmarkReportSpec extends AnyFunSuite with Matchers {
     refused(first(_.copy(rulesHash = "x"))).getMessage should include("found other rules")
   }
 
+  test("the virtual machine may have a little more or less memory after another start, but not another size") {
+    def having(memory: String) = fresh.copy(machine = Map("processors" -> "4", "memory" -> memory))
+    BenchmarkReport.render(Seq(old, having("7999995904"))) should contain key "engine.md"
+    the[IllegalArgumentException] thrownBy BenchmarkReport.render(Seq(old, having("6000000000"))) should
+      have message "requirement failed: before was measured on " +
+      s"${old.machine}, after on ${having("6000000000").machine}"
+  }
+
+  private val page = """# How the engine got faster
+                       |<!-- numbers of the largest case -->
+                       |old numbers
+                       |<!-- end of numbers -->
+                       |## One
+                       |Told by hand.
+                       |<!-- numbers of one -->
+                       |<!-- end of numbers -->
+                       |## Two
+                       |<!-- numbers of two -->
+                       |<!-- end of numbers -->
+                       |The end.
+                       |""".stripMargin
+
+  private def step(label: String, seconds: Double) =
+    label -> fresh.copy(label = label, cases = Seq(measured("1000000 rows", "rows", seconds)))
+
+  test("each step is compared with the one before it, in charts and in the tables of a page written by hand") {
+    val files = BenchmarkReport.renderSteps(old, Seq(step("one", 100), step("two", 50)), page)
+    files.keySet shouldBe Set("optimizations.md") ++
+      Seq("steps", "one", "two").flatMap(name => Seq(s"engine/$name-time.svg", s"engine/$name-memory.svg"))
+    // in percent of the engine as it was: one goes from 100 to 50, two from there to 25
+    files("engine/one-time.svg") should (include("without it: 100 %") and include("with it: 50 %"))
+    files("engine/two-time.svg") should (include("without it: 50 %") and include("with it: 25 %"))
+    val written = files("optimizations.md")
+    written should (startWith("# How the engine got faster\n") and endWith("The end.\n") and include("Told by hand."))
+    written should not include "old numbers"
+    written should include("| 1,000,000 rows | 200 | 100 | -50 % |")
+    written should include("| 1,000,000 rows | 100 | 50 | -50 % |")
+    written should include("| before | 200 |")
+    written should include("| two | 50 |")
+  }
+
+  test("a page written by hand keeps its text, and a step it does not tell of is refused") {
+    val once = BenchmarkReport.renderSteps(old, Seq(step("one", 100), step("two", 50)), page)("optimizations.md")
+    BenchmarkReport.renderSteps(old, Seq(step("one", 100), step("two", 50)), once)("optimizations.md") shouldBe once
+    val refused = the[IllegalArgumentException] thrownBy BenchmarkReport.renderSteps(old, Seq(step("three", 1)), page)
+    refused.getMessage should include("numbers of three")
+  }
+
   test("axes end at a round number past the largest value") {
     Charts.steps(10) shouldBe Seq(0, 5, 10)
     Charts.steps(41) shouldBe Seq(0, 20, 40, 60)

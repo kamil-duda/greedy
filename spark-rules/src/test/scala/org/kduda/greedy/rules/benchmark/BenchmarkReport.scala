@@ -4,14 +4,27 @@ import java.nio.file.Files
 import java.nio.file.Paths
 
 /** Makes `docs/benchmarks/engine.md` and its charts from the numbers of [[EngineBenchmark]] (`make benchmark-report`):
-  * the series `before`, and `after` once it is there.
+  * the series `before`, and `after` once it is there. The series between them, one for each of the [[Steps]], go into
+  * charts and tables of `docs/benchmarks/optimizations.md`, whose text is written by hand.
   */
 object BenchmarkReport {
 
+  /** The changes that made the engine faster, in their order: the labels of their series. */
+  val Steps: Seq[String] =
+    Seq("rows-with-values", "numbered-nodes", "rows-that-move-on", "released-rounds", "preparation", "smaller-parts")
+
+  private val Optimizations = "optimizations.md"
+
   def main(args: Array[String]): Unit = {
     val directory = Paths.get(sys.props.getOrElse("greedy.repo.root", "."), "docs", "benchmarks")
-    val series = Seq("before", "after").map(label => directory.resolve(s"engine/$label.json")).filter(Files.exists(_))
-    render(series.map(Measured.read)).foreach { case (name, content) =>
+    def series(labels: Seq[String]) =
+      labels.map(label => directory.resolve(s"engine/$label.json")).filter(Files.exists(_)).map(Measured.read)
+    val ends = series(Seq("before", "after"))
+    val steps = series(Steps)
+    val ofSteps =
+      if (steps.isEmpty) Map.empty
+      else renderSteps(ends.head, steps.map(s => s.label -> s), Files.readString(directory.resolve(Optimizations)))
+    (render(ends) ++ ofSteps).foreach { case (name, content) =>
       Files.writeString(directory.resolve(name), content)
       println(s"docs/benchmarks/$name")
     }
@@ -29,9 +42,79 @@ object BenchmarkReport {
     report.charts.map { case (name, svg) => s"engine/$name.svg" -> svg } + ("engine.md" -> report.page)
   }
 
+  /** The charts of the steps, and `page` with their numbers between its marks, by their place in `docs/benchmarks`.
+    *
+    * @param before
+    *   the engine before all steps
+    * @param steps
+    *   the engine after each step, by the step's label
+    * @param page
+    *   has `<!-- numbers of LABEL -->` and `<!-- end of numbers -->` for each step and for `the largest case`
+    * @throws IllegalArgumentException
+    *   when the series cannot be compared, or `page` has no place for a step
+    */
+  def renderSteps(before: Measured, steps: Seq[(String, Measured)], page: String): Map[String, String] = {
+    steps.foreach { case (_, step) => comparable(before, step) }
+    val all = ("before" -> before) +: steps
+    val each = all.zip(steps).map { case ((_, without), (label, step)) =>
+      val cases = without.cases.filter(one => step.cases.exists(_.name == one.name))
+      label -> new Report(Seq(without.copy(label = "without it", cases = cases), step.copy(label = "with it")))
+    }
+    val charts = each.flatMap { case (label, report) => report.stepCharts(label, before) }
+    val tables = each.map { case (label, report) => label -> report.stepNumbers } :+ ("the largest case" -> course(all))
+    val written = tables.foldLeft(page) { case (text, (of, table)) => filled(text, of, table) }
+    (charts ++ courseCharts(all)).toMap + (Optimizations -> written)
+  }
+
+  /** `page` with `table` between the marks of `of`. */
+  private def filled(page: String, of: String, table: String): String = {
+    val start = s"<!-- numbers of $of -->\n"
+    val end = "<!-- end of numbers -->"
+    val from = page.indexOf(start) + start.length
+    require(from >= start.length && page.indexOf(end, from) >= 0, s"$Optimizations has no place for the numbers of $of")
+    page.take(from) + "\n" + table.trim + "\n\n" + page.drop(page.indexOf(end, from))
+  }
+
+  /** The largest case that every series has a time of, as it went from step to step. */
+  private def largest(all: Seq[(String, Measured)]): Seq[(String, CaseMeasured)] = {
+    val names = all.head._2.cases.filter(_.group == "rows").map(_.name)
+    names.reverseIterator
+      .map(name => all.flatMap { case (label, one) => one.cases.find(c => c.name == name).map(label -> _) })
+      .find(found => found.size == all.size && found.forall(_._2.problem.isEmpty))
+      .getOrElse(Nil)
+  }
+
+  private def courseCharts(all: Seq[(String, Measured)]): Seq[(String, String)] = {
+    val runs = largest(all)
+    def chart(title: String, unit: String, value: Value) =
+      Charts.bars(title, unit, Seq(title), runs.map { case (label, one) => ChartRow(label, Seq(value(one))) })
+    Seq(
+      "engine/steps-time.svg" -> chart("Time to find the rules, step by step", "seconds", seconds),
+      "engine/steps-memory.svg" -> chart("Most kept from round to round, step by step", "MB", kept)
+    )
+  }
+
+  private def course(all: Seq[(String, Measured)]): String = {
+    val what = Seq[(String, Value)](
+      "seconds" -> seconds,
+      "processor time, s" -> (one => Some(one.cpuSeconds.driver + one.cpuSeconds.executor)),
+      "kept, MB" -> kept,
+      "working memory of a task, MB" -> (one => Some(one.taskMemory / MB)),
+      "between stages, MB" -> shuffled,
+      "to disk, MB" -> spilled,
+      "Spark jobs" -> (one => Some(one.rounds.map(_.jobs).sum.toDouble))
+    )
+    table(
+      "After" +: what.map(_._1),
+      largest(all).map { case (label, one) =>
+        label +: what.map { case (_, value) => value(one).fold("–")(Charts.number) }
+      }
+    )
+  }
+
   private def comparable(one: Measured, other: Measured): Unit = {
     require(
-      one.machine == other.machine,
+      sameMachine(one.machine, other.machine),
       s"${one.label} was measured on ${one.machine}, ${other.label} on ${other.machine}"
     )
     for (a <- one.cases; b <- other.cases.find(_.name == a.name)) {
@@ -41,10 +124,29 @@ object BenchmarkReport {
     }
   }
 
+  /** The virtual machine of Docker has a few kilobytes more or less after each of its starts. */
+  private def sameMachine(one: Map[String, String], other: Map[String, String]): Boolean = {
+    def memory(of: Map[String, String]) = of.get("memory").fold(0.0)(_.toDouble)
+    one - "memory" == other - "memory" && math.abs(memory(one) - memory(other)) < MB
+  }
+
   private val MB = 1e6
 
   /** A number of a case, if it has one. */
   private type Value = CaseMeasured => Option[Double]
+
+  private val seconds: Value = one => Option.when(one.problem.isEmpty)(one.median)
+  private val executorHeap: Value = _.most(_.heap.executor / MB)
+  private val driverHeap: Value = _.most(_.heap.driver / MB)
+  private val kept: Value = _.most(_.checkpoints / MB)
+  private val spilled: Value = one => Option.when(one.rounds.nonEmpty)(one.spilled / MB)
+  private val shuffled: Value = one => Option.when(one.rounds.nonEmpty)(one.shuffled / MB)
+
+  /** Numbers stand to the right. */
+  private def table(header: Seq[String], rows: Seq[Seq[String]]): String = {
+    val sides = "|---|" + "---:|" * (header.size - 1)
+    (header.mkString("| ", " | ", " |") +: sides +: rows.map(_.mkString("| ", " | ", " |"))).mkString("", "\n", "\n")
+  }
 
   private final class Report(series: Seq[Measured]) {
     private val labels = series.map(_.label)
@@ -77,12 +179,6 @@ object BenchmarkReport {
       val most = runs.map(_.rounds.size).maxOption.getOrElse(0)
       (0 until most).map(round => ChartRow(s"${round + 1}", runs.map(_.rounds.lift(round).map(value))))
     }
-
-    private val seconds: Value = one => Option.when(one.problem.isEmpty)(one.median)
-    private val executorHeap: Value = _.most(_.heap.executor / MB)
-    private val driverHeap: Value = _.most(_.heap.driver / MB)
-    private val kept: Value = _.most(_.checkpoints / MB)
-    private val spilled: Value = one => Option.when(one.rounds.nonEmpty)(one.spilled / MB)
 
     private val rounds = Seq(
       ("rounds-executor", "Executor: memory in use after each round", (r: RoundMeasured) => r.heap.executor / MB),
@@ -195,24 +291,51 @@ object BenchmarkReport {
       "</details>"
     )
 
-    private def numbers(of: String): String = {
-      val what = Seq[(String, Value)](
+    private def numbers(of: String): String = numbers(
+      group(of),
+      Seq(
         "seconds" -> seconds,
         "kept, MB" -> kept,
         "to disk, MB" -> spilled,
         "executor in use, MB" -> executorHeap,
         "server in use, MB" -> driverHeap
       )
+    )
+
+    /** All cases of a step, whatever their group. */
+    private val everything: Seq[(String, Seq[Option[CaseMeasured]])] = Seq("files", "rows", "columns").flatMap(group)
+
+    def stepNumbers: String = numbers(
+      everything,
+      Seq("seconds" -> seconds, "kept, MB" -> kept, "between stages, MB" -> shuffled, "to disk, MB" -> spilled)
+    )
+
+    /** What a step changed, with each case in percent of what it took `first`: small and large ones in one chart. */
+    def stepCharts(label: String, first: Measured): Seq[(String, String)] = {
+      def chart(title: String, value: Value) = {
+        val whole = first.cases.map(one => shown(one.name) -> value(one)).toMap
+        val rows = everything.map { case (name, found) =>
+          ChartRow(name, found.map(_.flatMap(value).flatMap(v => whole.get(name).flatten.map(v / _ * 100))))
+        }
+        Charts.bars(title, "%", labels, rows)
+      }
+      Seq(
+        s"engine/$label-time.svg" -> chart("Time, in percent of the engine at first", seconds),
+        s"engine/$label-memory.svg" -> chart("Most kept from round to round, in percent of the engine at first", kept)
+      )
+    }
+
+    private def numbers(of: Seq[(String, Seq[Option[CaseMeasured]])], what: Seq[(String, Value)]): String = {
       val header = "Case" +: what.flatMap { case (name, _) =>
         compared(labels.map(label => s"$name, $label"), "change")
       }
-      val body = group(of).map { case (name, found) =>
+      val body = of.map { case (name, found) =>
         name +: what.flatMap { case (_, value) =>
           val values = found.map(_.flatMap(value))
           compared(values.map(_.fold("–")(Charts.number)), change(values))
         }
       }
-      val notes = for ((name, found) <- group(of); (one, label) <- found.zip(labels)) yield one match {
+      val notes = for ((name, found) <- of; (one, label) <- found.zip(labels)) yield one match {
         case Some(measured) => measured.problem.orElse(measured.note).map(said => s"- $name, $label: $said")
         case None           => Some(s"- $name: not measured $label")
       }
@@ -280,12 +403,6 @@ object BenchmarkReport {
         images,
         table(header, body)
       )
-    }
-
-    /** Numbers stand to the right. */
-    private def table(header: Seq[String], rows: Seq[Seq[String]]): String = {
-      val sides = "|---|" + "---:|" * (header.size - 1)
-      (header.mkString("| ", " | ", " |") +: sides +: rows.map(_.mkString("| ", " | ", " |"))).mkString("", "\n", "\n")
     }
   }
 }
