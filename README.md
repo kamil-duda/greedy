@@ -19,6 +19,7 @@
 * `datasets/` – larger public datasets with no golden outputs (`uci/nursery.csv`, `uci/mushroom.csv`), for the acceptance runs on the local stack (`make acceptance`); attribution in `datasets/README.md`.
 * `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/vulnerabilities.md` – the register of vulnerabilities: what the security scans report and what each finding means for this app.
+* `docs/static-analysis.md` – what `make sast` reports about our own code, why each finding stays, and what the scan cannot see.
 * `docs/benchmarks/` – what the engine costs, in time and memory: `engine-optimizations.md` tells how the engine got faster and needs less memory, with charts and tables that `make benchmark-report` makes from the numbers in `engine/*.json`.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
@@ -91,6 +92,7 @@ Legacy = what the project was built with in 2017 (resolved from the Maven build,
 | ktlint / detekt | Code quality (Kotlin) | — | 1.8.0 (run by Spotless 8.11.0) / 1.23.8 |
 | OSV-Scanner | Dependency audit | — | 2.7.0 (Docker image, `make audit`) |
 | Trivy | Security scan (repository and images) | — | installed on the host, 0.77.0 when added (`make trivy`, report only) |
+| OpenGrep | Static analysis of our own code | — | installed on the host, 2.3.0 when added (`make sast`, report only); rules: `semgrep-rules` at commit `8e3789b` |
 | Gradle Versions Plugin | Build plugin | — | 0.67.0 (`make deps-updates`) |
 | Docker base image | Infrastructure | openjdk:8-jre-alpine | Paketo buildpacks via `bootBuildImage` |
 | Docker Compose file | Infrastructure | format version 2 | Compose Specification |

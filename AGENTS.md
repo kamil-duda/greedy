@@ -40,7 +40,7 @@ Orphaned `caffeinate` processes have kept the Mac awake with no Claude session r
 
 Agents do not install software on the host (Homebrew packages, SDKs, CLI tools, profilers): when a missing tool is needed, ask the owner, who installs it. Adding a tool to an image under `docker/` is asked about first too. Dependencies the build declares (Gradle and Maven dependencies, the images the Makefile pulls) are not installs.
 
-Docker runs in Colima profile **`docker`** (4 CPUs, 8 GB), which is where `DOCKER_HOST` points. After a reboot start it with `colima start docker`; plain `colima start` starts the small `default` profile instead. The host has only JDK 21. Trivy (`make trivy`) runs on the host (Homebrew, `/opt/homebrew/bin/trivy`), not in Docker; it reads the local images through `DOCKER_HOST` and skips the stack's images that have not been built or pulled yet. Not every container on this Docker host is this project's: `elasticsearch` is stopped to save memory, and its `on-failure` restart policy can bring it back after a Colima restart (`docker stop elasticsearch` stops it again).
+Docker runs in Colima profile **`docker`** (4 CPUs, 8 GB), which is where `DOCKER_HOST` points. After a reboot start it with `colima start docker`; plain `colima start` starts the small `default` profile instead. The host has only JDK 21. OpenGrep (`make sast`, `~/.local/bin/opengrep`) and Trivy (`make trivy`, Homebrew, `/opt/homebrew/bin/trivy`) run on the host, not in Docker; Trivy reads the local images through `DOCKER_HOST` and skips the stack's images that have not been built or pulled yet. Not every container on this Docker host is this project's: `elasticsearch` is stopped to save memory, and its `on-failure` restart policy can bring it back after a Colima restart (`docker stop elasticsearch` stops it again).
 
 Testcontainers (the `integrationTest` tasks: `make test-it`, `make test`, a matching `make test-one`) uses the same Docker. With `DOCKER_HOST` at Colima's host socket, its Ryuk container would mount that host path and fails (`mkdir /Users/…/.colima/docker/docker.sock: operation not supported`); the integration test tasks therefore set `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock` (the socket inside the VM) when `DOCKER_HOST` contains `/.colima/` and the variable is unset (`applyGreedyIntegrationTestDefaults` in `build-logic`), so plain `./gradlew integrationTest` works as well. The Spark Connect test image `greedy-spark:4.3.0-test` is built from `docker/spark/Dockerfile` and kept between runs; Ryuk removes the containers when the test JVM exits. Run the integration tests with the Compose stack down, to leave the VM's memory to them.
 
@@ -69,7 +69,8 @@ make lint                     # check only; make format applies scalafmt, scalaf
 make coverage                 # scoverage (spark-rules) and Kover (app): reports and thresholds
 make lock                     # rewrite the lockfiles after a dependency or plugin change
 make audit                    # OSV-Scanner over the lockfiles (Docker); fails on findings
-make trivy                    # Trivy on the host: repository, then the stack's images; a report, exits 0 with findings
+make trivy                    # Trivy on the host, Medium and up: repository, then the stack's images; a report, exits 0 with findings
+make sast                     # OpenGrep on the host: static analysis of our own code, tests included; about 5 s; a report, exits 0 with findings
 make deps-updates             # the pinned versions, Docker images included, that have a newer stable one; about 10 s; a report, exits 0
 make db-up spark-up           # local stack; make stack-check checks it, make spark-down db-down stops it
 make run                      # the app from Gradle against the local stack (started first); make run-dev: profile dev
@@ -79,7 +80,7 @@ make smoke                    # after make up: the app in its container as a use
 
 Linters (`make lint`, part of `make build`; `make format` applies scalafmt, scalafix and ktlint): Kotlin and `*.gradle.kts` use tabs (ktlint through `.editorconfig`), Scala scalafmt's two spaces, line length 120; `config/detekt.yml` holds detekt's overrides.
 
-After `make audit` or `make trivy`, and after updating a library or an image that has findings, update the register `docs/vulnerabilities.md` (its last section says how): every finding has an entry with whether it is a false positive, how severe it is for this app, and why **(owner, 2026-12-26)**. Check what an entry claims in the code, the settings or the jar; what was not checked is marked so. Each phase ends with this step (`PLAN.md`).
+After `make audit` or `make trivy`, and after updating a library or an image that has findings, update the register `docs/vulnerabilities.md` (its last section says how): every finding has an entry with whether it is a false positive, how severe it is for this app, and why **(owner, 2026-12-26)**. Check what an entry claims in the code, the settings or the jar; what was not checked is marked so. After `make sast`, fix what it found or explain it in `docs/static-analysis.md` **(owner, 2026-12-31)**. Each phase ends with this step (`PLAN.md`).
 
 Do not add symlinks to the repository. When code needs a path elsewhere in the repo, pass it as configuration (a system property, a Make variable).
 

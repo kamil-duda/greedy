@@ -49,4 +49,4 @@ report "spark-connect gRPC 127.0.0.1:15002" tcp_ok 15002
 report "spark-worker  has postgresql-42.7.15.jar" has_jar spark-worker
 report "spark-connect has postgresql-42.7.15.jar" has_jar spark-connect
 report "spark-connect FAIR scheduler and rolling event logs (driver REST API)" driver_conf
-exit $failed
+exit "$failed"

@@ -1,8 +1,8 @@
 # Developer commands. `make` lists them.
 # build, lint, format, test*, coverage, golden, deps-updates, run*, lock and clean drive the Gradle build of the rewrite
 # through the wrapper (JDK 21); test, test-it and test-one (when an integration test matches) need Docker for
-# Testcontainers; audit runs OSV-Scanner in Docker; trivy needs Trivy on the host; run, run-dev and up start the Compose
-# stack.
+# Testcontainers; audit runs OSV-Scanner in Docker; trivy and sast need Trivy and OpenGrep on the host; run, run-dev and
+# up start the Compose stack.
 
 GRADLE := ./gradlew
 # `docker compose` when the plugin works, otherwise the standalone docker-compose (the case on the author's machine).
@@ -20,13 +20,20 @@ OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
 TRIVY := trivy
 # The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=LOW,MEDIUM,HIGH,CRITICAL
 TRIVY_SEVERITY ?= HIGH,CRITICAL
+# OpenGrep is installed on the host (https://github.com/opengrep/opengrep/releases)
+OPENGREP := opengrep
+# The rules make sast applies: a commit of github.com/semgrep/semgrep-rules, so that results repeat. Their license (Semgrep
+# Rules License 1.0) allows internal use but no distribution: they are fetched into build/ and never committed.
+SAST_RULES_COMMIT := 8e3789bcfc99d0a602e2a3537819476adeeca843
+SAST_RULES := build/sast-rules/$(SAST_RULES_COMMIT)
+SAST_SETS := kotlin scala java javascript html dockerfile yaml/docker-compose bash generic
 # The lockfiles of the Gradle build, evaluated when a recipe uses it. make audit names their type:
 # OSV-Scanner recognizes gradle.lockfile and buildscript-gradle.lockfile by name, not settings-gradle.lockfile.
 LOCKFILES = $(shell git ls-files '*gradle.lockfile')
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy deps-updates run run-dev
-.PHONY: lock clean benchmark benchmark-report
+.PHONY: help build lint format test test-unit test-it test-one coverage golden golden-update acceptance audit trivy sast deps-updates run
+.PHONY: run-dev lock clean benchmark benchmark-report
 .PHONY: env-file db-up db-down spark-up spark-down spark-ui stack-check image up smoke down
 
 help: ## List available targets
@@ -104,6 +111,21 @@ trivy: env-file ## Trivy scans (local trivy): repository dependencies, secrets a
 			echo "skip $$image: not present locally (make db-up, make spark-up, make image)"; \
 		fi; \
 	done
+
+# A report, never a gate, as trivy. The files are named one by one, tests and files not committed yet included, because
+# OpenGrep leaves out tests otherwise; golden/ and datasets/ are data, and what git ignores (build outputs, .env) is not
+# named. Nothing of the project leaves the machine.
+sast: $(SAST_RULES) ## Static analysis of our own code (local OpenGrep): what docs/static-analysis.md explains is known
+	@command -v $(OPENGREP) >/dev/null || { echo "opengrep is not installed (github.com/opengrep/opengrep)" >&2; exit 1; }
+	@git ls-files -z -co --exclude-standard -- ':!golden' ':!datasets' ':!*.pdf' \
+		| xargs -0 $(OPENGREP) scan $(addprefix --config $(SAST_RULES)/,$(SAST_SETS))
+
+# git checks what it fetches against the commit's hash
+$(SAST_RULES):
+	rm -rf $@.tmp && git init -q $@.tmp
+	cd $@.tmp && git fetch -q --depth 1 https://github.com/semgrep/semgrep-rules $(SAST_RULES_COMMIT) \
+		&& git archive FETCH_HEAD | tar -x && rm -rf .git
+	mv $@.tmp $@
 
 # A report, never a gate. The full reports, with the libraries that others bring along, are in build/dependencyUpdates and
 # build-logic/build/dependencyUpdates.
