@@ -85,8 +85,9 @@ class HelpTest : PageTest() {
 
 	@ParameterizedTest
 	@EnumSource
-	fun `the page has no internal words, but for what is written in files`(language: Language) =
+	fun `the page has no internal words, but for what is written in files`(language: Language) {
 		InternalWords.shouldNotBeIn(help(language).replace(Regex("(?s)<(code|pre)[^>]*>.*?</\\1>"), " "))
+	}
 
 	@ParameterizedTest
 	@EnumSource

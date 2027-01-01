@@ -47,5 +47,8 @@ tasks.withType<Test>().configureEach {
 	useJUnitPlatform {
 		excludeTags("fixture")
 	}
+	// A test function that returns something, as one with an expression body easily does, is left out with a warning
+	// that nobody reads: here it fails the run
+	systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
 	applyGreedyTestDefaults(project)
 }
