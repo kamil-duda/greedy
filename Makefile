@@ -18,8 +18,8 @@ TEST_ONE_STAMP := build/test-one.stamp
 OSV_SCANNER_IMAGE := ghcr.io/google/osv-scanner:v2.7.0
 # Trivy is installed on the host (e.g. brew install trivy); it reaches the local images through DOCKER_HOST
 TRIVY := trivy
-# The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=LOW,MEDIUM,HIGH,CRITICAL
-TRIVY_SEVERITY ?= HIGH,CRITICAL
+# The severities make trivy reports, e.g. make trivy TRIVY_SEVERITY=HIGH,CRITICAL
+TRIVY_SEVERITY ?= MEDIUM,HIGH,CRITICAL
 # OpenGrep is installed on the host (https://github.com/opengrep/opengrep/releases)
 OPENGREP := opengrep
 # The rules make sast applies: a commit of github.com/semgrep/semgrep-rules, so that results repeat. Their license (Semgrep

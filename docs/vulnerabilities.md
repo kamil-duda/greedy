@@ -6,119 +6,156 @@ What the security scans report, and what it means for this application. The scan
 
 | Scan | Date | Commit | Result |
 |---|---|---|---|
-| `make audit` (OSV-Scanner 2.7.0, lockfiles) | 2026-12-26 | `230437c` and the updates of 2026-12-26 | 48 findings in `spark-rules` and `build-logic`, none in `app` and `test-support` |
-| `make trivy` (Trivy 0.77.0, repository and images, High and Critical) | 2026-12-26 | the same | 2 in the lockfiles, 25 in `greedy-app:dev`, 72 in `greedy-spark:4.3.0`, 116 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
+| `make audit` (OSV-Scanner 2.7.0, lockfiles) | 2027-01-01 | `041c5a1` | 50 findings: 46 in `spark-rules`, 3 in `build-logic`, 1 in `app`, none in `test-support` |
+| `make trivy` (Trivy 0.77.0, repository and images, from Medium up) | 2027-01-01 | `041c5a1` | 12 in the lockfiles, 72 in `greedy-app:dev`, 651 in `greedy-spark:4.3.0`, 345 and one secret in `postgres:18.7`; a finding counts once for every file or package it is in |
 
-Together 124 different vulnerabilities and one secret, in 80 entries.
+Together 376 different vulnerabilities and one secret, in 117 entries. Which libraries of the operating system our processes really load was looked up in their memory on the same day.
 
 ## Findings
 
 Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
-| Id | Package | Scanner severity | Is false positive | Our severity |
+| Id | Package | Scanner severity | False-positive | Our severity |
 |---|---|---|---|---|
-| [libxml2 (7)](#libxml2) | `libxml2` 2.12.7+dfsg+really2.9.14-2.1+deb13u3 | critical 9.8 | false | low |
-| [krb5, library](#krb5-library) | `libkrb5-3` 1.21.3-5+deb13u2 | high 8.2 | false | low |
-| [CVE-2026-89407](#cve-2026-89407) | `jackson-core` 2.21.2 | high 7.5 | false | low |
-| [CVE-2026-50560](#cve-2026-50560) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | false | low |
-| [CVE-2026-47244](#cve-2026-47244) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | false | low |
-| [CVE-2026-45674](#cve-2026-45674) | `netty-resolver-dns` 4.2.13.Final | critical 10.0 | false | none |
-| [CVE-2026-47691](#cve-2026-47691) | `netty-resolver-dns` 4.2.13.Final | critical 10.0 | false | none |
-| [Go in gosu (30)](#go-in-gosu) | `stdlib` 1.24.6 | critical 10.0 | false | none |
-| [CVE-2022-46337](#cve-2022-46337) | `derby` 10.16.1.1 | critical 9.8 | false | none |
-| [CVE-2026-10050](#cve-2026-10050) | `jetty-security` 12.1.8 | critical 9.1 | false | none |
-| [CVE-2026-2332](#cve-2026-2332) | `jetty-http` 9.4.58.v20250814 | critical 9.1 | false | none |
-| [CVE-2026-75595](#cve-2026-75595) | `netty-handler` 4.2.13.Final | critical 9.1 | false | none |
-| [CVE-2026-84939](#cve-2026-84939) | `freemarker` 2.3.32 | critical 9.1 | false | none |
-| [systemd](#systemd) | `libsystemd0` 257.13-1~deb13u1 | high 8.8 | true | none |
-| [CVE-2024-7254](#cve-2024-7254) | `protobuf-java` 3.19.6 | high 8.7 | false | none |
-| [CVE-2026-43871](#cve-2026-43871) | `libthrift` 0.16.0 | high 8.7 | false | none |
-| [CVE-2026-48586](#cve-2026-48586) | `libthrift` 0.16.0 | high 8.7 | false | none |
-| [CVE-2026-56745](#cve-2026-56745) | `netty-codec-http` 4.2.13.Final | high 8.7 | false | none |
-| [CVE-2026-59901](#cve-2026-59901) | `netty-codec-compression` 4.2.13.Final | high 8.7 | false | none |
-| [CVE-2026-68494](#cve-2026-68494) | `jackson-core` 2.21.2 | high 8.7 | false | none |
-| [CVE-2026-93452](#cve-2026-93452) | `snappy-java` 1.1.10.8 | high 8.7 | false | none |
-| [sqlite (6)](#sqlite) | `libsqlite3-0` 3.46.1-7+deb13u2 | high 8.5 | false | none |
-| [gnupg](#gnupg) | `gnupg` 2.4.7-21+deb13u1 | high 8.4 | true | none |
-| [CVE-2026-102554](#cve-2026-102554) | `guava` 32.0.0-jre | high 8.2 | false | none |
-| [CVE-2026-142242](#cve-2026-142242) | `jjwt-impl` 0.13.0 | high 8.2 | false | none |
-| [CVE-2026-44249](#cve-2026-44249) | `netty-handler` 4.2.13.Final | high 8.1 | false | none |
-| [CVE-2026-54512](#cve-2026-54512) | `jackson-databind` 2.21.2 | high 8.1 | false | none |
-| [CVE-2026-54513](#cve-2026-54513) | `jackson-databind` 2.21.2 | high 8.1 | false | none |
-| [apt](#apt) | `apt` 2.4.14 | high 8.1 | false | none |
-| [util-linux (4)](#util-linux) | `util-linux` 2.41.5-0+deb13u1 | high 7.9 | false | none |
-| [glibc (2)](#glibc) | `libc6` 2.35-0ubuntu3.15 / 2.41-12+deb13u6 | high 7.8 | false | none |
-| [ncurses](#ncurses) | `ncurses-bin` 6.5+20250216-2 | high 7.8 | false | none |
-| [CVE-2026-108106](#cve-2026-108106) | `snappy-java` 1.1.10.8 | high 7.5 | false | none |
-| [CVE-2026-45416](#cve-2026-45416) | `netty-handler` 4.2.13.Final | high 7.5 | false | none |
-| [CVE-2026-50010](#cve-2026-50010) | `netty-handler` 4.2.13.Final | high 7.5 | false | none |
-| [CVE-2026-55831](#cve-2026-55831) | `netty-codec-http` 4.2.13.Final | high 7.5 | false | none |
-| [CVE-2026-55833](#cve-2026-55833) | `netty-codec-http` 4.2.13.Final | high 7.5 | false | none |
-| [CVE-2026-56740](#cve-2026-56740) | `jline-remote-telnet` 3.29.0 | high 7.5 | false | none |
-| [CVE-2026-56741](#cve-2026-56741) | `jline-remote-telnet` 3.29.0 | high 7.5 | false | none |
-| [CVE-2026-56819](#cve-2026-56819) | `netty-codec-http2` 4.2.13.Final | high 7.5 | false | none |
-| [CVE-2026-68497](#cve-2026-68497) | `jackson-databind` 2.21.2 | high 7.5 | false | none |
-| [CVE-2026-77422](#cve-2026-77422) | `jline-builtins` 3.29.0 | high 7.5 | false | none |
-| [CVE-2026-77423](#cve-2026-77423) | `jline-builtins` 3.29.0 | high 7.5 | false | none |
-| [CVE-2026-89425](#cve-2026-89425) | `jackson-core` 2.21.2 | high 7.5 | false | none |
-| [CVE-2026-91776](#cve-2026-91776) | `jackson-databind` 2.21.2 | high 7.5 | false | none |
-| [CVE-2026-91777](#cve-2026-91777) | `jackson-databind` 2.21.2 | high 7.5 | false | none |
-| [CVE-2026-93451](#cve-2026-93451) | `snappy-java` 1.1.10.8 | high 7.5 | false | none |
-| [Go in the buildpack's helper (5)](#go-in-the-buildpacks-helper) | `stdlib` 1.27.4 | high 7.5 | false | none |
-| [krb5, server programs (2)](#krb5-server-programs) | `libkrb5-3` 1.21.3-5+deb13u2 | high 7.5 | true | none |
-| [perl](#perl) | `perl` 5.40.1-6+deb13u1 | high 7.5 | false | none |
-| [CVE-2026-106451](#cve-2026-106451) | `lz4-java` 1.11.0 | high 7.3 | false | none |
-| [CVE-2026-43869](#cve-2026-43869) | `libthrift` 0.16.0 | high 7.3 | false | none |
-| [acl](#acl) | `libacl1` 2.3.2-2+b1 | high 7.1 | false | none |
-| [dpkg](#dpkg) | `dpkg` 1.22.22 | high 7.1 | false | none |
-| [ssl-cert-snakeoil.key](#ssl-cert-snakeoilkey) | `ssl-cert` | secret, no score | false | none |
-| [CVE-2026-34479](#cve-2026-34479) | `log4j-core` 2.17.1 | medium 6.9 | true | none |
-| [CVE-2026-34480](#cve-2026-34480) | `log4j-core` 2.17.1 | medium 6.9 | false | none |
-| [CVE-2026-59899](#cve-2026-59899) | `netty-codec-http` 4.2.13.Final | medium 6.9 | false | none |
-| [CVE-2026-59900](#cve-2026-59900) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | false | none |
-| [CVE-2026-75596](#cve-2026-75596) | `netty-handler` 4.2.13.Final | medium 6.9 | false | none |
-| [CVE-2026-45673](#cve-2026-45673) | `netty-resolver-dns` 4.2.13.Final | medium 6.8 | false | none |
-| [CVE-2026-53914](#cve-2026-53914) | `kotlin-gradle-plugin` 2.3.21 | medium 6.7 | false | none |
-| [CVE-2025-48924](#cve-2025-48924) | `commons-lang3` 3.16.0 | medium 6.5 | false | none |
-| [CVE-2026-56746](#cve-2026-56746) | `netty-codec-http` 4.2.13.Final | medium 6.5 | false | none |
-| [CVE-2026-59903](#cve-2026-59903) | `netty-codec-http` 4.2.13.Final | medium 6.5 | false | none |
-| [CVE-2026-59949](#cve-2026-59949) | `lz4-java` 1.11.0 | medium 6.5 | false | none |
-| [CVE-2025-68161](#cve-2025-68161) | `log4j-core` 2.17.1 | medium 6.3 | false | none |
-| [CVE-2026-34477](#cve-2026-34477) | `log4j-core` 2.17.1 | medium 6.3 | false | none |
-| [CVE-2026-49844](#cve-2026-49844) | `log4j-api` 2.17.1, 2.25.4 | medium 6.3 | false | none |
-| [CVE-2026-59898](#cve-2026-59898) | `netty-codec-http` 4.2.13.Final | medium 6.3 | false | none |
-| [CVE-2026-116590](#cve-2026-116590) | `snappy-java` 1.1.10.8 | medium 5.9 | false | none |
-| [CVE-2026-59921](#cve-2026-59921) | `netty-codec-http` 4.2.13.Final | medium 5.7 | false | none |
-| [CVE-2026-106450](#cve-2026-106450) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
-| [CVE-2026-106452](#cve-2026-106452) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
-| [CVE-2026-106453](#cve-2026-106453) | `lz4-java` 1.11.0 | medium 5.3 | false | none |
-| [CVE-2026-48043](#cve-2026-48043) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | false | none |
-| [CVE-2026-50020](#cve-2026-50020) | `netty-codec-http` 4.2.13.Final | medium 5.3 | false | none |
-| [CVE-2026-73508](#cve-2026-73508) | `netty-codec-dns` 4.2.13.Final | medium 5.3 | false | none |
-| [CVE-2026-45536](#cve-2026-45536) | `netty-transport-native-epoll` / `netty-transport-native-kqueue` 4.2.13.Final | medium 4.0 | false | none |
-| [CVE-2026-106449](#cve-2026-106449) | `lz4-java` 1.11.0 | low 3.7 | false | none |
+| [libxml2 (16)](#libxml2) | `libxml2` 2.9.13+dfsg-1ubuntu0.14 / 2.12.7+dfsg+really2.9.14-2.1+deb13u3 | critical 9.8 | no | low |
+| [krb5, library (5)](#krb5-library) | `libkrb5-3` 1.19.2-2ubuntu0.10 / 1.21.3-5+deb13u2 | high 8.2 | no | low |
+| [CVE-2026-89407](#cve-2026-89407) | `jackson-core` 2.21.2 | high 7.5 | no | low |
+| [gcc (7)](#gcc) | `libstdc++6` 14.2.0-4ubuntu2~24.04.2 / 12.3.0-1ubuntu1~22.04.3 / 14.2.0-19 | medium 7.7 | no | low |
+| [CVE-2026-50560](#cve-2026-50560) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | no | low |
+| [CVE-2026-47244](#cve-2026-47244) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | no | low |
+| [CVE-2026-45674](#cve-2026-45674) | `netty-resolver-dns` 4.2.13.Final | critical 10.0 | no | none |
+| [CVE-2026-47691](#cve-2026-47691) | `netty-resolver-dns` 4.2.13.Final | critical 10.0 | no | none |
+| [Go in gosu (62)](#go-in-gosu) | `stdlib` 1.24.6 | critical 10.0 | no | none |
+| [CVE-2022-46337](#cve-2022-46337) | `derby` 10.16.1.1 | critical 9.8 | no | none |
+| [CVE-2026-10050](#cve-2026-10050) | `jetty-security` 12.1.8 | critical 9.1 | no | none |
+| [CVE-2026-2332](#cve-2026-2332) | `jetty-http` 9.4.58.v20250814 | critical 9.1 | no | none |
+| [CVE-2026-75595](#cve-2026-75595) | `netty-handler` 4.2.13.Final | critical 9.1 | no | none |
+| [CVE-2026-84939](#cve-2026-84939) | `freemarker` 2.3.32 | critical 9.1 | no | none |
+| [systemd (2)](#systemd) | `libsystemd0` 257.13-1~deb13u1 | high 8.8 | yes | none |
+| [CVE-2024-7254](#cve-2024-7254) | `protobuf-java` 3.19.6 | high 8.7 | no | none |
+| [CVE-2026-43871](#cve-2026-43871) | `libthrift` 0.16.0 | high 8.7 | no | none |
+| [CVE-2026-48586](#cve-2026-48586) | `libthrift` 0.16.0 | high 8.7 | no | none |
+| [CVE-2026-56745](#cve-2026-56745) | `netty-codec-http` 4.2.13.Final | high 8.7 | no | none |
+| [CVE-2026-59901](#cve-2026-59901) | `netty-codec-compression` 4.2.13.Final | high 8.7 | no | none |
+| [CVE-2026-68494](#cve-2026-68494) | `jackson-core` 2.21.2 | high 8.7 | no | none |
+| [CVE-2026-93452](#cve-2026-93452) | `snappy-java` 1.1.10.8 | high 8.7 | no | none |
+| [sqlite (44)](#sqlite) | `libsqlite3-0` 3.37.2-2ubuntu0.8 / 3.46.1-7+deb13u2 | high 8.5 | no | none |
+| [gnupg](#gnupg) | `gnupg` 2.4.7-21+deb13u1 | high 8.4 | yes | none |
+| [CVE-2026-102554](#cve-2026-102554) | `guava` 32.0.0-jre | high 8.2 | no | none |
+| [CVE-2026-142242](#cve-2026-142242) | `jjwt-impl` 0.13.0 | high 8.2 | no | none |
+| [apt](#apt) | `apt` 2.4.14 | high 8.1 | no | none |
+| [CVE-2026-44249](#cve-2026-44249) | `netty-handler` 4.2.13.Final | high 8.1 | no | none |
+| [CVE-2026-54512](#cve-2026-54512) | `jackson-databind` 2.21.2 | high 8.1 | no | none |
+| [CVE-2026-54513](#cve-2026-54513) | `jackson-databind` 2.21.2 | high 8.1 | no | none |
+| [util-linux (5)](#util-linux) | `util-linux` 2.41.5-0+deb13u1 | high 7.9 | no | none |
+| [glibc (17)](#glibc) | `libc6` 2.39-0ubuntu8.14 / 2.35-0ubuntu3.15 / 2.41-12+deb13u6 | high 7.8 | no | none |
+| [ncurses](#ncurses) | `ncurses-bin` 6.5+20250216-2 | high 7.8 | no | none |
+| [CVE-2026-108106](#cve-2026-108106) | `snappy-java` 1.1.10.8 | high 7.5 | no | none |
+| [CVE-2026-45416](#cve-2026-45416) | `netty-handler` 4.2.13.Final | high 7.5 | no | none |
+| [CVE-2026-50010](#cve-2026-50010) | `netty-handler` 4.2.13.Final | high 7.5 | no | none |
+| [CVE-2026-55831](#cve-2026-55831) | `netty-codec-http` 4.2.13.Final | high 7.5 | no | none |
+| [CVE-2026-55833](#cve-2026-55833) | `netty-codec-http` 4.2.13.Final | high 7.5 | no | none |
+| [CVE-2026-56740](#cve-2026-56740) | `jline-remote-telnet` 3.29.0 | high 7.5 | no | none |
+| [CVE-2026-56741](#cve-2026-56741) | `jline-remote-telnet` 3.29.0 | high 7.5 | no | none |
+| [CVE-2026-56819](#cve-2026-56819) | `netty-codec-http2` 4.2.13.Final | high 7.5 | no | none |
+| [CVE-2026-68497](#cve-2026-68497) | `jackson-databind` 2.21.2 | high 7.5 | no | none |
+| [CVE-2026-77422](#cve-2026-77422) | `jline-builtins` 3.29.0 | high 7.5 | no | none |
+| [CVE-2026-77423](#cve-2026-77423) | `jline-builtins` 3.29.0 | high 7.5 | no | none |
+| [CVE-2026-89425](#cve-2026-89425) | `jackson-core` 2.21.2 | high 7.5 | no | none |
+| [CVE-2026-91776](#cve-2026-91776) | `jackson-databind` 2.21.2 | high 7.5 | no | none |
+| [CVE-2026-91777](#cve-2026-91777) | `jackson-databind` 2.21.2 | high 7.5 | no | none |
+| [CVE-2026-93451](#cve-2026-93451) | `snappy-java` 1.1.10.8 | high 7.5 | no | none |
+| [Go in the buildpack's helper (6)](#go-in-the-buildpacks-helper) | `stdlib` 1.27.4 | high 7.5 | no | none |
+| [krb5, server programs (21)](#krb5-server-programs) | `libkrb5-3` 1.19.2-2ubuntu0.10 / 1.21.3-5+deb13u2 | high 7.5 | yes | none |
+| [perl (14)](#perl) | `perl` 5.34.0-3ubuntu1.9 / 5.40.1-6+deb13u1 | high 7.5 | no | none |
+| [CVE-2026-106451](#cve-2026-106451) | `lz4-java` 1.11.0 | high 7.3 | no | none |
+| [CVE-2026-43869](#cve-2026-43869) | `libthrift` 0.16.0 | high 7.3 | no | none |
+| [acl (2)](#acl) | `libacl1` 2.3.2-2+b1 | high 7.1 | no | none |
+| [dpkg](#dpkg) | `dpkg` 1.22.22 | high 7.1 | no | none |
+| [ssl-cert-snakeoil.key](#ssl-cert-snakeoilkey) | `ssl-cert` | secret, no score | no | none |
+| [expat (15)](#expat) | `libexpat1` 2.4.7-1ubuntu0.9 | medium 8.7 | no | none |
+| [pcre2 (7)](#pcre2) | `libpcre2-8-0` 10.39-3ubuntu0.1 | medium 8.2 | no | none |
+| [libtirpc (4)](#libtirpc) | `libtirpc3` 1.3.2-2ubuntu0.1 | medium 8.1 | no | none |
+| [binutils (22)](#binutils) | `binutils` 2.38-4ubuntu2.12 | medium 7.8 | no | none |
+| [openssl (11)](#openssl) | `openssl` 3.0.13-0ubuntu3.18 / 3.0.2-0ubuntu1.30 / 3.5.10-1~deb13u1 | medium 7.7 | no | none |
+| [CVE-2026-10051](#cve-2026-10051) | `jetty-server` 12.1.8 | medium 7.5 | no | none |
+| [CVE-2026-45205](#cve-2026-45205) | `commons-configuration2` 2.10.1 | medium 7.5 | no | none |
+| [cyrus-sasl (2)](#cyrus-sasl) | `libsasl2-2` 2.1.27+dfsg2-3ubuntu1.2 / 2.1.28+dfsg1-9 | medium 7.5 | no | none |
+| [CVE-2026-18401](#cve-2026-18401) | `jackson-core` 2.19.2 | medium 6.9 | no | none |
+| [CVE-2026-34479](#cve-2026-34479) | `log4j-core` 2.17.1 | medium 6.9 | yes | none |
+| [CVE-2026-34480](#cve-2026-34480) | `log4j-core` 2.17.1 | medium 6.9 | no | none |
+| [CVE-2026-59899](#cve-2026-59899) | `netty-codec-http` 4.2.13.Final | medium 6.9 | no | none |
+| [CVE-2026-59900](#cve-2026-59900) | `netty-codec-http2` 4.2.13.Final | medium 6.9 | no | none |
+| [CVE-2026-6860](#cve-2026-6860) | `vertx-core` 4.5.26 | medium 6.9 | no | none |
+| [CVE-2026-75596](#cve-2026-75596) | `netty-handler` 4.2.13.Final | medium 6.9 | no | none |
+| [CVE-2026-45673](#cve-2026-45673) | `netty-resolver-dns` 4.2.13.Final | medium 6.8 | no | none |
+| [lmdb](#lmdb) | `liblmdb0` 0.9.24-1build2 | medium 6.8 | no | none |
+| [CVE-2026-53914](#cve-2026-53914) | `kotlin-gradle-plugin` 2.3.21 | medium 6.7 | no | none |
+| [curl (2)](#curl) | `curl` 7.81.0-1ubuntu1.30 | medium 6.5 | no | none |
+| [CVE-2025-48924](#cve-2025-48924) | `commons-lang3` 3.16.0 | medium 6.5 | no | none |
+| [CVE-2026-56746](#cve-2026-56746) | `netty-codec-http` 4.2.13.Final | medium 6.5 | no | none |
+| [CVE-2026-57914](#cve-2026-57914) | `kerby-asn1` 2.0.3 | medium 6.5 | no | none |
+| [CVE-2026-59903](#cve-2026-59903) | `netty-codec-http` 4.2.13.Final | medium 6.5 | no | none |
+| [CVE-2026-59949](#cve-2026-59949) | `lz4-java` 1.11.0 | medium 6.5 | no | none |
+| [CVE-2026-77421](#cve-2026-77421) | `jline-builtins` 3.29.0 / 3.9.0 | medium 6.5 | no | none |
+| [jackson-databind: what JSON may set (7)](#jackson-databind-what-json-may-set) | `jackson-databind` 2.18.6 / 2.19.2 / 2.21.2 | medium 6.5 | no | none |
+| [wget](#wget) | `wget` 1.21.2-2ubuntu1.5 | medium 6.5 | no | none |
+| [attr](#attr) | `libattr1` 1:2.5.2-3 | medium 6.3 | no | none |
+| [CVE-2024-6763](#cve-2024-6763) | `jetty-http` 9.4.58.v20250814 | medium 6.3 | no | none |
+| [CVE-2025-68161](#cve-2025-68161) | `log4j-core` 2.17.1 | medium 6.3 | no | none |
+| [CVE-2026-34477](#cve-2026-34477) | `log4j-core` 2.17.1 | medium 6.3 | no | none |
+| [CVE-2026-49844](#cve-2026-49844) | `log4j-api` 2.17.1, 2.25.4 | medium 6.3 | no | none |
+| [CVE-2026-59898](#cve-2026-59898) | `netty-codec-http` 4.2.13.Final | medium 6.3 | no | none |
+| [p11-kit (2)](#p11-kit) | `libp11-kit0` 0.25.5-3 | medium 6.2 | no | none |
+| [CVE-2026-116590](#cve-2026-116590) | `snappy-java` 1.1.10.8 | medium 5.9 | no | none |
+| [gnupg, signatures](#gnupg-signatures) | `gnupg` 2.4.7-21+deb13u1 | medium 5.9 | no | none |
+| [CVE-2026-59921](#cve-2026-59921) | `netty-codec-http` 4.2.13.Final | medium 5.7 | no | none |
+| [CVE-2026-83557](#cve-2026-83557) | `jackson-databind` 2.18.6 / 2.19.2 / 2.21.2 | medium 5.6 | no | none |
+| [CVE-2024-29869](#cve-2024-29869) | `hive-exec` 2.3.10 | medium 5.5 | no | none |
+| [CVE-2026-77420](#cve-2026-77420) | `jline-reader` 3.29.0 / 3.9.0 | medium 5.5 | no | none |
+| [dash (2)](#dash) | `dash` 0.5.11+git20210903+057cd650a4ed-3build1 | medium 5.5 | no | none |
+| [libxslt](#libxslt) | `libxslt1.1` 1.1.35-1.2+deb13u3 | medium 5.5 | no | none |
+| [tar (3)](#tar) | `tar` 1.34+dfsg-1ubuntu0.1.22.04.6 / 1.35+dfsg-3.1 | medium 5.5 | no | none |
+| [CVE-2026-26032](#cve-2026-26032) | `ivy` 2.5.3 | medium 5.4 | no | none |
+| [CVE-2026-106450](#cve-2026-106450) | `lz4-java` 1.11.0 | medium 5.3 | no | none |
+| [CVE-2026-106452](#cve-2026-106452) | `lz4-java` 1.11.0 | medium 5.3 | no | none |
+| [CVE-2026-106453](#cve-2026-106453) | `lz4-java` 1.11.0 | medium 5.3 | no | none |
+| [CVE-2026-48043](#cve-2026-48043) | `netty-codec-http2` 4.2.13.Final | medium 5.3 | no | none |
+| [CVE-2026-50020](#cve-2026-50020) | `netty-codec-http` 4.2.13.Final | medium 5.3 | no | none |
+| [CVE-2026-6790](#cve-2026-6790) | `jetty-server` 12.1.8 | medium 5.3 | no | none |
+| [CVE-2026-73508](#cve-2026-73508) | `netty-codec-dns` 4.2.13.Final | medium 5.3 | no | none |
+| [CVE-2026-8384](#cve-2026-8384) | `jetty-util` 12.1.8 | medium 5.3 | no | none |
+| [jackson-databind: names that are looked up (3)](#jackson-databind-names-that-are-looked-up) | `jackson-databind` 2.18.6 / 2.19.2 / 2.21.2 | medium 5.3 | no | none |
+| [bzip2](#bzip2) | `libbz2-1.0` 1.0.8-6 | medium 5.0 | no | none |
+| [linux-pam](#linux-pam) | `libpam0g` 1.7.0-5 | medium 4.8 | no | none |
+| [CVE-2026-45536](#cve-2026-45536) | `netty-transport-native-epoll` / `netty-transport-native-kqueue` 4.2.13.Final | medium 4.0 | no | none |
+| [gnutls (8)](#gnutls) | `libgnutls30` 3.7.3-4ubuntu1.9 / 3.8.9-3+deb13u4 | medium, no score | no | none |
+| [icu](#icu) | `libicu76` 70.1-2 / 76.1-4 | medium, no score | no | none |
+| [less](#less) | `less` 668-1 | medium, no score | no | none |
+| [rtmpdump (2)](#rtmpdump) | `librtmp1` 2.4+20151223.gitfa8646d.1-2build4 | medium, no score | no | none |
+| [CVE-2026-106449](#cve-2026-106449) | `lz4-java` 1.11.0 | low 3.7 | no | none |
 
 ## Entries
 
 ### libxml2
 
-- **Ids:** CVE-2026-6653, CVE-2026-74860, CVE-2026-86138, CVE-2026-86140, CVE-2026-86142, CVE-2026-86143, CVE-2026-86144
+- **Ids:** CVE-2026-137067, CVE-2026-137068, CVE-2026-137069, CVE-2026-137072, CVE-2026-137073, CVE-2026-137074, CVE-2026-137075, CVE-2026-137082, CVE-2026-6653, CVE-2026-74860, CVE-2026-76781, CVE-2026-86138, CVE-2026-86140, CVE-2026-86142, CVE-2026-86143, CVE-2026-86144
 - **What:** Crafted XML can crash the reader or make it run foreign code. One of the ids concerns the Python part only, which is not there.
-- **Where:** PostgreSQL image
+- **Where:** Spark image; PostgreSQL image
 - **Fixed in:** no version yet
-- **Our assessment:** PostgreSQL reads XML only when a query asks for it, and none of ours does. Whoever has a database password could send such a query.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
+- **Our assessment:** PostgreSQL reads XML only when a query asks for it, and none of ours does. Whoever has a database password could send such a query. In the Spark image only tools for DNS bring the library, and Java does not load it.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### krb5, library
 
-- **Ids:** CVE-2026-144713
-- **What:** Crafted Kerberos data can be read past their end, keep the reader busy, or pass for another user's.
-- **Where:** PostgreSQL image
-- **Fixed in:** no version yet
-- **Our assessment:** We use no Kerberos: the login is a password. PostgreSQL is linked with the library, though, and answers a request for Kerberos encryption before the login, so a program on this machine might reach it. Not tried.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with Debian's fix. CVE-2026-144713 has no fix yet.
-- **Recorded:** 2026-12-26
+- **Ids:** CVE-2026-107778, CVE-2026-112314, CVE-2026-118380, CVE-2026-144713, CVE-2026-71199
+- **What:** Crafted Kerberos data can be read past their end, keep the reader busy, crash a service that accepts them, or pass for another user's.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** We use no Kerberos: the login is a password. PostgreSQL is linked with the library, though, and answers a request for Kerberos encryption before the login, so a program on this machine might reach it. Not tried. In the Spark image nothing uses it: Java has its own Kerberos, which is not turned on.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2026-89407
 
@@ -128,6 +165,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** In the Spark image, Jackson reads Spark's own event logs and requests to its web interface, which only this machine can reach. Names and values of an uploaded file can appear inside those logs, but as texts, not where a number is expected. That last point is judged from how Spark works, not tried.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
+
+### gcc
+
+- **Ids:** CVE-2026-102010, CVE-2026-114690, CVE-2026-114691, CVE-2026-115455, CVE-2026-115456, CVE-2026-125709, CVE-2026-95619
+- **What:** Some functions of the C++ library write past the end of a buffer when they get extremely large or crafted input.
+- **Where:** app image; Spark image; PostgreSQL image
+- **Fixed in:** app image: no version yet; Spark image: all in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** Java brings its own copy of the library (none of the JDK's files is linked with this one). In the PostgreSQL image, ICU and the compiler for queries are. The functions are rare ones: a parallel search, a set of bits read from wide characters, arrays larger than any memory. Whether ICU or the compiler call one was not looked up.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **Recorded:** 2027-01-01
 
 ### CVE-2026-50560
 
@@ -171,13 +218,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### Go in gosu
 
-- **Ids:** CVE-2025-61726, CVE-2025-61729, CVE-2025-68121, CVE-2026-111943, CVE-2026-25679, CVE-2026-27145, CVE-2026-32280, CVE-2026-32281, CVE-2026-32283, CVE-2026-33811, CVE-2026-33814, CVE-2026-33818, CVE-2026-39820, CVE-2026-39821, CVE-2026-39822, CVE-2026-39836, CVE-2026-42499, CVE-2026-42504, CVE-2026-56853, CVE-2026-56858, CVE-2026-56859, CVE-2026-56860, CVE-2026-56862, CVE-2026-78667, CVE-2026-78669, CVE-2026-97031, CVE-2026-97044, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053
+- **Ids:** CVE-2025-47912, CVE-2025-58183, CVE-2025-58185, CVE-2025-58187, CVE-2025-58188, CVE-2025-58189, CVE-2025-61723, CVE-2025-61724, CVE-2025-61725, CVE-2025-61726, CVE-2025-61727, CVE-2025-61728, CVE-2025-61729, CVE-2025-61730, CVE-2025-68121, CVE-2026-111943, CVE-2026-25679, CVE-2026-27142, CVE-2026-27145, CVE-2026-32280, CVE-2026-32281, CVE-2026-32282, CVE-2026-32283, CVE-2026-32288, CVE-2026-32289, CVE-2026-33811, CVE-2026-33814, CVE-2026-33818, CVE-2026-39820, CVE-2026-39821, CVE-2026-39822, CVE-2026-39823, CVE-2026-39825, CVE-2026-39826, CVE-2026-39836, CVE-2026-42499, CVE-2026-42504, CVE-2026-42505, CVE-2026-42507, CVE-2026-56853, CVE-2026-56858, CVE-2026-56859, CVE-2026-56860, CVE-2026-56862, CVE-2026-56866, CVE-2026-78659, CVE-2026-78660, CVE-2026-78663, CVE-2026-78667, CVE-2026-78669, CVE-2026-94439, CVE-2026-94440, CVE-2026-94448, CVE-2026-97030, CVE-2026-97031, CVE-2026-97032, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053, CVE-2026-97054
 - **What:** Crafted network data, certificates, addresses or files can crash or deceive programs that are written in Go.
 - **Where:** PostgreSQL image (`gosu`)
 - **Fixed in:** all in newer packages
 - **Our assessment:** `gosu` is a small program that starts PostgreSQL as its own user when the container starts, and then is gone. It opens no connection and reads no data from outside.
 - **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a newer `gosu`.
-- **Recorded:** 2026-12-26
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2022-46337
 
@@ -228,13 +275,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### systemd
 
-- **Ids:** CVE-2026-16742
-- **What:** A local user of `systemd-homed` can add themselves to system groups.
+- **Ids:** CVE-2026-15059, CVE-2026-16742
+- **What:** A local user can add themselves to system groups through `systemd-homed`, or end foreign programs through `systemd-oomd`.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
-- **Our assessment:** The program is not in the image, only two small libraries of systemd are (looked up).
+- **Our assessment:** Neither program is in the image (looked up), and systemd does not run in a container.
 - **What to do:** Nothing.
-- **Recorded:** 2026-12-26
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2024-7254
 
@@ -305,13 +352,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### sqlite
 
-- **Ids:** CVE-2026-119373, CVE-2026-119374, CVE-2026-119379, CVE-2026-119586, CVE-2026-154739, CVE-2026-154740
-- **What:** Crafted database files or queries can run foreign code.
-- **Where:** PostgreSQL image
-- **Fixed in:** no version yet
-- **Our assessment:** Another package of the image brings the library. PostgreSQL does not use it, and there are no SQLite files.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
+- **Ids:** CVE-2026-119371, CVE-2026-119372, CVE-2026-119373, CVE-2026-119374, CVE-2026-119375, CVE-2026-119376, CVE-2026-119378, CVE-2026-119379, CVE-2026-119586, CVE-2026-119591, CVE-2026-145576, CVE-2026-145577, CVE-2026-152923, CVE-2026-154739, CVE-2026-154740, CVE-2026-154741, CVE-2026-154742, CVE-2026-156327, CVE-2026-156328, CVE-2026-156329, CVE-2026-156330, CVE-2026-156331, CVE-2026-156332, CVE-2026-156333, CVE-2026-156334, CVE-2026-156335, CVE-2026-159445, CVE-2026-159446, CVE-2026-159447, CVE-2026-159448, CVE-2026-159449, CVE-2026-159450, CVE-2026-159451, CVE-2026-159452, CVE-2026-159453, CVE-2026-159454, CVE-2026-159455, CVE-2026-159456, CVE-2026-159457, CVE-2026-159458, CVE-2026-159459, CVE-2026-159460, CVE-2026-50812, CVE-2026-50813
+- **What:** Crafted database files or queries can crash a program, show its memory or run foreign code.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: 10 of 12 in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** Other packages of the images bring the library (`gpg`, and in the Spark image `libnss3`). Neither PostgreSQL nor Java uses it, and there are no SQLite files.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### gnupg
 
@@ -329,7 +376,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What:** A few bytes of a crafted serialized Java object reserve gigabytes of memory.
 - **Where:** app image (`spark-connect-client-jvm_2.13-4.3.0.jar`); Spark image (`guava-33.6.0-jre.jar`, `hadoop-client-runtime-3.5.0.jar`, `spark-connect-client-jvm_2.13-4.3.0.jar`, `spark-network-common_2.13-4.3.0.jar`); tests (`spark-rules`)
 - **Fixed in:** 33.7.2-android
-- **Our assessment:** The app takes no serialized Java objects from outside: uploads are CSV, and sessions stay in memory. Spark's processes send such objects to each other on ports that are not open outside the Docker network.
+- **Our assessment:** The app takes no serialized Java objects from outside: uploads are text, CSV or `.tab`, and sessions stay in memory. Spark's processes send such objects to each other on ports that are not open outside the Docker network.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
@@ -341,6 +388,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Fixed in:** no version yet
 - **Our assessment:** Spark has the library for an optional login to its web interface by token (`spark.ui.filters`), which we do not switch on. The app does not have the library and accepts no tokens: a login is a session cookie.
 - **What to do:** Nothing now, there is no fix. Look again if tokens are used for Spark's web interface.
+- **Recorded:** 2026-12-26
+
+### apt
+
+- **Ids:** CVE-2026-109518
+- **What:** Someone between the machine and the package server can slip in a foreign package.
+- **Where:** Spark image
+- **Fixed in:** 2.4.15ubuntu0.1
+- **Our assessment:** Nothing is installed in the running container, and our `Dockerfile` installs no packages.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
 - **Recorded:** 2026-12-26
 
 ### CVE-2026-44249
@@ -371,35 +428,25 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
-### apt
-
-- **Ids:** CVE-2026-109518
-- **What:** Someone between the machine and the package server can slip in a foreign package.
-- **Where:** Spark image
-- **Fixed in:** 2.4.15ubuntu0.1
-- **Our assessment:** Nothing is installed in the running container, and our `Dockerfile` installs no packages.
-- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
-
 ### util-linux
 
-- **Ids:** CVE-2026-76642, CVE-2026-78408, CVE-2026-78409, CVE-2026-78410
-- **What:** A local user can gain rights through `mount` and `nsenter`.
+- **Ids:** CVE-2026-3184, CVE-2026-76642, CVE-2026-78408, CVE-2026-78409, CVE-2026-78410
+- **What:** A local user can gain rights through `mount` and `nsenter`; a crafted host name can deceive the rules of `login`.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
-- **Our assessment:** It takes a user inside the container who may start programs. Only PostgreSQL runs there, and nobody logs in.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
+- **Our assessment:** It takes a user inside the container who may start programs, or a login over the network. Only PostgreSQL runs in the container, and nobody logs in there.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### glibc
 
-- **Ids:** CVE-2026-136270, CVE-2026-146838
-- **What:** Programs with raised rights trust a setting of the user who starts them; one old Hebrew character set can write past the end of a buffer.
-- **Where:** PostgreSQL image; Spark image
-- **Fixed in:** 1 of 2 in newer packages: CVE-2026-136270
-- **Our assessment:** Nobody starts programs inside the containers, and the database uses UTF-8, not that character set.
-- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with Debian's fix. Spark image: the same with `apache/spark`.
-- **Recorded:** 2026-12-26
+- **Ids:** CVE-2026-100290, CVE-2026-115819, CVE-2026-121757, CVE-2026-121758, CVE-2026-124024, CVE-2026-126765, CVE-2026-136270, CVE-2026-145112, CVE-2026-146837, CVE-2026-146838, CVE-2026-148716, CVE-2026-18374, CVE-2026-84243, CVE-2026-8674, CVE-2026-86805, CVE-2026-95818, CVE-2026-97399
+- **What:** Programs with raised rights trust settings of the user who starts them; some old character sets, regular expressions, wide-character input and crafted answers of a DNS server can crash a program or write past the end of a buffer.
+- **Where:** app image; Spark image; PostgreSQL image
+- **Fixed in:** app image: no version yet; Spark image: 15 of 17 in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** Nobody starts programs inside the containers. The database uses UTF-8 and none of those character sets, and PostgreSQL and Java have regular expressions of their own. The names that the containers look up are those of each other, which Docker answers.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### ncurses
 
@@ -555,33 +602,33 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### Go in the buildpack's helper
 
-- **Ids:** CVE-2026-97044, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053
+- **Ids:** CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053
 - **What:** Crafted host names, headers, uploads or JSON keep Go programs busy; an HTTPS proxy may see what a client sends.
 - **Where:** app image (`ca-certificates` helper of the Paketo buildpack)
 - **Fixed in:** all in newer packages
 - **Our assessment:** The helper adds certificates that are given to the container before Java starts, and then is gone. We give none. That it opens no connection is known from its purpose, not looked up.
 - **What to do:** Goes with a newer Paketo builder at one of the next `make image`.
-- **Recorded:** 2026-12-26
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### krb5, server programs
 
-- **Ids:** CVE-2026-137717, CVE-2026-144715
-- **What:** The servers of a Kerberos installation can be crashed or filled up.
-- **Where:** PostgreSQL image
-- **Fixed in:** no version yet
-- **Our assessment:** The ids concern the programs `krb5kdc` and `kadmind`, which are not in the image (looked up).
+- **Ids:** CVE-2026-107364, CVE-2026-107708, CVE-2026-107884, CVE-2026-112315, CVE-2026-112316, CVE-2026-112317, CVE-2026-112318, CVE-2026-112319, CVE-2026-112320, CVE-2026-112321, CVE-2026-112322, CVE-2026-112323, CVE-2026-119079, CVE-2026-131917, CVE-2026-131918, CVE-2026-137717, CVE-2026-138338, CVE-2026-144714, CVE-2026-144715, CVE-2026-144716, CVE-2026-71200
+- **What:** The servers of a Kerberos installation can be crashed, filled up or deceived.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: 18 of 19 in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** The ids concern the programs `krb5kdc` and `kadmind`, which are in neither image (looked up).
 - **What to do:** Nothing.
-- **Recorded:** 2026-12-26
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### perl
 
-- **Ids:** CVE-2026-9538
-- **What:** A crafted `.tar` file uses up the memory of a Perl program.
-- **Where:** PostgreSQL image
-- **Fixed in:** no version yet
-- **Our assessment:** PostgreSQL runs no Perl programs for us, and nobody sends such files.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
+- **Ids:** CVE-2026-139841, CVE-2026-139842, CVE-2026-139843, CVE-2026-139845, CVE-2026-148636, CVE-2026-151128, CVE-2026-151129, CVE-2026-15534, CVE-2026-40558, CVE-2026-48959, CVE-2026-48962, CVE-2026-7017, CVE-2026-82560, CVE-2026-9538
+- **What:** Crafted archives, patterns, file names or web addresses make a Perl program use up memory, write to other places or run foreign code.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** PostgreSQL and Spark run no Perl programs for us, and nobody sends such data to one.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### CVE-2026-106451
 
@@ -604,13 +651,13 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 ### acl
 
-- **Ids:** CVE-2026-54369
+- **Ids:** CVE-2026-54369, CVE-2026-54370
 - **What:** A local user can change the rights of foreign files through a link.
 - **Where:** PostgreSQL image
 - **Fixed in:** no version yet
 - **Our assessment:** It takes a user inside the container; nobody logs in there.
-- **What to do:** Debian has no fix yet. Fetch `postgres:18.7` again when it has been rebuilt.
-- **Recorded:** 2026-12-26
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2026-12-26, more ids 2027-01-01
 
 ### dpkg
 
@@ -630,6 +677,93 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** TLS is off in our PostgreSQL, so nothing uses the key.
 - **What to do:** Nothing. When PostgreSQL gets TLS, give it a key of its own.
 - **Recorded:** 2026-12-26
+
+### expat
+
+- **Ids:** CVE-2025-66382, CVE-2026-115506, CVE-2026-117610, CVE-2026-118370, CVE-2026-124317, CVE-2026-128241, CVE-2026-134703, CVE-2026-137992, CVE-2026-139881, CVE-2026-141595, CVE-2026-141596, CVE-2026-154165, CVE-2026-41080, CVE-2026-77214, CVE-2026-93990
+- **What:** Crafted XML can crash the reader, keep it busy or show its memory.
+- **Where:** Spark image
+- **Fixed in:** 14 of 15 in newer packages
+- **Our assessment:** The library belongs to `fontconfig`, which finds fonts. Only Java runs in the container, and Java does not load this library (looked up in the memory of the running processes).
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### pcre2
+
+- **Ids:** CVE-2026-103111, CVE-2026-86145, CVE-2026-89156, CVE-2026-89157, CVE-2026-89158, CVE-2026-89160, CVE-2026-89161
+- **What:** Crafted regular expressions write past the end of a buffer.
+- **Where:** Spark image
+- **Fixed in:** all in newer packages
+- **Our assessment:** `wget` and the tools for SELinux use the library, and nobody runs them. Java has its own regular expressions.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### libtirpc
+
+- **Ids:** CVE-2026-104357, CVE-2026-141999, CVE-2026-85231, CVE-2026-85977
+- **What:** Crafted network data can fill up the memory of a server for remote procedure calls, or get past its checks.
+- **Where:** Spark image
+- **Fixed in:** no version yet
+- **Our assessment:** The library is for NFS and the like. No such server runs in the container.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### binutils
+
+- **Ids:** CVE-2025-11495, CVE-2025-69645, CVE-2025-69652, CVE-2026-15003, CVE-2026-19548, CVE-2026-3441, CVE-2026-3442, CVE-2026-4647, CVE-2026-6844, CVE-2026-6845, CVE-2026-6846, CVE-2026-90801, CVE-2026-90802, CVE-2026-90803, CVE-2026-90804, CVE-2026-90829, CVE-2026-90830, CVE-2026-90831, CVE-2026-91779, CVE-2026-91780, CVE-2026-91781, CVE-2026-91782
+- **What:** Crafted object files can crash the tools for programs in machine code, or make them run foreign code.
+- **Where:** Spark image
+- **Fixed in:** 12 of 22 in newer packages
+- **Our assessment:** Linker, `objdump` and the like are there for building software. Nobody runs them.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### openssl
+
+- **Ids:** CVE-2026-107493, CVE-2026-107495, CVE-2026-107496, CVE-2026-120666, CVE-2026-121481, CVE-2026-121482, CVE-2026-133887, CVE-2026-136763, CVE-2026-72896, CVE-2026-84786, CVE-2026-95690
+- **What:** Crafted certificates, signed messages or handshakes can crash a program, and forged messages can pass in some rare ciphers.
+- **Where:** app image; Spark image; PostgreSQL image
+- **Fixed in:** app image: no version yet; Spark image: 4 of 7 in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** Java has its own cryptography. PostgreSQL is linked with the library, but its connections are not encrypted here (`ssl` is off), and for passwords it uses only hashes. None of the ids concerns those.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`. App image: a newer Paketo builder.
+- **Recorded:** 2027-01-01
+
+### CVE-2026-10051
+
+- **What:** Fields sent after the body of one request are still there in the next request of the same connection.
+- **Where:** Spark image (`spark-core_2.13-4.3.0.jar`)
+- **Fixed in:** 12.0.36 or 12.1.10
+- **Our assessment:** Spark's web interface runs on this Jetty but never reads such fields (searched in its jars). Its port is open to this machine only.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### CVE-2026-45205
+
+- **What:** A configuration file in YAML that refers to itself crashes the program.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`)
+- **Fixed in:** 2.15.0
+- **Our assessment:** Hadoop reads its settings for metrics with the library, from a file in another format, and there is none. No user gives a configuration file.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### cyrus-sasl
+
+- **Ids:** CVE-2026-107161, CVE-2026-132138
+- **What:** A malicious server can crash a client that logs in to it by DIGEST-MD5 or SCRAM.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** PostgreSQL would use the library to ask an LDAP server about passwords, which is not set up.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2027-01-01
+
+### CVE-2026-18401
+
+- **What:** The parser for JSON that arrives in pieces accepts numbers of any length, which fills the memory.
+- **Where:** Spark image (`parquet-jackson-1.17.0.jar`)
+- **Fixed in:** 2.21.1 or 2.18.6
+- **Our assessment:** Only Vert.x calls this parser (searched in the jars of the image). It belongs to Spark on Kubernetes, which we do not use.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
 
 ### CVE-2026-34479
 
@@ -671,6 +805,15 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
+### CVE-2026-6860
+
+- **What:** Made-up server names fill the memory of a server whose certificate is for all names of a domain.
+- **Where:** Spark image (`vertx-core-4.5.26.jar`)
+- **Fixed in:** 4.5.27 or 5.0.12
+- **Our assessment:** Vert.x is Spark's client for Kubernetes, which we do not use. It starts no server.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-75596
 
 - **Also known as:** GHSA-fccg-mwvh-qqg4
@@ -691,6 +834,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
+### lmdb
+
+- **Ids:** CVE-2026-22185
+- **What:** A crafted database file is read before its beginning.
+- **Where:** Spark image
+- **Fixed in:** no version yet
+- **Our assessment:** Only tools for DNS use the library, and there are no such files.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-53914
 
 - **Also known as:** GHSA-r937-wjx7-w2jp
@@ -700,6 +853,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** The Gradle build cache is switched off, and the build runs only on the developer's machine. Whoever can write there can change the build itself.
 - **What to do:** Goes with Kotlin 2.4.20, once Spring Boot supports it.
 - **Recorded:** 2026-12-26
+
+### curl
+
+- **Ids:** CVE-2026-111951, CVE-2026-125700
+- **What:** A download can empty an existing file; a program that copies a connection can use freed memory.
+- **Where:** Spark image
+- **Fixed in:** all in newer packages
+- **Our assessment:** Nobody runs `curl` in the container, and Java does not use its library.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
 
 ### CVE-2025-48924
 
@@ -721,6 +884,15 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
+### CVE-2026-57914
+
+- **What:** Deeply nested Kerberos data crashes the program that reads it.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`)
+- **Fixed in:** 2.1.2
+- **Our assessment:** We use no Kerberos.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-59903
 
 - **Also known as:** GHSA-8c42-7qj2-3j46
@@ -740,6 +912,54 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** It takes a caller that passes a wrong range. Only Spark calls it, on blocks that it has built itself.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
+
+### CVE-2026-77421
+
+- **What:** A crafted search pattern makes the editor of the console hang.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Fixed in:** 4.3.1 or 3.30.15
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### jackson-databind: what JSON may set
+
+- **Ids:** CVE-2026-54515, CVE-2026-54516, CVE-2026-54517, CVE-2026-54518, CVE-2026-59888, CVE-2026-59889, GHSA-mhm7-754m-9p8w
+- **What:** JSON can set fields that a class hides from it by a view or an annotation.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
+- **Fixed in:** newer versions, all of them
+- **Our assessment:** It takes a program that reads JSON from strangers into such a class. None of Spark's own classes uses views or unwrapped fields (searched in its jars). Some ignore a field, but the JSON they read is what Spark has written itself: event logs and messages between its processes.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### wget
+
+- **Ids:** CVE-2021-31879
+- **What:** A password can be sent to another server when a download is redirected.
+- **Where:** Spark image
+- **Fixed in:** all in newer packages
+- **Our assessment:** Nobody runs `wget` in the container.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### attr
+
+- **Ids:** CVE-2026-54371
+- **What:** A local user can change attributes of foreign files through a link.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** It takes a user inside the container; nobody logs in there.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
+
+### CVE-2024-6763
+
+- **What:** An invalid address can name another host to Jetty than to a browser.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`)
+- **Fixed in:** 12.0.12
+- **Our assessment:** This Jetty is packed into Hadoop's library for servers of Hadoop, which we do not start. Spark's web interface uses another, newer Jetty.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
 
 ### CVE-2025-68161
 
@@ -781,6 +1001,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
+### p11-kit
+
+- **Ids:** CVE-2026-13757, CVE-2026-18938
+- **What:** Crafted messages can crash a program that uses keys on a smart card.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** The library belongs to GnuTLS, which only `dirmngr` uses. It does not run.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-116590
 
 - **Also known as:** GHSA-xqrx-qh46-34m7
@@ -790,6 +1020,16 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** Spark packs with LZ4 unless told otherwise, and we do not change that. Snappy would be used for Parquet files, which we neither read nor write.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
+
+### gnupg, signatures
+
+- **Ids:** CVE-2025-68972
+- **What:** A signed text can be changed at the end of a line without its signature becoming invalid.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** `gpg` checks the packages when the image is built, which others do. Nothing in the running container checks a signature.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
 
 ### CVE-2026-59921
 
@@ -801,13 +1041,80 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
+### CVE-2026-83557
+
+- **What:** When JSON names the class to create, a field of the type `Comparable` lets nearly every class through.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
+- **Fixed in:** 2.18.10 or 2.21.6 or 2.22.2
+- **Our assessment:** It takes a program that lets JSON name a class for such a field. None of Spark's own classes that are made for JSON does (searched in its jars).
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### CVE-2024-29869
+
+- **What:** Hive writes passwords into a temporary file that other users of the machine can read.
+- **Where:** Spark image (`hive-exec-2.3.10-core.jar`)
+- **Fixed in:** 4.0.1
+- **Our assessment:** We use no Hive: tables are read from PostgreSQL, and rules are written there.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### CVE-2026-77420
+
+- **What:** A crafted setting for the history makes the console hang.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jline-3.29.0-jdk8.jar`)
+- **Fixed in:** 4.3.1 or 3.30.15
+- **Our assessment:** JLine is the console of Spark's interactive shell. We start no shell.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### dash
+
+- **Ids:** CVE-2026-102473, CVE-2026-102474
+- **What:** Crafted patterns keep the shell busy, and a crafted escape writes past the end of a buffer.
+- **Where:** Spark image
+- **Fixed in:** no version yet
+- **Our assessment:** The shell runs only the fixed commands of `compose.yaml` and the scripts of the images.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
+### libxslt
+
+- **Ids:** CVE-2025-10911
+- **What:** A crafted stylesheet can crash the program that applies it.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** Only the extension `xml2` of PostgreSQL uses the library, and our database does not have it.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
+
+### tar
+
+- **Ids:** CVE-2026-18477, CVE-2026-18508, CVE-2026-5704
+- **What:** Unpacking a crafted archive changes files elsewhere.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** Spark image: all in newer packages; PostgreSQL image: no version yet
+- **Our assessment:** Nothing is unpacked in the running containers.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2027-01-01
+
+### CVE-2026-26032
+
+- **Also known as:** GHSA-j482-hm6j-v5jj
+- **What:** Crafted names of a package write files outside the folder that is meant for them.
+- **Where:** app image (`ivy-2.5.3.jar`); Spark image (`ivy-2.5.3.jar`); tests (`spark-rules`), app (`gradle.lockfile`)
+- **Fixed in:** 2.6.0
+- **Our assessment:** It takes a repository of the kind `packager`. Spark uses Ivy for the option `--packages` only, which we do not give: the one library it needs is in the image. Nobody can name a package to the app.
+- **What to do:** Wait for a Spark release; the app gets the library from Spark's client.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-106450
 
 - **Also known as:** GHSA-gm45-99xc-r7wv
 - **What:** Many tiny frames reserve megabytes each and keep the processor busy.
 - **Where:** Spark image (`lz4-java-1.11.0.jar`); tests (`spark-rules`)
 - **Fixed in:** 1.11.4
-- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are CSV.
+- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are text, CSV or `.tab`.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
@@ -817,7 +1124,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What:** A crafted header reserves up to 2 GB of memory.
 - **Where:** Spark image (`lz4-java-1.11.0.jar`); tests (`spark-rules`)
 - **Fixed in:** 1.11.2
-- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are CSV.
+- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are text, CSV or `.tab`.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
@@ -827,7 +1134,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What:** Five crafted bytes reserve 1 GB of memory.
 - **Where:** Spark image (`lz4-java-1.11.0.jar`); tests (`spark-rules`)
 - **Fixed in:** 1.11.2
-- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are CSV.
+- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are text, CSV or `.tab`.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
@@ -851,6 +1158,15 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release; in the app image the library is packed into Spark's client, so our build cannot replace it.
 - **Recorded:** 2026-12-26
 
+### CVE-2026-6790
+
+- **What:** A request can name two different hosts, and programs behind Jetty may trust the wrong one.
+- **Where:** Spark image (`spark-core_2.13-4.3.0.jar`)
+- **Fixed in:** 12.0.35 or 12.1.9
+- **Our assessment:** Spark's web interface has one site for every host name and no login that could send someone elsewhere. Its port is open to this machine only.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-73508
 
 - **Also known as:** GHSA-mfg7-5gfp-c4w3
@@ -860,6 +1176,45 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **Our assessment:** Netty's own name lookup has to be chosen by a program. gRPC and Spark ask Java for addresses, and here they look up only the names of our own containers. That they do so is known from their design, not tried.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
+
+### CVE-2026-8384
+
+- **What:** A crafted address reaches a program behind Jetty with `..` still in it.
+- **Where:** Spark image (`spark-core_2.13-4.3.0.jar`)
+- **Fixed in:** 12.0.35 or 12.1.9
+- **Our assessment:** Jetty itself serves no wrong file. Spark's web interface protects no part of itself by its address: whoever reaches the port sees all of it. The port is open to this machine only.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### jackson-databind: names that are looked up
+
+- **Ids:** CVE-2026-19032, CVE-2026-54514, CVE-2026-77310
+- **What:** JSON can make the reader look up a host name or open a path, when it reads into a field of that type.
+- **Where:** Spark image (`hadoop-client-runtime-3.5.0.jar`, `jackson-databind-2.21.2.jar`, `parquet-jackson-1.17.0.jar`)
+- **Fixed in:** newer versions, all of them
+- **Our assessment:** It takes a program that reads JSON from strangers into such a field. Of Spark's own classes that are made for JSON, only one of the external shuffle service has one (searched in its jars), and we do not start that service.
+- **What to do:** Wait for a Spark release.
+- **Recorded:** 2027-01-01
+
+### bzip2
+
+- **Ids:** CVE-2026-42250
+- **What:** The tool `bzip2recover` can be crashed with a crafted file.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** Nobody runs the tool.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
+
+### linux-pam
+
+- **Ids:** CVE-2026-54411
+- **What:** Passwords kept in a file of the module `pam_userdb` can be guessed from the time a check takes.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** PostgreSQL checks its passwords itself. The module is not set up.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
 
 ### CVE-2026-45536
 
@@ -871,13 +1226,53 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
+### gnutls
+
+- **Ids:** CVE-2026-127039, CVE-2026-127040, CVE-2026-127231, CVE-2026-67693, CVE-2026-88647, CVE-2026-88648, CVE-2026-95184, CVE-2026-95210
+- **What:** Crafted certificates can pass as valid or crash a program.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** Only `dirmngr`, `curl` and the LDAP client in the Spark image use the library. None of them runs.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2027-01-01
+
+### icu
+
+- **Ids:** CVE-2026-137326
+- **What:** A converter for an old character set of the X window system can use freed memory.
+- **Where:** Spark image; PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** It takes a program that asks for that character set by a name from outside. PostgreSQL uses ICU to sort and compare texts, and our database has no ICU collation. In the Spark image Java does not load the library.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix. Spark image: the same with `apache/spark`.
+- **Recorded:** 2027-01-01
+
+### less
+
+- **Ids:** CVE-2026-145754
+- **What:** Crafted text can send commands to the terminal it is shown in.
+- **Where:** PostgreSQL image
+- **Fixed in:** no version yet
+- **Our assessment:** Nobody reads files inside the container.
+- **What to do:** Fetch `postgres:18.7` again when it has been rebuilt with a fix.
+- **Recorded:** 2027-01-01
+
+### rtmpdump
+
+- **Ids:** CVE-2026-112060, CVE-2026-112061
+- **What:** A crafted video stream is read past its end.
+- **Where:** Spark image
+- **Fixed in:** no version yet
+- **Our assessment:** The library belongs to `curl`, which nobody runs.
+- **What to do:** Fetch `apache/spark:4.3.0-scala2.13-java21-ubuntu` again when it has been rebuilt.
+- **Recorded:** 2027-01-01
+
 ### CVE-2026-106449
 
 - **Also known as:** GHSA-343h-94h5-c4wr
 - **What:** Many empty blocks in a row end in a stack overflow.
 - **Where:** Spark image (`lz4-java-1.11.0.jar`); tests (`spark-rules`)
 - **Fixed in:** 1.11.4
-- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are CSV.
+- **Our assessment:** Spark unpacks with LZ4 only what its own processes have packed a moment before (data moved between them, checkpoints). No user sends LZ4 data: uploads are text, CSV or `.tab`.
 - **What to do:** Wait for a Spark release.
 - **Recorded:** 2026-12-26
 
@@ -885,7 +1280,7 @@ Sorted by our severity, then by the scanner's. Each id leads to its entry below.
 
 - **Id:** the CVE number, or the GHSA number when there is none. `make audit` prints GHSA numbers and `make trivy` CVE numbers, so an entry names both, and a search for either finds it.
 - **Scanner severity:** as published, with its CVSS score; the highest when the scanners differ or an entry has several ids.
-- **Is false positive:** `true` only when the scanner is wrong and the vulnerable code is not there. A real vulnerability that cannot hurt us is `false`, with our severity `none`.
+- **False-positive:** `yes` only when the scanner is wrong and the vulnerable code is not there. A real vulnerability that cannot hurt us is `no`, with our severity `none`.
 - **Our severity:** how bad it is for this application as it runs today, on one machine and open to that machine only:
   - `critical`: a stranger can read or change data, or run code
   - `high`: a signed-in user can reach another user's data, or a stranger can stop the app
@@ -904,6 +1299,6 @@ At the end of every phase, and after an update of a library or an image:
 3. A finding that is no longer reported is deleted, row and entry; the commit says what removed it, and git keeps the text.
 4. Read our assessments again when what they rest on has changed: a new address the app listens on, a new Spark setting, a new way in for data.
 
-Packages of the operating system and ready-made programs in images that we take as they are share one entry for each package, which lists all its ids. A package has two entries when some of its ids are false positives and others are not.
+Packages of the operating system and ready-made programs in images that we take as they are share one entry for each package, which lists all its ids. So do ids of one library that hold for the same reason. A package has two entries when some of its ids are false positives and others are not.
 
-`make trivy` reports only High and Critical. Lower findings are here when `make audit` reports them, and otherwise not.
+`make trivy` reports Medium, High and Critical **(owner, 2026-12-31)**. Lower findings are here when `make audit` reports them, and otherwise not.
