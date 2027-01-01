@@ -112,19 +112,30 @@ docker volume rm greedy_pgdata
 make up
 ```
 
-**This deletes every uploaded file, result and account.** To take them along, write them out first, with the old version still running:
+**This deletes every uploaded file, result and account.** To take them along, do this instead:
 
-```bash
-docker-compose exec -T postgres pg_dump -U greedy -Fc greedy > greedy.dump
-```
+1. Stop the app, and set the image of the service `postgres` in `compose.yaml` back to the old version. Then write the data out, to a place outside the repository:
 
-Then delete the volume as above and read them into the new version, before the app starts for the first time:
+   ```bash
+   make down
+   make db-up
+   docker-compose exec -T postgres pg_dump -U greedy -Fc greedy > ~/greedy.dump
+   make down
+   ```
 
-```bash
-make db-up
-docker-compose exec -T postgres psql -U greedy -d greedy -c 'create role greedy_app' -c 'create role greedy_spark'
-docker-compose exec -T postgres pg_restore -U greedy -d greedy < greedy.dump
-make up
-```
+2. Set the image to the new version again, and read the data into it. The app must not have started on it before:
 
-Tried from 18.7 to 19.0, with one small file.
+   ```bash
+   docker volume rm greedy_pgdata
+   make db-up
+   docker-compose exec -T postgres psql -U greedy -d greedy \
+     -c 'create role greedy_app' -c 'create role greedy_spark' \
+     -c 'revoke create, temporary on database greedy from public' \
+     -c 'grant connect on database greedy to greedy_app, greedy_spark'
+   docker-compose exec -T postgres pg_restore -U greedy -d greedy < ~/greedy.dump
+   make up
+   ```
+
+3. Look whether your files are there, then delete `~/greedy.dump`: it holds all of them, and the hash of every password.
+
+The roles and the rights on the database itself are not in the dump, hence the four statements. Tried from 18.7 to 19.0, with one small file.

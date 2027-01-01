@@ -22,12 +22,13 @@ flowchart TB
 
     browser -->|"pages, uploads, downloads"| app
     app -->|"what to compute, over Spark Connect"| connect
-    app -->|"greedy_app: everything but writing rules<br/>greedy: migrations at the start"| db
+    app -->|"greedy_app: all but reading cells and writing rules<br/>greedy: migrations at the start"| db
     app --> uploads
     connect -->|"asks for executors"| master
     master -->|"starts the executor"| worker
     connect -->|"tasks"| worker
     worker -->|"greedy_spark: reads rows, writes rules"| db
+    connect -->|"greedy_spark: looks the tables up"| db
     connect --> events
     events --> history
 ```
@@ -115,7 +116,7 @@ From [RunRequests](../app/src/main/kotlin/org/kduda/greedy/app/runs/RunRequests.
 
 ## The statuses of a file
 
-Every change is one conditional `UPDATE` that names the status before it, so two threads cannot both make it. After a restart the app takes up every file that is not `READY` or `FAILED`.
+Every change but the one to `DELETING` is one conditional `UPDATE` that names the status before it, so two threads cannot both make it; a file can be deleted in any status. After a restart the app takes up every file that is not `READY` or `FAILED`.
 
 ```mermaid
 stateDiagram-v2

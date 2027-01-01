@@ -38,7 +38,7 @@ The project is a 2017 Spring Boot app that induces decision rules with five gree
 
 ## Target stack
 
-Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned the exact versions in `gradle/libs.versions.toml` (Gradle 9.9.0 in the wrapper, PostgreSQL 18.7 in `compose.yaml` since Phase 7); the README has the full legacy-vs-current version table.
+Versions checked on 2026-10-27 (PostgreSQL rows on 2026-11-07). Phase 2 pinned the exact versions in `gradle/libs.versions.toml` (Gradle's is in the wrapper, PostgreSQL's in `compose.yaml`); the README has the full legacy-vs-current version table.
 
 | Component | Version | Notes |
 |---|---|---|
@@ -142,7 +142,7 @@ Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
 - Actuator: only `/actuator/health`, without details for anonymous callers; everything else off. Error pages never show stack traces.
 - Infrastructure: PostgreSQL with password authentication and a least-privilege role for the app (no superuser, no DDL at runtime); PostgreSQL, Spark Connect (no authentication of its own) and the Spark UIs bound to `127.0.0.1` / the internal Docker network only. The Spark UIs are tools for whoever runs the machine and are never linked from the app. Secrets come from environment variables.
 - `make audit`: dependency vulnerability scan (OSV-Scanner against Gradle lockfiles).
-- `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:18.7`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
+- `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:19.0`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
 - `make sast`: static analysis of our own code, tests included, with the OpenGrep installed on the host and the rules of `semgrep-rules` at a pinned commit; a report, not a gate. What it found and why that stays: [docs/static-analysis.md](docs/static-analysis.md).
 - Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Opening the app to other machines is not part of this plan **(owner, 2027-01-01)**.
 

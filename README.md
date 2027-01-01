@@ -15,7 +15,7 @@ Eight days, and whether they were good for a trip:
 | rain | cold | weak | weekday | no |
 | rain | cold | strong | weekday | no |
 
-These are the rules that heuristic M finds in them. The coverage is the number of rows that confirm a rule.
+These are the rules that heuristic M finds in them. The coverage is the number of rows that confirm a rule; rows that are equal in every column count once.
 
 | Rule | Coverage |
 |---|---|
@@ -54,7 +54,7 @@ Every value is compared as text, letter by letter, so `5` and `5.0` are two valu
 
 **How a rule is built.** The app takes a row and its decision `d`, and adds conditions from that row, one at a time, until all rows that are left have the decision `d`. It does this for every row and lists equal rules once. When rows contradict one another (the same conditions, different decisions), they first all get the one decision among theirs that is the most common in the whole table.
 
-**How a condition is chosen.** That is what the five heuristics differ in. Let `α` be the number of confirming rows that a condition loses (rows with the decision `d`), and `β` the number of contradicting rows that it removes. `N` is the number of rows left after it, and `M` the number of contradicting ones among them.
+**How a condition is chosen.** That is what the five heuristics differ in. Let `α` be the number of confirming rows that a condition loses (rows with the decision `d`), and `β` the number of contradicting rows that it removes. `N` is the number of rows left after it, and `M` the number of contradicting ones among them. Here too, equal rows count once.
 
 | Heuristic | Takes the condition with | When to choose it |
 |---|---|---|
