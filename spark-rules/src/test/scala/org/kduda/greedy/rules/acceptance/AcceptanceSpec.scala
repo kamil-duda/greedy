@@ -9,6 +9,7 @@ import org.kduda.greedy.rules.Heuristic
 import org.kduda.greedy.rules.Mode
 import org.kduda.greedy.rules.RoundListener
 import org.kduda.greedy.rules.Rounds
+import org.kduda.greedy.rules.benchmark.GeneratedTables
 import org.kduda.greedy.rules.oracle.Oracle
 import org.kduda.greedy.rules.oracle.Semantics
 import org.kduda.greedy.rules.testing.InMemoryTable
@@ -170,6 +171,23 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     } finally session.close()
   }
 
+  // Rows are small as long as they carry their values together, and a round takes them apart into one row per value. In
+  // parts of 64 MB, which Spark makes unless told otherwise, one task of the second round gets ten million of those and
+  // the executor runs out of memory (docker/spark/spark-defaults.conf: advisoryPartitionSizeInBytes)
+  test("a table with 40 columns gets through its largest round") {
+    val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()
+    try {
+      val started = System.nanoTime()
+      val listener: RoundListener = (round, _) => if (round == LargestRound) throw new Reached
+      val prepared =
+        DecisionTables.prepare(GeneratedTables.table(session, 10000, 40, seed = 1), Mode.INFORMATION_SYSTEM)
+      intercept[Reached](Rounds.run(prepared, Heuristic.M, listener))
+      report(
+        f"10,000 rows with 40 columns is M: round $LargestRound after ${(System.nanoTime() - started) / 1e9}%.0f s"
+      )
+    } finally session.close()
+  }
+
   test("two runs at once on two sessions give the rules each gives alone") {
     val pair = Seq(Heuristic.RM, Heuristic.POLY)
     val started = System.nanoTime()
@@ -238,6 +256,12 @@ object AcceptanceSpec {
 
   /** How much longer than the slowest other heuristic log may take: its exact key costs more per candidate. */
   val LogSlack = 1.5
+
+  /** The round of the table with 40 columns whose rows are behind the most nodes. */
+  val LargestRound = 2
+
+  /** Ends a run from its listener, once it has come far enough. */
+  final class Reached extends RuntimeException
 
   /** Storage memory allowed above the level before the runs, when that level is near 0. */
   val ReleaseSlack: Long = 1024L * 1024
