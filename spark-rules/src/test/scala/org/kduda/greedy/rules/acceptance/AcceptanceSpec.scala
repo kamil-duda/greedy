@@ -83,8 +83,9 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
           f"reading the rules ${r.jobs.output}, total ${r.jobs.total}; ${r.seconds}%.1f s, ${r.rules.size} rules"
       )
     }
-    val bound = runs.head._2.jobs.perRound.max + Margin
-    report(s"jobs: per-round bound ${runs.head._2.jobs.perRound.max} + margin $Margin = $bound")
+    val small = runs(1)._2.jobs.perRound.max
+    val bound = small + Margin
+    report(s"jobs: per-round bound $small + margin $Margin = $bound")
     runs.foreach { case (name, r) =>
       withClue(s"$name: ") {
         all(r.jobs.perRound) should be <= bound
@@ -249,10 +250,11 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
 object AcceptanceSpec {
 
-  /** Jobs a round may have beyond the 3-row run's largest round: a join can switch between broadcast and shuffle, and
-    * the first round of a larger table plans 6-8 more jobs than the 3-row table's only round (34 against 40-42).
+  /** Jobs a round may have beyond the largest round of the first 300 rows: a join can switch between broadcast and
+    * shuffle. The table with 3 rows is no measure for the others: its only round is also its last, which makes nothing
+    * for a next one and has about 11 jobs less.
     */
-  val Margin = 12
+  val Margin = 6
 
   /** How much longer than the slowest other heuristic log may take: its exact key costs more per candidate. */
   val LogSlack = 1.5
