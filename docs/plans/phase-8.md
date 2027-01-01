@@ -77,10 +77,10 @@ Accepted by the owner on 2027-01-01 as proposed:
 
 Versions: ScalaTest 3.2.20, ScalaCheck 1.20.0 with the scalatestplus module that fits, Kotest 6.3.0, Jackson 2.23.1 (tests), FastCSV 4.4.1, Spotless 8.12.0, scalafix plugin 0.3.1, scoverage 2.5.3, Playwright 1.66.1, Gradle 9.9.4, OSV-Scanner v2.8.1.
 
-- [ ] **Step 1:** Run `make deps-updates` again; what is newer than above replaces it. A version that another one in use does not support stays where it is, with the reason next to it in the catalog.
-- [ ] **Step 2:** Raise the versions, `./gradlew wrapper --gradle-version 9.9.4` twice (the second run uses the new wrapper), `make lock`. `git diff --stat` shows only these libraries and what they bring in the lockfiles.
-- [ ] **Step 3:** `make build` and `make audit`, then `make test-it` and `make golden` in one Gradle call. Expected: all pass, no golden file changes.
-- [ ] **Step 4:** Entries of the register that are gone are deleted, versions updated. Commit `build: raise the libraries and tools that have a newer version`.
+- [x] **Step 1:** Run `make deps-updates` again; what is newer than above replaces it. A version that another one in use does not support stays where it is, with the reason next to it in the catalog.
+- [x] **Step 2:** Raise the versions, `./gradlew wrapper --gradle-version 9.9.4` twice (the second run uses the new wrapper), `make lock`. `git diff --stat` shows only these libraries and what they bring in the lockfiles.
+- [x] **Step 3:** `make build` and `make audit`, then `make test-it` and `make golden` in one Gradle call. Expected: all pass, no golden file changes.
+- [x] **Step 4:** Entries of the register that are gone are deleted, versions updated. Commit `build: raise the libraries and tools that have a newer version`.
 
 ### Task 2: Spring Boot 4.2
 
@@ -88,10 +88,10 @@ Versions: ScalaTest 3.2.20, ScalaCheck 1.20.0 with the scalatestplus module that
 
 Spring Boot 4.2.1 brings Kotlin 2.4.21, JUnit 6.1.3, Spring Framework 7.1, Spring Security 7.2, Flyway 12.11 and Logback 1.6. Kotlin and JUnit stay at what Spring Boot manages, although newer ones exist.
 
-- [ ] **Step 1:** Read the release notes of Spring Boot 4.2 and of Spring Security 7.2 and list in the ledger what concerns this app. Known: `server.forward-headers-strategy`, `server.tomcat.redirect-context-root` and `RestTemplate` are deprecated.
-- [ ] **Step 2:** Raise the version, `make lock`, `make build`. Every deprecation the compiler reports is resolved, none silenced.
-- [ ] **Step 3:** `./gradlew :app:integrationTest`; then `make image`, `make up` and `make smoke`. The log of the app at its start has no new warning.
-- [ ] **Step 4:** Commit `build: move to Spring Boot 4.2`.
+- [x] **Step 1:** Read the release notes of Spring Boot 4.2 and of Spring Security 7.2 and list in the ledger what concerns this app. Known: `server.forward-headers-strategy`, `server.tomcat.redirect-context-root` and `RestTemplate` are deprecated.
+- [x] **Step 2:** Raise the version, `make lock`, `make build`. Every deprecation the compiler reports is resolved, none silenced.
+- [x] **Step 3:** `./gradlew :app:integrationTest`; then `make image`, `make up` and `make smoke`. The log of the app at its start has no new warning.
+- [x] **Step 4:** Commit `build: move to Spring Boot 4.2`.
 
 ### Task 3: htmx 4
 
@@ -99,27 +99,27 @@ Spring Boot 4.2.1 brings Kotlin 2.4.21, JUnit 6.1.3, Spring Framework 7.1, Sprin
 
 What changes for these pages: events have other names and other details (`htmx:configRequest` → `htmx:config:request`, `htmx:responseError` → `htmx:response:error`, `htmx:sendError` and `htmx:timeout` → `htmx:error`); answers with 4xx and 5xx are swapped into the page unless `noSwap` forbids it; attributes are inherited only when they say so (`hx-target:inherited`), which the rule table relies on; requests use `fetch`, so `event.detail.xhr` is gone; the history keeps no copies.
 
-- [ ] **Step 1:** Raise the version and run the browser tests, without touching anything else. What fails is the list of what the tests know; what they should have noticed and did not gets a test first, above all: **an answer with an error leaves the page as it is** (the lists that ask every 2 seconds, and the rule table), and a search that ends while its page is open still changes the page.
-- [ ] **Step 2:** `app.js`, the templates and `htmx-config` for htmx 4; the same rules as today: no code and no styles in the page, requests to this app only, no copies of pages in the browser. The security policy stays as it is.
-- [ ] **Step 3:** All `*IT` with a browser pass; look at the pictures of `PagesIT` of a file, a result and the rules.
-- [ ] **Step 4:** Commit `build(web): move to htmx 4`.
+- [x] **Step 1:** Raise the version and run the browser tests, without touching anything else. What fails is the list of what the tests know; what they should have noticed and did not gets a test first, above all: **an answer with an error leaves the page as it is** (the lists that ask every 2 seconds, and the rule table), and a search that ends while its page is open still changes the page.
+- [x] **Step 2:** `app.js`, the templates and `htmx-config` for htmx 4; the same rules as today: no code and no styles in the page, requests to this app only, no copies of pages in the browser. The security policy stays as it is.
+- [x] **Step 3:** All `*IT` with a browser pass; look at the pictures of `PagesIT` of a file, a result and the rules.
+- [x] **Step 4:** Commit `build(web): move to htmx 4`.
 
 ### Task 4: PostgreSQL 19
 
 **Files:** `compose.yaml:19,130`, `TestStack.kt:20-22`, `README.md`, `AGENTS.md`, `PLAN.md` (target stack), `docs/operations.md`, `docs/vulnerabilities.md`
 
-- [ ] **Step 1:** Read the incompatibilities of release 19 and compare them with the migrations, `COPY`, large objects, `REINDEX` and the roles; what concerns us goes into the ledger.
-- [ ] **Step 2:** `postgres:19.0` in both places; `./gradlew :app:integrationTest`.
-- [ ] **Step 3:** The image does not start on a volume with data of version 18. Delete the volume `greedy_pgdata`, then `make up`: the schema and `admin` are there, `make stack-check` and `make smoke` pass.
-- [ ] **Step 4:** `docs/operations.md`: what happens to the data when the version changes, and how to take them along (`pg_dump` with the new version, restore). `REPACK (CONCURRENTLY)` is new in 19: whether it replaces the advice on `VACUUM FULL` there is tried on a table of a few MB before it is written.
-- [ ] **Step 5:** `make acceptance`, which reads and writes through PostgreSQL. Commit `build: move to PostgreSQL 19`.
+- [x] **Step 1:** Read the incompatibilities of release 19 and compare them with the migrations, `COPY`, large objects, `REINDEX` and the roles; what concerns us goes into the ledger.
+- [x] **Step 2:** `postgres:19.0` in both places; `./gradlew :app:integrationTest`.
+- [x] **Step 3:** The image does not start on a volume with data of version 18. Delete the volume `greedy_pgdata`, then `make up`: the schema and `admin` are there, `make stack-check` and `make smoke` pass.
+- [x] **Step 4:** `docs/operations.md`: what happens to the data when the version changes, and how to take them along (`pg_dump` with the new version, restore). `REPACK (CONCURRENTLY)` is new in 19: whether it replaces the advice on `VACUUM FULL` there is tried on a table of a few MB before it is written.
+- [x] **Step 5:** `make acceptance`, which reads and writes through PostgreSQL. Commit `build: move to PostgreSQL 19`.
 
 ### Task 5: The image and the limits of the stack
 
 **Files:** `app/build.gradle.kts` (`bootBuildImage`), `compose.yaml`, `build.gradle.kts:53-66` (`imageFiles` of `pinnedVersions`), `build-logic/src/main/kotlin/org/kduda/greedy/build/PinnedVersions.kt`, `docker/stack/check.sh`, `docs/operations.md`; test: `build-logic/src/test/kotlin/org/kduda/greedy/build/PinnedVersionsTest.kt`
 
-- [ ] **Step 1: Failing test:** `pinnedVersions` reads the builder's version from `app/build.gradle.kts` and lists it as `app-builder`.
-- [ ] **Step 2:** `builder.set("paketobuildpacks/builder-noble-java-tiny:0.0.252")`, or the newest version on that day, with a comment on why it is fixed. `make image` twice in a row: the same image id.
+- [x] **Step 1: Failing test:** `pinnedVersions` reads the builder's version from `app/build.gradle.kts` and lists it as `app-builder`.
+- [x] **Step 2:** `builder.set("paketobuildpacks/builder-noble-java-tiny:0.0.252")`, or the newest version on that day, with a comment on why it is fixed. `make image` twice in a row: the same image id.
 - [ ] **Step 3: What master and History Server need:** after `make up` and one acceptance run, the highest `memory.peak` of the two containers (`/sys/fs/cgroup/memory.peak`), and that of the Connect server and the worker next to the numbers above.
 - [ ] **Step 4:** `mem_limit` for the four services: the highest value seen plus 20 %, rounded up to 128 MB. With today's numbers that is 1,920 MB for the Connect server and 3,584 MB for the worker.
 - [ ] **Step 5:** `docker/stack/check.sh` gets a line per service that fails when a container of the stack has no limit (`docker inspect`, `HostConfig.Memory` is 0). Try it once with a limit taken out.
@@ -128,30 +128,32 @@ What changes for these pages: events have other names and other details (`htmx:c
 
 ### Task 6: Spark's event logs
 
+**Changed on 2027-01-01 (owner):** the cleaner is not safe for a server that keeps running (Step 3), so the stack itself deletes old logs at its start, and `check.sh` has no line on the cleaner.
+
 **Files:** `compose.yaml` (`SPARK_HISTORY_OPTS`), `docker/stack/check.sh`, `docs/operations.md`, `docs/plans/phase-8-notes.md` (new)
 
 Settings of the History Server: `spark.history.fs.cleaner.enabled=true`, `.cleaner.interval=1h`, `.cleaner.maxAge=7d`, and, if Step 2 speaks for it, `spark.history.fs.eventLog.rolling.maxFilesToRetain=2`.
 
-- [ ] **Step 1: The cleaner, seen failing first:** give the log of an application that has ended a date 8 days back (`touch -d` in the volume) and restart the History Server. Today it stays; with the settings it is gone within a minute, and a log of today stays.
-- [ ] **Step 2: Does compaction help?** Connect server with `spark.eventLog.rolling.maxFileSize=10m`, so that files roll early; one run of `AcceptanceSpec`; sizes of the log before and after `maxFilesToRetain=2`. Spark skips it when little would be saved or when a line is longer than `spark.history.fs.eventLog.maxLineLength`, and our queries write long lines. It stays on if the log shrinks to half or less and the History Server still opens the application with its 256 MB. Otherwise it is left out, and `docs/operations.md` says that restarting the Connect server starts a new log.
-- [ ] **Step 3: A server idle for more than 7 days:** set the date of the running application's log back by 8 days, wait for the cleaner, then start a search. Expected: it finds its rules. If it does not, the cleaner is not safe for a server that keeps running: stop, and put it to the owner with what was seen.
-- [ ] **Step 4:** `docker/stack/check.sh`: a line that the cleaner is on. `docs/operations.md`: how long logs are kept, how much room they take (MB for one search on Nursery, measured), and how to keep them longer. Notes for Phase 10, which shares these logs.
-- [ ] **Step 5:** Commit `build(make): delete Spark's event logs after a week`.
+- [x] **Step 1: The cleaner, seen failing first:** give the log of an application that has ended a date 8 days back (`touch -d` in the volume) and restart the History Server. Today it stays; with the settings it is gone within a minute, and a log of today stays.
+- [ ] **Step 2: Does compaction help?** (Not tried; the notes say why.) Connect server with `spark.eventLog.rolling.maxFileSize=10m`, so that files roll early; one run of `AcceptanceSpec`; sizes of the log before and after `maxFilesToRetain=2`. Spark skips it when little would be saved or when a line is longer than `spark.history.fs.eventLog.maxLineLength`, and our queries write long lines. It stays on if the log shrinks to half or less and the History Server still opens the application with its 256 MB. Otherwise it is left out, and `docs/operations.md` says that restarting the Connect server starts a new log.
+- [x] **Step 3: A server idle for more than 7 days:** set the date of the running application's log back by 8 days, wait for the cleaner, then start a search. Expected: it finds its rules. If it does not, the cleaner is not safe for a server that keeps running: stop, and put it to the owner with what was seen.
+- [x] **Step 4:** `docker/stack/check.sh`: a line that the cleaner is on. `docs/operations.md`: how long logs are kept, how much room they take (MB for one search on Nursery, measured), and how to keep them longer. Notes for Phase 10, which shares these logs.
+- [x] **Step 5:** Commit `build(make): delete Spark's event logs after a week`.
 
 ### Task 7: The registry and the comments
 
 **Files:** create `docs/behavior-changes.md`; `PLAN.md` (Behavior-change registry), `AGENTS.md`, `golden/README.md`, `README.md`, `docs/operations.md:48`; delete `test-support/src/main/kotlin/org/kduda/greedy/testing/{Pending,PendingExtension}.kt` and `PendingExtensionTest.kt`
 
-- [ ] **Step 1:** `docs/behavior-changes.md`: one paragraph on what the 2017 program is and why differences are listed; then the 21 entries under their numbers, each with what the old program did, what the app does, and who decided it when. The column "Phase" goes. The "Decisions from the plan review" follow as a section. `PLAN.md` keeps the heading with a link and the rule that new entries are approved first.
-- [ ] **Step 2: Comments say the reason instead of the phase:** `Scores.scala:26`, `gradle/libs.versions.toml:1`, `app/build.gradle.kts:64`, `spark-rules/build.gradle.kts:142`, `Conventions.kt:55`, `greedy.scala.gradle.kts:97` (which also says that golden fails, and it has not for a long time), `AcceptanceSpec.scala:43`. Where a comment leads to a plan for a measurement, the number moves into the comment.
-- [ ] **Step 3:** Delete `@Pending` and its tests; `make build` passes with the coverage thresholds unchanged.
-- [ ] **Step 4:** This finds nothing but the line on `docs/plans/` in the README's directories:
+- [x] **Step 1:** `docs/behavior-changes.md`: one paragraph on what the 2017 program is and why differences are listed; then the 21 entries under their numbers, each with what the old program did, what the app does, and who decided it when. The column "Phase" goes. The "Decisions from the plan review" follow as a section. `PLAN.md` keeps the heading with a link and the rule that new entries are approved first.
+- [x] **Step 2: Comments say the reason instead of the phase:** `Scores.scala:26`, `gradle/libs.versions.toml:1`, `app/build.gradle.kts:64`, `spark-rules/build.gradle.kts:142`, `Conventions.kt:55`, `greedy.scala.gradle.kts:97` (which also says that golden fails, and it has not for a long time), `AcceptanceSpec.scala:43`. Where a comment leads to a plan for a measurement, the number moves into the comment.
+- [x] **Step 3:** Delete `@Pending` and its tests; `make build` passes with the coverage thresholds unchanged.
+- [x] **Step 4:** This finds nothing but the line on `docs/plans/` in the README's directories:
 
 ```bash
 rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob '!PLAN.md' --glob '!AGENTS.md' --glob '!resume-claude-session.md' .
 ```
 
-- [ ] **Step 5:** Commits `docs: give the behavior changes a document of their own` and `refactor: let comments say reasons, not phases`.
+- [x] **Step 5:** Commits `docs: give the behavior changes a document of their own` and `refactor: let comments say reasons, not phases`.
 
 ### Task 8: Diagrams
 
@@ -167,26 +169,26 @@ rg -n '\bPhase [0-9]+|\bTasks? [0-9]+|docs/plans' --glob '!docs/plans/**' --glob
 | The Gradle modules | flowchart | `settings.gradle.kts`, the modules' build files |
 | One round of the engine | flowchart | `Rounds.scala` |
 
-- [ ] **Step 1: `make docs-check`, seen failing first:** `minlag/mermaid-cli:12.0.1`, without network, the repository mounted read-only, output thrown away; then `config/check-links.py` (Python's standard library) over every tracked Markdown file, for relative links and the headings they name. With a syntax error in one diagram and with a broken link it must fail and name the file; try both. If this version of the image does not run on ARM, 11.17.1.
-- [ ] **Step 2:** The diagrams, each with two or three sentences on what to see in it and the files it is taken from. Every arrow and status is looked up in the code; a state that the code can reach and the diagram leaves out is a mistake.
-- [ ] **Step 3:** `make docs-check` passes. Look at the drawn pictures once: nothing overlaps, and they can be read at the width of a GitHub page.
-- [ ] **Step 4:** `AGENTS.md`: whoever changes what a diagram shows updates it in the same commit. Commit `docs: draw how the system works`.
+- [x] **Step 1: `make docs-check`, seen failing first:** `minlag/mermaid-cli:12.0.1`, without network, the repository mounted read-only, output thrown away; then `config/check-links.py` (Python's standard library) over every tracked Markdown file, for relative links and the headings they name. With a syntax error in one diagram and with a broken link it must fail and name the file; try both. If this version of the image does not run on ARM, 11.17.1.
+- [x] **Step 2:** The diagrams, each with two or three sentences on what to see in it and the files it is taken from. Every arrow and status is looked up in the code; a state that the code can reach and the diagram leaves out is a mistake.
+- [x] **Step 3:** `make docs-check` passes. Look at the drawn pictures once: nothing overlaps, and they can be read at the width of a GitHub page.
+- [x] **Step 4:** `AGENTS.md`: whoever changes what a diagram shows updates it in the same commit. Commit `docs: draw how the system works`.
 
 ### Task 9: README and the RSES guide
 
 **Files:** `README.md`, `.gitignore`, `rses-overview.md:3`, `AGENTS.md` (RSES), `Makefile:120` (the exclusion of PDF files); remove `RSES_2.2_User’s_Guide.pdf` from git with `git rm --cached`
 
-- [ ] **Step 1:** The README in this order: what the app does, with one small table and the rules found in it; how to start it (what has to be installed, `make up`, the address, the first login); what files it reads; the two modes and the five heuristics, each with its formula and when to choose it; the four downloads; the addresses of Spark's pages; how to build and test; the documents; references and the license (`LICENSE.md`); directories; versions. Formulas come from `PLAN.md` ("The algorithm as it works today") and must agree with `Scores.scala`, sentences on when to choose one with the help page.
-- [ ] **Step 2:** The IntelliJ section goes. In the versions table "TBD" and the remark on phases go, and every version is compared with `gradle/libs.versions.toml`, `compose.yaml` and the Dockerfile.
-- [ ] **Step 3:** The guide out of git and into `.gitignore`; links to <https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf>. Before that, check that `rses-overview.md` covers all the code rests on: A.1, A.3, 3.3 and the words for missing values in 4.1.
-- [ ] **Step 4: Follow the README to the letter** in a fresh clone in the scratch directory, with `COMPOSE_PROJECT_NAME=greedy-try` and the project's own stack down: the app answers, the example gives the rules the README shows. Afterwards remove the containers and volumes of `greedy-try`, and only those.
-- [ ] **Step 5:** `make docs-check`. Commits `docs: say what the app does and how to start it` and `docs: link to the RSES guide instead of keeping a copy`.
+- [x] **Step 1:** The README in this order: what the app does, with one small table and the rules found in it; how to start it (what has to be installed, `make up`, the address, the first login); what files it reads; the two modes and the five heuristics, each with its formula and when to choose it; the four downloads; the addresses of Spark's pages; how to build and test; the documents; references and the license (`LICENSE.md`); directories; versions. Formulas come from `PLAN.md` ("The algorithm as it works today") and must agree with `Scores.scala`, sentences on when to choose one with the help page.
+- [x] **Step 2:** The IntelliJ section goes. In the versions table "TBD" and the remark on phases go, and every version is compared with `gradle/libs.versions.toml`, `compose.yaml` and the Dockerfile.
+- [x] **Step 3:** The guide out of git and into `.gitignore`; links to <https://www.mimuw.edu.pl/~szczuka/rses/RSES_doc_eng.pdf>. Before that, check that `rses-overview.md` covers all the code rests on: A.1, A.3, 3.3 and the words for missing values in 4.1.
+- [x] **Step 4: Follow the README to the letter** in a fresh clone in the scratch directory, with `COMPOSE_PROJECT_NAME=greedy-try` and the project's own stack down: the app answers, the example gives the rules the README shows. Afterwards remove the containers and volumes of `greedy-try`, and only those.
+- [x] **Step 5:** `make docs-check`. Commits `docs: say what the app does and how to start it` and `docs: link to the RSES guide instead of keeping a copy`.
 
 ### Task 10: AGENTS.md, scans, verification
 
 **Files:** `AGENTS.md`, `PLAN.md`, `docs/vulnerabilities.md`, `docs/static-analysis.md`, `docs/plans/phase-8-notes.md`
 
-- [ ] **Step 1: `AGENTS.md`:** every command, path, version, duration and count in it is checked against the repository. What only the rewrite needed goes (`@Pending`, the sentence on Phase 8); new are `docs/architecture.md`, `docs/behavior-changes.md` and `make docs-check`. No rule of the owner is dropped or loosened. It is read at the start of every session, so it must not get longer than today's 26 KB.
-- [ ] **Step 2:** `./gradlew --parallel --continue build integrationTest :spark-rules:golden` once, after the last change; Gradle leaves out what cannot have changed (owner, 2027-01-01). And `make docs-check`.
-- [ ] **Step 3:** `make audit`, `make trivy`, `make sast`: every finding has an up-to-date entry or is fixed.
-- [ ] **Step 4:** One review of the whole phase by a fresh reviewer; fixes; notes; `PLAN.md`; `make down`.
+- [x] **Step 1: `AGENTS.md`:** every command, path, version, duration and count in it is checked against the repository. What only the rewrite needed goes (`@Pending`, the sentence on Phase 8); new are `docs/architecture.md`, `docs/behavior-changes.md` and `make docs-check`. No rule of the owner is dropped or loosened. It is read at the start of every session, so it must not get longer than today's 26 KB.
+- [x] **Step 2:** `make verify` once, after the last change, without the golden corpus, because the logic of the engine has not changed; Gradle leaves out what cannot have changed (owner, 2027-01-01). And `make docs-check`.
+- [x] **Step 3:** `make audit`, `make trivy`, `make sast`: every finding has an up-to-date entry or is fixed.
+- [x] **Step 4:** One review of the whole phase by a fresh reviewer; fixes; notes; `PLAN.md`; `make down`.

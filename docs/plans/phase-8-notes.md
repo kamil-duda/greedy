@@ -15,7 +15,7 @@ Measured on the owner's MacBook (Apple Silicon, JDK 21), Gradle daemon warm, Col
 | 8 | `edb3b5e` | Eight diagrams, `make docs-check` |
 | 5 | `7c3d745` | Fixed versions of the images that build and carry the app; no limits of memory (below) |
 | 9 | `7c3d745`, `974c188` | The RSES guide out of git; a new README |
-| 6 | the commit with this line | Spark's event logs are deleted after a week, at the start of the stack (below) |
+| 6 | `8df7f36` | Spark's event logs are deleted after a week, at the start of the stack (below) |
 
 Tasks 7 and 8 came before 5 and 6, because the image that builds the app (4.5 GB) and the one that draws the diagrams (1.9 GB) did not fit on Docker's disk together with the tests.
 
@@ -59,3 +59,23 @@ Compaction (`spark.history.fs.eventLog.rolling.maxFilesToRetain`) was not tried.
 ## The disk of the Docker machine
 
 It was full in the middle of a test run (390 MB of 98 GB free). PostgreSQL and a Spark container stopped, and 165 tests failed with lost connections, which looked like a fault of PostgreSQL 19. The tests need about 3 GB of free disk, building the app's image about 5 GB. Images that this repository had left behind took 9 GB and were removed: old test browsers, old app images, versions of tools that had been raised. About 30 GB more belong to another project.
+
+## The final review
+
+One reviewer with a fresh context (Opus) read all of it: "With fixes", nothing critical. Fixed:
+
+- With htmx 4, Cmd-, Ctrl- and Shift-click on the links of the rule table did nothing: htmx cancels such a click before it sees that it is not its own. `app.js` keeps these clicks from it; `RuleTableIT` opens a page of rules in a new tab.
+- `make up` needed `rg`, which the README did not say. It uses `grep` now.
+- The way to a new version of PostgreSQL left out how to get back to the old one, and lost the rights on the database itself: after a restore the app's role could create temporary tables.
+- Sentences that were wrong: in the README (equal rows count once), in registry #9, in three places of `docs/architecture.md`, and old versions in `PLAN.md`.
+
+After the fixes what is `make verify` now (`./gradlew --parallel --continue build integrationTest`) ran once, without `--rerun`: 968 tests passed, none failed. The golden corpus did not run again: since its last run (Task 1, after the updates of the libraries) only comments have changed in the engine (owner, 2027-01-01).
+
+## Left for later
+
+- Each of the five Spark services builds the image `greedy-spark:4.3.0` with labels of its own, and the last one wins the name. So `make spark-up` or `make up` next to running services sometimes starts all of them again, which ends a search that is going. Older than this phase, seen at one of two such starts.
+- `make docs-check` says nothing when a Markdown file is deleted but still in git, and does not know some rare ways to write a link. No document has them today.
+- `greedy.kotlin` still leaves out the test tag `fixture`, which nothing uses any more.
+- The help page does not say that equal rows count once.
+
+Not checked: how GitHub draws the diagrams (the owner looks after the push), and the clicks above in a browser other than Chromium.
