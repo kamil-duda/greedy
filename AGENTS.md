@@ -56,7 +56,7 @@ To try the README from a fresh clone: `make down` here, then `COMPOSE_PROJECT_NA
 
 ## Toolchain
 
-Gradle 9.9.4 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.4.21, Spring Boot 4.2.1, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). Gradle skips a test task, `integrationTest` and `golden` too, when nothing it depends on has changed since it last passed; `docker/spark`, from which the Spark image is built, counts as something they depend on **(owner, 2027-01-01)**. `--rerun` after the task runs it anyway.
+Gradle 9.9.4 (wrapper) on JDK 21, Scala 2.13.18, Kotlin 2.4.21, Spring Boot 4.2.1, Spark 4.3.0 (`spark-sql-api` to compile, classic `spark-sql` for the unit tests, the Connect client for the integration tests and the app). Dependency locking is strict: a new dependency, or a plugin that adds a configuration, fails the build until `make lock` records it; commit the changed lockfiles with the change. The Gradle build cache and configuration cache are off (owner, 2026-12-12; `docs/plans/phase-4-notes.md`). Gradle skips a test task, `integrationTest` and `golden` too, when nothing it depends on has changed since it last passed; `integrationTest` also depends on `docker/spark`, from which the Spark image is built **(owner, 2027-01-01)**. `--rerun` after the task runs it anyway.
 
 ## Commands
 
@@ -93,7 +93,7 @@ After `make audit` or `make trivy`, and after updating a library or an image tha
 
 Do not add symlinks to the repository. When code needs a path elsewhere in the repo, pass it as configuration (a system property, a Make variable).
 
-Search text with `rg` (ripgrep), never `grep`: `grep`, `egrep`, `fgrep`, `zgrep` and `git grep` are denied in `.claude/settings.json`. `rg` takes extended regexes by default (no `-E`), skips git-ignored files such as `target/` unless given `--no-ignore` or an explicit path, and also works at the end of a pipe (`docker ps | rg greedy`). `pgrep` looks up processes, not text, and stays allowed. The Makefile's `help` target still uses `grep` internally; that is fine.
+Search text with `rg` (ripgrep), never `grep`: `grep`, `egrep`, `fgrep`, `zgrep` and `git grep` are denied in `.claude/settings.json`. `rg` takes extended regexes by default (no `-E`), skips git-ignored files such as `target/` unless given `--no-ignore` or an explicit path, and also works at the end of a pipe (`docker ps | rg greedy`). `pgrep` looks up processes, not text, and stays allowed. The Makefile's targets `help` and `up` use `grep`, because whoever only starts the app need not have `rg`.
 
 The app is on `http://localhost:8081`. A new database starts with the account `admin`, password `admin` (`GREEDY_ADMIN_USERNAME`, `GREEDY_ADMIN_PASSWORD`; `docs/operations.md`); everything but the login page and `/actuator/health` needs a login. It answers only under the host names in `GREEDY_ALLOWED_HOSTS`. Its help page is `/help`.
 

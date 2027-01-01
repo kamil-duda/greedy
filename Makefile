@@ -198,7 +198,7 @@ image: ## Build the app image greedy-app:dev (Paketo buildpacks; the first run p
 up: env-file image ## Start the whole stack, app included, and wait for http://127.0.0.1:8081/actuator/health
 	$(COMPOSE) --profile app up -d --build --wait
 	@for i in $$(seq 1 120); do \
-		curl -fs http://127.0.0.1:8081/actuator/health | rg -q '"status":"UP"' && { echo "app is UP"; exit 0; }; sleep 1; \
+		curl -fs http://127.0.0.1:8081/actuator/health | grep -q '"status":"UP"' && { echo "app is UP"; exit 0; }; sleep 1; \
 	done; echo "app did not become healthy; see: $(COMPOSE) logs app" >&2; exit 1
 
 smoke: ## Try the running stack (make up) as a user would: upload, search, download; needs the admin's password
