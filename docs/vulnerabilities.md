@@ -1288,6 +1288,8 @@ At the end of every phase, and after an update of a library or an image:
 3. A finding that is no longer reported is deleted, row and entry; the commit says what removed it, and git keeps the text.
 4. Read our assessments again when what they rest on has changed: a new address the app listens on, a new Spark setting, a new way in for data.
 
+To find what is new, let Trivy write JSON (`--format json`) and compare its ids with those in this file. Which system libraries a Java process has loaded is in `/proc/<pid>/maps`; the app's image has no shell, so read it from a second container (`--pid=container:greedy-app-1 --cap-add SYS_PTRACE`).
+
 Packages of the operating system and ready-made programs in images that we take as they are share one entry for each package, which lists all its ids. So do ids of one library that hold for the same reason. A package has two entries when some of its ids are false positives and others are not.
 
 `make trivy` reports Medium, High and Critical **(owner, 2026-12-31)**. Lower findings are here when `make audit` reports them, and otherwise not.
