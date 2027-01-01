@@ -98,22 +98,7 @@ The design is in `PLAN.md` (Architecture).
 
 ## Tests
 
-Run what a change can break, not always everything **(owner, 2027-01-01)**. The lockfiles say on which classpath a library is, so in which module and whether only its tests or tools use it. `make build` always runs; besides it:
-
-| Changed | Besides `make build` |
-|---|---|
-| Spring Boot, a library of the app, SQL of the app | `./gradlew :app:integrationTest`. Spring Boot brings Kotlin and JUnit, and in the app it sets versions that Spark's client uses (log4j, commons) |
-| Pages, htmx, tus-js-client, Tailwind, daisyUI, Playwright | `./gradlew :app:integrationTest --tests '*.app.web.*'` |
-| PostgreSQL, its JDBC driver (in the catalog and in `docker/spark/Dockerfile`, the same version) | `./gradlew :app:integrationTest :spark-rules:integrationTest --tests '*.Jdbc*Spec'`, `make acceptance` |
-| The engine, Scala, Spark and its image | `./gradlew :spark-rules:integrationTest`, `make golden`, and the app's tests that search on Spark: `./gradlew :app:integrationTest --tests '*.app.runs.*' --tests '*.SparkConnectIT' --tests '*.EndToEndGoldenIT' --tests '*.JourneyIT'`; `make acceptance` for Spark itself |
-| FastCSV | `./gradlew :app:integrationTest` and `make golden G='^fixtures/'`, which reads its inputs with it |
-| ScalaTest, ScalaCheck | `./gradlew :spark-rules:integrationTest`, `make golden G='^fixtures/'` |
-| Testcontainers | `make test-it` |
-| The image of the app | `make image up smoke` |
-| ktlint, detekt, scalafmt, scalafix, scoverage, Kover, scanners | nothing; for a scanner its own target |
-| The JDK, Gradle | everything |
-
-The lockfiles do not show Docker images, the JDK, Gradle, ktlint, scalafmt and scoverage. What fits no row, or several, runs everything that could notice it. At the end of a phase everything runs once, golden included.
+Run what a change can break, not always everything **(owner, 2027-01-01)**: a change in Spring needs no tests of the engine, one in Spark none of the pages that do not search. The lockfiles say in which module a library is used, and whether only its tests or tools use it. When in doubt, run it. At the end of a phase everything runs once, golden included.
 
 - `spark-rules` specs (ScalaTest on JUnit Platform) run twice: `test` on an in-process classic session, `integrationTest` over Spark Connect against a server in a Testcontainers container; system property `greedy.spark.session` (`classic`, `connect`, `remote`) picks the session in `TestSpark`. `acceptance` (`make acceptance`) runs only package `rules/acceptance`, in mode `remote` against the local Spark services (`sc://localhost:15002`, the driver's REST API on `localhost:4040`), and reads `datasets/uci/nursery.csv` and `mushroom.csv`; run it with Testcontainers idle, since it measures the shared server. `app` runs `*IT` classes only in `integrationTest`, against PostgreSQL and Spark Connect containers that one test JVM shares (`TestStack` in `test-support`, `SparkStack` in the app's tests); they go through HTTP as a signed-in user, with `Browser` (cookies, CSRF token, redirects not followed), `TestUsers` and `TusTestClient`. Page tests without a database extend `WithoutDatabase` (MockMvc). Tests in a real browser go through `BrowserStack` (Chromium in the container `greedy-browser:<version>-test`, built on first use); each fails on any error the page reports, so also on what the Content-Security-Policy blocks. `PagesIT` opens every page in both languages, light and dark, at 375 and 1,280 pixels, and leaves pictures in `app/build/pages`; a new page needs a line there. What stands one under another has to line up **(owner, 2026-12-23)**: `alignment-checks.js` measures it, and the pictures show what it cannot see. `TestStack` sets `greedy.searches.at-once` to 0, because the test contexts share a database: a test that needs the queue sets it itself. Its packages `acceptance` and `measure` need the local stack and the passwords from `.env`; each has a task of its own (`:app:acceptance` through `make acceptance`; `set -a; . ./.env; set +a; ./gradlew :app:measureStorage` after `make db-up`, about 10 min and 15 GB of disk) and stays out of every other test task.
 - Ported tests whose code arrives in a later phase are pending (`PLAN.md`, Testing strategy): Kotlin tests carry `@Pending("Phase N")`; Gradle prints them as SKIPPED, and one that starts passing fails until its marker is removed, in the change that makes it pass. In `spark-rules` the engine runs since Phase 3; a behaviour test named `registry #N` runs through `pendingUntilFixed` on an inducer that does not implement that registry change yet (`Inducer.pendingRegistry`): pending while it fails there, failing once it passes.
