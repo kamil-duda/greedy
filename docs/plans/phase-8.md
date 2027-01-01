@@ -36,7 +36,7 @@ Answered on 2027-01-01:
 2. **No rules of our own for Kotlin** in `make sast`.
 3. **The RSES guide leaves the repository, only a link stays.** Everything the code needs from it is in `rses-overview.md`. The file stays on the owner's disk, ignored by git. The history keeps it; taking it out of there would mean rewriting every commit since November, which is not planned.
 4. **The README's references** are RSES, Rseslib and the UCI data, nothing else.
-5. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Phase 9), and an admin may see parts of other users' files in Spark's logs and plans (Phase 10).
+5. For later phases, now in `PLAN.md`: the first admin is not made to change the password at the first login (Security), and an admin may see parts of other users' files in Spark's logs and plans (Phase 10).
 
 Accepted by the owner on 2027-01-01 as proposed:
 
@@ -66,7 +66,7 @@ Accepted by the owner on 2027-01-01 as proposed:
 1. **A server that nobody used for more than 7 days:** the cleaner may delete the log of an application that is still running. Expected: the next search works; its log may be incomplete. (Task 6)
 2. **The largest searches under the new limits:** a million rows, and 40 columns. Expected: they pass, as fast as before. (Task 5)
 3. **A first start from a fresh clone,** with the README alone. Expected: the app answers and a search gives rules, without a step that the README leaves out. (Task 9)
-4. **Links to what has moved:** the registry, the guide, the section on Phase 9 in `docs/operations.md`. Expected: `make docs-check` finds none that is broken. (Task 8)
+4. **Links to what has moved:** the registry, the guide. Expected: `make docs-check` finds none that is broken. (Task 8)
 5. **GitHub draws the diagrams with an older Mermaid.** Expected: only flowchart, sequence, state and entity-relationship diagrams, without newer syntax; the owner looks at the page after the push. (Task 8)
 
 ---

@@ -127,7 +127,7 @@ Formats are generated on request from the `rules` table, only for the run's owne
 Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
 - Spring Security: everything except the login page and static assets requires login. Local accounts in `users`, passwords hashed with Spring Security's default encoder.
 - Accounts are created by an admin, no self sign-up. A user is just a username and a password, stored locally; no email, no other profile data; the app never sends email **(owner)**.
-- First admin: username `admin`, password `admin`, created on first start if no admin exists; acceptable because the app runs locally only **(owner)**. Overridable with `GREEDY_ADMIN_USERNAME` / `GREEDY_ADMIN_PASSWORD`; the app logs a warning at startup while the default password is in use, and the app port is bound to `127.0.0.1` by default **(proposed)**.
+- First admin: username `admin`, password `admin`, created on first start if no admin exists; acceptable because the app runs locally only **(owner)**. Nobody makes them change the password at the first login **(owner, 2027-01-01)**. Overridable with `GREEDY_ADMIN_USERNAME` / `GREEDY_ADMIN_PASSWORD`; the app logs a warning at startup while the default password is in use, and the app port is bound to `127.0.0.1` by default **(proposed)**.
 - Details **(proposed)**:
   - Roles `ADMIN` and `USER`.
   - Admins create users with a temporary password that must be changed at first login, and can disable/enable users, reset passwords and delete users. Deleting a user deletes all their data after explicit confirmation; disabling keeps it.
@@ -144,7 +144,7 @@ Required by the owner; built in Phase 5 (`docs/plans/phase-5-notes.md`):
 - `make audit`: dependency vulnerability scan (OSV-Scanner against Gradle lockfiles).
 - `make trivy`: Trivy scans, with the Trivy installed on the host, of the repository (dependencies in the lockfiles, secrets, misconfigurations in the Dockerfile; Trivy has no scanner for Compose files) and of the stack's images from `compose.yaml` (`greedy-app:dev`, `greedy-spark:4.3.0`, `postgres:18.7`). Report only, never a gate: not part of `make build` or any other target, and findings do not make it fail; acting on them is the owner's call **(owner, 2026-12-06)**. Unlike `make audit`, the image scan also sees libraries shaded into jars and the images' OS packages.
 - `make sast`: static analysis of our own code, tests included, with the OpenGrep installed on the host and the rules of `semgrep-rules` at a pinned commit; a report, not a gate. What it found and why that stays: [docs/static-analysis.md](docs/static-analysis.md).
-- Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Before the app is reachable from other machines or runs on a cluster, Phase 9 must be done.
+- Scope **(owner)**: one machine, operated by trusted people; app users never get OS accounts on it (Spark Connect has no authentication of its own, so anyone with a shell there could reach every user's data through it). Opening the app to other machines is not part of this plan **(owner, 2027-01-01)**.
 
 ### The algorithm as it works today (the behavior to preserve)
 Builders must reproduce this exactly unless the registry says otherwise. Reference: `legacy/src/main/scala/org/kduda/greedy/algorithm/**`; executable form: the reference implementation under legacy semantics (`spark-rules/src/test/scala/org/kduda/greedy/rules/oracle`, `Semantics.legacy`), which reproduces every comparable golden case.
@@ -487,7 +487,7 @@ Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), approved on 
 - [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 9: Security hardening **(owner, 2026-12-23)**
-Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing before other machines can reach the app ("Beyond one machine"); until it is done, the app stays on `127.0.0.1`. Details marked **(proposed)** are settled in the phase's task plan.
+Every endpoint can be called without the pages, by a script with or without an account, so the server must hold on its own. Phase 5 checks login, ownership, roles, limits and CSRF there. This phase adds what is missing there. The app stays on `127.0.0.1`: what it would need before other machines can reach it is not part of this plan **(owner, 2027-01-01)**. Details marked **(proposed)** are settled in the phase's task plan.
 
 Requests that do not come from the pages:
 - [ ] Rate limits **(proposed)**: per address for requests without a login, per user after it, answered with 429 and `Retry-After`. Uploads in chunks and the pages that ask again every 2 seconds must stay within them
@@ -495,18 +495,10 @@ Requests that do not come from the pages:
 - [ ] Slow and oversized requests: timeouts for headers and bodies, limits on form and header size, the number of connections
 - [ ] Tests that call every route directly, without the pages: another user's keys, wrong methods, altered parameters, missing or foreign CSRF tokens (extends `AuthorizationMatrixIT`)
 
-Beyond one machine:
-- [ ] HTTPS in the app itself (Spring Boot, certificate from the configuration), without a reverse proxy **(owner, 2026-12-23)**; HSTS; the session cookie `Secure`; forwarded headers ignored, because the limits per address depend on the real one
-- [ ] No default admin password: the app refuses to start with `admin`/`admin` when it is not local only. The first admin is not made to change the password at the first login **(owner, 2027-01-01)**
-- [ ] Only the app is reachable from outside: PostgreSQL, Spark Connect, the Spark UIs and the History Server are not. Spark Connect behind authentication or network isolation; TLS to PostgreSQL
-- [ ] Secrets from a secret store, with a documented way to change them
-
 Watching and checking:
 - [ ] A security log: logins, failed logins, locks, changes to accounts, refused requests; no passwords, tokens, session ids or unknown names as typed
 - [ ] The containers: no root, read-only file systems and dropped capabilities where possible
 - [ ] The register of vulnerabilities reviewed for an app that other machines can reach: its own severities assume that only this machine can; every finding fixed or accepted with a reason
-- [ ] A dynamic scan of the running app (e.g. OWASP ZAP from its Docker image; the owner is asked first) and a security review of the whole app by a fresh reviewer; findings fixed
-- [ ] Backup and restore of PostgreSQL: decide whether it joins the scope (now it does not), including who may read the backups
 - [ ] `docs/operations.md`: a checklist to go through before the app is opened to a network
 - [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
