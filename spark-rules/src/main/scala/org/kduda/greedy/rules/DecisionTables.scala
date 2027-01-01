@@ -42,7 +42,6 @@ private[rules] object DecisionTables {
   val Values = "vals"
 
   private val DecisionCount = "decision_count"
-  private val GroupSize = "group_size"
 
   private val rowsSchema = StructType(
     Seq(
@@ -62,10 +61,12 @@ private[rules] object DecisionTables {
     if (tables.isEmpty)
       Prepared(data.sparkSession.createDataFrame(java.util.Collections.emptyList[Row](), rowsSchema), tables)
     else {
-      val rows = resolveInconsistencies(decisionTables(data, names.size, tables))
+      val resolved = resolveInconsistencies(decisionTables(data, names.size, tables))
         .select(col(Table), monotonically_increasing_id().as(RowId), col(Decision), col(Values))
         .localCheckpoint()
-      Prepared(rows, tables)
+      // After the checkpoint and not before it: this join brings the rows of a decision table together in one partition,
+      // where one processor alone would work on them from then on
+      Prepared(withTwoDecisions(resolved), tables)
     }
   }
 
@@ -96,23 +97,21 @@ private[rules] object DecisionTables {
       .where(col(Decision) =!= lit(""))
   }
 
-  /** Replaces each inconsistent group (distinct rows with equal conditions) by one row with its most common decision,
-    * on a tie the smallest in Spark's binary string order (UTF-8 bytes, i.e. code points; registry #2), then drops the
-    * tables left with fewer than two decisions (a join, not a driver read).
+  /** One row per group of distinct rows with equal conditions, with the group's most common decision: the one most rows
+    * of the decision table have, on a tie the smallest in Spark's binary string order (UTF-8 bytes, i.e. code points;
+    * registry #2). A group of one row keeps its decision.
     */
   private def resolveInconsistencies(expanded: DataFrame): DataFrame = {
     val counts = expanded.groupBy(Table, Decision).agg(count(lit(1)).as(DecisionCount))
-    val sized =
-      expanded.join(expanded.groupBy(Table, Values).agg(count(lit(1)).as(GroupSize)), Seq(Table, Values))
-    val inconsistent = col(GroupSize) > 1
-    val untouched = sized.where(!inconsistent).select(Table, Values, Decision)
-    val merged = sized
-      .where(inconsistent)
+    expanded
       .join(counts, Seq(Table, Decision))
       .groupBy(Table, Values)
       .agg(min(struct((-col(DecisionCount)).as(DecisionCount), col(Decision))).getField(Decision).as(Decision))
-    val resolved = untouched.unionByName(merged)
-    val decided = resolved.groupBy(Table).agg(count_distinct(col(Decision)).as("decisions")).where(col("decisions") > 1)
-    resolved.join(decided.select(Table), Seq(Table))
+  }
+
+  /** The rows of the decision tables that have two decisions or more (a join, not a driver read). */
+  private def withTwoDecisions(rows: DataFrame): DataFrame = {
+    val decided = rows.groupBy(Table).agg(count_distinct(col(Decision)).as("decisions")).where(col("decisions") > 1)
+    rows.join(decided.select(Table), Seq(Table))
   }
 }

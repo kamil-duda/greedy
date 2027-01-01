@@ -121,6 +121,30 @@ class DecisionTablesSpec extends AnyFunSuite with Matchers with ScalaCheckDefaul
       Vector(DecisionTables.TableSpec(2, "C", Vector(0 -> "B", 1 -> "A")))
   }
 
+  test("a table where every row shares its conditions with another keeps one row per group") {
+    // n, y and z have three rows each, so the smallest of a group's decisions wins
+    prepared(
+      literal("A,D", "0,y", "0,n", "1,z", "1,n", "2,y", "2,z", "3,y", "3,n", "3,z")
+    ) should contain theSameElementsAs Seq(
+      ("D", Vector("0"), "n"),
+      ("D", Vector("1"), "n"),
+      ("D", Vector("2"), "y"),
+      ("D", Vector("3"), "n")
+    )
+  }
+
+  test("only the middle column of an information system has two decisions: it alone keeps its rows") {
+    // A has one value; C is left with k, the most common value in both groups of equal A and B
+    prepared(
+      literal("A,B,C", "0,0,k", "0,1,k", "0,1,l", "0,0,m"),
+      Mode.INFORMATION_SYSTEM
+    ) should contain theSameElementsAs Seq(
+      ("B", Vector("0", "k"), "0"),
+      ("B", Vector("0", "l"), "1"),
+      ("B", Vector("0", "m"), "0")
+    )
+  }
+
   test("tables with fewer than two decisions keep no rows, the others keep theirs") {
     prepared(literal("A,D", "0,y", "1,y")) shouldBe empty
     prepared(literal("A,B,D")) shouldBe empty
