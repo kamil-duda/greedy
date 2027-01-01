@@ -29,7 +29,7 @@ Two files are read only in part, because OpenGrep's grammar of Kotlin stumbles o
 
 - **Little is known about Kotlin.** About a dozen rules are for Kotlin, half of them about weak ciphers and hashes, and none follows data from a request into a query, a path or a page. The rules for Java and Spring, which do, do not read Kotlin. For Scala there are about thirty, five of which follow data. No finding in the app's code therefore says little about it.
 - OpenGrep itself does follow data between the functions of a file, in Kotlin and in Scala, through arguments and through what a function returns; checked with rules written for it. It misses Kotlin functions written as an expression (`fun name() = source()`).
-- What the rules leave open was looked at by hand on 2027-01-01: every SQL statement of the app is made of fixed text, and what comes from a user goes in as a parameter. The one number put into a statement, the id of a dataset in `JdbcDatasets`, is a `Long`.
+- What the rules leave open was looked at by hand on 2027-01-01: every SQL statement of the app is made of fixed text, and what comes from a user goes in as a parameter. The one number put into a statement, the id of a dataset in `JdbcDatasets`, is a `Long`. When the app starts, `afterMigrate.sql` also puts the passwords of two database roles into a statement; they come from whoever runs the app, and `DatabasePasswords` checks them first.
 
 ## How to keep it
 

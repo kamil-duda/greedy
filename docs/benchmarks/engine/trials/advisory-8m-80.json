@@ -1,0 +1,85 @@
+{
+  "label" : "variant-advisory-8m-80",
+  "machine" : {
+    "memory" : "8307171328",
+    "processors" : "4"
+  },
+  "settings" : {
+    "spark.cleaner.periodicGC.interval" : "1min",
+    "spark.connect.grpc.binding.port" : "15002",
+    "spark.connect.session.planCache.enabled" : "false",
+    "spark.driver.bindAddress" : "0.0.0.0",
+    "spark.driver.extraJavaOptions" : "-Djava.net.preferIPv6Addresses=false -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED",
+    "spark.driver.host" : "spark-connect",
+    "spark.driver.memory" : "1g",
+    "spark.eventLog.dir" : "file:///opt/spark/events",
+    "spark.eventLog.enabled" : "true",
+    "spark.eventLog.rolling.enabled" : "true",
+    "spark.eventLog.rolling.maxFileSize" : "128m",
+    "spark.executor.extraJavaOptions" : "-Djava.net.preferIPv6Addresses=false -XX:+IgnoreUnrecognizedVMOptions --add-modules=jdk.incubator.vector --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/sun.nio.cs=ALL-UNNAMED --add-opens=java.base/sun.security.action=ALL-UNNAMED --add-opens=java.base/sun.util.calendar=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED -Dio.netty.tryReflectionSetAccessible=true -Dio.netty.allocator.type=pooled -Dio.netty.handler.ssl.defaultEndpointVerificationAlgorithm=NONE --sun-misc-unsafe-memory-access=allow --enable-native-access=ALL-UNNAMED",
+    "spark.executor.id" : "driver",
+    "spark.executor.memory" : "2g",
+    "spark.master" : "spark://spark-master:7077",
+    "spark.scheduler.mode" : "FAIR",
+    "spark.sql.adaptive.advisoryPartitionSizeInBytes" : "8MB",
+    "spark.sql.adaptive.autoBroadcastJoinThreshold" : "10MB",
+    "spark.sql.artifact.isolation.alwaysApplyClassloader" : "true",
+    "spark.sql.artifact.isolation.enabled" : "true",
+    "spark.sql.autoBroadcastJoinThreshold" : "-1",
+    "spark.sql.redaction.string.regex" : "*********(redacted)"
+  },
+  "cases" : [ {
+    "name" : "80 columns",
+    "group" : "columns",
+    "rows" : 10000,
+    "columns" : 80,
+    "commit" : "c936fa7",
+    "date" : "2027-01-01",
+    "note" : "measured once, by the first run after the start",
+    "dataHash" : "327248793269603985254",
+    "rules" : 731035,
+    "rulesHash" : "1326542877649402927291",
+    "seconds" : [ 494.634131792 ],
+    "roundSeconds" : [ 105.422052667, 300.476920125, 83.704865625 ],
+    "cpuSeconds" : {
+      "driver" : 37.581423,
+      "executor" : 1105.827346
+    },
+    "peak" : {
+      "driver" : 8.49113088E8,
+      "executor" : 2.842812416E9
+    },
+    "collecting" : {
+      "driver" : 1.0739999999999998,
+      "executor" : 11.039
+    },
+    "rounds" : [ {
+      "jobs" : 44,
+      "tasks" : 1745,
+      "heap" : {
+        "driver" : 1.001233408E8,
+        "executor" : 9.783189504E8
+      },
+      "checkpoints" : 2.236080899E9
+    }, {
+      "jobs" : 20,
+      "tasks" : 1990,
+      "heap" : {
+        "driver" : 1.06330624E8,
+        "executor" : 9.464220672E8
+      },
+      "checkpoints" : 2.506264801E9
+    }, {
+      "jobs" : 10,
+      "tasks" : 977,
+      "heap" : {
+        "driver" : 9.72383232E7,
+        "executor" : 1.0481833984E9
+      },
+      "checkpoints" : 2.332116455E9
+    } ],
+    "taskMemory" : 2.3719371123255813E8,
+    "spilled" : 7.41201604E8,
+    "shuffled" : 1.8459553635E10
+  } ]
+}

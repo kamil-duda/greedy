@@ -20,7 +20,7 @@
 * `docs/operations.md` – for whoever runs the app: the first admin, a lost password, limits, what a restart does, and how much disk uploaded datasets take in PostgreSQL.
 * `docs/vulnerabilities.md` – the register of vulnerabilities: what the security scans report and what each finding means for this app.
 * `docs/static-analysis.md` – what `make sast` reports about our own code, why each finding stays, and what the scan cannot see.
-* `docs/benchmarks/` – what the engine costs, in time and memory: `engine-optimizations.md` tells how the engine got faster and needs less memory, with charts and tables that `make benchmark-report` makes from the numbers in `engine/*.json`.
+* `docs/benchmarks/` – what the engine costs, in time and memory: `engine-optimizations.md` tells how the engine got faster and needs less memory, with charts and tables that `make benchmark-report` makes from the numbers in `engine/*.json`; `engine/trials/` has those of single trials.
 * `docs/plans/` – plans, notes, ledgers and measurements of each modernization phase ([PLAN.md](PLAN.md) is the overview).
 * `.claude/` – Claude Code project settings (permission rules for agents).
 

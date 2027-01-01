@@ -2,7 +2,7 @@
 
 Finding the rules of a table with a million rows took 412 seconds and takes 100 now, a quarter of the time. What Spark keeps from round to round went down from 2.5 GB to 0.9 GB, and what does not fit into memory and goes to disk from 2.7 GB to 0.1 GB. With real files of around ten thousand rows, the time is 17 to 59 % shorter and less than two thirds of the memory is kept.
 
-One number did not get better: with many columns Spark keeps as much as before (20 columns: 510 and 517 MB) or somewhat more (40 columns: 1,051 and 1,213 MB), while the search takes 44 and 36 % of the time.
+Not every number got better. With many columns Spark keeps as much as before (20 columns: 510 and 517 MB) or somewhat more (40 columns: 1,051 and 1,213 MB), while the search takes 44 and 36 % of the time. In the two largest cases more is in use in the executor when a round ends: 1,080 MB instead of 725 with 40 columns, 1,115 instead of 998 with a million rows. And a task works with some 200 MB even on a small file, where it was often less.
 
 The rules are the same, one for one: every step was checked against the reference implementation and against all golden files. No library was added, and Spark has the same processors and the same memory as before.
 
@@ -28,7 +28,7 @@ The numbers of that search, on a generated table with 1,000,000 rows and 10 colu
 
 *Kept* is what Spark holds from round to round, in memory and, where that is full, on disk. *Between stages* is what Spark sorts by a key, writes to files and reads again to bring rows with the same key together; most of the time of a large search goes there. *To disk* is what the work of a round did not find room for in memory.
 
-[All cases before and after](#all-cases-before-and-after) and [how it was measured](#how-it-was-measured) are at the end of this page. Its text is written by hand; `make benchmark-report` writes the tables between the marks and draws the charts, from the numbers in [engine/](engine/), which `make benchmark` measures.
+[All cases before and after](#all-cases-before-and-after) and [how it was measured](#how-it-was-measured) are at the end of this page. Its text is written by hand; `make benchmark-report` writes the tables between the marks and draws the charts, from the numbers in [engine/](engine/), which `make benchmark` measures. The numbers of single trials are in [engine/trials/](engine/trials/).
 
 ## What the engine does
 
@@ -170,7 +170,7 @@ A round had to join its members with this table to learn their values, and with 
 - Spark lets go of a table when the program that asked for it no longer refers to it, which only Java's garbage collection finds out. A process that waits for Spark makes little garbage, so it may not collect for minutes.
 - The engine itself held on to the prepared table until the end, although only the first round reads it.
 
-**What changed.** The server no longer remembers queries (`spark.connect.session.planCache.enabled` in `docker/spark/spark-defaults.conf`; the engine never sends the same one twice). After a round, at most every two seconds, the engine asks Java to collect, once nothing refers to the round before. And it lets go of the prepared table after the first round.
+**What changed.** The server no longer remembers queries (`spark.connect.session.planCache.enabled` in `docker/spark/spark-defaults.conf`; the engine never sends the same one twice). After a round, at most every two seconds for all searches together, the engine asks Java to collect, once nothing refers to the round before. And it lets go of the prepared table after the first round.
 
 **Why it helps.** Each of the first two alone keeps the tables, so only both together free them. For Nursery, the most that was kept and what was left after the last round:
 
@@ -182,6 +182,10 @@ A round had to join its members with this table to learn their values, and with 
 | both | 44 | 13 |
 
 (Measured with a prototype that did not yet let go of the prepared table.)
+
+**What it costs.** A collection stops the process that asks for it, and in the app that is the one that serves the pages. In its container there were five in a search on Nursery (`is`, `m`), half of them shorter than 85 milliseconds and the longest 94, no longer than those that Java makes by itself.
+
+Small files are not slower, although the table below says so, for `dt m` by 20 %: its two columns were measured on different days. Measured again within the same hour, `dt m` took 9.1 seconds without this step and 9.3 with it, and 100,000 rows 18.3 and 17.9.
 
 ![Time, in percent of the engine at first](engine/released-rounds-time.svg)
 
@@ -211,6 +215,8 @@ A round had to join its members with this table to learn their values, and with 
 **What changed.** Every group of rows with equal conditions takes its most common decision in the same way; a group of one row has only one to choose from. And the rows are kept before the join by the number of the table, not after it, so they stay spread over all processors.
 
 **Why it helps.** The table is read fewer times, and both processors work from the first round on.
+
+The 6 % that 100,000 rows seem to lose in the table below are chance as well: within the same hour it was 17.9 seconds without this step, and 16.5 and 17.7 with it.
 
 ![Time, in percent of the engine at first](engine/preparation-time.svg)
 
@@ -243,7 +249,7 @@ A round had to join its members with this table to learn their values, and with 
 
 Spark decides how many tasks share the work by the size of the data, compressed, and puts up to 64 MB into one. That was right when the data were single cells. Rows that carry their values are small: in the second round, 782,000 rows had 75 MB and went to three tasks. But the round takes them apart, and each task had ten million values to count.
 
-**What changed.** A part has at most 8 MB (`spark.sql.adaptive.advisoryPartitionSizeInBytes` in `docker/spark/spark-defaults.conf`), and the engine itself stayed as it was. The number of tasks still follows from the size of the data: more rows or columns make more tasks, not larger ones.
+**What changed.** A part has at most 8 MB (`spark.sql.adaptive.advisoryPartitionSizeInBytes` in `docker/spark/spark-defaults.conf`), and the engine itself stayed as it was. The number of tasks still follows from the size of the data: more rows or columns make more tasks, not larger ones, up to the 200 that Spark splits data into at most.
 
 **Why it helps.** What a task needs no longer depends on how wide the table is. It has room for about 500 MB here:
 
@@ -321,7 +327,9 @@ Fewer shuffle partitions would make Nursery about a tenth faster, which is less 
 
 ## What is left
 
-Small files gain least. A search on a file of a few thousand rows is mostly planning: every round is some twenty queries, however small the table is, and Spark plans and starts each of them. That cannot be made much shorter with Spark.
+Small files gain least. A search on a file of a few thousand rows is mostly planning: every round is six queries and some twenty Spark jobs, however small the table is, and Spark plans and starts each of them. That cannot be made much shorter with Spark.
+
+For very large tables with many columns the parts of step 6 do not stay small for ever. Spark splits what goes between two stages into 200 parts at most, which is 1.6 GB in parts of 8 MB; beyond that the parts grow again. The widest table tried had 80 columns and 10,000 rows, the longest 10 columns and a million rows. A table that is both has not been tried.
 
 ## All cases, before and after
 
@@ -445,6 +453,15 @@ Generated tables with 10,000 rows, rules for every column by `m`.
 </details>
 
 <!-- end of numbers -->
+
+### A column of numbers that are all different
+
+Many files have one, such as the number of a customer. The generated tables have at most 50 values in a column, so this was tried by itself: 10 columns as above and one more in which no value comes twice, rules for every column by `m`. The rules are the same before and after.
+
+| Rows | seconds, before | seconds, after | kept, MB, before | kept, MB, after | to disk, MB, before | to disk, MB, after |
+|---|---:|---:|---:|---:|---:|---:|
+| 10,000 | 18 | 11 | 367 | 56 | 0 | 0 |
+| 100,000 | 208 | 49 | 1,849 | 169 | 1,508 | 0 |
 
 ### Round by round
 
