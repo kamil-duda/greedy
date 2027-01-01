@@ -83,13 +83,14 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
           f"reading the rules ${r.jobs.output}, total ${r.jobs.total}; ${r.seconds}%.1f s, ${r.rules.size} rules"
       )
     }
-    val small = runs(1)._2.jobs.perRound.max
-    val bound = small + Margin
-    report(s"jobs: per-round bound $small + margin $Margin = $bound")
+    val small = runs(1)._2.jobs.perRound
+    val (first, later) = (small.head + Margin, small.tail.max + Margin)
+    report(s"jobs: at most $first in the first round and $later in a later one, each with a margin of $Margin")
     runs.foreach { case (name, r) =>
       withClue(s"$name: ") {
-        all(r.jobs.perRound) should be <= bound
-        r.jobs.total should be <= (r.jobs.perRound.size + 2) * bound
+        r.jobs.perRound.head should be <= first
+        all(r.jobs.perRound.tail) should be <= later
+        r.jobs.total should be <= first + r.jobs.perRound.size * later
       }
     }
   }
@@ -147,27 +148,33 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
   // Rounds asks for a collection after a round, at most every two seconds, so the client lets go of the tables of the
   // rounds before (Connect's SessionCleaner), and the server drops them at its own next GC (periodic). Its plan cache,
-  // which would hold the tables of the last 16 plans, is off (docker/spark/spark-defaults.conf). This test asks for no
-  // collection itself
+  // which would hold the tables of the last 16 plans, is off (docker/spark/spark-defaults.conf). On a warm server several
+  // rounds of nursery fit into two seconds and would all be there at the end, so each waits that long here. First this
+  // test asks for no collection itself, and the last rounds may still be there; then it does, and only what the rules
+  // read may
   test("while its session is open, a run holds the checkpoints its rules read and those of its last rounds only") {
     val session = SparkSession.builder().remote(TestSpark.remoteUrl).create()
     try {
-      val before = ui.storage()
+      // tables of a run before this one would go meanwhile, and make room for those this run should have released
+      val before = settled(0)
       var rounds = 0
-      val rules = induced(session, nursery, Mode.INFORMATION_SYSTEM, Heuristic.M, (round, _) => rounds = round)
+      val listener: RoundListener = (round, _) => {
+        rounds = round
+        Thread.sleep(BetweenCollections.toMillis)
+      }
+      val rules = induced(session, nursery, Mode.INFORMATION_SYSTEM, Heuristic.M, listener)
       val atEnd = ui.storage()
       val limit = before.rdds + rounds + LastRounds * TablesPerRound
-      val started = System.nanoTime()
-      var now = atEnd
-      while (now.rdds > limit && System.nanoTime() - started < ReleaseWait.toNanos) {
-        Thread.sleep(5000)
-        now = ui.storage()
-      }
+      val released = settled(limit)
       report(
-        f"open session nursery is M: $rounds rounds; storage before $before, at the end $atEnd, " +
-          f"after ${(System.nanoTime() - started) / 1e9}%.0f s $now (limit $limit RDDs)"
+        s"open session nursery is M: $rounds rounds; storage before $before, at the end $atEnd, " +
+          s"then $released (limit $limit RDDs)"
       )
-      now.rdds should be <= limit
+      released.rdds should be <= limit
+      System.gc()
+      val kept = settled(before.rdds + rounds)
+      report(s"open session nursery is M: after a collection $kept (limit ${before.rdds + rounds} RDDs)")
+      kept.rdds should be <= before.rdds + rounds
       Rules.render(Rules.rows(rules)) should contain theSameElementsAs alone((Mode.INFORMATION_SYSTEM, Heuristic.M))
     } finally session.close()
   }
@@ -227,6 +234,17 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     r
   }
 
+  /** What is stored once it is down to `rdds`, or after [[ReleaseWait]]. */
+  private def settled(rdds: Int): Storage = {
+    val started = System.nanoTime()
+    var now = ui.storage()
+    while (now.rdds > rdds && System.nanoTime() - started < ReleaseWait.toNanos) {
+      Thread.sleep(5000)
+      now = ui.storage()
+    }
+    now
+  }
+
   /** One induction in a new Connect session; with `countJobs`, the jobs of each phase are read from the REST API. */
   private def run(table: InMemoryTable, mode: Mode, heuristic: Heuristic, countJobs: Boolean = false): Run = {
     val tag = s"greedy-acceptance-${UUID.randomUUID()}"
@@ -250,9 +268,10 @@ class AcceptanceSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
 
 object AcceptanceSpec {
 
-  /** Jobs a round may have beyond the largest round of the first 300 rows: a join can switch between broadcast and
-    * shuffle. The table with 3 rows is no measure for the others: its only round is also its last, which makes nothing
-    * for a next one and has about 11 jobs less.
+  /** Jobs a round may have beyond those of the first 300 rows, the first round and the later ones each by themselves,
+    * because the first also reads the prepared table: a join can switch between broadcast and shuffle. The table with 3
+    * rows is no measure for the others: its only round is also its last, which makes nothing for a next one and has
+    * about 11 jobs less.
     */
   val Margin = 6
 
@@ -268,8 +287,11 @@ object AcceptanceSpec {
   /** Storage memory allowed above the level before the runs, when that level is near 0. */
   val ReleaseSlack: Long = 1024L * 1024
 
-  /** The rounds of nursery that may pass between two collections, and the one whose tables are still in use. */
-  val LastRounds = 3
+  /** The engine asks for a collection when a round ends, unless the last one was less than this ago. */
+  val BetweenCollections: FiniteDuration = 2.seconds
+
+  /** The round whose tables were in use at the last collection, and the one after it. */
+  val LastRounds = 2
 
   /** The tables of a round besides the rules it finished: the rules with their choice, the new nodes, the rules and the
     * members at them.
