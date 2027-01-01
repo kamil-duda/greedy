@@ -469,6 +469,9 @@ Detailed task plan, part 1 (everything but the engine optimization): [docs/plans
 - [x] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
 
 ### Phase 8: Infra and docs
+Detailed task plan: [docs/plans/phase-8.md](docs/plans/phase-8.md), proposed on 2027-01-01.
+
+- [ ] The patch updates that `make deps-updates` lists **(owner, 2027-01-01)**
 - [ ] Review of the image and the Compose stack built in Phase 2 (`make image`, `make up`): pinned images, healthchecks, localhost-only ports, memory limits against what Phases 4–7 measured
 - [ ] README rewrite (what it does, input formats, heuristics, how to run, Spark UIs, references); keep the versions table current
 - [ ] Update `AGENTS.md`
@@ -494,7 +497,7 @@ Requests that do not come from the pages:
 
 Beyond one machine:
 - [ ] HTTPS in the app itself (Spring Boot, certificate from the configuration), without a reverse proxy **(owner, 2026-12-23)**; HSTS; the session cookie `Secure`; forwarded headers ignored, because the limits per address depend on the real one
-- [ ] No default admin password: the app refuses to start with `admin`/`admin` when it is not local only, and the first admin must change the password
+- [ ] No default admin password: the app refuses to start with `admin`/`admin` when it is not local only. The first admin is not made to change the password at the first login **(owner, 2027-01-01)**
 - [ ] Only the app is reachable from outside: PostgreSQL, Spark Connect, the Spark UIs and the History Server are not. Spark Connect behind authentication or network isolation; TLS to PostgreSQL
 - [ ] Secrets from a secret store, with a documented way to change them
 
@@ -517,7 +520,7 @@ An admin follows what Spark does without leaving the app: its logs live, and the
 - [ ] Graphs and log lines of a finished job are stored in PostgreSQL, because Spark forgets them when it restarts and after a number of queries
 - [ ] "Save" keeps a job in the panel until an admin removes the mark. Everything else is deleted automatically: beyond the last X, and earlier when the panel's data exceed a limit in MB **(proposed)**. Saved ones count towards a limit of their own, so that they cannot fill the disk either
 - [ ] The panel's deletion never touches the user's files and results. A job whose file its user deletes leaves the panel too, saved or not **(proposed)**
-- [ ] What an admin may see: logs and plans can contain names of files and columns, and values. Today the help page and `docs/operations.md` promise that an admin cannot see other users' files, so either the panel hides these, or the promise changes **(owner decides)**. Passwords stay masked
+- [ ] What an admin may see: logs and plans can contain names of files and columns, and values. An admin may see them, those of other users too **(owner, 2027-01-01)**. So the promise changes together with the panel: the help page ("Who sees your files", both languages) and `docs/operations.md` say today that an admin cannot see other users' files. Passwords stay masked
 - [ ] Shared with the retention of Spark's event logs (Phase 8), so that the same work is not kept twice
 - [ ] Tests: every route for admins only (`AuthorizationMatrixIT`), deletion and saving, limits, a job followed live in the browser; the cost for a running search measured
 - [ ] Security scans at the end of the phase: `make audit`, `make trivy` and `make sast`, and every finding of `make audit` and `make trivy` with an up-to-date entry in [docs/vulnerabilities.md](docs/vulnerabilities.md) **(owner, 2026-12-26)**; every finding of `make sast` is reviewed too, and fixed or explained in an entry of its own **(owner, 2026-12-31)**
